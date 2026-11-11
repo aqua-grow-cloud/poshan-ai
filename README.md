@@ -51,7 +51,7 @@ make images     # build the three container images
 ## How a change reaches the cluster
 
 A merge to `main` runs CI. When every job is green, CI builds and scans three images, pushes them to
-GHCR tagged with the commit, and commits those tags to `poshan-ai-config`. ArgoCD in the cluster
+GHCR tagged with the commit, and opens a pull request with those tags in `poshan-ai-config`. Merging that pull request approves the deployment. ArgoCD in the cluster
 watches that repository and rolls the change out. Nothing is deployed by hand.
 
 ## Notes for this machine

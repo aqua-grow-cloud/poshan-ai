@@ -1,5 +1,7 @@
-# Stage 5: deploy. GitOps: commits the new image tag to the config repository. ArgoCD, which watches
-# only that repository, rolls it out. Nothing here talks to a cluster.
+# Stage 5: deploy. GitOps with an approval: pushes the new image tag to the branch
+# deploy/<environment> of the config repository, where a workflow opens a pull request.
+# The deployment happens when a person merges that pull request; ArgoCD, which watches only the
+# config repository's main branch, then rolls it out. Nothing here talks to a cluster or writes to main.
 name: "Stage: deploy"
 
 on:
@@ -17,7 +19,7 @@ permissions:
 
 jobs:
   promote:
-    name: Promote to ${{ inputs.environment }} (GitOps)
+    name: Request deployment to ${{ inputs.environment }} (pull request)
     runs-on: ubuntu-latest
     concurrency:
       group: promote-${{ inputs.environment }}
@@ -36,13 +38,27 @@ jobs:
         run: |
           sed -i -E "s|^(\s*tag:\s*).*(\s#\s*managed-by-ci)$|\1\"${BUILD_TAG}\"\2|" "$VALUES"
           grep -n "managed-by-ci" "$VALUES"
-      - name: Commit and push
+      - name: Push the deployment request
+        env:
+          APP_REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           git config user.name "poshan-ci"
           git config user.email "poshan-ci@users.noreply.github.com"
           if git diff --quiet; then
-            echo "Tags already current"
+            echo "main already requests this build; nothing to approve"
             exit 0
           fi
-          git commit -am "Deploy poshan-ai ${BUILD_TAG::12} to ${ENVIRONMENT}"
-          git push
+          # One branch per environment, always rebuilt from main: a newer build replaces an
+          # unapproved older one in the same pull request.
+          git checkout -q -B "deploy/${ENVIRONMENT}"
+          {
+            echo "Deploy poshan-ai ${BUILD_TAG::12} to ${ENVIRONMENT}"
+            echo
+            echo "Sets the three CI-managed image tags in \`${VALUES}\` to the build of"
+            echo "${APP_REPO_URL}/commit/${BUILD_TAG}"
+            echo
+            echo "Pipeline: ${RUN_URL}"
+          } > "${RUNNER_TEMP}/message"
+          git commit -q -a -F "${RUNNER_TEMP}/message"
+          git push --force origin "deploy/${ENVIRONMENT}"

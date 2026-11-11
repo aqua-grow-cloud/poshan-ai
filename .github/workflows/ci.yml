@@ -3,6 +3,9 @@
 #   prepare  ->  build  ->  tests  ->  artifact  ->  deploy  ->  verify  ->  assemble
 #   \_______ every push and pull request _______/   \________ main only ________/
 #
+# deploy does not change the cluster: it opens a pull request in the config repository, and a person
+# approves the deployment by merging it.
+#
 # Each stage lives in its own file, stage-<name>.yml, and is called from here.
 # Pipeline-wide settings (registry, config repository, tool versions) are set once in stage-prepare.yml
 # and handed to the later stages as inputs.

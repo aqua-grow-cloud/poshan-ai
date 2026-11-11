@@ -28,7 +28,7 @@ C4Deployment
     }
 
     Rel(appRepo, ghcr, "pushes images tagged with commit SHA")
-    Rel(appRepo, cfgRepo, "CI commits new image tags")
+    Rel(appRepo, cfgRepo, "CI opens a pull request with new image tags")
     Rel(argocd, cfgRepo, "pulls desired state", "SSH deploy key, read-only")
     Rel(api, ghcr, "image pulled from", "pull secret")
     Rel(web, ghcr, "image pulled from", "pull secret")
@@ -42,4 +42,4 @@ C4Deployment
     UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
 ```
 
-The cluster is created by `make bootstrap` in the config repo and from then on changes only through git. A merge to `main` in `poshan-ai` builds images, and CI commits their tags to `poshan-ai-config`; ArgoCD, which watches only that repo, pulls the change. Nothing reaches into the cluster from outside, so it works behind a home router. Rollback is a `git revert` in the config repo. Before a second family joins (M7), the same charts are deployed to a single-node k3s VM in the EU with a new `envs/prod-vm/` values file.
+The cluster is created by `make bootstrap` in the config repo and from then on changes only through git. A merge to `main` in `poshan-ai` builds images, and CI opens a pull request with their tags in `poshan-ai-config`; once a person merges it, ArgoCD, which watches only that repo, pulls the change. Nothing reaches into the cluster from outside, so it works behind a home router. Rollback is a `git revert` in the config repo. Before a second family joins (M7), the same charts are deployed to a single-node k3s VM in the EU with a new `envs/prod-vm/` values file.
