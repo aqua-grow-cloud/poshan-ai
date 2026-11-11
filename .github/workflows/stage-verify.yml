@@ -1,5 +1,6 @@
-# Stage 6: verify. Confirms the deployment request is complete and consistent: the config repository
-# asks for exactly this build, and every image it asks for can be pulled.
+# Stage 6: verify. Confirms the deployment request is complete and consistent: the request waiting
+# for approval in the config repository asks for exactly this build, and every image it asks for can
+# be pulled. It does not wait for the approval.
 #
 # It cannot look inside the cluster: k3d-local runs on a laptop that GitHub cannot reach. Whether
 # ArgoCD has finished rolling out is checked there with `make status`. When a reachable environment
@@ -22,11 +23,12 @@ permissions:
 
 jobs:
   promotion:
-    name: Config repository requests this build
+    name: Deployment request names this build
     runs-on: ubuntu-latest
     env:
       VALUES: envs/${{ inputs.environment }}/values.yaml
       BUILD_TAG: ${{ inputs.build-tag }}
+      ENVIRONMENT: ${{ inputs.environment }}
     steps:
       - name: Check out the config repository
         uses: actions/checkout@v7
@@ -35,18 +37,25 @@ jobs:
           ssh-key: ${{ secrets.CONFIG_REPO_DEPLOY_KEY }}
       - name: Every CI-managed tag is this build
         run: |
-          total=$(grep -c "# managed-by-ci$" "$VALUES")
-          current=$(grep "# managed-by-ci$" "$VALUES" | grep -c "\"${BUILD_TAG}\"" || true)
-          echo "CI-managed tags: ${total}, set to this build: ${current}"
-          # A newer pipeline may already have promoted a later build; that is not a failure of this one.
+          # The request is the deploy branch; if it is gone (already merged), main holds the answer.
+          if git fetch -q origin "deploy/${ENVIRONMENT}" 2>/dev/null; then
+            ref=FETCH_HEAD; where="branch deploy/${ENVIRONMENT}"
+          else
+            ref=HEAD; where="main"
+          fi
+          git show "${ref}:${VALUES}" > "${RUNNER_TEMP}/values.yaml"
+          total=$(grep -c "# managed-by-ci$" "${RUNNER_TEMP}/values.yaml")
+          current=$(grep "# managed-by-ci$" "${RUNNER_TEMP}/values.yaml" | grep -c "\"${BUILD_TAG}\"" || true)
+          echo "Checked ${where}. CI-managed tags: ${total}, set to this build: ${current}"
+          [ "$total" -eq 3 ] || { echo "::error::expected 3 CI-managed tags, found ${total}"; exit 1; }
           if [ "$current" -ne "$total" ]; then
-            if git log -1 --format=%s | grep -q "^Deploy poshan-ai ${BUILD_TAG::12} "; then
-              echo "::error::Tags do not match although this build was the last promotion"
+            # A newer pipeline may already have replaced this request; that is not a failure of this one.
+            if git log -1 --format=%s "$ref" | grep -q "^Deploy poshan-ai ${BUILD_TAG::12} "; then
+              echo "::error::Tags do not match although this build was the last request"
               exit 1
             fi
-            echo "::warning::A later build has been promoted since; skipping the tag check"
+            echo "::warning::A later build has replaced this request"
           fi
-          [ "$total" -eq 3 ] || { echo "::error::expected 3 CI-managed tags, found ${total}"; exit 1; }
 
   images:
     name: Images can be pulled

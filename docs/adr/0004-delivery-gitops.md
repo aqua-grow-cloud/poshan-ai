@@ -5,7 +5,7 @@ Status: accepted (2026-11-11)
 ## Decision
 
 - Two private GitHub repositories: `poshan-ai` (application source) and `poshan-ai-config` (Helm charts, ArgoCD applications, per-environment values).
-- GitHub Actions tests, scans and builds images to GHCR, then commits the new image tags to the config repository. ArgoCD watches only the config repository. Rollback is a `git revert` there.
+- GitHub Actions tests, scans and builds images to GHCR, then requests deployment by opening a pull request with the new image tags in the config repository; a person approves by merging it (changed from an automatic commit on 2026-11-11). ArgoCD watches only the config repository. Rollback is a `git revert` there.
 - The deployed environment is a local k3d cluster created by `make bootstrap`. Docker Compose runs only Postgres, Keycloak and Mailpit for the inner development loop.
 - Keycloak realm configuration is code (`keycloak-config-cli`), built into an image so Compose and the cluster apply the same definition.
 - Postgres runs under the CloudNativePG operator.
