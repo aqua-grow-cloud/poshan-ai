@@ -1,0 +1,57 @@
+# Stage 4: artifact. Builds the three container images, scans each one, and pushes it to the registry
+# only if the scan is clean. Runs on main only.
+name: "Stage: artifact"
+
+on:
+  workflow_call:
+    inputs:
+      image-prefix: { type: string, required: true }
+      build-tag: { type: string, required: true }
+
+permissions:
+  contents: read
+
+jobs:
+  images:
+    name: Build, scan and push
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - image: poshan-api
+            context: poshan-api
+          - image: poshan-web
+            context: poshan-web
+          - image: poshan-keycloak-config
+            context: keycloak
+    env:
+      IMAGE: ${{ inputs.image-prefix }}/${{ matrix.image }}:${{ inputs.build-tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.context }}
+          load: true
+          tags: ${{ env.IMAGE }}
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+      - name: Scan image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE }}
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Push
+        run: docker push "$IMAGE"

@@ -1,0 +1,71 @@
+# Stage 6: verify. Confirms the deployment request is complete and consistent: the config repository
+# asks for exactly this build, and every image it asks for can be pulled.
+#
+# It cannot look inside the cluster: k3d-local runs on a laptop that GitHub cannot reach. Whether
+# ArgoCD has finished rolling out is checked there with `make status`. When a reachable environment
+# exists (milestone 7), a smoke test against its URL belongs in this stage.
+name: "Stage: verify"
+
+on:
+  workflow_call:
+    inputs:
+      config-repo: { type: string, required: true }
+      environment: { type: string, required: true }
+      image-prefix: { type: string, required: true }
+      build-tag: { type: string, required: true }
+    secrets:
+      CONFIG_REPO_DEPLOY_KEY:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  promotion:
+    name: Config repository requests this build
+    runs-on: ubuntu-latest
+    env:
+      VALUES: envs/${{ inputs.environment }}/values.yaml
+      BUILD_TAG: ${{ inputs.build-tag }}
+    steps:
+      - name: Check out the config repository
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ inputs.config-repo }}
+          ssh-key: ${{ secrets.CONFIG_REPO_DEPLOY_KEY }}
+      - name: Every CI-managed tag is this build
+        run: |
+          total=$(grep -c "# managed-by-ci$" "$VALUES")
+          current=$(grep "# managed-by-ci$" "$VALUES" | grep -c "\"${BUILD_TAG}\"" || true)
+          echo "CI-managed tags: ${total}, set to this build: ${current}"
+          # A newer pipeline may already have promoted a later build; that is not a failure of this one.
+          if [ "$current" -ne "$total" ]; then
+            if git log -1 --format=%s | grep -q "^Deploy poshan-ai ${BUILD_TAG::12} "; then
+              echo "::error::Tags do not match although this build was the last promotion"
+              exit 1
+            fi
+            echo "::warning::A later build has been promoted since; skipping the tag check"
+          fi
+          [ "$total" -eq 3 ] || { echo "::error::expected 3 CI-managed tags, found ${total}"; exit 1; }
+
+  images:
+    name: Images can be pulled
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Resolve each image by tag
+        env:
+          PREFIX: ${{ inputs.image-prefix }}
+          BUILD_TAG: ${{ inputs.build-tag }}
+        run: |
+          for image in poshan-api poshan-web poshan-keycloak-config; do
+            docker buildx imagetools inspect "${PREFIX}/${image}:${BUILD_TAG}" --format '{{.Manifest.Digest}}' \
+              | sed "s|^|${image} |"
+          done

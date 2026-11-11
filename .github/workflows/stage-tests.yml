@@ -1,0 +1,86 @@
+# Stage 3: tests. Backend (integration tests, module boundaries), frontend, and browser tests
+# against the Compose stack.
+name: "Stage: tests"
+
+on:
+  workflow_call:
+    inputs:
+      java-version: { type: string, required: true }
+      node-version: { type: string, required: true }
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    name: API (tests, module boundaries)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: poshan-api
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ inputs.java-version }}
+      - uses: gradle/actions/setup-gradle@v6
+      - run: ./gradlew check
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: api-test-report
+          path: poshan-api/build/reports/tests
+
+  web:
+    name: Web (unit tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: poshan-web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: npm
+          cache-dependency-path: poshan-web/package-lock.json
+      - run: npm ci
+      - run: npm test -- --run
+
+  e2e:
+    name: End-to-end (Playwright)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ inputs.java-version }}
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ inputs.node-version }}
+      - name: Start Postgres, Keycloak and Mailpit
+        run: make dev-up
+      - name: Install web dependencies
+        run: npm ci
+        working-directory: poshan-web
+      - name: Install Playwright
+        run: npm ci
+        working-directory: e2e
+      - name: Chrome version
+        run: google-chrome --version
+      - name: Run browser tests
+        run: npm test
+        working-directory: e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+      - name: Stack logs
+        if: failure()
+        run: docker compose logs --no-color | tail -200

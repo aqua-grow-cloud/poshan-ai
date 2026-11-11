@@ -1,0 +1,86 @@
+# Stage 1: prepare. Sets the pipeline-wide settings and refuses to go further if the repository
+# contains a secret or a known-vulnerable dependency or configuration.
+name: "Stage: prepare"
+
+on:
+  workflow_call:
+    outputs:
+      java-version:
+        value: ${{ jobs.settings.outputs.java-version }}
+      node-version:
+        value: ${{ jobs.settings.outputs.node-version }}
+      image-prefix:
+        description: Registry and owner, lower case, e.g. ghcr.io/acme
+        value: ${{ jobs.settings.outputs.image-prefix }}
+      build-tag:
+        description: Tag given to every image built from this commit
+        value: ${{ jobs.settings.outputs.build-tag }}
+      config-repo:
+        value: ${{ jobs.settings.outputs.config-repo }}
+      environment:
+        value: ${{ jobs.settings.outputs.environment }}
+      release:
+        description: "'true' when this run builds, deploys and verifies (a push to main)"
+        value: ${{ jobs.settings.outputs.release }}
+
+permissions:
+  contents: read
+
+# The one place pipeline-wide settings are defined.
+env:
+  JAVA_VERSION: "21"
+  NODE_VERSION: "24"
+  REGISTRY: ghcr.io
+  CONFIG_REPO_NAME: poshan-ai-config
+  ENVIRONMENT: k3d-local
+
+jobs:
+  settings:
+    name: Pipeline settings
+    runs-on: ubuntu-latest
+    outputs:
+      java-version: ${{ steps.set.outputs.java-version }}
+      node-version: ${{ steps.set.outputs.node-version }}
+      image-prefix: ${{ steps.set.outputs.image-prefix }}
+      build-tag: ${{ steps.set.outputs.build-tag }}
+      config-repo: ${{ steps.set.outputs.config-repo }}
+      environment: ${{ steps.set.outputs.environment }}
+      release: ${{ steps.set.outputs.release }}
+    steps:
+      - name: Compute settings
+        id: set
+        env:
+          IS_RELEASE: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        run: |
+          {
+            echo "java-version=${JAVA_VERSION}"
+            echo "node-version=${NODE_VERSION}"
+            echo "image-prefix=${REGISTRY}/${GITHUB_REPOSITORY_OWNER,,}"
+            echo "build-tag=${GITHUB_SHA}"
+            echo "config-repo=${GITHUB_REPOSITORY_OWNER}/${CONFIG_REPO_NAME}"
+            echo "environment=${ENVIRONMENT}"
+            echo "release=${IS_RELEASE}"
+          } | tee -a "$GITHUB_OUTPUT"
+
+  security:
+    name: Secrets, dependencies, configuration
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Dependency and configuration scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scanners: vuln,misconfig
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
