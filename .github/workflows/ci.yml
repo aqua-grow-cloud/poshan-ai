@@ -69,6 +69,10 @@ jobs:
   security:
     name: Security (secrets, dependencies, config)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # The secret scanner lists the commits of a pull request.
+      pull-requests: read
     steps:
       - uses: actions/checkout@v7
         with:
