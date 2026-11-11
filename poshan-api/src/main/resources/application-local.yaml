@@ -1,0 +1,10 @@
+# Docker Compose development stack. Throwaway credentials only.
+spring:
+  datasource:
+    password: poshan-dev-only
+  security:
+    oauth2:
+      client:
+        registration:
+          keycloak:
+            client-secret: poshan-web-dev-only

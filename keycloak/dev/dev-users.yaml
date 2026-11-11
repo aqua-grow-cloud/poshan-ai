@@ -1,0 +1,35 @@
+# DEVELOPMENT ONLY. Test users with throwaway credentials for Compose, CI and the local k3d cluster.
+# Never applied to an environment that holds real family data.
+realm: poshan
+users:
+  - username: operator@poshan.test
+    email: operator@poshan.test
+    firstName: Olivia
+    lastName: Operator
+    enabled: true
+    emailVerified: true
+    realmRoles: [PLATFORM_OPERATOR]
+    credentials:
+      - type: password
+        value: operator-dev-only
+        temporary: false
+  - username: alice@poshan.test
+    email: alice@poshan.test
+    firstName: Alice
+    lastName: Example
+    enabled: true
+    emailVerified: true
+    credentials:
+      - type: password
+        value: alice-dev-only
+        temporary: false
+  - username: bob@poshan.test
+    email: bob@poshan.test
+    firstName: Bob
+    lastName: Example
+    enabled: true
+    emailVerified: true
+    credentials:
+      - type: password
+        value: bob-dev-only
+        temporary: false

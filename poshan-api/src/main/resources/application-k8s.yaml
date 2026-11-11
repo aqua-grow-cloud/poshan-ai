@@ -1,0 +1,7 @@
+# Cluster deployment: JSON logs, and trust the ingress for the original host and scheme.
+logging:
+  structured:
+    format:
+      console: ecs
+server:
+  forward-headers-strategy: native

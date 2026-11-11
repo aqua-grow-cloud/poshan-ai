@@ -1,0 +1,24 @@
+import type { ReactNode } from 'react'
+
+type AppShellProps = {
+  /** Right side of the header: who is signed in and the sign-out control. */
+  account?: ReactNode
+  children: ReactNode
+}
+
+export function AppShell({ account, children }: AppShellProps) {
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <header className="border-b border-border bg-surface">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
+          <div>
+            <p className="text-lg font-semibold text-primary">Poshan AI</p>
+            <p className="hidden text-xs text-muted sm:block">Eat Better. Live Healthier.</p>
+          </div>
+          {account}
+        </div>
+      </header>
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">{children}</main>
+    </div>
+  )
+}

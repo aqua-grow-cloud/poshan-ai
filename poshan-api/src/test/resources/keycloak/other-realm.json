@@ -1,0 +1,98 @@
+{
+  "realm": "other",
+  "enabled": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "PLATFORM_OPERATOR"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "poshan-test",
+      "enabled": true,
+      "publicClient": true,
+      "directAccessGrantsEnabled": true,
+      "standardFlowEnabled": false,
+      "protocolMappers": [
+        {
+          "name": "realm-roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "poshan-web",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "poshan-web-test-only",
+      "standardFlowEnabled": true,
+      "redirectUris": [
+        "http://localhost:*"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "realm-roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "alice",
+      "email": "alice@poshan.test",
+      "firstName": "Alice",
+      "lastName": "Example",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "alice-test-only",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "operator",
+      "email": "operator@poshan.test",
+      "firstName": "Olivia",
+      "lastName": "Operator",
+      "enabled": true,
+      "emailVerified": true,
+      "realmRoles": [
+        "PLATFORM_OPERATOR"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "operator-test-only",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}

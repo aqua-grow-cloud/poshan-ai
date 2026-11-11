@@ -1,0 +1,73 @@
+# C4 Level 3: Components of poshan-api
+
+```mermaid
+flowchart TB
+    subgraph api["poshan-api (com.poshanai) - modules and allowed dependencies"]
+        direction TB
+
+        subgraph planning["Planning"]
+            feedback["<b>feedback</b><br/>Meal ratings, pilot feedback<br/><i>planned M6</i>"]:::planned
+            shoppinglist["<b>shoppinglist</b><br/>Household shopping lists<br/><i>planned M6</i>"]:::planned
+            mealplanning["<b>mealplanning</b><br/>Personal and household plans<br/><i>planned M4, M5</i>"]:::planned
+        end
+
+        subgraph personal["Personal data"]
+            sharing["<b>sharing</b><br/>Revocable sharing grants<br/><i>planned M5</i>"]:::planned
+            profile["<b>profile</b><br/>Private nutrition profile, consent<br/><i>planned M4</i>"]:::planned
+        end
+
+        subgraph content["Recipes and nutrition"]
+            ai["<b>ai</b><br/>LLM provider interface<br/><i>planned M4</i>"]:::planned
+            nutrition["<b>nutrition</b><br/>Deterministic calculation<br/><i>planned M3</i>"]:::planned
+            catalogue["<b>catalogue</b><br/>Ingredients, published recipes<br/><i>planned M3</i>"]:::planned
+        end
+
+        subgraph tenancy["Families"]
+            household["<b>household</b><br/>Households, memberships<br/><i>planned M5</i>"]:::planned
+            family["<b>family</b><br/>Family groups, invitations<br/><i>planned M2</i>"]:::planned
+        end
+
+        subgraph foundation["Foundation"]
+            identity["<b>identity</b><br/>Current user, account mapping<br/><i>M1, extended M2</i>"]:::built
+            audit["<b>audit</b><br/>Append-only sensitive-operation log<br/><i>planned M2</i>"]:::planned
+            platform["<b>platform</b><br/>Security, errors, logging<br/><i>M1</i>"]:::built
+        end
+    end
+
+    feedback -->|rated entries| mealplanning
+    shoppinglist -->|planned recipes| mealplanning
+    shoppinglist -->|access checks| household
+
+    mealplanning -->|grant checks| sharing
+    mealplanning -->|preferences, exclusions| profile
+    mealplanning -->|selection, adaptation| ai
+    mealplanning -->|totals| nutrition
+    mealplanning -->|recipes| catalogue
+    mealplanning -->|participants| household
+
+    sharing -->|granted scopes| profile
+    profile -->|excluded ingredient IDs| catalogue
+    profile -->|owner lookup| identity
+    nutrition -->|composition data| catalogue
+
+    household -->|family membership| family
+    family -->|resolves users| identity
+
+    sharing -.->|records| audit
+    profile -.->|records| audit
+    family -.->|records| audit
+
+    classDef built stroke-width:3px
+    classDef planned stroke-dasharray:6 4
+```
+
+Solid border: exists in M1. Dashed border: arrives in the milestone shown. Solid arrow: allowed compile-time dependency. Dotted arrow: writes audit records.
+
+Each component is one top-level package and one Postgres schema. Only the arrows drawn here are allowed; the Spring Modulith `ModularityTests` fails the build on any other cross-module dependency. Dependencies only point downwards through the layers, so there are no cycles. Rules that are not drawn to keep the diagram readable:
+
+- Every module may use `platform`, and any module performing a sensitive operation may write to `audit`.
+- Only `mealplanning` and `sharing` may read from `profile`. `ai` never sees a profile; it receives derived constraints from `mealplanning`.
+- `nutrition` and `ai` have no dependency on each other: nutrition values never come from the LLM.
+- Modules reference each other's data by ID through published interfaces, never through JPA entities.
+
+This diagram is a Mermaid flowchart rather than a Mermaid C4 diagram because the C4 renderer cannot route this many relationships legibly.

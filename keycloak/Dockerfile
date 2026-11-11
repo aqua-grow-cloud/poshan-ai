@@ -1,0 +1,8 @@
+# Realm configuration as an image, so Compose, CI and the cluster apply the same definition.
+FROM adorsys/keycloak-config-cli:6.5.1-26
+COPY realm/ /config/realm/
+COPY dev/ /config/dev/
+ENV IMPORT_VARSUBSTITUTION_ENABLED=true \
+    IMPORT_FILES_LOCATIONS=/config/realm/* \
+    KEYCLOAK_AVAILABILITYCHECK_ENABLED=true \
+    KEYCLOAK_AVAILABILITYCHECK_TIMEOUT=180s

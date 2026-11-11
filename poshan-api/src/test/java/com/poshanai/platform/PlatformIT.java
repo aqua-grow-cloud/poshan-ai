@@ -1,0 +1,54 @@
+package com.poshanai.platform;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.poshanai.support.IntegrationTest;
+import java.net.http.HttpResponse;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+class PlatformIT extends IntegrationTest {
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    @Test
+    void healthIsPublicAndUp() throws Exception {
+        HttpResponse<String> response = get("/actuator/health");
+
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(response.body()).contains("\"status\":\"UP\"");
+    }
+
+    @Test
+    void healthDoesNotLeakComponentDetails() throws Exception {
+        assertThat(get("/actuator/health").body()).doesNotContain("components").doesNotContain("PostgreSQL");
+    }
+
+    @Test
+    void otherActuatorEndpointsAreNotReachable() throws Exception {
+        assertThat(get("/actuator/env").statusCode()).isEqualTo(401);
+        assertThat(get("/actuator/beans").statusCode()).isEqualTo(401);
+    }
+
+    @Test
+    void flywayAppliedExactlyTheBaselineMigration() {
+        Integer applied = jdbc.queryForObject(
+                "select count(*) from flyway_schema_history where success and version is not null", Integer.class);
+        String version = jdbc.queryForObject("select max(version) from flyway_schema_history", String.class);
+
+        assertThat(applied).isEqualTo(1);
+        assertThat(version).isEqualTo("1");
+    }
+
+    @Test
+    void baselineContainsOnlySessionTables() {
+        var tables = jdbc.queryForList(
+                "select table_name from information_schema.tables where table_schema = 'public' order by 1",
+                String.class);
+
+        assertThat(tables)
+                .containsExactlyInAnyOrder("flyway_schema_history", "spring_session", "spring_session_attributes");
+    }
+}

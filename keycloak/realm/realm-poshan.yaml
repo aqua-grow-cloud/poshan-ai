@@ -1,0 +1,55 @@
+# Poshan AI realm. Applied by keycloak-config-cli in Compose and in the cluster.
+# Never edit the realm through the Keycloak console: changes there are overwritten.
+realm: poshan
+enabled: true
+displayName: Poshan AI
+registrationAllowed: false
+registrationEmailAsUsername: true
+loginWithEmailAllowed: true
+duplicateEmailsAllowed: false
+resetPasswordAllowed: true
+rememberMe: false
+verifyEmail: true
+sslRequired: external
+bruteForceProtected: true
+failureFactor: 10
+accessTokenLifespan: 300
+ssoSessionIdleTimeout: 1800
+ssoSessionMaxLifespan: 36000
+smtpServer:
+  host: $(env:SMTP_HOST)
+  port: "$(env:SMTP_PORT)"
+  from: no-reply@poshan.localhost
+  fromDisplayName: Poshan AI
+roles:
+  realm:
+    - name: PLATFORM_OPERATOR
+      description: Onboards families and publishes knowledge-base content
+clients:
+  - clientId: poshan-web
+    name: Poshan AI (browser sessions through poshan-api)
+    enabled: true
+    protocol: openid-connect
+    publicClient: false
+    secret: $(env:POSHAN_WEB_CLIENT_SECRET)
+    standardFlowEnabled: true
+    implicitFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: false
+    frontchannelLogout: false
+    redirectUris:
+      - $(env:APP_BASE_URL)/login/oauth2/code/keycloak
+    attributes:
+      pkce.code.challenge.method: S256
+      post.logout.redirect.uris: $(env:APP_BASE_URL)/*
+    protocolMappers:
+      - name: realm-roles
+        protocol: openid-connect
+        protocolMapper: oidc-usermodel-realm-role-mapper
+        config:
+          claim.name: roles
+          jsonType.label: String
+          multivalued: "true"
+          id.token.claim: "true"
+          access.token.claim: "true"
+          userinfo.token.claim: "true"

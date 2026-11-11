@@ -1,0 +1,197 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+env:
+  REGISTRY: ghcr.io
+  CONFIG_REPO: ${{ github.repository_owner }}/poshan-ai-config
+
+jobs:
+  api:
+    name: API (format, tests, module boundaries)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: poshan-api
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v6
+      - run: ./gradlew spotlessCheck check
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: api-test-report
+          path: poshan-api/build/reports/tests
+
+  web:
+    name: Web (lint, types, tests, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: poshan-web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: poshan-web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test -- --run
+      - run: npm run build
+
+  docs:
+    name: Docs (C4 diagrams render)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: sh docs/c4/render.sh
+
+  security:
+    name: Security (secrets, dependencies, config)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Dependency and configuration scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scanners: vuln,misconfig
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+
+  e2e:
+    name: End-to-end (Playwright)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Start Postgres, Keycloak and Mailpit
+        run: make dev-up
+      - name: Install web dependencies
+        run: npm ci
+        working-directory: poshan-web
+      - name: Install Playwright
+        run: npm ci && npx playwright install --with-deps chromium
+        working-directory: e2e
+      - name: Run browser tests
+        run: npm test
+        working-directory: e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+      - name: Stack logs
+        if: failure()
+        run: docker compose logs --no-color | tail -200
+
+  images:
+    name: Build, scan and push images
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [api, web, docs, security, e2e]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - image: poshan-api
+            context: poshan-api
+          - image: poshan-web
+            context: poshan-web
+          - image: poshan-keycloak-config
+            context: keycloak
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Image name
+        id: name
+        run: echo "ref=${REGISTRY}/${GITHUB_REPOSITORY_OWNER,,}/${{ matrix.image }}" >> "$GITHUB_OUTPUT"
+      - name: Build
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.context }}
+          load: true
+          tags: ${{ steps.name.outputs.ref }}:${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+      - name: Scan image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ steps.name.outputs.ref }}:${{ github.sha }}
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Push
+        run: docker push ${{ steps.name.outputs.ref }}:${{ github.sha }}
+
+  promote:
+    name: Promote to k3d-local (GitOps)
+    needs: [images]
+    runs-on: ubuntu-latest
+    concurrency:
+      group: promote-k3d-local
+      cancel-in-progress: false
+    steps:
+      - name: Check out the config repository
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ env.CONFIG_REPO }}
+          ssh-key: ${{ secrets.CONFIG_REPO_DEPLOY_KEY }}
+      - name: Set image tags
+        run: |
+          sed -i -E "s|^(\s*tag:\s*).*(\s#\s*managed-by-ci)$|\1\"${GITHUB_SHA}\"\2|" envs/k3d-local/values.yaml
+          grep -n "managed-by-ci" envs/k3d-local/values.yaml
+      - name: Commit and push
+        run: |
+          git config user.name "poshan-ci"
+          git config user.email "poshan-ci@users.noreply.github.com"
+          if git diff --quiet; then
+            echo "Tags already current"
+            exit 0
+          fi
+          git commit -am "Deploy poshan-ai ${GITHUB_SHA::12} to k3d-local"
+          git push
