@@ -1,0 +1,27 @@
+# build output
+build/
+dist/
+out/
+target/
+node_modules/
+.gradle/
+*.class
+
+# tools
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# local config and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# test output
+playwright-report/
+test-results/
+coverage/
+docs/c4/out/
