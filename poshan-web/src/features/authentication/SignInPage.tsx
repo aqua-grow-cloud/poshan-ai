@@ -17,7 +17,7 @@ export function SignInPage() {
         <Button size="lg" onClick={() => redirectTo(LOGIN_URL)}>
           Sign in
         </Button>
-        <p className="text-xs text-muted">Poshan AI is invitation-only during the pilot.</p>
+        <p className="text-xs text-muted">Poshan AI is invitation-only during the pilot. Ask the platform operator for an invitation.</p>
       </section>
     </AppShell>
   )
