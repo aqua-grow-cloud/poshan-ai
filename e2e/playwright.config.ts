@@ -18,8 +18,9 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      // Locally use the installed Chrome instead of downloading a browser.
-      use: { ...devices['Desktop Chrome'], channel: isCi ? undefined : 'chrome' },
+      // Use the Chrome already installed (on developer machines and on GitHub runners) instead of
+      // downloading a browser and its system packages on every run.
+      use: { ...devices['Desktop Chrome'], channel: 'chrome' },
     },
   ],
   webServer: [
