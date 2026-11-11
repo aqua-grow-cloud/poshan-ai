@@ -1,0 +1,71 @@
+# Local development dependencies only. The apps run on the host (make api-run / make web-run).
+# All credentials here are throwaway development values.
+name: poshan-dev
+
+services:
+  postgres:
+    image: postgres:17.11-alpine
+    environment:
+      POSTGRES_USER: poshan
+      POSTGRES_PASSWORD: poshan-dev-only
+      POSTGRES_DB: poshan
+    ports: ["127.0.0.1:5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./compose/postgres-init.sql:/docker-entrypoint-initdb.d/10-keycloak.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U poshan -d poshan"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: ["start-dev"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: poshan
+      KC_DB_PASSWORD: poshan-dev-only
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin-dev-only
+      KC_HEALTH_ENABLED: "true"
+      KC_HTTP_PORT: "8081"
+    ports: ["127.0.0.1:8081:8081"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '\"status\": \"UP\"' <&3"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 20s
+
+  keycloak-config:
+    build: ./keycloak
+    environment:
+      KEYCLOAK_URL: http://keycloak:8081
+      KEYCLOAK_USER: admin
+      KEYCLOAK_PASSWORD: admin-dev-only
+      IMPORT_FILES_LOCATIONS: /config/realm/*,/config/dev/*
+      APP_BASE_URL: http://localhost:5173
+      POSHAN_WEB_CLIENT_SECRET: poshan-web-dev-only
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    restart: "no"
+
+  mailpit:
+    image: axllent/mailpit:v1.33.1
+    ports: ["127.0.0.1:8025:8025", "127.0.0.1:1025:1025"]
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

@@ -1,0 +1,77 @@
+spring:
+  application:
+    name: poshan-api
+  datasource:
+    url: ${POSHAN_DB_URL:jdbc:postgresql://localhost:5432/poshan}
+    username: ${POSHAN_DB_USERNAME:poshan}
+    password: ${POSHAN_DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  session:
+    jdbc:
+      initialize-schema: never
+  mvc:
+    problemdetails:
+      enabled: true
+  security:
+    oauth2:
+      client:
+        registration:
+          keycloak:
+            client-id: poshan-web
+            client-secret: ${POSHAN_WEB_CLIENT_SECRET:}
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            scope: openid,profile,email
+        provider:
+          keycloak:
+            # The browser reaches Keycloak on the public URL; the API reaches it on the internal one.
+            authorization-uri: ${poshan.keycloak.public-url}/realms/${poshan.keycloak.realm}/protocol/openid-connect/auth
+            token-uri: ${poshan.keycloak.internal-url}/realms/${poshan.keycloak.realm}/protocol/openid-connect/token
+            user-info-uri: ${poshan.keycloak.internal-url}/realms/${poshan.keycloak.realm}/protocol/openid-connect/userinfo
+            jwk-set-uri: ${poshan.keycloak.internal-url}/realms/${poshan.keycloak.realm}/protocol/openid-connect/certs
+            user-name-attribute: sub
+      resourceserver:
+        jwt:
+          issuer-uri: ${poshan.keycloak.public-url}/realms/${poshan.keycloak.realm}
+          jwk-set-uri: ${poshan.keycloak.internal-url}/realms/${poshan.keycloak.realm}/protocol/openid-connect/certs
+
+poshan:
+  app-base-url: ${APP_BASE_URL:http://localhost:5173}
+  keycloak:
+    realm: ${KEYCLOAK_REALM:poshan}
+    public-url: ${KEYCLOAK_PUBLIC_URL:http://localhost:8081}
+    internal-url: ${KEYCLOAK_INTERNAL_URL:${poshan.keycloak.public-url}}
+
+server:
+  port: 8080
+  shutdown: graceful
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        name: POSHAN_SESSION
+        http-only: true
+        same-site: lax
+        secure: ${SESSION_COOKIE_SECURE:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+
+springdoc:
+  api-docs:
+    path: /api/v1/openapi
+  swagger-ui:
+    enabled: false

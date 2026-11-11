@@ -1,0 +1,107 @@
+# Architecture
+
+Decisions and their reasons are in [`adr/`](adr/). The planned tables are in
+[`data-model.md`](data-model.md). This page describes what exists after milestone 1.
+
+## System context
+
+See [`c4/01-context.md`](c4/01-context.md) for the diagram. Poshan AI serves isolated family groups.
+Users sign in through Keycloak. Recipes come from the owner's knowledge base; an LLM will later select
+and adapt them but never produces nutrition values.
+
+## Containers
+
+See [`c4/02-container.md`](c4/02-container.md).
+
+| Container | Technology | Responsibility |
+|---|---|---|
+| `poshan-web` | React 19, TypeScript, Vite, Tailwind, shadcn/ui, TanStack Query | User interface. Holds no tokens. |
+| `poshan-api` | Java 21, Spring Boot 4, Spring Security 7, Spring Modulith | API, authorization, OIDC client, sessions |
+| Keycloak | Keycloak 26, realm `poshan` | Authentication. Configured only from `keycloak/realm/`. |
+| PostgreSQL | PostgreSQL 17 (CloudNativePG in the cluster) | Database `poshan` (app, sessions) and `keycloak` |
+| Mailpit | Mailpit | Captures all email until a real provider is chosen (M7) |
+
+## Authentication
+
+Sequence diagram: [`c4/06-auth-sequence.md`](c4/06-auth-sequence.md). Decision: [ADR 0003](adr/0003-bff-authentication.md).
+
+- The API runs Authorization Code + PKCE against Keycloak and stores tokens in a server-side session
+  (Spring Session JDBC, table `spring_session`).
+- The browser holds `POSHAN_SESSION` (`HttpOnly`, `SameSite=Lax`) and a readable `XSRF-TOKEN` cookie
+  whose value it echoes in the `X-XSRF-TOKEN` header on state-changing requests.
+- A request with `Authorization: Bearer` is validated as a JWT by a separate stateless filter chain.
+- Without valid credentials every endpoint except `/actuator/health/**` answers `401` with
+  `application/problem+json`. The API never redirects an API call to a login page.
+- Realm roles arrive in the `roles` claim and become `ROLE_*` authorities.
+- Logout: `POST /logout` clears the session and returns `{"logoutUrl": …}`; the web app navigates
+  there so Keycloak ends its session too.
+
+The web app and API must share one origin. Locally the Vite dev server proxies `/api`, `/oauth2`,
+`/login` and `/logout`; in the cluster the ingress routes the same paths.
+
+## Backend modules
+
+Diagram and allowed dependencies: [`c4/03-component-api.md`](c4/03-component-api.md).
+Each module is a package under `com.poshanai`. `ModularityTests` fails the build if a module reaches
+into another module's internals or a cycle appears.
+
+| Module | Milestone 1 content |
+|---|---|
+| `platform` | `SecurityConfig`, problem-details error handling, logout handler, settings |
+| `identity` | `CurrentUser` (from the security context only) and `GET /api/v1/me` |
+
+## Frontend structure
+
+Diagram: [`c4/04-component-web.md`](c4/04-component-web.md).
+
+```
+src/app/                    shell, router, providers
+src/components/ui|layout/   shared presentational components
+src/features/<feature>/     one folder per feature (authentication, dashboard)
+src/services/api/client.ts  the only code that calls fetch
+src/utils/                  helpers
+```
+
+Every response is validated with Zod before the UI uses it. Hiding something in the UI is never an
+access control.
+
+## API
+
+| Method | Path | Auth | Purpose |
+|---|---|---|---|
+| GET | `/api/v1/me` | session or bearer | Subject, email, display name, roles of the caller |
+| GET | `/api/v1/openapi` | session or bearer | OpenAPI description |
+| GET | `/oauth2/authorization/keycloak` | none | Starts login |
+| POST | `/logout` | session + CSRF | Ends the session, returns the Keycloak logout URL |
+| GET | `/actuator/health`, `/liveness`, `/readiness` | none | Health, no details |
+
+Errors use RFC 9457 problem details.
+
+## Environments
+
+| Environment | How it runs | Purpose |
+|---|---|---|
+| Local inner loop | Docker Compose for Postgres, Keycloak, Mailpit; apps on the host | Coding and tests |
+| CI | GitHub Actions; same Compose stack for browser tests | Gate for every change |
+| k3d-local | k3d cluster managed by ArgoCD from `poshan-ai-config` | Deployed environment for family 1 |
+| EU server | single-node k3s, same charts (milestone 7) | Required before family 2 |
+
+Deployment diagram: [`c4/05-deployment-k3d.md`](c4/05-deployment-k3d.md). Decision: [ADR 0004](adr/0004-delivery-gitops.md).
+
+## Tests
+
+| Layer | Where | What it proves |
+|---|---|---|
+| Module boundaries | `ModularityTests` | No illegal dependency between modules |
+| API integration | `*IT` with real Postgres and Keycloak containers | Valid, missing, tampered and foreign-realm tokens; PKCE; CSRF; migrations |
+| Web | Vitest, Testing Library, MSW | Signed-out, signed-in, error and sign-out behaviour |
+| End to end | Playwright | Real login and logout through Keycloak, cookie flags, 401 and 403 |
+
+## Security assumptions in milestone 1
+
+- Bearer tokens are accepted from any client of the `poshan` realm; audience checks are added when a
+  second client exists.
+- The local cluster serves plain HTTP on `*.localhost`. The session cookie becomes `Secure`
+  automatically when the environment's scheme is `https`.
+- Development users and all credentials in `compose.yaml` are throwaway values for local stacks.
+- No tokens, cookies or personal data are logged.
