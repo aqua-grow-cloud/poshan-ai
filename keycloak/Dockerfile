@@ -1,5 +1,5 @@
 # Realm configuration as an image, so Compose, CI and the cluster apply the same definition.
-FROM adorsys/keycloak-config-cli:6.5.1-26
+FROM adorsys/keycloak-config-cli:6.5.1-26.5.5
 COPY realm/ /config/realm/
 COPY dev/ /config/dev/
 ENV IMPORT_VARSUBSTITUTION_ENABLED=true \
