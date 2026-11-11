@@ -1,0 +1,48 @@
+# Stage 5: deploy. GitOps: commits the new image tag to the config repository. ArgoCD, which watches
+# only that repository, rolls it out. Nothing here talks to a cluster.
+name: "Stage: deploy"
+
+on:
+  workflow_call:
+    inputs:
+      config-repo: { type: string, required: true }
+      environment: { type: string, required: true }
+      build-tag: { type: string, required: true }
+    secrets:
+      CONFIG_REPO_DEPLOY_KEY:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  promote:
+    name: Promote to ${{ inputs.environment }} (GitOps)
+    runs-on: ubuntu-latest
+    concurrency:
+      group: promote-${{ inputs.environment }}
+      cancel-in-progress: false
+    env:
+      VALUES: envs/${{ inputs.environment }}/values.yaml
+      BUILD_TAG: ${{ inputs.build-tag }}
+      ENVIRONMENT: ${{ inputs.environment }}
+    steps:
+      - name: Check out the config repository
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ inputs.config-repo }}
+          ssh-key: ${{ secrets.CONFIG_REPO_DEPLOY_KEY }}
+      - name: Set image tags
+        run: |
+          sed -i -E "s|^(\s*tag:\s*).*(\s#\s*managed-by-ci)$|\1\"${BUILD_TAG}\"\2|" "$VALUES"
+          grep -n "managed-by-ci" "$VALUES"
+      - name: Commit and push
+        run: |
+          git config user.name "poshan-ci"
+          git config user.email "poshan-ci@users.noreply.github.com"
+          if git diff --quiet; then
+            echo "Tags already current"
+            exit 0
+          fi
+          git commit -am "Deploy poshan-ai ${BUILD_TAG::12} to ${ENVIRONMENT}"
+          git push

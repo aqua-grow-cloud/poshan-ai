@@ -1,0 +1,58 @@
+# Stage 7: assemble. Records what was released: one manifest naming the commit and the exact image
+# digests, kept as a build artifact and shown on the run's summary page. A digest, unlike a tag,
+# cannot be moved, so this is the reference for "what exactly was deployed".
+name: "Stage: assemble"
+
+on:
+  workflow_call:
+    inputs:
+      environment: { type: string, required: true }
+      image-prefix: { type: string, required: true }
+      build-tag: { type: string, required: true }
+
+permissions:
+  contents: read
+
+jobs:
+  manifest:
+    name: Release manifest
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Write the manifest
+        env:
+          PREFIX: ${{ inputs.image-prefix }}
+          BUILD_TAG: ${{ inputs.build-tag }}
+          ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          images='[]'
+          {
+            echo "## Release ${BUILD_TAG::12} to ${ENVIRONMENT}"
+            echo
+            echo "| Image | Digest |"
+            echo "|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          for image in poshan-api poshan-web poshan-keycloak-config; do
+            digest=$(docker buildx imagetools inspect "${PREFIX}/${image}:${BUILD_TAG}" --format '{{.Manifest.Digest}}')
+            images=$(jq -c --arg n "$image" --arg r "${PREFIX}/${image}" --arg d "$digest" \
+              '. + [{name: $n, repository: $r, digest: $d}]' <<<"$images")
+            echo "| \`${image}\` | \`${digest}\` |" >> "$GITHUB_STEP_SUMMARY"
+          done
+          jq -n --arg commit "$GITHUB_SHA" --arg tag "$BUILD_TAG" --arg env "$ENVIRONMENT" \
+                --arg run "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+                --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --argjson images "$images" \
+            '{commit: $commit, tag: $tag, environment: $env, assembledAt: $at, pipeline: $run, images: $images}' \
+            > release-manifest.json
+          cat release-manifest.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-manifest
+          path: release-manifest.json
+          retention-days: 90
