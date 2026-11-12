@@ -20,7 +20,7 @@ on:
       environment:
         value: ${{ jobs.settings.outputs.environment }}
       release:
-        description: "'true' when this run builds, deploys and verifies (a push to main)"
+        description: "'true' when this run builds, deploys and verifies (a push to main, or a manual run on main)"
         value: ${{ jobs.settings.outputs.release }}
 
 permissions:
@@ -50,7 +50,7 @@ jobs:
       - name: Compute settings
         id: set
         env:
-          IS_RELEASE: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          IS_RELEASE: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
         run: |
           {
             echo "java-version=${JAVA_VERSION}"
