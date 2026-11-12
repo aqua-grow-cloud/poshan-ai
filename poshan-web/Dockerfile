@@ -4,6 +4,9 @@ WORKDIR /workspace
 COPY package.json package-lock.json .npmrc ./
 RUN npm ci
 COPY . .
+# Shown in the footer. Supplied by the release pipeline; "dev" for any other build.
+ARG VERSION=dev
+ENV VITE_APP_VERSION=$VERSION
 RUN npm run build
 
 FROM nginxinc/nginx-unprivileged:1.31-alpine

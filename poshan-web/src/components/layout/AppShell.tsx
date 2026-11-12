@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { APP_VERSION } from '@/utils/version'
 
 type AppShellProps = {
   /** Right side of the header: who is signed in and the sign-out control. */
@@ -19,6 +20,9 @@ export function AppShell({ account, children }: AppShellProps) {
         </div>
       </header>
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">{children}</main>
+      <footer className="border-t border-border">
+        <p className="mx-auto max-w-5xl px-4 py-3 text-xs text-muted">Poshan AI · Version {APP_VERSION}</p>
+      </footer>
     </div>
   )
 }

@@ -1,4 +1,4 @@
-# Stage 5: deploy. GitOps with an approval: pushes the new image tag to the branch
+# Stage 6: deploy. GitOps with an approval: pushes the released version as the image tag to the branch
 # deploy/<environment> of the config repository, where a workflow opens a pull request.
 # The deployment happens when a person merges that pull request; ArgoCD, which watches only the
 # config repository's main branch, then rolls it out. Nothing here talks to a cluster or writes to main.
@@ -9,7 +9,8 @@ on:
     inputs:
       config-repo: { type: string, required: true }
       environment: { type: string, required: true }
-      build-tag: { type: string, required: true }
+      version: { type: string, required: true }
+      commit: { type: string, required: true }
     secrets:
       CONFIG_REPO_DEPLOY_KEY:
         required: true
@@ -26,9 +27,14 @@ jobs:
       cancel-in-progress: false
     env:
       VALUES: envs/${{ inputs.environment }}/values.yaml
-      BUILD_TAG: ${{ inputs.build-tag }}
+      VERSION: ${{ inputs.version }}
+      COMMIT: ${{ inputs.commit }}
       ENVIRONMENT: ${{ inputs.environment }}
     steps:
+      - name: Fetch the release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release view "v${VERSION}" --repo "$GITHUB_REPOSITORY" --json body --jq .body > "${RUNNER_TEMP}/notes.md"
       - name: Check out the config repository
         uses: actions/checkout@v7
         with:
@@ -36,7 +42,7 @@ jobs:
           ssh-key: ${{ secrets.CONFIG_REPO_DEPLOY_KEY }}
       - name: Set image tags
         run: |
-          sed -i -E "s|^(\s*tag:\s*).*(\s#\s*managed-by-ci)$|\1\"${BUILD_TAG}\"\2|" "$VALUES"
+          sed -i -E "s|^(\s*tag:\s*).*(\s#\s*managed-by-ci)$|\1\"${VERSION}\"\2|" "$VALUES"
           grep -n "managed-by-ci" "$VALUES"
       - name: Push the deployment request
         env:
@@ -46,19 +52,25 @@ jobs:
           git config user.name "poshan-ci"
           git config user.email "poshan-ci@users.noreply.github.com"
           if git diff --quiet; then
-            echo "main already requests this build; nothing to approve"
+            echo "main already requests ${VERSION}; nothing to approve"
             exit 0
           fi
           # One branch per environment, always rebuilt from main: a newer build replaces an
           # unapproved older one in the same pull request.
           git checkout -q -B "deploy/${ENVIRONMENT}"
           {
-            echo "Deploy poshan-ai ${BUILD_TAG::12} to ${ENVIRONMENT}"
+            echo "Deploy poshan-ai ${VERSION} to ${ENVIRONMENT}"
             echo
-            echo "Sets the three CI-managed image tags in \`${VALUES}\` to the build of"
-            echo "${APP_REPO_URL}/commit/${BUILD_TAG}"
+            echo "Sets the three CI-managed image tags in \`${VALUES}\` to **${VERSION}**."
             echo
-            echo "Pipeline: ${RUN_URL}"
+            echo "- Release: ${APP_REPO_URL}/releases/tag/v${VERSION}"
+            echo "- Commit: ${APP_REPO_URL}/commit/${COMMIT}"
+            echo "- Pipeline: ${RUN_URL}"
+            echo
+            echo "## What is in ${VERSION}"
+            echo
+            cat "${RUNNER_TEMP}/notes.md"
           } > "${RUNNER_TEMP}/message"
-          git commit -q -a -F "${RUNNER_TEMP}/message"
+          # verbatim: keep the Markdown headings, which git would otherwise strip as comments.
+          git commit -q -a --cleanup=verbatim -F "${RUNNER_TEMP}/message"
           git push --force origin "deploy/${ENVIRONMENT}"

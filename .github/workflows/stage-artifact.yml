@@ -1,12 +1,16 @@
-# Stage 4: artifact. Builds the three container images, scans each one, and pushes it to the registry
-# only if the scan is clean. Runs on main only.
+# Stage 5: artifact. Builds the three container images of a released version from the version's tag,
+# scans each one, and pushes it as <image>:X.Y.Z only if the scan is clean.
+#
+# A version tag is never overwritten: if <image>:X.Y.Z already exists and was built from this same
+# commit (a re-run), the image is left alone; if it was built from a different commit, the job fails.
 name: "Stage: artifact"
 
 on:
   workflow_call:
     inputs:
       image-prefix: { type: string, required: true }
-      build-tag: { type: string, required: true }
+      version: { type: string, required: true }
+      commit: { type: string, required: true }
 
 permissions:
   contents: read
@@ -29,24 +33,54 @@ jobs:
           - image: poshan-keycloak-config
             context: keycloak
     env:
-      IMAGE: ${{ inputs.image-prefix }}/${{ matrix.image }}:${{ inputs.build-tag }}
+      IMAGE: ${{ inputs.image-prefix }}/${{ matrix.image }}:${{ inputs.version }}
+      VERSION: ${{ inputs.version }}
+      COMMIT: ${{ inputs.commit }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.commit }}
       - uses: docker/setup-buildx-action@v4
       - uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Refuse to overwrite a version
+        id: existing
+        run: |
+          if ! docker manifest inspect "$IMAGE" >/dev/null 2>&1; then
+            echo "${IMAGE} does not exist yet"
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          docker pull -q "$IMAGE"
+          built_from=$(docker inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "$IMAGE")
+          if [ "$built_from" = "$COMMIT" ]; then
+            echo "${IMAGE} already exists and was built from this commit; leaving it untouched"
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::${IMAGE} already exists, built from ${built_from:-an unknown commit}, not ${COMMIT}. A version is never rebuilt from different code."
+            exit 1
+          fi
       - name: Build
+        if: steps.existing.outputs.present != 'true'
         uses: docker/build-push-action@v7
         with:
           context: ${{ matrix.context }}
           load: true
           tags: ${{ env.IMAGE }}
+          build-args: |
+            VERSION=${{ inputs.version }}
+            COMMIT=${{ inputs.commit }}
+          labels: |
+            org.opencontainers.image.version=${{ inputs.version }}
+            org.opencontainers.image.revision=${{ inputs.commit }}
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
           cache-from: type=gha,scope=${{ matrix.image }}
           cache-to: type=gha,mode=max,scope=${{ matrix.image }}
       - name: Scan image
+        if: steps.existing.outputs.present != 'true'
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ env.IMAGE }}
@@ -54,4 +88,5 @@ jobs:
           ignore-unfixed: true
           exit-code: "1"
       - name: Push
+        if: steps.existing.outputs.present != 'true'
         run: docker push "$IMAGE"

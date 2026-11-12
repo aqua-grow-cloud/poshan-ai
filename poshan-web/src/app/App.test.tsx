@@ -102,4 +102,13 @@ describe('App', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not sign out')
     expect(redirectTo).not.toHaveBeenCalled()
   })
+
+  it('shows which version is running, signed in or not', async () => {
+    server.use(http.get('*/api/v1/me', unauthorized))
+    render(<App />)
+
+    await screen.findByRole('button', { name: 'Sign in' })
+    // Builds outside the release pipeline report "dev".
+    expect(screen.getByRole('contentinfo')).toHaveTextContent('Version dev')
+  })
 })

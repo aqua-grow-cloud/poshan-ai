@@ -18,4 +18,8 @@ COPY --from=build /workspace/extracted/application/ ./
 USER 10001:10001
 EXPOSE 8080
 ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75"
-ENTRYPOINT ["java", "-jar", "poshan-api-0.1.0.jar"]
+# Reported by GET /api/v1/version. Supplied by the release pipeline; "dev" for any other build.
+ARG VERSION=dev
+ARG COMMIT=unknown
+ENV POSHAN_VERSION=$VERSION POSHAN_COMMIT=$COMMIT
+ENTRYPOINT ["java", "-jar", "poshan-api.jar"]

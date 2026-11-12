@@ -17,3 +17,5 @@ Status: accepted (2026-11-11)
 - No manual `kubectl apply` and no clicking in the Keycloak console.
 - One-time owner actions: create the two repositories and add two deploy keys.
 - Kubernetes is used earlier than the product strictly needs; accepted because the owner wants the full delivery loop from the first milestone.
+
+Update 2026-11-12: images are tagged with the release version and built only when a release is cut; see ADR 0008.
