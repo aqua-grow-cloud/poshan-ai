@@ -14,17 +14,18 @@ import org.springframework.transaction.support.TransactionTemplate;
 class AuditServiceIT extends IntegrationTest {
 
     @Autowired
-    private AuditService auditLog;
+    private AuditService auditService;
 
     @Autowired
-    private TransactionTemplate transaction;
+    private TransactionTemplate transactionTemplate;
 
     @Autowired
-    private JdbcTemplate jdbc;
+    private JdbcTemplate jdbcTemplate;
 
     @Test
     void recordingWithoutATransactionIsAProgrammingError() {
-        assertThatThrownBy(() -> auditLog.record(AuditAction.FAMILY_CREATED, null, null, "family_group", null, null))
+        assertThatThrownBy(
+                        () -> auditService.record(AuditAction.FAMILY_CREATED, null, null, "family_group", null, null))
                 .isInstanceOf(org.springframework.transaction.IllegalTransactionStateException.class);
     }
 
@@ -32,8 +33,8 @@ class AuditServiceIT extends IntegrationTest {
     void anEventRollsBackWithTheBusinessTransaction() {
         UUID target = UUID.randomUUID();
 
-        assertThatThrownBy(() -> transaction.executeWithoutResult(status -> {
-                    auditLog.record(AuditAction.FAMILY_CREATED, null, null, "family_group", target, Map.of());
+        assertThatThrownBy(() -> transactionTemplate.executeWithoutResult(status -> {
+                    auditService.record(AuditAction.FAMILY_CREATED, null, null, "family_group", target, Map.of());
                     throw new IllegalStateException("business step failed");
                 }))
                 .isInstanceOf(IllegalStateException.class);
@@ -44,18 +45,20 @@ class AuditServiceIT extends IntegrationTest {
     @Test
     void storedEventsCannotBeChangedOrDeleted() {
         UUID target = UUID.randomUUID();
-        transaction.executeWithoutResult(status -> auditLog.record(
+        transactionTemplate.executeWithoutResult(status -> auditService.record(
                 AuditAction.FAMILY_CREATED, null, UUID.randomUUID(), "family_group", target, Map.of("name", "Test")));
         assertThat(count(target)).isEqualTo(1);
 
-        assertThatThrownBy(() -> jdbc.update("UPDATE audit.audit_event SET action = 'X' WHERE target_id = ?", target))
+        assertThatThrownBy(() ->
+                        jdbcTemplate.update("UPDATE audit.audit_event SET action = 'X' WHERE target_id = ?", target))
                 .hasMessageContaining("insert-only");
-        assertThatThrownBy(() -> jdbc.update("DELETE FROM audit.audit_event WHERE target_id = ?", target))
+        assertThatThrownBy(() -> jdbcTemplate.update("DELETE FROM audit.audit_event WHERE target_id = ?", target))
                 .hasMessageContaining("insert-only");
         assertThat(count(target)).isEqualTo(1);
     }
 
     private int count(UUID target) {
-        return jdbc.queryForObject("SELECT count(*) FROM audit.audit_event WHERE target_id = ?", Integer.class, target);
+        return jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM audit.audit_event WHERE target_id = ?", Integer.class, target);
     }
 }

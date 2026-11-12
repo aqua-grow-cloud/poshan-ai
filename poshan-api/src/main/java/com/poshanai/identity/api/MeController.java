@@ -34,7 +34,7 @@ class MeController {
 
     record DeclarationRequest(@NotBlank String textVersion) {}
 
-    private final ConsentService consents;
+    private final ConsentService consentService;
 
     @GetMapping
     MeResponse me(AccountView account, CurrentUser caller) {
@@ -45,13 +45,13 @@ class MeController {
                 account.displayName(),
                 caller.roles(),
                 account.operator(),
-                !consents.hasNoAllergyDeclaration(account.id()),
+                !consentService.hasNoAllergyDeclaration(account.id()),
                 ConsentTexts.NO_ALLERGY_DECLARATION_VERSION);
     }
 
     @PostMapping("/consents/no-allergy-declaration")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void declareNoAllergies(AccountView account, @Valid @RequestBody DeclarationRequest request) {
-        consents.grantNoAllergyDeclaration(account.id(), request.textVersion());
+        consentService.grantNoAllergyDeclaration(account.id(), request.textVersion());
     }
 }

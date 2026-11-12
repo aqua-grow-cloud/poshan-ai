@@ -18,13 +18,13 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public class ConsentService {
 
-    private final ConsentRecordRepository records;
-    private final AuditService audit;
+    private final ConsentRecordRepository consentRecordRepository;
+    private final AuditService auditService;
     private final Clock clock;
 
     @Transactional(readOnly = true)
     public boolean hasNoAllergyDeclaration(UUID userId) {
-        return records.existsByUserIdAndTypeAndTextVersionAndWithdrawnAtIsNull(
+        return consentRecordRepository.existsByUserIdAndTypeAndTextVersionAndWithdrawnAtIsNull(
                 userId, ConsentType.NO_ALLERGY_DECLARATION, ConsentTexts.NO_ALLERGY_DECLARATION_VERSION);
     }
 
@@ -37,9 +37,9 @@ public class ConsentService {
         if (hasNoAllergyDeclaration(userId)) {
             return;
         }
-        ConsentRecord record = records.save(
+        ConsentRecord record = consentRecordRepository.save(
                 ConsentRecord.granted(userId, ConsentType.NO_ALLERGY_DECLARATION, textVersion, clock.instant()));
-        audit.record(
+        auditService.record(
                 AuditAction.CONSENT_GRANTED,
                 userId,
                 null,

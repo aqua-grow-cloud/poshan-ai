@@ -20,7 +20,7 @@ public class UserAccountService {
 
     private static final String OPERATOR_ROLE = "PLATFORM_OPERATOR";
 
-    private final UserAccountRepository accounts;
+    private final UserAccountRepository userAccountRepository;
     private final Clock clock;
 
     @Transactional
@@ -29,9 +29,10 @@ public class UserAccountService {
             throw new OperationNotAllowedException("Your account has no email address.");
         }
         // Insert-if-absent is atomic, so two first requests at the same moment cannot create two accounts.
-        accounts.insertIfAbsent(
+        userAccountRepository.insertIfAbsent(
                 Ids.newId(), caller.subject(), caller.email(), caller.nameOrEmail(), caller.hasRole(OPERATOR_ROLE));
-        UserAccount account = accounts.findByKeycloakSubject(caller.subject()).orElseThrow();
+        UserAccount account =
+                userAccountRepository.findByKeycloakSubject(caller.subject()).orElseThrow();
         account.syncFromIdentityProvider(
                 caller.email(), caller.nameOrEmail(), caller.hasRole(OPERATOR_ROLE), clock.instant());
         account.ensureActive();

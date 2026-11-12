@@ -20,7 +20,7 @@ class UserAccountIT extends IntegrationTest {
     private static final Pattern USER_ID = Pattern.compile("\"userId\":\"([0-9a-f-]{36})\"");
 
     @Autowired
-    private JdbcTemplate jdbc;
+    private JdbcTemplate jdbcTemplate;
 
     @Test
     void firstRequestCreatesTheAccountAndLaterRequestsReuseIt() throws Exception {
@@ -31,7 +31,7 @@ class UserAccountIT extends IntegrationTest {
 
         assertThat(second).isEqualTo(first);
         assertThat(UUID.fromString(first).version()).isEqualTo(7);
-        assertThat(jdbc.queryForObject(
+        assertThat(jdbcTemplate.queryForObject(
                         "SELECT count(*) FROM identity.user_account WHERE lower(email) = 'alice@poshan.test'",
                         Integer.class))
                 .isEqualTo(1);
@@ -54,7 +54,7 @@ class UserAccountIT extends IntegrationTest {
                     .toList();
             assertThat(ids).containsOnly(ids.get(0));
         }
-        assertThat(jdbc.queryForObject(
+        assertThat(jdbcTemplate.queryForObject(
                         "SELECT count(*) FROM identity.user_account WHERE lower(email) = 'bob@poshan.test'",
                         Integer.class))
                 .isEqualTo(1);
@@ -73,11 +73,13 @@ class UserAccountIT extends IntegrationTest {
     void disabledAccountIsRefused() throws Exception {
         String token = accessToken(REALM, "alice", "alice-test-only");
         getWithBearer(ME, token);
-        jdbc.update("UPDATE identity.user_account SET status = 'DISABLED' WHERE lower(email) = 'alice@poshan.test'");
+        jdbcTemplate.update(
+                "UPDATE identity.user_account SET status = 'DISABLED' WHERE lower(email) = 'alice@poshan.test'");
         try {
             assertThat(getWithBearer(ME, token).statusCode()).isEqualTo(403);
         } finally {
-            jdbc.update("UPDATE identity.user_account SET status = 'ACTIVE' WHERE lower(email) = 'alice@poshan.test'");
+            jdbcTemplate.update(
+                    "UPDATE identity.user_account SET status = 'ACTIVE' WHERE lower(email) = 'alice@poshan.test'");
         }
     }
 

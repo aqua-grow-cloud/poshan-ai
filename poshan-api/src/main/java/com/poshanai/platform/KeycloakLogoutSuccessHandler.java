@@ -17,18 +17,18 @@ import org.springframework.web.util.UriComponentsBuilder;
  */
 class KeycloakLogoutSuccessHandler implements LogoutSuccessHandler {
 
-    private final PoshanProperties properties;
+    private final PoshanProperties poshanProperties;
 
-    KeycloakLogoutSuccessHandler(PoshanProperties properties) {
-        this.properties = properties;
+    KeycloakLogoutSuccessHandler(PoshanProperties poshanProperties) {
+        this.poshanProperties = poshanProperties;
     }
 
     @Override
     public void onLogoutSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication)
             throws IOException {
         UriComponentsBuilder logoutUrl = UriComponentsBuilder.fromUriString(
-                        properties.keycloak().endSessionUrl())
-                .queryParam("post_logout_redirect_uri", properties.appBaseUrl() + "/");
+                        poshanProperties.keycloak().endSessionUrl())
+                .queryParam("post_logout_redirect_uri", poshanProperties.appBaseUrl() + "/");
         if (authentication != null && authentication.getPrincipal() instanceof OidcUser user) {
             logoutUrl.queryParam("id_token_hint", user.getIdToken().getTokenValue());
         } else {

@@ -15,7 +15,7 @@ class ConsentIT extends IntegrationTest {
     private static final String VERSION = ConsentTexts.NO_ALLERGY_DECLARATION_VERSION;
 
     @Autowired
-    private JdbcTemplate jdbc;
+    private JdbcTemplate jdbcTemplate;
 
     @Test
     void declarationIsRequiredUntilGivenAndIsRecordedOnce() throws Exception {
@@ -30,7 +30,7 @@ class ConsentIT extends IntegrationTest {
         assertThat(first.statusCode()).isEqualTo(204);
         assertThat(again.statusCode()).isEqualTo(204);
         assertThat(getWithBearer(ME, token).body()).contains("\"consentRequired\":false");
-        assertThat(jdbc.queryForObject("""
+        assertThat(jdbcTemplate.queryForObject("""
                         SELECT count(*) FROM identity.consent_record c
                         JOIN identity.user_account u ON u.id = c.user_id
                         WHERE lower(u.email) = 'operator@poshan.test' AND c.type = 'NO_ALLERGY_DECLARATION'
@@ -42,7 +42,7 @@ class ConsentIT extends IntegrationTest {
         String token = accessToken(REALM, "alice", "alice-test-only");
         postWithBearer(DECLARE, token, "{\"textVersion\":\"" + VERSION + "\"}");
 
-        var metadata = jdbc.queryForList("""
+        var metadata = jdbcTemplate.queryForList("""
                 SELECT e.metadata::text AS metadata FROM audit.audit_event e
                 JOIN identity.user_account u ON u.id = e.actor_user_id
                 WHERE e.action = 'CONSENT_GRANTED' AND lower(u.email) = 'alice@poshan.test'

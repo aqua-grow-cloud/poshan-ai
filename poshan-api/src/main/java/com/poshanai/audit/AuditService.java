@@ -21,8 +21,8 @@ import tools.jackson.databind.json.JsonMapper;
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public class AuditService {
 
-    private final AuditEventRepository events;
-    private final JsonMapper json;
+    private final AuditEventRepository auditEventRepository;
+    private final JsonMapper jsonMapper;
     private final Clock clock;
 
     /**
@@ -37,7 +37,7 @@ public class AuditService {
             String targetType,
             UUID targetId,
             Map<String, String> metadata) {
-        events.save(AuditEvent.occurred(
+        auditEventRepository.save(AuditEvent.occurred(
                 Ids.newId(),
                 action.name(),
                 actorUserId,
@@ -45,6 +45,6 @@ public class AuditService {
                 targetType,
                 targetId,
                 clock.instant(),
-                json.writeValueAsString(metadata == null ? Map.of() : metadata)));
+                jsonMapper.writeValueAsString(metadata == null ? Map.of() : metadata)));
     }
 }

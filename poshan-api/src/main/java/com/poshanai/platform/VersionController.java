@@ -13,15 +13,15 @@ class VersionController {
 
     record VersionResponse(String version, String commit) {}
 
-    private final VersionResponse response;
+    private final VersionResponse versionResponse;
 
     VersionController(PoshanProperties properties) {
-        this.response = new VersionResponse(
+        this.versionResponse = new VersionResponse(
                 properties.build().version(), properties.build().commit());
     }
 
     @GetMapping("/api/v1/version")
     VersionResponse version() {
-        return response;
+        return versionResponse;
     }
 }

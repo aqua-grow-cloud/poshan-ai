@@ -15,6 +15,10 @@ Reference implementations: `identity/ConsentService.java`, `identity/UserAccount
 
 - The class is named for the capability and **ends in `Service`**: `ConsentService`, `UserAccountService`,
   `FamilyInvitationService`. It lives in the module's root package; everything else is `internal`.
+- Every injected field and parameter is **named after its type**: `AuditEventRepository auditEventRepository`,
+  `ConsentService consentService`, `JsonMapper jsonMapper`, `Clock clock`. Never a role-name like `events`,
+  `records`, `accounts`, `audit` or `json`: the reader must see what kind of thing it is. Same in tests
+  (`JdbcTemplate jdbcTemplate`).
 - `public class`, `private final` fields, constructor injection through Lombok
   `@RequiredArgsConstructor(access = AccessLevel.PACKAGE)`. No field injection, no setters, no static state.
 - No interface for a service with one implementation. Add one only at a real seam (the LLM provider in
@@ -117,7 +121,7 @@ CallerArgumentResolver` lets a controller declare `CurrentUser caller` or `Accou
 
 ## Checklist before opening the pull request
 
-- [ ] Name ends in `Service`; Lombok constructor; no hand-written getters or logger.
+- [ ] Name ends in `Service`; every field/parameter is named after its type; Lombok constructor; no hand-written getters or logger.
 - [ ] No web/security type and no HTTP exception inside the service or its collaborators.
 - [ ] One responsibility; entity rules on the entity; factories for creation; patterns only where a second case exists.
 - [ ] No `EntityManager`/`JdbcTemplate`; no other module's repository or entity.

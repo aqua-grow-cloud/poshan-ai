@@ -29,7 +29,7 @@ class CallerArgumentResolver implements HandlerMethodArgumentResolver {
 
     private static final String ROLE_PREFIX = "ROLE_";
 
-    private final UserAccountService accounts;
+    private final UserAccountService userAccountService;
 
     @Override
     public boolean supportsParameter(MethodParameter parameter) {
@@ -45,7 +45,7 @@ class CallerArgumentResolver implements HandlerMethodArgumentResolver {
             WebDataBinderFactory binderFactory) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         CurrentUser caller = toCurrentUser(authentication);
-        return parameter.getParameterType() == CurrentUser.class ? caller : accounts.resolve(caller);
+        return parameter.getParameterType() == CurrentUser.class ? caller : userAccountService.resolve(caller);
     }
 
     private static CurrentUser toCurrentUser(Authentication authentication) {

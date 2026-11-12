@@ -11,7 +11,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 class PlatformIT extends IntegrationTest {
 
     @Autowired
-    private JdbcTemplate jdbc;
+    private JdbcTemplate jdbcTemplate;
 
     @Test
     void healthIsPublicAndUp() throws Exception {
@@ -51,10 +51,10 @@ class PlatformIT extends IntegrationTest {
         int onClasspath = new org.springframework.core.io.support.PathMatchingResourcePatternResolver()
                 .getResources("classpath:db/migration/V*.sql")
                 .length;
-        Integer applied = jdbc.queryForObject(
+        Integer applied = jdbcTemplate.queryForObject(
                 "select count(*) from flyway_schema_history where success and version is not null", Integer.class);
-        Integer failed =
-                jdbc.queryForObject("select count(*) from flyway_schema_history where not success", Integer.class);
+        Integer failed = jdbcTemplate.queryForObject(
+                "select count(*) from flyway_schema_history where not success", Integer.class);
 
         assertThat(applied).isEqualTo(onClasspath);
         assertThat(failed).isZero();
@@ -62,7 +62,7 @@ class PlatformIT extends IntegrationTest {
 
     @Test
     void publicSchemaContainsOnlySessionTables() {
-        var tables = jdbc.queryForList(
+        var tables = jdbcTemplate.queryForList(
                 "select table_name from information_schema.tables where table_schema = 'public' order by 1",
                 String.class);
 
