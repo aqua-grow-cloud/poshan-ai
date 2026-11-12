@@ -1,20 +1,57 @@
+# Titles follow the commit convention (.claude/skills/versioning/SKILL.md):
+#   runtime dependencies      -> fix(deps): ...        a PATCH release
+#   development dependencies  -> chore(deps-dev): ...  no release
+#   pipeline actions          -> ci(deps): ...         no release
+# Minor and patch updates are grouped per ecosystem; a major update gets its own pull request.
 version: 2
 updates:
   - package-ecosystem: gradle
     directory: /poshan-api
     schedule: { interval: weekly }
+    commit-message: { prefix: fix, include: scope }
+    groups:
+      api:
+        update-types: [minor, patch]
+
   - package-ecosystem: npm
     directory: /poshan-web
     schedule: { interval: weekly }
+    commit-message: { prefix: fix, prefix-development: chore, include: scope }
+    groups:
+      web:
+        update-types: [minor, patch]
+
+  # Test tooling only: never part of a release.
   - package-ecosystem: npm
     directory: /e2e
     schedule: { interval: weekly }
+    commit-message: { prefix: chore, prefix-development: chore, include: scope }
+    groups:
+      e2e:
+        update-types: [minor, patch]
+
+  # Base images of what we ship.
   - package-ecosystem: docker
     directories: [/poshan-api, /poshan-web, /keycloak]
     schedule: { interval: weekly }
+    commit-message: { prefix: fix, include: scope }
+    groups:
+      images:
+        update-types: [minor, patch]
+
+  # Local development stack only.
   - package-ecosystem: docker-compose
     directory: /
     schedule: { interval: weekly }
+    commit-message: { prefix: chore, include: scope }
+    groups:
+      compose:
+        update-types: [minor, patch]
+
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
+    commit-message: { prefix: ci, include: scope }
+    groups:
+      actions:
+        update-types: [minor, patch]

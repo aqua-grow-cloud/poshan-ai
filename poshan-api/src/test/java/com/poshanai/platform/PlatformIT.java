@@ -27,6 +27,20 @@ class PlatformIT extends IntegrationTest {
     }
 
     @Test
+    void versionIsPublicAndReportsADevelopmentBuildOutsideTheReleasePipeline() throws Exception {
+        HttpResponse<String> response = get("/api/v1/version");
+
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(response.body()).isEqualTo("{\"version\":\"dev\",\"commit\":\"unknown\"}");
+    }
+
+    @Test
+    void askingForTheVersionDoesNotStartASession() throws Exception {
+        assertThat(get("/api/v1/version").headers().allValues("set-cookie"))
+                .noneMatch(cookie -> cookie.startsWith("POSHAN_SESSION"));
+    }
+
+    @Test
     void otherActuatorEndpointsAreNotReachable() throws Exception {
         assertThat(get("/actuator/env").statusCode()).isEqualTo(401);
         assertThat(get("/actuator/beans").statusCode()).isEqualTo(401);

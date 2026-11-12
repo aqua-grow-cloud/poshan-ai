@@ -42,6 +42,10 @@ spring:
 
 poshan:
   app-base-url: ${APP_BASE_URL:http://localhost:5173}
+  # Set in the image by the release pipeline. Never set a version here by hand.
+  build:
+    version: ${POSHAN_VERSION:dev}
+    commit: ${POSHAN_COMMIT:unknown}
   keycloak:
     realm: ${KEYCLOAK_REALM:poshan}
     public-url: ${KEYCLOAK_PUBLIC_URL:http://localhost:8081}

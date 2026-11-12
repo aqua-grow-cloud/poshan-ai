@@ -1,4 +1,4 @@
-# Stage 7: assemble. Records what was released: one manifest naming the commit and the exact image
+# Stage 8: assemble. Records what was released: one manifest naming the commit and the exact image
 # digests, kept as a build artifact and shown on the run's summary page. A digest, unlike a tag,
 # cannot be moved, so this is the reference for "what exactly was deployed".
 name: "Stage: assemble"
@@ -8,7 +8,8 @@ on:
     inputs:
       environment: { type: string, required: true }
       image-prefix: { type: string, required: true }
-      build-tag: { type: string, required: true }
+      version: { type: string, required: true }
+      commit: { type: string, required: true }
 
 permissions:
   contents: read
@@ -29,26 +30,27 @@ jobs:
       - name: Write the manifest
         env:
           PREFIX: ${{ inputs.image-prefix }}
-          BUILD_TAG: ${{ inputs.build-tag }}
+          VERSION: ${{ inputs.version }}
+          COMMIT: ${{ inputs.commit }}
           ENVIRONMENT: ${{ inputs.environment }}
         run: |
           images='[]'
           {
-            echo "## Release ${BUILD_TAG::12} to ${ENVIRONMENT}"
+            echo "## Release ${VERSION} to ${ENVIRONMENT}"
             echo
             echo "| Image | Digest |"
             echo "|---|---|"
           } >> "$GITHUB_STEP_SUMMARY"
           for image in poshan-api poshan-web poshan-keycloak-config; do
-            digest=$(docker buildx imagetools inspect "${PREFIX}/${image}:${BUILD_TAG}" --format '{{.Manifest.Digest}}')
+            digest=$(docker buildx imagetools inspect "${PREFIX}/${image}:${VERSION}" --format '{{.Manifest.Digest}}')
             images=$(jq -c --arg n "$image" --arg r "${PREFIX}/${image}" --arg d "$digest" \
               '. + [{name: $n, repository: $r, digest: $d}]' <<<"$images")
             echo "| \`${image}\` | \`${digest}\` |" >> "$GITHUB_STEP_SUMMARY"
           done
-          jq -n --arg commit "$GITHUB_SHA" --arg tag "$BUILD_TAG" --arg env "$ENVIRONMENT" \
+          jq -n --arg commit "$COMMIT" --arg version "$VERSION" --arg env "$ENVIRONMENT" \
                 --arg run "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
                 --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --argjson images "$images" \
-            '{commit: $commit, tag: $tag, environment: $env, assembledAt: $at, pipeline: $run, images: $images}' \
+            '{version: $version, commit: $commit, environment: $env, assembledAt: $at, pipeline: $run, images: $images}' \
             > release-manifest.json
           cat release-manifest.json
       - uses: actions/upload-artifact@v7

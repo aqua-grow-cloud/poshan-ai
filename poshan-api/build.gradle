@@ -6,7 +6,6 @@ plugins {
 }
 
 group = 'com.poshanai'
-version = '0.1.0'
 description = 'Poshan AI API'
 
 java {
@@ -70,4 +69,10 @@ tasks.named('test') {
     testLogging {
         events 'passed', 'failed', 'skipped'
     }
+}
+
+// The product version comes from the git tag at release time (docs/adr/0008), not from this file,
+// so the jar has a fixed name.
+tasks.named('bootJar') {
+    archiveFileName = 'poshan-api.jar'
 }

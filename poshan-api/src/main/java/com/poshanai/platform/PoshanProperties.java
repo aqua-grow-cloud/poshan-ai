@@ -10,7 +10,12 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 @ConfigurationProperties(prefix = "poshan")
 public record PoshanProperties(
-        @NotBlank String appBaseUrl, @NotNull @Valid Keycloak keycloak) {
+        @NotBlank String appBaseUrl,
+        @NotNull @Valid Keycloak keycloak,
+        @NotNull @Valid Build build) {
+
+    /** The release this process was built from; {@code dev} outside the release pipeline. */
+    public record Build(@NotBlank String version, @NotBlank String commit) {}
 
     public record Keycloak(
             @NotBlank String realm,

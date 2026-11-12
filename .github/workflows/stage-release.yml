@@ -1,0 +1,96 @@
+# Stage 4: release. Decides whether this run is a release.
+#
+# On an ordinary merge to main, release-please opens or refreshes the pull request
+# "chore(main): release X.Y.Z" with the computed version and changelog, and this run stops here.
+# On the merge of that pull request, release-please tags vX.Y.Z and creates the GitHub Release, and
+# the remaining stages build, request deployment of, verify and record that version.
+#
+# A manual run with a version rebuilds an existing release from its tag (for a stuck or flaky run).
+# It never creates a version: that only happens by merging the release pull request.
+name: "Stage: release"
+
+on:
+  workflow_call:
+    inputs:
+      rebuild-version:
+        description: An existing version (X.Y.Z) to rebuild from its tag; empty for the normal flow
+        type: string
+        required: false
+        default: ""
+    outputs:
+      released:
+        description: "'true' when the following stages should build and deploy a version"
+        value: ${{ jobs.release.outputs.released }}
+      version:
+        description: X.Y.Z, without the leading v
+        value: ${{ jobs.release.outputs.version }}
+      commit:
+        description: The commit the version tag points at
+        value: ${{ jobs.release.outputs.commit }}
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Release pull request or release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      released: ${{ steps.result.outputs.released }}
+      version: ${{ steps.result.outputs.version }}
+      commit: ${{ steps.result.outputs.commit }}
+    steps:
+      - name: release-please
+        id: rp
+        if: inputs.rebuild-version == ''
+        uses: googleapis/release-please-action@v5
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      - name: Look up the version to rebuild
+        id: rebuild
+        if: inputs.rebuild-version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.rebuild-version }}
+        run: |
+          printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' \
+            || { echo "::error::'${VERSION}' is not a version like 0.3.0"; exit 1; }
+          commit=$(gh api "repos/${GITHUB_REPOSITORY}/commits/v${VERSION}" --jq .sha) \
+            || { echo "::error::tag v${VERSION} does not exist; versions are only created by merging the release pull request"; exit 1; }
+          echo "commit=${commit}" >> "$GITHUB_OUTPUT"
+
+      - name: Result
+        id: result
+        env:
+          RP_CREATED: ${{ steps.rp.outputs.release_created }}
+          RP_TAG: ${{ steps.rp.outputs.tag_name }}
+          RP_SHA: ${{ steps.rp.outputs.sha }}
+          RP_PRS: ${{ steps.rp.outputs.prs_created }}
+          REBUILD_VERSION: ${{ inputs.rebuild-version }}
+          REBUILD_COMMIT: ${{ steps.rebuild.outputs.commit }}
+        run: |
+          if [ -n "$REBUILD_VERSION" ]; then
+            released=true; version="$REBUILD_VERSION"; commit="$REBUILD_COMMIT"
+            echo "Rebuilding existing release ${version} (${commit})" | tee -a "$GITHUB_STEP_SUMMARY"
+          elif [ "$RP_CREATED" = "true" ]; then
+            released=true; version="${RP_TAG#v}"; commit="${RP_SHA:-$GITHUB_SHA}"
+            echo "Released ${version} (${commit})" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            released=false; version=""; commit=""
+            if [ "$RP_PRS" = "true" ]; then
+              echo "Not a release. The release pull request was opened or refreshed." | tee -a "$GITHUB_STEP_SUMMARY"
+            else
+              echo "Not a release, and nothing releasable has been merged since the last one." | tee -a "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+          {
+            echo "released=${released}"
+            echo "version=${version}"
+            echo "commit=${commit}"
+          } >> "$GITHUB_OUTPUT"

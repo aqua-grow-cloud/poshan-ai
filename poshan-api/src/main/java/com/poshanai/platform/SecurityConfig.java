@@ -46,7 +46,7 @@ class SecurityConfig {
     /** Claim that carries realm roles in ID tokens and access tokens (see keycloak/realm). */
     static final String ROLES_CLAIM = "roles";
 
-    private static final String[] PUBLIC_PATHS = {"/actuator/health", "/actuator/health/**"};
+    private static final String[] PUBLIC_PATHS = {"/actuator/health", "/actuator/health/**", "/api/v1/version"};
 
     @Bean
     @Order(1)

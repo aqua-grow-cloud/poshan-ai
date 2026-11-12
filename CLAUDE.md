@@ -17,6 +17,10 @@ Read `docs/product-brief.md` and `docs/adr/` first. The ADRs are settled decisio
 - `make api-run`, `make web-run`: run the apps with hot reload.
 - `make test`: backend and frontend tests. `make e2e`: Playwright against the Compose stack.
 
+## Versioning
+
+One product version, computed from pull request titles. **Before titling a pull request, deciding whether a change is breaking, or touching a release, read `.claude/skills/versioning/SKILL.md`.** PR titles are Conventional Commits (`feat(scope): ...`, `!` for breaking) and CI rejects others. Never create tags, edit `CHANGELOG.md`, or put a version in `build.gradle`, `package.json` or a chart.
+
 ## Rules
 
 - Authorization is enforced in backend services. Resolve the user from the security context, never from a request parameter.

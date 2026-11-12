@@ -50,9 +50,17 @@ make images     # build the three container images
 
 ## How a change reaches the cluster
 
-A merge to `main` runs CI. When every job is green, CI builds and scans three images, pushes them to
-GHCR tagged with the commit, and opens a pull request with those tags in `poshan-ai-config`. Merging that pull request approves the deployment. ArgoCD in the cluster
-watches that repository and rolls the change out. Nothing is deployed by hand.
+Pull requests are squash-merged and their **title** (a Conventional Commit such as
+`feat(family): invite members by email`) decides the next version. See
+[`.claude/skills/versioning/SKILL.md`](.claude/skills/versioning/SKILL.md) and
+[ADR 0008](docs/adr/0008-semantic-versioning.md).
+
+1. A merge to `main` runs prepare, build and tests. release-please then opens or refreshes one pull
+   request, "chore(main): release X.Y.Z", with the version and changelog.
+2. Merging the release pull request cuts the release: CI tags `vX.Y.Z`, builds and scans the three
+   images, pushes them to GHCR as `X.Y.Z`, and opens a deploy pull request in `poshan-ai-config`.
+3. Merging the deploy pull request approves the deployment. ArgoCD in the cluster watches that
+   repository and rolls the version out. Nothing is deployed by hand.
 
 ## Notes for this machine
 
