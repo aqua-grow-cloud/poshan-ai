@@ -21,6 +21,10 @@ Read `docs/product-brief.md` and `docs/adr/` first. The ADRs are settled decisio
 
 One product version, computed from pull request titles. **Before titling a pull request, deciding whether a change is breaking, or touching a release, read `.claude/skills/versioning/SKILL.md`.** PR titles are Conventional Commits (`feat(scope): ...`, `!` for breaking) and CI rejects others. Never create tags, edit `CHANGELOG.md`, or put a version in `build.gradle`, `package.json` or a chart.
 
+## Services
+
+**Before writing or changing a `@Service`, repository, entity or transaction boundary, read `.claude/skills/service-implementation/SKILL.md`.** Services depend on repositories and other modules' public services only; never on `EntityManager` or `JdbcTemplate`.
+
 ## Rules
 
 - Authorization is enforced in backend services. Resolve the user from the security context, never from a request parameter.

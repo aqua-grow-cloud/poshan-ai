@@ -1,6 +1,7 @@
 package com.poshanai.identity.api;
 
 import com.poshanai.identity.AccountView;
+import com.poshanai.identity.ConsentTexts;
 import com.poshanai.identity.Consents;
 import com.poshanai.identity.CurrentUser;
 import com.poshanai.identity.UserAccounts;
@@ -53,7 +54,7 @@ class MeController {
                 user.roles(),
                 account.operator(),
                 !consents.hasNoAllergyDeclaration(account.id()),
-                Consents.NO_ALLERGY_DECLARATION_VERSION);
+                ConsentTexts.NO_ALLERGY_DECLARATION_VERSION);
     }
 
     @PostMapping("/consents/no-allergy-declaration")

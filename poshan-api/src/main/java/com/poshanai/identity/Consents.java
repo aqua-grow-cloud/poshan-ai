@@ -6,7 +6,7 @@ import com.poshanai.identity.internal.ConsentRecord;
 import com.poshanai.identity.internal.ConsentRecordRepository;
 import com.poshanai.platform.ApiProblem;
 import com.poshanai.platform.Ids;
-import jakarta.persistence.EntityManager;
+import java.time.Clock;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -16,46 +16,39 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class Consents {
 
-    /**
-     * Version of the "no food allergies" declaration text shown by the web app. Change it whenever the
-     * wording changes, so everyone has to declare again.
-     */
-    public static final String NO_ALLERGY_DECLARATION_VERSION = "2026-11-v1";
-
     private final ConsentRecordRepository records;
-    private final EntityManager entityManager;
     private final AuditLog audit;
+    private final Clock clock;
 
-    Consents(ConsentRecordRepository records, EntityManager entityManager, AuditLog audit) {
+    Consents(ConsentRecordRepository records, AuditLog audit, Clock clock) {
         this.records = records;
-        this.entityManager = entityManager;
         this.audit = audit;
+        this.clock = clock;
     }
 
     @Transactional(readOnly = true)
     public boolean hasNoAllergyDeclaration(UUID userId) {
         return records.existsByUserIdAndTypeAndTextVersionAndWithdrawnAtIsNull(
-                userId, ConsentType.NO_ALLERGY_DECLARATION, NO_ALLERGY_DECLARATION_VERSION);
+                userId, ConsentType.NO_ALLERGY_DECLARATION, ConsentTexts.NO_ALLERGY_DECLARATION_VERSION);
     }
 
     /** Idempotent: declaring again for the same text version adds nothing. */
     @Transactional
     public void grantNoAllergyDeclaration(UUID userId, String textVersion) {
-        if (!NO_ALLERGY_DECLARATION_VERSION.equals(textVersion)) {
+        if (!ConsentTexts.NO_ALLERGY_DECLARATION_VERSION.equals(textVersion)) {
             throw ApiProblem.badRequest("The declaration text has changed. Reload the page and read it again.");
         }
         if (hasNoAllergyDeclaration(userId)) {
             return;
         }
-        UUID id = Ids.newId();
-        entityManager.persist(
-                new ConsentRecord(id, userId, ConsentType.NO_ALLERGY_DECLARATION, NO_ALLERGY_DECLARATION_VERSION));
+        ConsentRecord record = records.save(new ConsentRecord(
+                Ids.newId(), userId, ConsentType.NO_ALLERGY_DECLARATION, textVersion, clock.instant()));
         audit.record(
                 AuditAction.CONSENT_GRANTED,
                 userId,
                 null,
                 "consent_record",
-                id,
+                record.getId(),
                 Map.of("type", ConsentType.NO_ALLERGY_DECLARATION.name(), "textVersion", textVersion));
     }
 }

@@ -4,6 +4,7 @@ import com.poshanai.identity.internal.UserAccount;
 import com.poshanai.identity.internal.UserAccountRepository;
 import com.poshanai.platform.ApiProblem;
 import com.poshanai.platform.Ids;
+import java.time.Clock;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,9 +19,11 @@ public class UserAccounts {
     static final String OPERATOR_ROLE = "PLATFORM_OPERATOR";
 
     private final UserAccountRepository accounts;
+    private final Clock clock;
 
-    UserAccounts(UserAccountRepository accounts) {
+    UserAccounts(UserAccountRepository accounts, Clock clock) {
         this.accounts = accounts;
+        this.clock = clock;
     }
 
     @Transactional
@@ -35,7 +38,7 @@ public class UserAccounts {
         // Insert-if-absent is atomic, so two first requests at the same moment cannot create two accounts.
         accounts.insertIfAbsent(Ids.newId(), caller.subject(), caller.email(), name, operator);
         UserAccount account = accounts.findByKeycloakSubject(caller.subject()).orElseThrow();
-        if (account.syncFromIdentityProvider(caller.email(), name, operator)) {
+        if (account.syncFromIdentityProvider(caller.email(), name, operator, clock.instant())) {
             accounts.save(account);
         }
         if (!account.isActive()) {

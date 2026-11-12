@@ -12,7 +12,7 @@ class ConsentIT extends IntegrationTest {
 
     private static final String ME = "/api/v1/me";
     private static final String DECLARE = "/api/v1/me/consents/no-allergy-declaration";
-    private static final String VERSION = Consents.NO_ALLERGY_DECLARATION_VERSION;
+    private static final String VERSION = ConsentTexts.NO_ALLERGY_DECLARATION_VERSION;
 
     @Autowired
     private JdbcTemplate jdbc;

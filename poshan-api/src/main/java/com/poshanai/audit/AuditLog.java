@@ -1,8 +1,9 @@
 package com.poshanai.audit;
 
 import com.poshanai.audit.internal.AuditEvent;
+import com.poshanai.audit.internal.AuditEventRepository;
 import com.poshanai.platform.Ids;
-import jakarta.persistence.EntityManager;
+import java.time.Clock;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -17,12 +18,14 @@ import tools.jackson.databind.json.JsonMapper;
 @Service
 public class AuditLog {
 
-    private final EntityManager entityManager;
+    private final AuditEventRepository events;
     private final JsonMapper json;
+    private final Clock clock;
 
-    AuditLog(EntityManager entityManager, JsonMapper json) {
-        this.entityManager = entityManager;
+    AuditLog(AuditEventRepository events, JsonMapper json, Clock clock) {
+        this.events = events;
         this.json = json;
+        this.clock = clock;
     }
 
     /**
@@ -37,13 +40,14 @@ public class AuditLog {
             String targetType,
             UUID targetId,
             Map<String, String> metadata) {
-        entityManager.persist(new AuditEvent(
+        events.save(new AuditEvent(
                 Ids.newId(),
                 actorUserId,
                 familyGroupId,
                 action.name(),
                 targetType,
                 targetId,
+                clock.instant(),
                 json.writeValueAsString(metadata == null ? Map.of() : metadata)));
     }
 }

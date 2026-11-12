@@ -62,14 +62,14 @@ public class UserAccount {
     }
 
     /** Keycloak is the source of truth for name, email and the operator role. Returns true if anything changed. */
-    public boolean syncFromIdentityProvider(String email, String displayName, boolean operator) {
+    public boolean syncFromIdentityProvider(String email, String displayName, boolean operator, Instant now) {
         boolean changed =
                 !this.email.equals(email) || !this.displayName.equals(displayName) || this.platformOperator != operator;
         if (changed) {
             this.email = email;
             this.displayName = displayName;
             this.platformOperator = operator;
-            this.updatedAt = Instant.now();
+            this.updatedAt = now;
         }
         return changed;
     }
