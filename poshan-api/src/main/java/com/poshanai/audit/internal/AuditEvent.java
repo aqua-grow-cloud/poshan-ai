@@ -6,11 +6,15 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
+/** Insert-only, so there are no getters: nothing in the application reads these rows back. */
 @Entity
 @Table(schema = "audit", name = "audit_event")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class AuditEvent extends AssignedIdEntity {
 
     @Column(name = "actor_user_id", updatable = false)
@@ -35,24 +39,34 @@ public class AuditEvent extends AssignedIdEntity {
     @Column(nullable = false, updatable = false, columnDefinition = "jsonb")
     private String metadata;
 
-    protected AuditEvent() {}
-
-    public AuditEvent(
+    private AuditEvent(
             UUID id,
+            String action,
             UUID actorUserId,
             UUID familyGroupId,
-            String action,
             String targetType,
             UUID targetId,
             Instant occurredAt,
             String metadata) {
         super(id);
+        this.action = action;
         this.actorUserId = actorUserId;
         this.familyGroupId = familyGroupId;
-        this.action = action;
         this.targetType = targetType;
         this.targetId = targetId;
         this.occurredAt = occurredAt;
         this.metadata = metadata;
+    }
+
+    public static AuditEvent occurred(
+            UUID id,
+            String action,
+            UUID actorUserId,
+            UUID familyGroupId,
+            String targetType,
+            UUID targetId,
+            Instant occurredAt,
+            String metadata) {
+        return new AuditEvent(id, action, actorUserId, familyGroupId, targetType, targetId, occurredAt, metadata);
     }
 }

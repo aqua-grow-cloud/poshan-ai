@@ -6,6 +6,7 @@ import jakarta.persistence.PostLoad;
 import jakarta.persistence.PostPersist;
 import jakarta.persistence.Transient;
 import java.util.UUID;
+import lombok.Getter;
 import org.springframework.data.domain.Persistable;
 
 /**
@@ -16,6 +17,7 @@ import org.springframework.data.domain.Persistable;
 public abstract class AssignedIdEntity implements Persistable<UUID> {
 
     @Id
+    @Getter
     private UUID id;
 
     @Transient
@@ -25,11 +27,6 @@ public abstract class AssignedIdEntity implements Persistable<UUID> {
 
     protected AssignedIdEntity(UUID id) {
         this.id = id;
-    }
-
-    @Override
-    public UUID getId() {
-        return id;
     }
 
     @Override

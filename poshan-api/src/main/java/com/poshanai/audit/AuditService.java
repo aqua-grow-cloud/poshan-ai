@@ -6,6 +6,8 @@ import com.poshanai.platform.Ids;
 import java.time.Clock;
 import java.util.Map;
 import java.util.UUID;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,17 +18,12 @@ import tools.jackson.databind.json.JsonMapper;
  * back together. Calling it without a transaction is a programming error and fails.
  */
 @Service
-public class AuditLog {
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
+public class AuditService {
 
     private final AuditEventRepository events;
     private final JsonMapper json;
     private final Clock clock;
-
-    AuditLog(AuditEventRepository events, JsonMapper json, Clock clock) {
-        this.events = events;
-        this.json = json;
-        this.clock = clock;
-    }
 
     /**
      * @param familyGroupId the tenant the action belongs to, or null for platform-level actions
@@ -40,11 +37,11 @@ public class AuditLog {
             String targetType,
             UUID targetId,
             Map<String, String> metadata) {
-        events.save(new AuditEvent(
+        events.save(AuditEvent.occurred(
                 Ids.newId(),
+                action.name(),
                 actorUserId,
                 familyGroupId,
-                action.name(),
                 targetType,
                 targetId,
                 clock.instant(),

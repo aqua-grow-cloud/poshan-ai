@@ -9,4 +9,8 @@ public final class ConsentTexts {
     public static final String NO_ALLERGY_DECLARATION_VERSION = "2026-11-v1";
 
     private ConsentTexts() {}
+
+    public static boolean isCurrentNoAllergyDeclaration(String textVersion) {
+        return NO_ALLERGY_DECLARATION_VERSION.equals(textVersion);
+    }
 }

@@ -11,10 +11,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
-class AuditLogIT extends IntegrationTest {
+class AuditServiceIT extends IntegrationTest {
 
     @Autowired
-    private AuditLog auditLog;
+    private AuditService auditLog;
 
     @Autowired
     private TransactionTemplate transaction;

@@ -23,7 +23,7 @@ One product version, computed from pull request titles. **Before titling a pull 
 
 ## Services
 
-**Before writing or changing a `@Service`, repository, entity or transaction boundary, read `.claude/skills/service-implementation/SKILL.md`.** Services depend on repositories and other modules' public services only; never on `EntityManager` or `JdbcTemplate`.
+**Before writing or changing a `@Service`, repository, entity or transaction boundary, read `.claude/skills/service-implementation/SKILL.md`.** Services are named `*Service`, know nothing of HTTP or the caller type, depend on repositories and other modules' public services only, and use Lombok (`@Slf4j`, `@Getter`, `@RequiredArgsConstructor`) instead of hand-written boilerplate.
 
 ## Rules
 

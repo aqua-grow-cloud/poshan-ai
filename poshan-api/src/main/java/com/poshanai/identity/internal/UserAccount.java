@@ -1,5 +1,6 @@
 package com.poshanai.identity.internal;
 
+import com.poshanai.platform.OperationNotAllowedException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -7,10 +8,17 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import java.time.Instant;
 import java.util.UUID;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 @Entity
 @Table(schema = "identity", name = "user_account")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class UserAccount {
+
+    private static final String ACTIVE = "ACTIVE";
 
     @Id
     private UUID id;
@@ -39,38 +47,22 @@ public class UserAccount {
     @Version
     private Long version;
 
-    protected UserAccount() {}
-
-    public UUID getId() {
-        return id;
-    }
-
-    public String getKeycloakSubject() {
-        return keycloakSubject;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public String getDisplayName() {
-        return displayName;
-    }
-
-    public boolean isActive() {
-        return "ACTIVE".equals(status);
-    }
-
-    /** Keycloak is the source of truth for name, email and the operator role. Returns true if anything changed. */
-    public boolean syncFromIdentityProvider(String email, String displayName, boolean operator, Instant now) {
-        boolean changed =
-                !this.email.equals(email) || !this.displayName.equals(displayName) || this.platformOperator != operator;
-        if (changed) {
-            this.email = email;
-            this.displayName = displayName;
-            this.platformOperator = operator;
-            this.updatedAt = now;
+    /** Keycloak is the source of truth for name, email and the operator role. Unchanged data writes nothing. */
+    public void syncFromIdentityProvider(String email, String displayName, boolean operator, Instant now) {
+        boolean unchanged =
+                this.email.equals(email) && this.displayName.equals(displayName) && this.platformOperator == operator;
+        if (unchanged) {
+            return;
         }
-        return changed;
+        this.email = email;
+        this.displayName = displayName;
+        this.platformOperator = operator;
+        this.updatedAt = now;
+    }
+
+    public void ensureActive() {
+        if (!ACTIVE.equals(status)) {
+            throw new OperationNotAllowedException("Your account is disabled.");
+        }
     }
 }

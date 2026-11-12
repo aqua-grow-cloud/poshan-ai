@@ -88,4 +88,16 @@ class MeControllerIT extends IntegrationTest {
 
         assertThat(response.statusCode()).isEqualTo(403);
     }
+
+    @Test
+    void theCallerIsNotPartOfTheApiContract() throws Exception {
+        HttpResponse<String> response =
+                getWithBearer("/api/v1/openapi", accessToken(REALM, "alice", "alice-test-only"));
+
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(response.body())
+                .contains("/api/v1/me")
+                .doesNotContain("AccountView")
+                .doesNotContain("CurrentUser");
+    }
 }
