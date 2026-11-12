@@ -47,17 +47,21 @@ class PlatformIT extends IntegrationTest {
     }
 
     @Test
-    void flywayAppliedExactlyTheBaselineMigration() {
+    void everyMigrationOnTheClasspathAppliedSuccessfully() throws Exception {
+        int onClasspath = new org.springframework.core.io.support.PathMatchingResourcePatternResolver()
+                .getResources("classpath:db/migration/V*.sql")
+                .length;
         Integer applied = jdbc.queryForObject(
                 "select count(*) from flyway_schema_history where success and version is not null", Integer.class);
-        String version = jdbc.queryForObject("select max(version) from flyway_schema_history", String.class);
+        Integer failed =
+                jdbc.queryForObject("select count(*) from flyway_schema_history where not success", Integer.class);
 
-        assertThat(applied).isEqualTo(1);
-        assertThat(version).isEqualTo("1");
+        assertThat(applied).isEqualTo(onClasspath);
+        assertThat(failed).isZero();
     }
 
     @Test
-    void baselineContainsOnlySessionTables() {
+    void publicSchemaContainsOnlySessionTables() {
         var tables = jdbc.queryForList(
                 "select table_name from information_schema.tables where table_schema = 'public' order by 1",
                 String.class);

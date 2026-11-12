@@ -77,6 +77,21 @@
       ]
     },
     {
+      "username": "bob",
+      "email": "bob@poshan.test",
+      "firstName": "Bob",
+      "lastName": "Example",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "bob-test-only",
+          "temporary": false
+        }
+      ]
+    },
+    {
       "username": "operator",
       "email": "operator@poshan.test",
       "firstName": "Olivia",

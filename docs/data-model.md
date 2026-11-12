@@ -13,6 +13,8 @@ Reference design for milestones M2 to M6. Milestone 1 creates none of these tabl
 
 ## M2: identity, platform, family
 
+Ships in two migrations: `V2` (`identity` and `audit` schemas: `user_account`, `consent_record`, `audit_event`) and `V3` (`family` schema: `family_group`, `family_membership`, `family_invitation`). `audit_event` is protected by an insert-only trigger.
+
 | Table | Key columns | Constraints |
 |---|---|---|
 | `user_account` | `keycloak_subject`, `email`, `display_name`, `status`, `is_platform_operator` | unique `keycloak_subject`; unique lower(`email`) |

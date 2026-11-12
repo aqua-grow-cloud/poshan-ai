@@ -29,7 +29,7 @@ flowchart TB
 
         subgraph foundation["Foundation"]
             identity["<b>identity</b><br/>Current user, account mapping<br/><i>M1, extended M2</i>"]:::built
-            audit["<b>audit</b><br/>Append-only sensitive-operation log<br/><i>planned M2</i>"]:::planned
+            audit["<b>audit</b><br/>Append-only sensitive-operation log<br/><i>M2</i>"]:::built
             platform["<b>platform</b><br/>Security, errors, logging<br/><i>M1</i>"]:::built
         end
     end
@@ -52,6 +52,7 @@ flowchart TB
 
     household -->|family membership| family
     family -->|resolves users| identity
+    identity -.->|records| audit
 
     sharing -.->|records| audit
     profile -.->|records| audit

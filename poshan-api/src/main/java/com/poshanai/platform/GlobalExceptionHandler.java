@@ -17,6 +17,11 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
+    @ExceptionHandler(ApiProblem.class)
+    ProblemDetail deliberate(ApiProblem problem) {
+        return ProblemDetail.forStatusAndDetail(problem.status(), problem.getMessage());
+    }
+
     @ExceptionHandler(Exception.class)
     ProblemDetail unexpected(Exception exception) {
         log.error("Unhandled exception", exception);
