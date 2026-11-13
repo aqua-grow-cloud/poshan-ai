@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HttpResponse, http } from 'msw'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { server } from '@/test/server'
 import { redirectTo } from '@/utils/navigation'
 import { App } from './App'
@@ -17,6 +17,15 @@ const unauthorized = () =>
 const alice = { loginId: '7f3c1c1e-0000-4000-8000-000000000001', email: 'alice@poshan.test', displayName: 'Alice Example', roles: [] }
 
 describe('App', () => {
+  // Signed-in people who are not in a family yet: the dashboard asks the API, which answers 404.
+  beforeEach(() => {
+    server.use(
+      http.get('*/api/v1/family', () =>
+        HttpResponse.json({ title: 'Not Found', status: 404, detail: 'You are not part of a family.' }, { status: 404 }),
+      ),
+    )
+  })
+
   it('shows sign-in when there is no session and starts login on click', async () => {
     server.use(http.get('*/api/v1/me', unauthorized))
     render(<App />)

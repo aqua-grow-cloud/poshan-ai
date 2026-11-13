@@ -70,6 +70,7 @@ spotless {
 
 tasks.named('test') {
     useJUnitPlatform()
+    systemProperty 'openapi.update', System.getProperty('openapi.update', 'false')
     testLogging {
         events 'passed', 'failed', 'skipped'
     }

@@ -43,12 +43,7 @@ type RequestOptions = {
   signal?: AbortSignal
 }
 
-/**
- * The only place the web app talks to the server. Sends the session cookie, adds the CSRF token to
- * state-changing requests, turns error responses into {@link ApiError} and validates the response
- * body against the given schema so the rest of the app can trust its types.
- */
-export async function apiRequest<T>(path: string, schema: z.ZodType<T>, options: RequestOptions = {}): Promise<T> {
+async function send(path: string, options: RequestOptions): Promise<Response> {
   const method = options.method ?? 'GET'
   const headers = new Headers({ Accept: 'application/json' })
   if (options.body !== undefined) {
@@ -72,10 +67,24 @@ export async function apiRequest<T>(path: string, schema: z.ZodType<T>, options:
   if (!response.ok) {
     throw await toApiError(response)
   }
+  return response
+}
 
+/**
+ * The only place the web app talks to the server. Sends the session cookie, adds the CSRF token to
+ * state-changing requests, turns error responses into {@link ApiError} and validates the response
+ * body against the given schema so the rest of the app can trust its types.
+ */
+export async function apiRequest<T>(path: string, schema: z.ZodType<T>, options: RequestOptions = {}): Promise<T> {
+  const response = await send(path, options)
   const parsed = schema.safeParse(await response.json())
   if (!parsed.success) {
     throw new ApiError(response.status, 'The server sent an unexpected response.')
   }
   return parsed.data
+}
+
+/** For calls that answer with no body (201 or 204): only success or failure matters. */
+export async function apiCommand(path: string, options: RequestOptions = {}): Promise<void> {
+  await send(path, options)
 }

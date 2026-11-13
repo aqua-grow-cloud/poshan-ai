@@ -9,11 +9,13 @@ C4Component
     Container_Boundary(web, "poshan-web (src/)") {
         Component(app, "app", "M1", "App shell, router, providers")
         Component(ui, "components", "M1", "Shared UI and layout (shadcn/ui, Tailwind)")
-        Component(apiClient, "services/api", "M1", "Fetch wrapper: credentials, CSRF header, typed errors")
+        Component(apiClient, "services/api", "M1, M2", "Fetch wrapper: credentials, CSRF header, typed errors; types generated from openapi.json")
 
         Component(auth, "features/authentication", "M1", "Session context, login redirect, logout")
         Component(dashboard, "features/dashboard", "M1", "Signed-in landing page")
-        Component(familyF, "features/family", "[planned M2]", "Family dashboard, members, invitations")
+        Component(joinF, "features/join", "M2", "Public join page: link state, sign-up form")
+        Component(familyF, "features/family", "M2", "Family admin: members and join links")
+        Component(operatorF, "features/operator", "M2", "Operator: families and admin join links")
         Component(recipes, "features/recipes", "[planned M3]", "Browse and view recipes, operator review")
 
         Component(profileF, "features/profile", "[planned M4]", "Nutrition profile, sharing and consent")
@@ -24,9 +26,14 @@ C4Component
 
     Rel(app, auth, "wraps routes in session")
     Rel(app, dashboard, "routes to")
+    Rel(app, joinF, "routes to, public")
+    Rel(app, familyF, "routes to")
+    Rel(app, operatorF, "routes to")
     Rel(auth, apiClient, "GET /api/v1/me, logout")
     Rel(dashboard, auth, "reads session")
+    Rel(joinF, apiClient, "uses (no session needed)")
     Rel(familyF, apiClient, "uses")
+    Rel(operatorF, apiClient, "uses")
     Rel(recipes, apiClient, "uses")
     Rel(profileF, apiClient, "uses")
     Rel(planning, apiClient, "uses")
@@ -39,4 +46,4 @@ C4Component
 
 Features never call `fetch` directly; all server communication goes through `services/api`, and server state lives in TanStack Query. The only React Context is the session in `features/authentication`. Features do not import from each other except to read the session; anything shared moves to `components`. Hiding something in the UI is never an access control: the API enforces every decision.
 
-In M1 only the four components marked M1 plus the dashboard exist.
+Components marked M1 or M2 exist; the others are planned. `features/join` is the only screen that works without a session: the join link is its credential. `poshan-web/openapi.json` is checked against the running API by `OpenApiDocumentIT`, and `npm run api:types` turns it into `src/services/api/schema.d.ts` (CI fails if that file is stale), so the web app's types cannot drift from the API.
