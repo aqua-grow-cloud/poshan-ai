@@ -9,15 +9,18 @@
     "typecheck": "tsc -b",
     "lint": "oxlint --deny-warnings",
     "test": "vitest",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "api:types": "npx --yes --package=typescript@5.9.3 --package=openapi-typescript@7.13.0 openapi-typescript openapi.json -o src/services/api/schema.d.ts"
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.0.6",
     "@radix-ui/react-slot": "^1.5.0",
     "@tanstack/react-query": "^5.107.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-hook-form": "^7.92.0",
     "react-router": "^8.5.1",
     "tailwind-merge": "^3.7.0",
     "zod": "^4.6.7"

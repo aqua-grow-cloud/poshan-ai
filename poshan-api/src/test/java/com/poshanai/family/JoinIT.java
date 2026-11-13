@@ -80,10 +80,12 @@ class JoinIT extends FamilyIntegrationTest {
         assertThat(valid.get("status").asText()).isEqualTo("VALID");
         assertThat(valid.get("familyName").asText()).isEqualTo("Sharma");
         assertThat(valid.get("role").asText()).isEqualTo("FAMILY_ADMIN");
+        assertThat(valid.get("declarationVersion").asText()).isEqualTo(VERSION);
 
         JsonNode unknown = json(preview("not-a-link-" + UUID.randomUUID()));
         assertThat(unknown.get("status").asText()).isEqualTo("UNKNOWN");
         assertThat(unknown.get("familyName").isNull()).isTrue();
+        assertThat(unknown.get("declarationVersion").isNull()).isTrue();
     }
 
     @Test

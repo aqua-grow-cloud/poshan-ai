@@ -1,9 +1,7 @@
-import { AppShell } from '@/components/layout/AppShell'
-import { type Session, SignOutButton, useSession } from '@/features/authentication'
-
-function nameOf(session: Session): string {
-  return session.displayName ?? session.email ?? 'there'
-}
+import { Link } from 'react-router'
+import { SignedInShell } from '@/components/layout/SignedInShell'
+import { useSession } from '@/features/authentication'
+import { useMyFamily } from '@/components/families/useMyFamily'
 
 export function DashboardPage() {
   const state = useSession()
@@ -14,31 +12,58 @@ export function DashboardPage() {
   const isOperator = session.roles.includes('PLATFORM_OPERATOR')
 
   return (
-    <AppShell
-      account={
-        <div className="flex items-center gap-3">
-          <div className="hidden text-right text-sm sm:block">
-            <p className="font-medium">{nameOf(session)}</p>
-            {session.email ? <p className="text-xs text-muted">{session.email}</p> : null}
-          </div>
-          <SignOutButton />
-        </div>
-      }
-    >
+    <SignedInShell>
       <section className="space-y-6">
         <div className="space-y-1">
-          <h1 className="text-2xl font-semibold">Hello, {nameOf(session)}</h1>
+          <h1 className="text-2xl font-semibold">Hello, {session.displayName ?? session.email ?? 'there'}</h1>
           <p className="text-sm text-muted">
             You are signed in{isOperator ? ' as platform operator' : ''}. This is private to you.
           </p>
         </div>
-        <div className="rounded-xl border border-dashed border-border bg-surface p-8 text-center">
-          <p className="font-medium">Nothing to show yet</p>
-          <p className="mt-1 text-sm text-muted">
-            Family groups, recipes and meal plans arrive in the next milestones.
-          </p>
-        </div>
+        {isOperator ? <OperatorCard /> : <FamilyCard />}
       </section>
-    </AppShell>
+    </SignedInShell>
+  )
+}
+
+const cardClass = 'block rounded-xl border border-border bg-surface p-6'
+
+function OperatorCard() {
+  return (
+    <Link to="/operator" className={`${cardClass} hover:bg-background`}>
+      <p className="font-medium">Families</p>
+      <p className="mt-1 text-sm text-muted">Create families and give their admins a join link.</p>
+    </Link>
+  )
+}
+
+function FamilyCard() {
+  const family = useMyFamily()
+
+  if (family.isPending) {
+    return <p className="text-sm text-muted">Loading your family…</p>
+  }
+  if (family.isError) {
+    return (
+      <p role="alert" className="text-sm text-danger">
+        We could not load your family.
+      </p>
+    )
+  }
+  if (family.data === null) {
+    return (
+      <div className={`${cardClass} border-dashed text-center`}>
+        <p className="font-medium">You are not in a family yet</p>
+        <p className="mt-1 text-sm text-muted">Ask your family admin for a join link, then open it.</p>
+      </div>
+    )
+  }
+  return (
+    <Link to="/family" className={`${cardClass} hover:bg-background`}>
+      <p className="font-medium">{family.data.name}</p>
+      <p className="mt-1 text-sm text-muted">
+        {family.data.role === 'FAMILY_ADMIN' ? 'Manage members and join links.' : 'You are a member of this family.'}
+      </p>
+    </Link>
   )
 }

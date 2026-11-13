@@ -5,6 +5,7 @@ import com.poshanai.identity.ConsentService;
 import com.poshanai.identity.ConsentTexts;
 import com.poshanai.identity.CurrentUser;
 import com.poshanai.identity.UserAccountService;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import java.util.List;
@@ -27,8 +28,8 @@ class MeController {
     record MeResponse(
             UUID userId,
             String loginId,
-            String email,
-            String displayName,
+            @Schema(nullable = true) String email,
+            @Schema(nullable = true) String displayName,
             List<String> roles,
             boolean operator,
             boolean consentRequired,

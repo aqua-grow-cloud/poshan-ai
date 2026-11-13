@@ -4,6 +4,7 @@ import com.poshanai.family.internal.FamilyGroupRepository;
 import com.poshanai.family.internal.FamilyInvitation;
 import com.poshanai.family.internal.FamilyInvitationRepository;
 import com.poshanai.family.internal.InvitationTokens;
+import com.poshanai.identity.ConsentTexts;
 import com.poshanai.platform.ResourceNotFoundException;
 import java.time.Clock;
 import java.time.Instant;
@@ -28,7 +29,7 @@ public class JoinLinkService {
         return familyInvitationRepository
                 .findByTokenHash(invitationTokens.hash(token))
                 .map(invitation -> toPreview(invitation, now))
-                .orElse(new JoinPreviewView(JoinLinkStatus.UNKNOWN, null, null));
+                .orElse(new JoinPreviewView(JoinLinkStatus.UNKNOWN, null, null, null));
     }
 
     /** Fails with the reason in plain words unless the link can be used now. Unknown link: 404. */
@@ -49,10 +50,11 @@ public class JoinLinkService {
                                 .findById(invitation.getFamilyGroupId())
                                 .map(family -> family.getName())
                                 .orElse(null),
-                        invitation.getRole());
-            case EXPIRED -> new JoinPreviewView(JoinLinkStatus.EXPIRED, null, null);
-            case ACCEPTED -> new JoinPreviewView(JoinLinkStatus.USED, null, null);
-            case REVOKED -> new JoinPreviewView(JoinLinkStatus.REVOKED, null, null);
+                        invitation.getRole(),
+                        ConsentTexts.NO_ALLERGY_DECLARATION_VERSION);
+            case EXPIRED -> new JoinPreviewView(JoinLinkStatus.EXPIRED, null, null, null);
+            case ACCEPTED -> new JoinPreviewView(JoinLinkStatus.USED, null, null, null);
+            case REVOKED -> new JoinPreviewView(JoinLinkStatus.REVOKED, null, null, null);
         };
     }
 }
