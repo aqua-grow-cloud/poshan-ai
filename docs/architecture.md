@@ -78,6 +78,8 @@ access control.
 | GET, POST | `/api/v1/operator/families` | platform operator | List families; create one |
 | GET | `/api/v1/operator/families/{id}` | platform operator | Family with member names and roles, and its links |
 | POST, DELETE | `/api/v1/operator/families/{id}/invitations[/{invId}[/renew]]` | platform operator | Create a family-admin link; renew; revoke |
+| POST | `/api/v1/join/preview` | none | What a join link is: family name and state (valid, expired, used, revoked, not valid) |
+| POST | `/api/v1/join` | none (the link secret in the body) | Creates the login, account, consent and membership; see ADR 0009 |
 | GET | `/oauth2/authorization/keycloak` | none | Starts login |
 | POST | `/logout` | session + CSRF | Ends the session, returns the Keycloak logout URL |
 | GET | `/actuator/health`, `/liveness`, `/readiness` | none | Health, no details |

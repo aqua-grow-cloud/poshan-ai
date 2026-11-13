@@ -51,6 +51,7 @@ services:
       IMPORT_FILES_LOCATIONS: /config/realm/*,/config/dev/*
       APP_BASE_URL: http://localhost:5173
       POSHAN_WEB_CLIENT_SECRET: poshan-web-dev-only
+      POSHAN_ADMIN_CLIENT_SECRET: poshan-admin-dev-only
       SMTP_HOST: mailpit
       SMTP_PORT: "1025"
     depends_on:

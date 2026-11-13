@@ -9,7 +9,9 @@ loginWithEmailAllowed: true
 duplicateEmailsAllowed: false
 resetPasswordAllowed: true
 rememberMe: false
-verifyEmail: true
+# People get their login from a join link, not from email, so there is no verification mail (docs/adr/0009).
+verifyEmail: false
+passwordPolicy: "length(8)"
 sslRequired: external
 bruteForceProtected: true
 failureFactor: 10
@@ -21,11 +23,33 @@ smtpServer:
   port: "$(env:SMTP_PORT)"
   from: no-reply@poshan.localhost
   fromDisplayName: Poshan AI
+users:
+  # The service account that poshan-api uses to create a login when someone joins through a join link.
+  # kc-admin-api (below) is required by Keycloak 26.8 for the Admin API to accept this client's token.
+  - username: service-account-poshan-admin
+    enabled: true
+    serviceAccountClientId: poshan-admin
+    clientRoles:
+      realm-management:
+        - manage-users
+        - view-users
 roles:
   realm:
     - name: PLATFORM_OPERATOR
       description: Onboards families and publishes knowledge-base content
 clients:
+  - clientId: poshan-admin
+    name: Poshan AI (account creation for join links)
+    enabled: true
+    protocol: openid-connect
+    publicClient: false
+    secret: $(env:POSHAN_ADMIN_CLIENT_SECRET)
+    serviceAccountsEnabled: true
+    standardFlowEnabled: false
+    implicitFlowEnabled: false
+    directAccessGrantsEnabled: false
+    defaultClientScopes:
+      - kc-admin-api
   - clientId: poshan-web
     name: Poshan AI (browser sessions through poshan-api)
     enabled: true

@@ -1,4 +1,8 @@
 # Docker Compose development stack. Throwaway credentials only.
+poshan:
+  keycloak:
+    admin-client-secret: poshan-admin-dev-only
+
 spring:
   datasource:
     password: poshan-dev-only

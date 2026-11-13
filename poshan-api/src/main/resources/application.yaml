@@ -50,6 +50,9 @@ poshan:
     realm: ${KEYCLOAK_REALM:poshan}
     public-url: ${KEYCLOAK_PUBLIC_URL:http://localhost:8081}
     internal-url: ${KEYCLOAK_INTERNAL_URL:${poshan.keycloak.public-url}}
+    # Service account that creates the login of someone joining through a join link.
+    admin-client-id: poshan-admin
+    admin-client-secret: ${POSHAN_ADMIN_CLIENT_SECRET:}
 
 server:
   port: 8080

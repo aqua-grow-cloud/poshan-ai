@@ -20,7 +20,9 @@ public record PoshanProperties(
     public record Keycloak(
             @NotBlank String realm,
             @NotBlank String publicUrl,
-            @NotBlank String internalUrl) {
+            @NotBlank String internalUrl,
+            @NotBlank String adminClientId,
+            @NotBlank String adminClientSecret) {
 
         /** Browser-facing end-session endpoint of the realm. */
         public String endSessionUrl() {
