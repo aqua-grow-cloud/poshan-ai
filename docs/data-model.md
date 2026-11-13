@@ -1,6 +1,6 @@
 # Poshan AI data model (pilot target)
 
-Reference design for milestones M2 to M6. Milestone 1 creates none of these tables; each arrives as a Flyway migration in the milestone named in its section. See [ADR 0006](adr/0006-data-model.md).
+Reference design for milestones M2 to M6. The M2 tables below (`identity`, `audit`, `family`) are built and match migrations `V2` and `V3`; the others arrive as Flyway migrations in the milestone named in their section. See [ADR 0006](adr/0006-data-model.md).
 
 ## Conventions (all tables)
 
