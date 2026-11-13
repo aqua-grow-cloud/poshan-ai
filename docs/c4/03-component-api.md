@@ -24,7 +24,7 @@ flowchart TB
 
         subgraph tenancy["Families"]
             household["<b>household</b><br/>Households, memberships<br/><i>planned M5</i>"]:::planned
-            family["<b>family</b><br/>Family groups, invitations<br/><i>planned M2</i>"]:::planned
+            family["<b>family</b><br/>Family groups, members, join links<br/><i>M2</i>"]:::built
         end
 
         subgraph foundation["Foundation"]

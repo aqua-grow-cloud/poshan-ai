@@ -20,8 +20,8 @@ Ships in two migrations: `V2` (`identity` and `audit` schemas: `user_account`, `
 | `user_account` | `login_id`, `email`, `display_name`, `status`, `is_platform_operator` | `login_id` is the id the sign-in system knows the person by (the token's `sub`, set only at the web edge), so the model does not name the provider; unique `login_id`; unique lower(`email`) |
 | `consent_record` | `user_id`, `type` (`NO_ALLERGY_DECLARATION`, `HEALTH_DATA`), `text_version`, `granted_at`, `withdrawn_at` | append-only |
 | `family_group` | `name`, `description`, `created_by` | |
-| `family_membership` | `family_group_id`, `user_id`, `role` (`FAMILY_ADMIN`,`FAMILY_MEMBER`), `status` (`INVITED`,`ACTIVE`,`SUSPENDED`,`REMOVED`), `joined_at` | partial unique (`family_group_id`,`user_id`) where status in (`INVITED`,`ACTIVE`) |
-| `family_invitation` | `family_group_id`, `household_id?`, `invited_email`, `token_hash`, `status`, `expires_at`, `created_by` | unique `token_hash`; partial unique on pending (`family_group_id`, lower(`invited_email`)) |
+| `family_membership` | `family_group_id`, `user_id`, `role` (`FAMILY_ADMIN`,`FAMILY_MEMBER`), `status` (`ACTIVE`,`SUSPENDED`,`REMOVED`), `joined_at` | partial unique `user_id` where `ACTIVE`: one family per person in the pilot (ADR 0005 item 6). A membership is created when a join link is used, so there is no `INVITED` status |
+| `family_invitation` | `family_group_id`, `role`, `label`, `token_hash`, `status` (`PENDING`,`ACCEPTED`,`REVOKED`), `expires_at`, `created_by`, `accepted_by?`, `accepted_at?` | unique `token_hash`. A join link, not an email invitation: no invited email (the link is the secret; anyone holding it joins, once) and no household (M5). Only the SHA-256 of the token is stored; "expired" is derived from `expires_at` |
 | `audit_event` | `actor_user_id`, `family_group_id?`, `action`, `target_type`, `target_id`, `occurred_at`, `metadata jsonb` | insert-only for the app DB role; never contains nutrition values or tokens |
 
 ## M3: catalogue and nutrition (global, read-only to families)

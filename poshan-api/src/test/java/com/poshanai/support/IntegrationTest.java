@@ -89,6 +89,18 @@ public abstract class IntegrationTest {
                 HttpResponse.BodyHandlers.ofString());
     }
 
+    protected HttpResponse<String> sendWithBearer(String method, String path, String token, String jsonBody)
+            throws IOException, InterruptedException {
+        HttpRequest.Builder request = HttpRequest.newBuilder(api(path)).header("Authorization", "Bearer " + token);
+        if (jsonBody == null) {
+            request.method(method, HttpRequest.BodyPublishers.noBody());
+        } else {
+            request.header("Content-Type", "application/json")
+                    .method(method, HttpRequest.BodyPublishers.ofString(jsonBody));
+        }
+        return http.send(request.build(), HttpResponse.BodyHandlers.ofString());
+    }
+
     protected HttpResponse<String> postWithBearer(String path, String token, String json)
             throws IOException, InterruptedException {
         return http.send(
