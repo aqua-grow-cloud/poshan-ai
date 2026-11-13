@@ -69,7 +69,7 @@ access control.
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| GET | `/api/v1/me` | session or bearer | Subject, email, display name, roles of the caller |
+| GET | `/api/v1/me` | session or bearer | Login id, email, display name, roles of the caller |
 | GET | `/api/v1/openapi` | session or bearer | OpenAPI description |
 | GET | `/oauth2/authorization/keycloak` | none | Starts login |
 | POST | `/logout` | session + CSRF | Ends the session, returns the Keycloak logout URL |

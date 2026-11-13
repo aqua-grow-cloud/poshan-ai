@@ -23,8 +23,8 @@ public class UserAccount {
     @Id
     private UUID id;
 
-    @Column(name = "external_subject", nullable = false, updatable = false)
-    private String externalSubject;
+    @Column(name = "login_id", nullable = false, updatable = false)
+    private String loginId;
 
     @Column(nullable = false)
     private String email;

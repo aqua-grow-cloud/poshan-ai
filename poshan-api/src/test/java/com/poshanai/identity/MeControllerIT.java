@@ -20,7 +20,7 @@ class MeControllerIT extends IntegrationTest {
                 .contains("\"email\":\"alice@poshan.test\"")
                 .contains("\"displayName\":\"Alice Example\"")
                 .contains("\"roles\":[]")
-                .containsPattern("\"subject\":\"[0-9a-f-]{36}\"");
+                .containsPattern("\"loginId\":\"[0-9a-f-]{36}\"");
     }
 
     @Test

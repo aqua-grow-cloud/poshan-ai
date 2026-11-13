@@ -7,14 +7,14 @@ import java.util.List;
  * dependency on the web or security framework. Built only at the web edge, never from request parameters
  * or bodies.
  */
-public record CurrentUser(String subject, String email, String displayName, List<String> roles) {
+public record CurrentUser(String loginId, String email, String displayName, List<String> roles) {
 
     public boolean hasRole(String role) {
         return roles.contains(role);
     }
 
     public boolean isIdentifiable() {
-        return subject != null && !subject.isBlank() && email != null && !email.isBlank();
+        return loginId != null && !loginId.isBlank() && email != null && !email.isBlank();
     }
 
     /** The name to show: the display name, or the email when the identity provider sent none. */

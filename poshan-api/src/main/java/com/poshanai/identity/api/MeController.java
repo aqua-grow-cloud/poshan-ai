@@ -24,7 +24,7 @@ class MeController {
 
     record MeResponse(
             UUID userId,
-            String subject,
+            String loginId,
             String email,
             String displayName,
             List<String> roles,
@@ -40,7 +40,7 @@ class MeController {
     MeResponse me(AccountView account, CurrentUser caller) {
         return new MeResponse(
                 account.id(),
-                account.subject(),
+                account.loginId(),
                 account.email(),
                 account.displayName(),
                 caller.roles(),

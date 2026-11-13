@@ -5,8 +5,8 @@ CREATE SCHEMA audit;
 
 CREATE TABLE identity.user_account (
     id                   UUID        PRIMARY KEY,
-    -- The identity provider's stable id for the person (the token's "sub"). The domain never names the provider.
-    external_subject     TEXT        NOT NULL,
+    -- The id the sign-in system knows this person by. Stable for the person's lifetime; the domain never names the provider.
+    login_id             TEXT        NOT NULL,
     email                TEXT        NOT NULL,
     display_name         TEXT        NOT NULL,
     status               TEXT        NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE', 'DISABLED')),
@@ -14,7 +14,7 @@ CREATE TABLE identity.user_account (
     created_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
     version              BIGINT      NOT NULL DEFAULT 0,
-    CONSTRAINT user_account_subject_key UNIQUE (external_subject)
+    CONSTRAINT user_account_login_id_key UNIQUE (login_id)
 );
 CREATE UNIQUE INDEX user_account_email_key ON identity.user_account (lower(email));
 

@@ -10,7 +10,7 @@ import org.springframework.data.repository.query.Param;
 
 public interface UserAccountRepository extends JpaRepository<UserAccount, UUID> {
 
-    Optional<UserAccount> findByExternalSubject(String externalSubject);
+    Optional<UserAccount> findByLoginId(String loginId);
 
     /**
      * Native SQL because JPA has no atomic insert-if-absent: two simultaneous first requests must not create
@@ -20,14 +20,14 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, UUID> 
     @Modifying
     @Query(value = """
                     INSERT INTO identity.user_account
-                        (id, external_subject, email, display_name, status, is_platform_operator,
+                        (id, login_id, email, display_name, status, is_platform_operator,
                          created_at, updated_at, version)
-                    VALUES (:id, :subject, :email, :name, 'ACTIVE', :operator, :now, :now, 0)
-                    ON CONFLICT (external_subject) DO NOTHING
+                    VALUES (:id, :loginId, :email, :name, 'ACTIVE', :operator, :now, :now, 0)
+                    ON CONFLICT (login_id) DO NOTHING
                     """, nativeQuery = true)
     int insertIfAbsent(
             @Param("id") UUID id,
-            @Param("subject") String subject,
+            @Param("loginId") String loginId,
             @Param("email") String email,
             @Param("name") String name,
             @Param("operator") boolean operator,

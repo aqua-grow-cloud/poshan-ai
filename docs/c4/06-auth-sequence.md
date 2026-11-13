@@ -26,7 +26,7 @@ sequenceDiagram
     U->>W: Load app
     W->>A: GET /api/v1/me (cookie)
     A->>D: Load session
-    A-->>W: 200 subject, email, displayName, roles
+    A-->>W: 200 loginId, email, displayName, roles
     W-->>U: Dashboard
 
     Note over U,A: State-changing requests also carry the CSRF token header

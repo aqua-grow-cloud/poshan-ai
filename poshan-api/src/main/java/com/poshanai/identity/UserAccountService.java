@@ -13,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Maps the authenticated identity to an application account, creating it on first sight. The account is
- * always found by the token's subject, never by anything the client sends.
+ * always found by its login id (the identity provider's id for the person), never by anything the client sends.
  */
 @Service
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
@@ -33,9 +33,9 @@ public class UserAccountService {
         Instant now = clock.instant();
         boolean operator = caller.hasRole(OPERATOR_ROLE);
         userAccountRepository.insertIfAbsent(
-                Ids.newId(), caller.subject(), caller.email(), caller.nameOrEmail(), operator, now);
+                Ids.newId(), caller.loginId(), caller.email(), caller.nameOrEmail(), operator, now);
         UserAccount account =
-                userAccountRepository.findByExternalSubject(caller.subject()).orElseThrow();
+                userAccountRepository.findByLoginId(caller.loginId()).orElseThrow();
         account.syncFromIdentityProvider(caller.email(), caller.nameOrEmail(), operator, now);
         account.ensureActive();
         return toView(account);
@@ -44,7 +44,7 @@ public class UserAccountService {
     private static AccountView toView(UserAccount account) {
         return new AccountView(
                 account.getId(),
-                account.getExternalSubject(),
+                account.getLoginId(),
                 account.getEmail(),
                 account.getDisplayName(),
                 account.isPlatformOperator());

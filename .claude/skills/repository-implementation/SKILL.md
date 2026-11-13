@@ -36,7 +36,7 @@ and repositories live in a module's `internal` package and are used only by that
   `JpaRepository` only when a module genuinely needs the full API. Insert-only data (audit) exposes just
   `save`.
 - Named `<Entity>Repository`; the injected field is `userAccountRepository` (named after its type).
-- Prefer, in this order: **derived query** (`findByExternalSubject`) -> **JPQL `@Query`** -> **native SQL**.
+- Prefer, in this order: **derived query** (`findByLoginId`) -> **JPQL `@Query`** -> **native SQL**.
   Methods that return one thing return `Optional`, never `null`; "does it exist" is `existsBy...`, not
   `count() > 0`.
 - **Tenant guard:** every method on a tenant table takes `familyGroupId` as a parameter and uses it in the

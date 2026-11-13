@@ -64,6 +64,10 @@ class CallerArgumentResolver implements HandlerMethodArgumentResolver {
                 .map(authority -> authority.substring(ROLE_PREFIX.length()))
                 .sorted()
                 .toList();
-        return new CurrentUser(claims.getClaimAsString("sub"), claims.getClaimAsString("email"), name, roles);
+        return new CurrentUser(
+                claims.getClaimAsString("sub") /* the only place that knows the token claim name */,
+                claims.getClaimAsString("email"),
+                name,
+                roles);
     }
 }
