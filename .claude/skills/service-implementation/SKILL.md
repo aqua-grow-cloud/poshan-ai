@@ -67,6 +67,9 @@ CallerArgumentResolver` lets a controller declare `CurrentUser caller` or `Accou
 
 ## 4. Entities and repositories
 
+The full rules for entities, repositories, queries and migrations are in
+`.claude/skills/repository-implementation/SKILL.md`; the points a service author needs:
+
 - Entities and repositories live in `internal` and never leave it. Services return **views** (records such
   as `AccountView`). Never return or accept a JPA entity across a module line.
 - Entities with application-assigned ids extend `platform.AssignedIdEntity` (plain-insert `save()`); entities

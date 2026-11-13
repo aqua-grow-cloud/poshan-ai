@@ -25,6 +25,10 @@ One product version, computed from pull request titles. **Before titling a pull 
 
 **Before writing or changing a `@Service`, repository, entity or transaction boundary, read `.claude/skills/service-implementation/SKILL.md`.** Services are named `*Service`, know nothing of HTTP or the caller type, depend on repositories and other modules' public services only, and use Lombok (`@Slf4j`, `@Getter`, `@RequiredArgsConstructor`) instead of hand-written boilerplate.
 
+## Persistence
+
+**Before adding or changing an entity, repository, query or migration, read `.claude/skills/repository-implementation/SKILL.md`.** Native SQL only for what JPA cannot express; tenant queries always take `familyGroupId`.
+
 ## Rules
 
 - Authorization is enforced in backend services. Resolve the user from the security context, never from a request parameter.
