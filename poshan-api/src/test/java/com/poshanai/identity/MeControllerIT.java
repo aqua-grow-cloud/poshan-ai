@@ -98,6 +98,7 @@ class MeControllerIT extends IntegrationTest {
         assertThat(response.body())
                 .contains("/api/v1/me")
                 .doesNotContain("AccountView")
-                .doesNotContain("CurrentUser");
+                .doesNotContain("CurrentUser")
+                .doesNotContain("\"authentication\"");
     }
 }

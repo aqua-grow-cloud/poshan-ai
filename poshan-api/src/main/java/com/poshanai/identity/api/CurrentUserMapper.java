@@ -1,6 +1,7 @@
 package com.poshanai.identity.api;
 
 import com.poshanai.identity.CurrentUser;
+import com.poshanai.platform.AuthenticationRequiredException;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.security.core.Authentication;
@@ -11,16 +12,23 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Component;
 
 /**
- * The only place that knows the token's claim names. Turns the framework's {@link Authentication} into the
- * plain {@link CurrentUser} the services use. Returns empty for authentications that carry no person
- * (anything that is neither a browser OIDC login nor a bearer JWT).
+ * The web edge of identity, and the only place that knows the token's claim names. Controllers (in any
+ * module) receive Spring's {@link Authentication} and turn it into the plain {@link CurrentUser} that
+ * services use; services never see a security type.
  */
 @Component
-class CurrentUserMapper {
+public class CurrentUserMapper {
 
     private static final String ROLE_PREFIX = "ROLE_";
 
-    Optional<CurrentUser> from(Authentication authentication) {
+    /** For controllers: the caller, or a 401 when the request carries no person (never expected after the filters). */
+    public CurrentUser toCurrentUser(Authentication authentication) {
+        return findCurrentUser(authentication)
+                .orElseThrow(() -> new AuthenticationRequiredException("Authentication is required."));
+    }
+
+    /** Empty for authentications that carry no person: anything that is neither a browser OIDC login nor a bearer JWT. */
+    Optional<CurrentUser> findCurrentUser(Authentication authentication) {
         if (authentication == null) {
             return Optional.empty();
         }

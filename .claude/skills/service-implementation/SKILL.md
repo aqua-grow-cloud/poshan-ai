@@ -62,8 +62,11 @@ Not allowed in a service:
 - `Instant.now()`, `System.currentTimeMillis()`, `UUID.randomUUID()`: use the injected `Clock` and
   `Ids.newId()` (UUIDv7).
 
-The conversion from the web world to the plain world happens once, at the edge: `identity/api/
-CallerArgumentResolver` lets a controller declare `CurrentUser caller` or `AccountView account`.
+The conversion from the web world to the plain world happens once, at the edge: a controller takes Spring's
+`Authentication`, calls `CurrentUserMapper.toCurrentUser(authentication)` (the only code that knows the token
+claims) and passes the `CurrentUser` to the service, e.g.
+`userAccountService.find(currentUserMapper.toCurrentUser(authentication))`. This is explicit on purpose: no
+argument resolver or other hidden step creates data or resolves accounts behind the controller's back.
 
 ## 4. Entities and repositories
 
@@ -129,5 +132,5 @@ The full rules for entities, repositories, queries and migrations are in
 - [ ] One responsibility; entity rules on the entity; factories for creation; patterns only where a second case exists.
 - [ ] No `EntityManager`/`JdbcTemplate`; no other module's repository or entity.
 - [ ] Time and ids from `Clock` and `Ids`; transaction = the use case; audit inside it; no network call inside it.
-- [ ] Caller from the security context via the argument resolver; tenant id is a repository parameter.
+- [ ] Caller from the security context via `CurrentUserMapper` in the controller; tenant id is a repository parameter.
 - [ ] Negative tests, `ModularityTests`, and `./gradlew spotlessApply check` are green.

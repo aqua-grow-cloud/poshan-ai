@@ -4,12 +4,14 @@ import com.poshanai.identity.AccountView;
 import com.poshanai.identity.ConsentService;
 import com.poshanai.identity.ConsentTexts;
 import com.poshanai.identity.CurrentUser;
+import com.poshanai.identity.UserAccountService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -34,10 +36,14 @@ class MeController {
 
     record DeclarationRequest(@NotBlank String textVersion) {}
 
+    private final CurrentUserMapper currentUserMapper;
+    private final UserAccountService userAccountService;
     private final ConsentService consentService;
 
     @GetMapping
-    MeResponse me(AccountView account, CurrentUser caller) {
+    MeResponse me(Authentication authentication) {
+        CurrentUser caller = currentUserMapper.toCurrentUser(authentication);
+        AccountView account = userAccountService.find(caller);
         return new MeResponse(
                 account.id(),
                 account.loginId(),
@@ -51,7 +57,8 @@ class MeController {
 
     @PostMapping("/consents/no-allergy-declaration")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void declareNoAllergies(AccountView account, @Valid @RequestBody DeclarationRequest request) {
+    void declareNoAllergies(Authentication authentication, @Valid @RequestBody DeclarationRequest request) {
+        AccountView account = userAccountService.find(currentUserMapper.toCurrentUser(authentication));
         consentService.grantNoAllergyDeclaration(account.id(), request.textVersion());
     }
 }

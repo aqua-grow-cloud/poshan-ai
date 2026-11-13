@@ -21,6 +21,6 @@ class AccountProvisioningListener {
 
     @EventListener
     void onAuthenticationSuccess(AuthenticationSuccessEvent event) {
-        currentUserMapper.from(event.getAuthentication()).ifPresent(userAccountService::provision);
+        currentUserMapper.findCurrentUser(event.getAuthentication()).ifPresent(userAccountService::provision);
     }
 }
