@@ -8,7 +8,8 @@ package com.poshanai.platform;
  * or another family's data.
  */
 public abstract sealed class DomainException extends RuntimeException
-        permits InvalidInputException,
+        permits AuthenticationRequiredException,
+                InvalidInputException,
                 ResourceNotFoundException,
                 OperationNotAllowedException,
                 BusinessRuleViolationException {

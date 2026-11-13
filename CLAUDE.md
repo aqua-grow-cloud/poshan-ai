@@ -17,6 +17,10 @@ Read `docs/product-brief.md` and `docs/adr/` first. The ADRs are settled decisio
 - `make api-run`, `make web-run`: run the apps with hot reload.
 - `make test`: backend and frontend tests. `make e2e`: Playwright against the Compose stack.
 
+## Working method
+
+**Act only on checked facts.** Read `.claude/skills/checked-facts/SKILL.md`: check library behaviour, code and external state before stating or building on it; if it cannot be checked or is a decision, grill the owner (`grilling` skill) instead of assuming.
+
 ## Versioning
 
 One product version, computed from pull request titles. **Before titling a pull request, deciding whether a change is breaking, or touching a release, read `.claude/skills/versioning/SKILL.md`.** PR titles are Conventional Commits (`feat(scope): ...`, `!` for breaking) and CI rejects others. Never create tags, edit `CHANGELOG.md`, or put a version in `build.gradle`, `package.json` or a chart.

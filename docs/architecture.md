@@ -77,6 +77,13 @@ access control.
 
 Errors use RFC 9457 problem details.
 
+**Accounts.** The application account is created when a person authenticates: Spring Security's
+`AuthenticationSuccessEvent` (once per browser login, once per bearer token) is handled by
+`AccountProvisioningListener`, which creates or refreshes the account. Requests only read it. A browser
+session that predates its account gets `401`, the web app shows the sign-in page, and the next login creates
+it. A new login id whose email already belongs to another account is refused with `403` and an audit event
+(`LOGIN_REFUSED`) instead of being linked by email.
+
 ## Environments
 
 | Environment | How it runs | Purpose |

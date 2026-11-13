@@ -30,6 +30,7 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static HttpStatus statusOf(DomainException failure) {
         return switch (failure) {
+            case AuthenticationRequiredException ignored -> HttpStatus.UNAUTHORIZED;
             case InvalidInputException ignored -> HttpStatus.BAD_REQUEST;
             case ResourceNotFoundException ignored -> HttpStatus.NOT_FOUND;
             case OperationNotAllowedException ignored -> HttpStatus.FORBIDDEN;
