@@ -2,6 +2,7 @@ package com.poshanai.family.internal;
 
 import com.poshanai.family.FamilyRole;
 import com.poshanai.platform.AssignedIdEntity;
+import com.poshanai.platform.Ids;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -42,6 +43,20 @@ public class FamilyMembership extends AssignedIdEntity {
 
     @Version
     private Long version;
+
+    private FamilyMembership(UUID familyGroupId, UUID userId, FamilyRole role, Instant now) {
+        super(Ids.newId());
+        this.familyGroupId = familyGroupId;
+        this.userId = userId;
+        this.role = role;
+        this.status = MembershipStatus.ACTIVE;
+        this.joinedAt = now;
+        this.updatedAt = now;
+    }
+
+    public static FamilyMembership activeMember(UUID familyGroupId, UUID userId, FamilyRole role, Instant now) {
+        return new FamilyMembership(familyGroupId, userId, role, now);
+    }
 
     public boolean isAdmin() {
         return role == FamilyRole.FAMILY_ADMIN;

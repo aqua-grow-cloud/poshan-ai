@@ -66,6 +66,7 @@ public abstract class IntegrationTest {
         registry.add("poshan.keycloak.public-url", IntegrationTest::keycloakUrl);
         registry.add("poshan.keycloak.internal-url", IntegrationTest::keycloakUrl);
         registry.add("spring.security.oauth2.client.registration.keycloak.client-secret", () -> "poshan-web-test-only");
+        registry.add("poshan.keycloak.admin-client-secret", () -> "poshan-admin-test-only");
     }
 
     protected static String keycloakUrl() {

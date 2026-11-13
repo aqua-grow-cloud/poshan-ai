@@ -46,7 +46,12 @@ class SecurityConfig {
     /** Claim that carries realm roles in ID tokens and access tokens (see keycloak/realm). */
     static final String ROLES_CLAIM = "roles";
 
-    private static final String[] PUBLIC_PATHS = {"/actuator/health", "/actuator/health/**", "/api/v1/version"};
+    /** Join links are used by people who have no login yet; the link secret in the body is their credential. */
+    private static final String[] JOIN_PATHS = {"/api/v1/join", "/api/v1/join/**"};
+
+    private static final String[] PUBLIC_PATHS = {
+        "/actuator/health", "/actuator/health/**", "/api/v1/version", "/api/v1/join", "/api/v1/join/**"
+    };
 
     @Bean
     @Order(1)
@@ -75,7 +80,11 @@ class SecurityConfig {
                         .authenticated())
                 .oauth2Login(login -> login.defaultSuccessUrl("/", true))
                 .logout(logout -> logout.logoutUrl("/logout").logoutSuccessHandler(logoutSuccessHandler))
-                .csrf(csrf -> csrf.spa())
+                .csrf(csrf -> {
+                    csrf.spa();
+                    // No session or cookie is involved in joining, so there is nothing for CSRF to protect.
+                    csrf.ignoringRequestMatchers(JOIN_PATHS);
+                })
                 // Unauthenticated API calls get 401; there is no page to return to, so do not create a
                 // session just to remember the request.
                 .requestCache(cache -> cache.disable())

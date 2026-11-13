@@ -12,7 +12,8 @@ public abstract sealed class DomainException extends RuntimeException
                 InvalidInputException,
                 ResourceNotFoundException,
                 OperationNotAllowedException,
-                BusinessRuleViolationException {
+                BusinessRuleViolationException,
+                ExternalServiceException {
 
     protected DomainException(String message) {
         super(message);

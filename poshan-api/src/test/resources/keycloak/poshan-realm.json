@@ -1,6 +1,10 @@
 {
   "realm": "poshan",
   "enabled": true,
+  "verifyEmail": false,
+  "loginWithEmailAllowed": true,
+  "registrationEmailAsUsername": true,
+  "passwordPolicy": "length(8)",
   "roles": {
     "realm": [
       {
@@ -9,6 +13,16 @@
     ]
   },
   "clients": [
+    {
+      "clientId": "poshan-admin",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "poshan-admin-test-only",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "defaultClientScopes": ["kc-admin-api"]
+    },
     {
       "clientId": "poshan-test",
       "enabled": true,
@@ -61,6 +75,14 @@
     }
   ],
   "users": [
+    {
+      "username": "service-account-poshan-admin",
+      "enabled": true,
+      "serviceAccountClientId": "poshan-admin",
+      "clientRoles": {
+        "realm-management": ["manage-users", "view-users"]
+      }
+    },
     {
       "username": "alice",
       "email": "alice@poshan.test",

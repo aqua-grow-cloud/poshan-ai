@@ -109,6 +109,27 @@ public class FamilyInvitation extends AssignedIdEntity {
         this.updatedAt = now;
     }
 
+    /** Uses the link up. Refused, with the reason in plain words, unless it is open right now. */
+    public void accept(UUID userId, Instant now) {
+        requireOpenAt(now);
+        this.status = InvitationStatus.ACCEPTED;
+        this.acceptedBy = userId;
+        this.acceptedAt = now;
+        this.updatedAt = now;
+    }
+
+    /** What a person opening the link needs to hear when it cannot be used. */
+    public void requireOpenAt(Instant now) {
+        switch (stateAt(now)) {
+            case PENDING -> {}
+            case EXPIRED ->
+                throw new BusinessRuleViolationException("This link has expired. Ask your admin for a new one.");
+            case ACCEPTED -> throw new BusinessRuleViolationException("This link has already been used.");
+            case REVOKED ->
+                throw new BusinessRuleViolationException("This link was cancelled. Ask your admin for a new one.");
+        }
+    }
+
     public void revoke(Instant now) {
         if (status == InvitationStatus.REVOKED) {
             return;

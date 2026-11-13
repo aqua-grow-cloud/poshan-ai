@@ -35,6 +35,7 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             case ResourceNotFoundException ignored -> HttpStatus.NOT_FOUND;
             case OperationNotAllowedException ignored -> HttpStatus.FORBIDDEN;
             case BusinessRuleViolationException ignored -> HttpStatus.CONFLICT;
+            case ExternalServiceException ignored -> HttpStatus.BAD_GATEWAY;
         };
     }
 }
