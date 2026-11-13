@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { ApiError, apiRequest } from '@/services/api/client'
 
 const sessionSchema = z.object({
-  subject: z.string().min(1),
+  loginId: z.string().min(1),
   email: z.string().nullable(),
   displayName: z.string().nullable(),
   roles: z.array(z.string()),

@@ -20,7 +20,7 @@ class MeControllerIT extends IntegrationTest {
                 .contains("\"email\":\"alice@poshan.test\"")
                 .contains("\"displayName\":\"Alice Example\"")
                 .contains("\"roles\":[]")
-                .containsPattern("\"subject\":\"[0-9a-f-]{36}\"");
+                .containsPattern("\"loginId\":\"[0-9a-f-]{36}\"");
     }
 
     @Test
@@ -87,5 +87,18 @@ class MeControllerIT extends IntegrationTest {
                 HttpResponse.BodyHandlers.ofString());
 
         assertThat(response.statusCode()).isEqualTo(403);
+    }
+
+    @Test
+    void theCallerIsNotPartOfTheApiContract() throws Exception {
+        HttpResponse<String> response =
+                getWithBearer("/api/v1/openapi", accessToken(REALM, "alice", "alice-test-only"));
+
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(response.body())
+                .contains("/api/v1/me")
+                .doesNotContain("AccountView")
+                .doesNotContain("CurrentUser")
+                .doesNotContain("\"authentication\"");
     }
 }

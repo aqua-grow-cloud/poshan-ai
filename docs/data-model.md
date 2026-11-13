@@ -13,9 +13,11 @@ Reference design for milestones M2 to M6. Milestone 1 creates none of these tabl
 
 ## M2: identity, platform, family
 
+Ships in two migrations: `V2` (`identity` and `audit` schemas: `user_account`, `consent_record`, `audit_event`) and `V3` (`family` schema: `family_group`, `family_membership`, `family_invitation`). `audit_event` is protected by an insert-only trigger.
+
 | Table | Key columns | Constraints |
 |---|---|---|
-| `user_account` | `keycloak_subject`, `email`, `display_name`, `status`, `is_platform_operator` | unique `keycloak_subject`; unique lower(`email`) |
+| `user_account` | `login_id`, `email`, `display_name`, `status`, `is_platform_operator` | `login_id` is the id the sign-in system knows the person by (the token's `sub`, set only at the web edge), so the model does not name the provider; unique `login_id`; unique lower(`email`) |
 | `consent_record` | `user_id`, `type` (`NO_ALLERGY_DECLARATION`, `HEALTH_DATA`), `text_version`, `granted_at`, `withdrawn_at` | append-only |
 | `family_group` | `name`, `description`, `created_by` | |
 | `family_membership` | `family_group_id`, `user_id`, `role` (`FAMILY_ADMIN`,`FAMILY_MEMBER`), `status` (`INVITED`,`ACTIVE`,`SUSPENDED`,`REMOVED`), `joined_at` | partial unique (`family_group_id`,`user_id`) where status in (`INVITED`,`ACTIVE`) |

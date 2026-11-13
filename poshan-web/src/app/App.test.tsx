@@ -14,7 +14,7 @@ const unauthorized = () =>
     { status: 401, headers: { 'Content-Type': 'application/problem+json' } },
   )
 
-const alice = { subject: '7f3c1c1e-0000-4000-8000-000000000001', email: 'alice@poshan.test', displayName: 'Alice Example', roles: [] }
+const alice = { loginId: '7f3c1c1e-0000-4000-8000-000000000001', email: 'alice@poshan.test', displayName: 'Alice Example', roles: [] }
 
 describe('App', () => {
   it('shows sign-in when there is no session and starts login on click', async () => {

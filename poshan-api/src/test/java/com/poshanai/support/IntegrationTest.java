@@ -89,6 +89,17 @@ public abstract class IntegrationTest {
                 HttpResponse.BodyHandlers.ofString());
     }
 
+    protected HttpResponse<String> postWithBearer(String path, String token, String json)
+            throws IOException, InterruptedException {
+        return http.send(
+                HttpRequest.newBuilder(api(path))
+                        .header("Authorization", "Bearer " + token)
+                        .header("Content-Type", "application/json")
+                        .POST(HttpRequest.BodyPublishers.ofString(json))
+                        .build(),
+                HttpResponse.BodyHandlers.ofString());
+    }
+
     /** Obtains a real access token from Keycloak for a test user of the given realm. */
     protected String accessToken(String realm, String username, String password)
             throws IOException, InterruptedException {

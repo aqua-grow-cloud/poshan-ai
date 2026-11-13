@@ -1,0 +1,101 @@
+package com.poshanai.identity;
+
+import com.poshanai.audit.AuditAction;
+import com.poshanai.audit.AuditService;
+import com.poshanai.identity.internal.UserAccount;
+import com.poshanai.identity.internal.UserAccountRepository;
+import com.poshanai.platform.AuthenticationRequiredException;
+import com.poshanai.platform.Ids;
+import com.poshanai.platform.OperationNotAllowedException;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.Map;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * The application account of a signed-in person. Accounts are created and refreshed by {@link #provision}
+ * when a person authenticates; requests only {@link #find} them. The account is always looked up by the
+ * login id from the validated identity, never by anything the client sends.
+ */
+@Slf4j
+@Service
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
+public class UserAccountService {
+
+    private static final String OPERATOR_ROLE = "PLATFORM_OPERATOR";
+
+    private final UserAccountRepository userAccountRepository;
+    private final AuditService auditService;
+    private final Clock clock;
+
+    /**
+     * Creates the account if this login id is new, otherwise refreshes name, email and operator flag.
+     * Never refuses anyone: a login id whose email already belongs to another account gets no account (and
+     * an audit event), so {@link #find} refuses it. Linking by email would let anyone who can create an
+     * identity with that email take over the account.
+     */
+    @Transactional
+    public void provision(CurrentUser caller) {
+        if (!caller.isIdentifiable()) {
+            return;
+        }
+        Instant now = clock.instant();
+        boolean operator = caller.hasRole(OPERATOR_ROLE);
+        UserAccount existing =
+                userAccountRepository.findByLoginId(caller.loginId()).orElse(null);
+        if (existing != null) {
+            existing.syncFromIdentityProvider(caller.email(), caller.nameOrEmail(), operator, now);
+            return;
+        }
+        if (userAccountRepository.existsByEmail(caller.email())) {
+            log.warn("Refused a new login id: its email already belongs to another account");
+            auditService.record(
+                    AuditAction.LOGIN_REFUSED,
+                    null,
+                    null,
+                    "user_account",
+                    null,
+                    Map.of("reason", "EMAIL_ALREADY_LINKED"));
+            return;
+        }
+        // Insert-if-absent is atomic, so simultaneous first requests cannot create two accounts.
+        userAccountRepository.insertIfAbsent(
+                Ids.newId(), caller.loginId(), caller.email(), caller.nameOrEmail(), operator, now);
+    }
+
+    /**
+     * Reads the caller's account. A missing account means no authentication has happened since accounts were
+     * introduced (an older browser session): the person signs in again, which creates it.
+     */
+    @Transactional(readOnly = true)
+    public AccountView find(CurrentUser caller) {
+        if (!caller.isIdentifiable()) {
+            throw new OperationNotAllowedException("Your account has no email address.");
+        }
+        UserAccount account =
+                userAccountRepository.findByLoginId(caller.loginId()).orElseThrow(() -> missingAccount(caller));
+        account.ensureActive();
+        return toView(account);
+    }
+
+    private RuntimeException missingAccount(CurrentUser caller) {
+        if (userAccountRepository.existsByEmail(caller.email())) {
+            return new OperationNotAllowedException(
+                    "This email is already linked to another account. Ask the platform operator.");
+        }
+        return new AuthenticationRequiredException("Sign in again to continue.");
+    }
+
+    private static AccountView toView(UserAccount account) {
+        return new AccountView(
+                account.getId(),
+                account.getLoginId(),
+                account.getEmail(),
+                account.getDisplayName(),
+                account.isPlatformOperator());
+    }
+}

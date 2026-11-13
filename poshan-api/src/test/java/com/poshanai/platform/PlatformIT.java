@@ -11,7 +11,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 class PlatformIT extends IntegrationTest {
 
     @Autowired
-    private JdbcTemplate jdbc;
+    private JdbcTemplate jdbcTemplate;
 
     @Test
     void healthIsPublicAndUp() throws Exception {
@@ -47,18 +47,22 @@ class PlatformIT extends IntegrationTest {
     }
 
     @Test
-    void flywayAppliedExactlyTheBaselineMigration() {
-        Integer applied = jdbc.queryForObject(
+    void everyMigrationOnTheClasspathAppliedSuccessfully() throws Exception {
+        int onClasspath = new org.springframework.core.io.support.PathMatchingResourcePatternResolver()
+                .getResources("classpath:db/migration/V*.sql")
+                .length;
+        Integer applied = jdbcTemplate.queryForObject(
                 "select count(*) from flyway_schema_history where success and version is not null", Integer.class);
-        String version = jdbc.queryForObject("select max(version) from flyway_schema_history", String.class);
+        Integer failed = jdbcTemplate.queryForObject(
+                "select count(*) from flyway_schema_history where not success", Integer.class);
 
-        assertThat(applied).isEqualTo(1);
-        assertThat(version).isEqualTo("1");
+        assertThat(applied).isEqualTo(onClasspath);
+        assertThat(failed).isZero();
     }
 
     @Test
-    void baselineContainsOnlySessionTables() {
-        var tables = jdbc.queryForList(
+    void publicSchemaContainsOnlySessionTables() {
+        var tables = jdbcTemplate.queryForList(
                 "select table_name from information_schema.tables where table_schema = 'public' order by 1",
                 String.class);
 
