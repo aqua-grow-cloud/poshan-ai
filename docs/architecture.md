@@ -111,7 +111,7 @@ Deployment diagram: [`c4/05-deployment-k3d.md`](c4/05-deployment-k3d.md). Decisi
 | Module boundaries | `ModularityTests` | No illegal dependency between modules |
 | API integration | `*IT` with real Postgres and Keycloak containers | Valid, missing, tampered and foreign-realm tokens; PKCE; CSRF; migrations |
 | Web | Vitest, Testing Library, MSW | Signed-out, signed-in, error and sign-out behaviour |
-| End to end | Playwright | Real login and logout through Keycloak, cookie flags, 401 and 403 |
+| End to end | Playwright | Real login and logout through Keycloak, cookie flags, 401 and 403; the onboarding journey (operator makes a family and admin link, admin and member join through links, a second family stays apart) |
 
 ## Security assumptions in milestone 1
 

@@ -1,16 +1,6 @@
-import { expect, type Page, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { keycloakLogin, signIn } from './helpers'
 import { alice, operator } from './users'
-
-const keycloakLogin = /\/realms\/poshan\/protocol\/openid-connect\/auth/
-
-async function signIn(page: Page, user: { email: string; password: string }) {
-  await page.goto('/')
-  await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page).toHaveURL(keycloakLogin)
-  await page.locator('#username').fill(user.email)
-  await page.locator('#password').fill(user.password)
-  await page.getByRole('button', { name: 'Sign In' }).click()
-}
 
 test('a visitor without a session is sent to Keycloak with PKCE', async ({ page }) => {
   await page.goto('/')
