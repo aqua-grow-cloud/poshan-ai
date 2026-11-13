@@ -5,6 +5,7 @@ import com.poshanai.identity.internal.UserAccountRepository;
 import com.poshanai.platform.Ids;
 import com.poshanai.platform.OperationNotAllowedException;
 import java.time.Clock;
+import java.time.Instant;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -29,12 +30,13 @@ public class UserAccountService {
             throw new OperationNotAllowedException("Your account has no email address.");
         }
         // Insert-if-absent is atomic, so two first requests at the same moment cannot create two accounts.
+        Instant now = clock.instant();
+        boolean operator = caller.hasRole(OPERATOR_ROLE);
         userAccountRepository.insertIfAbsent(
-                Ids.newId(), caller.subject(), caller.email(), caller.nameOrEmail(), caller.hasRole(OPERATOR_ROLE));
+                Ids.newId(), caller.subject(), caller.email(), caller.nameOrEmail(), operator, now);
         UserAccount account =
                 userAccountRepository.findByKeycloakSubject(caller.subject()).orElseThrow();
-        account.syncFromIdentityProvider(
-                caller.email(), caller.nameOrEmail(), caller.hasRole(OPERATOR_ROLE), clock.instant());
+        account.syncFromIdentityProvider(caller.email(), caller.nameOrEmail(), operator, now);
         account.ensureActive();
         return toView(account);
     }
