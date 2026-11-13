@@ -35,7 +35,7 @@ public class UserAccountService {
         userAccountRepository.insertIfAbsent(
                 Ids.newId(), caller.subject(), caller.email(), caller.nameOrEmail(), operator, now);
         UserAccount account =
-                userAccountRepository.findByKeycloakSubject(caller.subject()).orElseThrow();
+                userAccountRepository.findByExternalSubject(caller.subject()).orElseThrow();
         account.syncFromIdentityProvider(caller.email(), caller.nameOrEmail(), operator, now);
         account.ensureActive();
         return toView(account);
@@ -44,7 +44,7 @@ public class UserAccountService {
     private static AccountView toView(UserAccount account) {
         return new AccountView(
                 account.getId(),
-                account.getKeycloakSubject(),
+                account.getExternalSubject(),
                 account.getEmail(),
                 account.getDisplayName(),
                 account.isPlatformOperator());

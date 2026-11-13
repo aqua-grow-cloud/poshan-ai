@@ -5,7 +5,8 @@ CREATE SCHEMA audit;
 
 CREATE TABLE identity.user_account (
     id                   UUID        PRIMARY KEY,
-    keycloak_subject     TEXT        NOT NULL,
+    -- The identity provider's stable id for the person (the token's "sub"). The domain never names the provider.
+    external_subject     TEXT        NOT NULL,
     email                TEXT        NOT NULL,
     display_name         TEXT        NOT NULL,
     status               TEXT        NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE', 'DISABLED')),
@@ -13,7 +14,7 @@ CREATE TABLE identity.user_account (
     created_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
     version              BIGINT      NOT NULL DEFAULT 0,
-    CONSTRAINT user_account_subject_key UNIQUE (keycloak_subject)
+    CONSTRAINT user_account_subject_key UNIQUE (external_subject)
 );
 CREATE UNIQUE INDEX user_account_email_key ON identity.user_account (lower(email));
 

@@ -17,7 +17,7 @@ Ships in two migrations: `V2` (`identity` and `audit` schemas: `user_account`, `
 
 | Table | Key columns | Constraints |
 |---|---|---|
-| `user_account` | `keycloak_subject`, `email`, `display_name`, `status`, `is_platform_operator` | unique `keycloak_subject`; unique lower(`email`) |
+| `user_account` | `external_subject`, `email`, `display_name`, `status`, `is_platform_operator` | `external_subject` is the identity provider's id for the person (token `sub`), so the model does not name the provider; unique `external_subject`; unique lower(`email`) |
 | `consent_record` | `user_id`, `type` (`NO_ALLERGY_DECLARATION`, `HEALTH_DATA`), `text_version`, `granted_at`, `withdrawn_at` | append-only |
 | `family_group` | `name`, `description`, `created_by` | |
 | `family_membership` | `family_group_id`, `user_id`, `role` (`FAMILY_ADMIN`,`FAMILY_MEMBER`), `status` (`INVITED`,`ACTIVE`,`SUSPENDED`,`REMOVED`), `joined_at` | partial unique (`family_group_id`,`user_id`) where status in (`INVITED`,`ACTIVE`) |

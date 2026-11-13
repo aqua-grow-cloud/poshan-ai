@@ -23,8 +23,8 @@ public class UserAccount {
     @Id
     private UUID id;
 
-    @Column(name = "keycloak_subject", nullable = false, updatable = false)
-    private String keycloakSubject;
+    @Column(name = "external_subject", nullable = false, updatable = false)
+    private String externalSubject;
 
     @Column(nullable = false)
     private String email;
