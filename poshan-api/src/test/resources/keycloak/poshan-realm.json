@@ -92,6 +92,36 @@
       ]
     },
     {
+      "username": "carol",
+      "email": "carol@poshan.test",
+      "firstName": "Carol",
+      "lastName": "Example",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "carol-test-only",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "dave",
+      "email": "dave@poshan.test",
+      "firstName": "Dave",
+      "lastName": "Example",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dave-test-only",
+          "temporary": false
+        }
+      ]
+    },
+    {
       "username": "operator",
       "email": "operator@poshan.test",
       "firstName": "Olivia",

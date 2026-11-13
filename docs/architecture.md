@@ -71,6 +71,13 @@ access control.
 |---|---|---|---|
 | GET | `/api/v1/me` | session or bearer | Login id, email, display name, roles of the caller |
 | GET | `/api/v1/openapi` | session or bearer | OpenAPI description |
+| GET | `/api/v1/family` | session or bearer | The caller's family and role (404 if none yet) |
+| GET, DELETE | `/api/v1/family/members[/{userId}]` | family admin | List members; remove one (never the last admin) |
+| GET, POST | `/api/v1/family/invitations` | family admin | List join links; create a member link (URL shown once) |
+| POST, DELETE | `/api/v1/family/invitations/{id}[/renew]` | family admin | New link for the same invitation; revoke |
+| GET, POST | `/api/v1/operator/families` | platform operator | List families; create one |
+| GET | `/api/v1/operator/families/{id}` | platform operator | Family with member names and roles, and its links |
+| POST, DELETE | `/api/v1/operator/families/{id}/invitations[/{invId}[/renew]]` | platform operator | Create a family-admin link; renew; revoke |
 | GET | `/oauth2/authorization/keycloak` | none | Starts login |
 | POST | `/logout` | session + CSRF | Ends the session, returns the Keycloak logout URL |
 | GET | `/actuator/health`, `/liveness`, `/readiness` | none | Health, no details |

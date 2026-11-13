@@ -9,7 +9,10 @@ import com.poshanai.platform.Ids;
 import com.poshanai.platform.OperationNotAllowedException;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Collectors;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -80,6 +83,13 @@ public class UserAccountService {
                 userAccountRepository.findByLoginId(caller.loginId()).orElseThrow(() -> missingAccount(caller));
         account.ensureActive();
         return toView(account);
+    }
+
+    /** Display names for a set of users, for screens that list people. Unknown ids are simply absent. */
+    @Transactional(readOnly = true)
+    public Map<UUID, String> displayNames(Collection<UUID> userIds) {
+        return userAccountRepository.findAllById(userIds).stream()
+                .collect(Collectors.toMap(UserAccount::getId, UserAccount::getDisplayName, (a, b) -> a));
     }
 
     private RuntimeException missingAccount(CurrentUser caller) {
