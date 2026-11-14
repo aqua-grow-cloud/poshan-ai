@@ -22,6 +22,7 @@ export function DashboardPage() {
         </div>
         {isOperator ? <OperatorCard /> : <FamilyCard />}
         <div className="grid gap-3 sm:grid-cols-2">
+          <PlanCard />
           <RecipesCard />
           <ProfileCard />
         </div>
@@ -44,6 +45,15 @@ function OperatorCard() {
         <p className="mt-1 text-sm text-muted">Import recipes and ingredients, then review and publish them.</p>
       </Link>
     </div>
+  )
+}
+
+function PlanCard() {
+  return (
+    <Link to="/plan" className={`${cardClass} hover:bg-background`}>
+      <p className="font-medium">Meal plan</p>
+      <p className="mt-1 text-sm text-muted">Plan your week from published recipes.</p>
+    </Link>
   )
 }
 

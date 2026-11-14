@@ -50,7 +50,7 @@ Amended by [ADR 0010](adr/0010-food-preferences-and-calories.md): no body data, 
 | `food_profile` | `user_id`, `diet` (`ANY`,`VEGETARIAN`,`VEGAN`), `max_cooking_minutes?`, `version` | unique `user_id`; private to the owner |
 | `profile_cuisine_preference` | `profile_id`, `cuisine` | unique pair |
 | `profile_excluded_ingredient` | `profile_id`, `ingredient_id` | FK to catalogue; exclusions are IDs, not free text |
-| `meal_plan` | `owner_user_id`, `family_group_id`, `week_start`, `status`, `version` | unique per owner per `week_start`; personal plans only until M5 |
+| `meal_plan` | `owner_user_id`, `family_group_id`, `week_start` (a Monday) | unique per owner per `week_start`; personal plans only until M5; no status column yet, plans are never edited, only their entries |
 | `meal_plan_entry` | `meal_plan_id`, `plan_date`, `slot` (`BREAKFAST`,`LUNCH`,`DINNER`,`SNACK`), `recipe_id` | unique (`meal_plan_id`,`plan_date`,`slot`); the recipe as written, no servings |
 | `generation_run` | `meal_plan_id`, `provider`, `model`, `outcome`, `rejection_reason?`, `duration_ms` | no prompt, profile or recipe content stored |
 

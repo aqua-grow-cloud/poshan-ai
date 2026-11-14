@@ -5,9 +5,14 @@ import com.poshanai.catalogue.internal.PublishedRecipeViews;
 import com.poshanai.catalogue.internal.Recipe;
 import com.poshanai.catalogue.internal.RecipeRepository;
 import com.poshanai.platform.ResourceNotFoundException;
+import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -38,6 +43,37 @@ public class RecipeBrowseService {
                         .filter(recipe -> recipe.getDietTags().contains(filter.diet()))
                         .toList();
         return publishedRecipeViews.cards(withDiet);
+    }
+
+    /** Published recipes that satisfy the criteria, by name. The same rule serves manual picks and AI planning. */
+    @Transactional(readOnly = true)
+    public List<RecipeCardView> candidates(RecipeCriteria criteria) {
+        Set<String> cuisines = criteria.cuisines().stream()
+                .map(cuisine -> cuisine.strip().toLowerCase(Locale.ROOT))
+                .collect(Collectors.toSet());
+        List<Recipe> fitting = recipeRepository.findAllPublished().stream()
+                .filter(recipe ->
+                        criteria.diet() == null || recipe.getDietTags().contains(criteria.diet()))
+                .filter(recipe -> cuisines.isEmpty()
+                        || cuisines.contains(recipe.getCuisine().toLowerCase(Locale.ROOT)))
+                .filter(recipe -> criteria.maxMinutes() == null || recipe.totalMinutes() <= criteria.maxMinutes())
+                .filter(recipe -> recipe.getLines().stream()
+                        .noneMatch(line -> criteria.excludedIngredientIds().contains(line.getIngredientId())))
+                .toList();
+        return publishedRecipeViews.cards(fitting);
+    }
+
+    /** Cards for the given ids that are published right now; others are simply absent from the result. */
+    @Transactional(readOnly = true)
+    public Map<UUID, RecipeCardView> cardsOf(Collection<UUID> recipeIds) {
+        if (recipeIds.isEmpty()) {
+            return Map.of();
+        }
+        List<Recipe> published = recipeRepository.findAllByIdIn(recipeIds).stream()
+                .filter(recipe -> recipe.getStatus() == ReviewStatus.PUBLISHED)
+                .toList();
+        return publishedRecipeViews.cards(published).stream()
+                .collect(Collectors.toMap(RecipeCardView::id, Function.identity()));
     }
 
     /** The cuisines that published recipes have, each once. */

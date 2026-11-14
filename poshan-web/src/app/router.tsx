@@ -9,6 +9,7 @@ import { FamilyPage } from '@/features/family/FamilyPage'
 import { JoinPage } from '@/features/join/JoinPage'
 import { OperatorFamilyPage } from '@/features/operator/OperatorFamilyPage'
 import { OperatorPage } from '@/features/operator/OperatorPage'
+import { PlanPage } from '@/features/plan/PlanPage'
 import { ProfilePage } from '@/features/profile/ProfilePage'
 import { RecipePage } from '@/features/recipes/RecipePage'
 import { RecipesPage } from '@/features/recipes/RecipesPage'
@@ -24,6 +25,7 @@ const routes: RouteObject[] = [
   { path: '/operator/catalogue', element: signedIn(<CataloguePage />) },
   { path: '/operator/recipes/:recipeId', element: signedIn(<OperatorRecipePage />) },
   { path: '/operator/ingredients/:ingredientId', element: signedIn(<OperatorIngredientPage />) },
+  { path: '/plan', element: signedIn(<PlanPage />) },
   { path: '/profile', element: signedIn(<ProfilePage />) },
   { path: '/recipes', element: signedIn(<RecipesPage />) },
   { path: '/recipes/:recipeId', element: signedIn(<RecipePage />) },

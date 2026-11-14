@@ -47,6 +47,16 @@ public interface RecipeRepository extends Repository<Recipe, UUID> {
     List<Recipe> searchPublished(
             @Param("pattern") String pattern, @Param("cuisine") String cuisine, @Param("maxMinutes") int maxMinutes);
 
+    List<Recipe> findAllByIdIn(Collection<UUID> ids);
+
+    /** Every published recipe, by name: the pilot catalogue is small enough to filter in memory. */
+    @Query("""
+            select r from Recipe r
+            where r.status = com.poshanai.catalogue.ReviewStatus.PUBLISHED
+            order by r.name
+            """)
+    List<Recipe> findAllPublished();
+
     /** The cuisines of published recipes, each once, by name. */
     @Query("""
             select distinct r.cuisine from Recipe r

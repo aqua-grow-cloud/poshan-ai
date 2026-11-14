@@ -20,6 +20,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/meal-plan/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["setEntry"];
+        post?: never;
+        delete: operations["removeEntry"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/operator/recipes/{recipeId}/status": {
         parameters: {
             query?: never;
@@ -340,6 +356,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/meal-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["week"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/meal-plan/candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["candidates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ingredients": {
         parameters: {
             query?: never;
@@ -477,9 +525,19 @@ export interface components {
             id: string;
             name: string;
         };
-        StatusRequest: {
+        SetEntryRequest: {
+            /** Format: date */
+            date: string;
             /** @enum {string} */
-            status: "DRAFT" | "REVIEWED" | "PUBLISHED";
+            slot: "BREAKFAST" | "LUNCH" | "DINNER" | "SNACK";
+            /** Format: uuid */
+            recipeId: string;
+        };
+        MealPlanView: {
+            /** Format: date */
+            weekStart: string;
+            editable: boolean;
+            days: components["schemas"]["PlanDayView"][];
         };
         Nutrients: {
             kcal?: number | null;
@@ -493,6 +551,37 @@ export interface components {
             perServing: components["schemas"]["Nutrients"];
             missing: ("KCAL" | "PROTEIN" | "CARBS" | "FAT" | "FIBRE")[];
             approximate: boolean;
+        };
+        PlanDayView: {
+            /** Format: date */
+            date: string;
+            entries: components["schemas"]["PlanEntryView"][];
+            nutrition?: components["schemas"]["NutritionResult"];
+        };
+        PlanEntryView: {
+            /** @enum {string} */
+            slot: "BREAKFAST" | "LUNCH" | "DINNER" | "SNACK";
+            available: boolean;
+            recipe?: components["schemas"]["RecipeCardView"];
+        };
+        RecipeCardView: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            cuisine: string;
+            /** @enum {string} */
+            difficulty: "EASY" | "MEDIUM" | "HARD";
+            /** Format: int32 */
+            totalMinutes: number;
+            /** Format: int32 */
+            servings: number;
+            dietTags: ("VEGETARIAN" | "VEGAN")[];
+            kcalPerServing?: number | null;
+            approximate: boolean;
+        };
+        StatusRequest: {
+            /** @enum {string} */
+            status: "DRAFT" | "REVIEWED" | "PUBLISHED";
         };
         RecipeDetailView: {
             /** Format: uuid */
@@ -678,21 +767,6 @@ export interface components {
             version: string;
             commit: string;
         };
-        RecipeCardView: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            cuisine: string;
-            /** @enum {string} */
-            difficulty: "EASY" | "MEDIUM" | "HARD";
-            /** Format: int32 */
-            totalMinutes: number;
-            /** Format: int32 */
-            servings: number;
-            dietTags: ("VEGETARIAN" | "VEGAN")[];
-            kcalPerServing?: number | null;
-            approximate: boolean;
-        };
         PublishedRecipeLineView: {
             ingredientName: string;
             quantityG: number;
@@ -834,6 +908,53 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["FoodProfileView"];
+                };
+            };
+        };
+    };
+    setEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetEntryRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MealPlanView"];
+                };
+            };
+        };
+    };
+    removeEntry: {
+        parameters: {
+            query: {
+                date: string;
+                slot: "BREAKFAST" | "LUNCH" | "DINNER" | "SNACK";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MealPlanView"];
                 };
             };
         };
@@ -1334,6 +1455,48 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    week: {
+        parameters: {
+            query?: {
+                week?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MealPlanView"];
+                };
+            };
+        };
+    };
+    candidates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RecipeCardView"][];
                 };
             };
         };
