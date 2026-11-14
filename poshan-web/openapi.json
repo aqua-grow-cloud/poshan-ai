@@ -5,6 +5,50 @@
     "version" : "v0"
   },
   "paths" : {
+    "/api/v1/me/profile" : {
+      "get" : {
+        "tags" : [ "food-profile-controller" ],
+        "operationId" : "profile",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FoodProfileView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "food-profile-controller" ],
+        "operationId" : "save",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FoodProfileView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/operator/recipes/{recipeId}/status" : {
       "post" : {
         "tags" : [ "operator-catalogue-controller" ],
@@ -626,6 +670,35 @@
         }
       }
     },
+    "/api/v1/ingredients" : {
+      "get" : {
+        "tags" : [ "ingredient-controller" ],
+        "operationId" : "ingredients_1",
+        "parameters" : [ {
+          "name" : "q",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/IngredientOptionView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/family" : {
       "get" : {
         "tags" : [ "my-family-controller" ],
@@ -657,6 +730,27 @@
                   "type" : "array",
                   "items" : {
                     "$ref" : "#/components/schemas/MemberView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cuisines" : {
+      "get" : {
+        "tags" : [ "ingredient-controller" ],
+        "operationId" : "cuisines",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "type" : "string"
                   }
                 }
               }
@@ -736,6 +830,76 @@
   },
   "components" : {
     "schemas" : {
+      "SaveRequest" : {
+        "type" : "object",
+        "properties" : {
+          "diet" : {
+            "type" : "string",
+            "enum" : [ "ANY", "VEGETARIAN", "VEGAN" ]
+          },
+          "maxCookingMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "cuisines" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "maxItems" : 20,
+            "minItems" : 0
+          },
+          "excludedIngredientIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 100,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "diet" ]
+      },
+      "FoodProfileView" : {
+        "type" : "object",
+        "properties" : {
+          "diet" : {
+            "type" : "string",
+            "enum" : [ "ANY", "VEGETARIAN", "VEGAN" ]
+          },
+          "maxCookingMinutes" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "cuisines" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "excludedIngredients" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IngredientOptionView"
+            }
+          }
+        },
+        "required" : [ "cuisines", "diet", "excludedIngredients" ]
+      },
+      "IngredientOptionView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "name" ]
+      },
       "StatusRequest" : {
         "type" : "object",
         "properties" : {

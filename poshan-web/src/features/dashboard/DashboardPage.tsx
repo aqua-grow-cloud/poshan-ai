@@ -21,7 +21,10 @@ export function DashboardPage() {
           </p>
         </div>
         {isOperator ? <OperatorCard /> : <FamilyCard />}
-        <RecipesCard />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <RecipesCard />
+          <ProfileCard />
+        </div>
       </section>
     </SignedInShell>
   )
@@ -41,6 +44,15 @@ function OperatorCard() {
         <p className="mt-1 text-sm text-muted">Import recipes and ingredients, then review and publish them.</p>
       </Link>
     </div>
+  )
+}
+
+function ProfileCard() {
+  return (
+    <Link to="/profile" className={`${cardClass} hover:bg-background`}>
+      <p className="font-medium">Food preferences</p>
+      <p className="mt-1 text-sm text-muted">Your diet, cuisines and ingredients to avoid. Private to you.</p>
+    </Link>
   )
 }
 

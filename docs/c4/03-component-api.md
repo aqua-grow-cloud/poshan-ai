@@ -13,7 +13,7 @@ flowchart TB
 
         subgraph personal["Personal data"]
             sharing["<b>sharing</b><br/>Revocable sharing grants<br/><i>planned M5</i>"]:::planned
-            profile["<b>profile</b><br/>Private nutrition profile, consent<br/><i>planned M4</i>"]:::planned
+            profile["<b>profile</b><br/>Private food preferences<br/><i>M4</i>"]:::built
         end
 
         subgraph content["Recipes and nutrition"]

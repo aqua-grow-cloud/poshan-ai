@@ -1,5 +1,6 @@
 package com.poshanai.catalogue;
 
+import com.poshanai.catalogue.internal.LikePatterns;
 import com.poshanai.catalogue.internal.PublishedRecipeViews;
 import com.poshanai.catalogue.internal.Recipe;
 import com.poshanai.catalogue.internal.RecipeRepository;
@@ -28,7 +29,7 @@ public class RecipeBrowseService {
     @Transactional(readOnly = true)
     public List<RecipeCardView> search(RecipeFilter filter) {
         List<Recipe> matching = recipeRepository.searchPublished(
-                likePattern(filter.text()),
+                LikePatterns.containing(filter.text()),
                 filter.cuisine() == null ? "" : filter.cuisine().strip().toLowerCase(Locale.ROOT),
                 filter.maxMinutes() == null ? NO_TIME_LIMIT : filter.maxMinutes());
         List<Recipe> withDiet = filter.diet() == null
@@ -39,6 +40,12 @@ public class RecipeBrowseService {
         return publishedRecipeViews.cards(withDiet);
     }
 
+    /** The cuisines that published recipes have, each once. */
+    @Transactional(readOnly = true)
+    public List<String> cuisines() {
+        return recipeRepository.publishedCuisines();
+    }
+
     @Transactional(readOnly = true)
     public PublishedRecipeView get(UUID recipeId) {
         Recipe recipe = recipeRepository
@@ -46,18 +53,5 @@ public class RecipeBrowseService {
                 .filter(found -> found.getStatus() == ReviewStatus.PUBLISHED)
                 .orElseThrow(() -> new ResourceNotFoundException("This recipe does not exist."));
         return publishedRecipeViews.detail(recipe);
-    }
-
-    /** Matches anywhere in the name; the user's own % and _ are taken literally. */
-    private static String likePattern(String text) {
-        if (text == null || text.isBlank()) {
-            return "%";
-        }
-        String escaped = text.strip()
-                .toLowerCase(Locale.ROOT)
-                .replace("\\", "\\\\")
-                .replace("%", "\\%")
-                .replace("_", "\\_");
-        return "%" + escaped + "%";
     }
 }
