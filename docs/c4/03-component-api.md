@@ -17,7 +17,7 @@ flowchart TB
         end
 
         subgraph content["Recipes and nutrition"]
-            ai["<b>ai</b><br/>LLM provider interface<br/><i>planned M4</i>"]:::planned
+            ai["<b>ai</b><br/>Plan suggester: Claude, fake, off<br/><i>M4</i>"]:::built
             nutrition["<b>nutrition</b><br/>Pure calculation, no database<br/><i>M3</i>"]:::built
             catalogue["<b>catalogue</b><br/>Ingredients, recipes, review<br/><i>M3</i>"]:::built
         end

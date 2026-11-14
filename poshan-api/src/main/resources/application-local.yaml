@@ -1,5 +1,8 @@
 # Docker Compose development stack. Throwaway credentials only.
 poshan:
+  # A deterministic planner, so the AI buttons work in development without any key.
+  ai:
+    provider: fake
   keycloak:
     admin-client-secret: poshan-admin-dev-only
 

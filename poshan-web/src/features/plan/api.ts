@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { apiRequest } from '@/services/api/client'
 import { recipeCardSchema } from '@/services/api/catalogue'
-import { type MealPlan, type MealSlot, mealPlanSchema } from '@/services/api/mealplan'
+import { aiStatusSchema, type MealPlan, type MealSlot, mealPlanSchema } from '@/services/api/mealplan'
 
 const base = '/api/v1/me/meal-plan'
 
@@ -17,3 +17,9 @@ export const setEntry = (date: string, slot: MealSlot, recipeId: string): Promis
 
 export const removeEntry = (date: string, slot: MealSlot): Promise<MealPlan> =>
   apiRequest(`${base}/entries?date=${date}&slot=${slot}`, mealPlanSchema, { method: 'DELETE' })
+
+export const fetchAiStatus = (signal?: AbortSignal) => apiRequest(`${base}/ai`, aiStatusSchema, { signal })
+
+/** Lets the AI plan the week that contains `week` in the given slots; answers with the whole updated week. */
+export const generatePlan = (week: string, slots: MealSlot[]): Promise<MealPlan> =>
+  apiRequest(`${base}/generate`, mealPlanSchema, { method: 'POST', body: { week, slots } })

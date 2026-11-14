@@ -3,6 +3,7 @@ package com.poshanai.platform;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
@@ -12,10 +13,32 @@ import org.springframework.validation.annotation.Validated;
 public record PoshanProperties(
         @NotBlank String appBaseUrl,
         @NotNull @Valid Keycloak keycloak,
-        @NotNull @Valid Build build) {
+        @NotNull @Valid Build build,
+        @NotNull @Valid Ai ai) {
 
     /** The release this process was built from; {@code dev} outside the release pipeline. */
     public record Build(@NotBlank String version, @NotBlank String commit) {}
+
+    /**
+     * AI planning. {@code provider} decides what plans the week: {@code disabled} (nothing, the default), {@code fake}
+     * (a deterministic picker for tests and the dev stack) or {@code claude}. The key is a secret from the environment.
+     */
+    public record Ai(
+            @NotNull Provider provider,
+            @NotBlank String model,
+            String apiKey,
+            @NotBlank String baseUrl,
+            @NotBlank String apiVersion,
+            @Positive int dailyLimit,
+            @Positive int maxRepeats,
+            @Positive int timeoutSeconds) {
+
+        public enum Provider {
+            DISABLED,
+            FAKE,
+            CLAUDE
+        }
+    }
 
     public record Keycloak(
             @NotBlank String realm,

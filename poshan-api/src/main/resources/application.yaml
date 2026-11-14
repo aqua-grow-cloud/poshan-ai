@@ -53,6 +53,16 @@ poshan:
     # Service account that creates the login of someone joining through a join link.
     admin-client-id: poshan-admin
     admin-client-secret: ${POSHAN_ADMIN_CLIENT_SECRET:}
+  # Weekly plans chosen by an AI. Off unless a provider is configured; the key comes from the environment.
+  ai:
+    provider: ${POSHAN_AI_PROVIDER:disabled}
+    model: ${POSHAN_AI_MODEL:claude-haiku-5-5}
+    api-key: ${ANTHROPIC_API_KEY:}
+    base-url: ${POSHAN_AI_BASE_URL:https://api.anthropic.com}
+    api-version: "2026-10-21"
+    daily-limit: 5
+    max-repeats: 2
+    timeout-seconds: 60
 
 server:
   port: 8080

@@ -35,3 +35,13 @@ model; it does not change ADRs 0001 to 0009 except where noted.
 - Adapted recipes (AI-made variants of a catalogue recipe) remain possible later, as the last part of M4, and
   would use the same validation.
 - If body data or energy targets are wanted later, that is a new decision with its own consent and ADR.
+
+## Implementation notes (added with the AI planning pull request)
+
+- Claude is called directly over HTTP (one request to the Messages API with a single `submit_plan` tool) instead of
+  through the official Java SDK, whose artifact is a 43 MB Kotlin library for what is one JSON request. The request and
+  response shapes come from Anthropic's documentation and are tested against a stub; they have not yet been exercised
+  against the live service. Forced tool use is not requested because the documentation lists models that refuse it, so a
+  reply without the tool call counts as a failed attempt.
+- The provider is chosen by `poshan.ai.provider` (`disabled` by default, `fake` in the development profile, `claude`
+  with `ANTHROPIC_API_KEY`). A request to the provider is never made inside a database transaction.

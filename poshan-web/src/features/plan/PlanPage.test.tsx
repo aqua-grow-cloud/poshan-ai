@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HttpResponse, http } from 'msw'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { alice, problem, renderAt, signedInAs } from '@/test/render'
 import { server } from '@/test/server'
 import { addDays } from './dates'
@@ -40,7 +40,13 @@ function dayCard(label: string) {
   return screen.getByRole('listitem', { name: label })
 }
 
+const aiStatus = (status: { available: boolean; remainingToday: number }) =>
+  server.use(http.get('*/api/v1/me/meal-plan/ai', () => HttpResponse.json(status)))
+
 describe('plan page', () => {
+  // Unless a test says otherwise the AI is off.
+  beforeEach(() => aiStatus({ available: false, remainingToday: 0 }))
+
   it('shows the seven days with what is planned and the day nutrition', async () => {
     signedInAs(alice)
     server.use(http.get('*/api/v1/me/meal-plan', () => HttpResponse.json(week({ days: { '2026-11-18': lunchOn('2026-11-18') } }))))
@@ -168,5 +174,123 @@ describe('plan page', () => {
     renderAt('/plan')
 
     expect(await screen.findByText('You are not in a family yet')).toBeInTheDocument()
+  })
+})
+
+describe('plan with AI', () => {
+  it('says the AI is switched off and leaves planning by hand', async () => {
+    signedInAs(alice)
+    aiStatus({ available: false, remainingToday: 0 })
+    server.use(http.get('*/api/v1/me/meal-plan', () => HttpResponse.json(week())))
+    renderAt('/plan')
+
+    expect(await screen.findByText(/AI planning is switched off/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Plan this week with AI' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add lunch on Mon 16 Nov' })).toBeInTheDocument()
+  })
+
+  it('asks for lunch and dinner by default, sends the week and shows what comes back', async () => {
+    signedInAs(alice)
+    aiStatus({ available: true, remainingToday: 5 })
+    let sent: unknown
+    server.use(
+      http.get('*/api/v1/me/meal-plan', () => HttpResponse.json(week())),
+      http.post('*/api/v1/me/meal-plan/generate', async ({ request }) => {
+        sent = await request.json()
+        return HttpResponse.json(week({ days: { '2026-11-17': lunchOn('2026-11-17') } }))
+      }),
+    )
+    renderAt('/plan')
+
+    const panel = await screen.findByRole('region', { name: 'Plan with AI' })
+    expect(within(panel).getByRole('checkbox', { name: 'Lunch' })).toBeChecked()
+    expect(within(panel).getByRole('checkbox', { name: 'Dinner' })).toBeChecked()
+    expect(within(panel).getByRole('checkbox', { name: 'Breakfast' })).not.toBeChecked()
+    expect(within(panel).getByText('5 AI plans left today.')).toBeInTheDocument()
+    expect(within(panel).getByText(/It sees only recipe names, cuisines and times, nothing about you/)).toBeInTheDocument()
+    await userEvent.click(within(panel).getByRole('checkbox', { name: 'Dinner' }))
+    await userEvent.click(within(panel).getByRole('button', { name: 'Plan this week with AI' }))
+
+    expect(await within(dayCard('Tue 17 Nov')).findByRole('link', { name: 'Jeera rice' })).toBeInTheDocument()
+    expect(sent).toEqual({ week: MONDAY, slots: ['LUNCH'] })
+  })
+
+  it('asks before replacing what is already planned, and does nothing if the person says no', async () => {
+    signedInAs(alice)
+    aiStatus({ available: true, remainingToday: 5 })
+    let called = false
+    server.use(
+      http.get('*/api/v1/me/meal-plan', () => HttpResponse.json(week({ days: { '2026-11-18': lunchOn('2026-11-18') } }))),
+      http.post('*/api/v1/me/meal-plan/generate', () => {
+        called = true
+        return HttpResponse.json(week())
+      }),
+    )
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    renderAt('/plan')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Plan this week with AI' }))
+
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('replaces what is already planned'))
+    expect(called).toBe(false)
+  })
+
+  it('does not ask when nothing is planned in the chosen meals', async () => {
+    signedInAs(alice)
+    aiStatus({ available: true, remainingToday: 5 })
+    server.use(
+      http.get('*/api/v1/me/meal-plan', () => HttpResponse.json(week({ days: { '2026-11-18': lunchOn('2026-11-18') } }))),
+      http.post('*/api/v1/me/meal-plan/generate', () => HttpResponse.json(week())),
+    )
+    const confirm = vi.spyOn(window, 'confirm')
+    renderAt('/plan')
+
+    // Only dinner: the planned lunch is not touched, so there is nothing to confirm.
+    const panel = await screen.findByRole('region', { name: 'Plan with AI' })
+    await userEvent.click(within(panel).getByRole('checkbox', { name: 'Lunch' }))
+    await userEvent.click(within(panel).getByRole('button', { name: 'Plan this week with AI' }))
+
+    await screen.findByRole('button', { name: 'Plan this week with AI' })
+    expect(confirm).not.toHaveBeenCalled()
+  })
+
+  it('cannot be started with no meals chosen or with no plans left today', async () => {
+    signedInAs(alice)
+    aiStatus({ available: true, remainingToday: 0 })
+    server.use(http.get('*/api/v1/me/meal-plan', () => HttpResponse.json(week())))
+    renderAt('/plan')
+
+    const panel = await screen.findByRole('region', { name: 'Plan with AI' })
+
+    expect(within(panel).getByRole('button', { name: 'Plan this week with AI' })).toBeDisabled()
+    expect(within(panel).getByText("You have used all of today's AI plans.")).toBeInTheDocument()
+  })
+
+  it('shows why the AI could not plan and keeps the plan as it was', async () => {
+    signedInAs(alice)
+    aiStatus({ available: true, remainingToday: 5 })
+    server.use(
+      http.get('*/api/v1/me/meal-plan', () => HttpResponse.json(week())),
+      http.post('*/api/v1/me/meal-plan/generate', () =>
+        problem(502, "The AI's plan did not pass our checks, so nothing was saved. Please try again."),
+      ),
+    )
+    renderAt('/plan')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Plan this week with AI' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('nothing was saved')
+    expect(within(dayCard('Mon 16 Nov')).getAllByText('Nothing planned')).toHaveLength(4)
+  })
+
+  it('offers no AI for a week that is over', async () => {
+    signedInAs(alice)
+    aiStatus({ available: true, remainingToday: 5 })
+    server.use(http.get('*/api/v1/me/meal-plan', () => HttpResponse.json({ ...week(), editable: false })))
+    renderAt('/plan')
+
+    await screen.findByText('This week is over, so it can only be looked at.')
+
+    expect(screen.queryByRole('region', { name: 'Plan with AI' })).not.toBeInTheDocument()
   })
 })

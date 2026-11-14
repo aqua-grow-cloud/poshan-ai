@@ -2,14 +2,8 @@ package com.poshanai.mealplanning;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.poshanai.catalogue.CatalogueIntegrationTest;
 import java.net.http.HttpResponse;
-import java.sql.Timestamp;
-import java.time.DayOfWeek;
-import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneId;
-import java.time.temporal.TemporalAdjusters;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,80 +13,18 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 import tools.jackson.databind.JsonNode;
 
 @ExtendWith(OutputCaptureExtension.class)
-class MealPlanIT extends CatalogueIntegrationTest {
-
-    private static final String PLAN = "/api/v1/me/meal-plan";
-
-    private final LocalDate monday =
-            LocalDate.now(ZoneId.of("Europe/Berlin")).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+class MealPlanIT extends PlanningIntegrationTest {
 
     private UUID jeera;
     private UUID aloo;
-    private UUID familyA;
-    private UUID familyB;
 
     @BeforeEach
     void setUp() throws Exception {
-        jdbcTemplate.update("DELETE FROM family.family_invitation");
-        jdbcTemplate.update("DELETE FROM family.family_membership");
-        jdbcTemplate.update("DELETE FROM family.family_group");
         importSample();
         publishAllIngredientsAndRecipe("jeera-rice");
         publishAllIngredientsAndRecipe("aloo-chana");
         jeera = recipeId("jeera-rice");
         aloo = recipeId("aloo-chana");
-        familyA = createFamily("Family A");
-        familyB = createFamily("Family B");
-        putInFamily(familyA, "alice");
-        putInFamily(familyA, "carol");
-        putInFamily(familyB, "bob");
-    }
-
-    private UUID createFamily(String name) throws Exception {
-        HttpResponse<String> response =
-                call("POST", "/api/v1/operator/families", "operator", "{\"name\":\"" + name + "\"}");
-        assertThat(response.statusCode()).as(response.body()).isEqualTo(201);
-        return UUID.fromString(json(response).get("id").asText());
-    }
-
-    private void putInFamily(UUID familyId, String user) throws Exception {
-        UUID userId =
-                UUID.fromString(json(get("/api/v1/me", user)).get("userId").asText());
-        jdbcTemplate.update(
-                "INSERT INTO family.family_membership (id, family_group_id, user_id, role, status, joined_at, updated_at)"
-                        + " VALUES (?, ?, ?, 'FAMILY_MEMBER', 'ACTIVE', ?, ?)",
-                UUID.randomUUID(),
-                familyId,
-                userId,
-                Timestamp.from(Instant.now()),
-                Timestamp.from(Instant.now()));
-    }
-
-    private HttpResponse<String> set(String user, LocalDate date, String slot, UUID recipe) throws Exception {
-        return call(
-                "PUT",
-                PLAN + "/entries",
-                user,
-                "{\"date\":\"" + date + "\",\"slot\":\"" + slot + "\",\"recipeId\":\"" + recipe + "\"}");
-    }
-
-    private JsonNode week(String user, LocalDate anyDay) throws Exception {
-        HttpResponse<String> response = get(PLAN + "?week=" + anyDay, user);
-        assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
-        return json(response);
-    }
-
-    private JsonNode day(JsonNode week, LocalDate date) {
-        for (JsonNode day : week.get("days")) {
-            if (day.get("date").asText().equals(date.toString())) {
-                return day;
-            }
-        }
-        throw new AssertionError("No such day " + date);
-    }
-
-    private void saveProfile(String user, String json) throws Exception {
-        assertThat(call("PUT", "/api/v1/me/profile", user, json).statusCode()).isEqualTo(200);
     }
 
     @Test

@@ -132,6 +132,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/meal-plan/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["generate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/consents/no-allergy-declaration": {
         parameters: {
             query?: never;
@@ -380,6 +396,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["candidates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/meal-plan/ai": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["aiStatus"];
         put?: never;
         post?: never;
         delete?: never;
@@ -740,6 +772,11 @@ export interface components {
             recipesUpdated: number;
             problems: string[];
         };
+        GenerateRequest: {
+            /** Format: date */
+            week?: string;
+            slots?: ("BREAKFAST" | "LUNCH" | "DINNER" | "SNACK")[];
+        };
         DeclarationRequest: {
             textVersion: string;
         };
@@ -851,6 +888,11 @@ export interface components {
             operator: boolean;
             consentRequired: boolean;
             declarationVersion: string;
+        };
+        AiPlanningStatusView: {
+            available: boolean;
+            /** Format: int32 */
+            remainingToday: number;
         };
         MyFamilyView: {
             /** Format: uuid */
@@ -1124,6 +1166,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ImportReport"];
+                };
+            };
+        };
+    };
+    generate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenerateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MealPlanView"];
                 };
             };
         };
@@ -1497,6 +1563,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["RecipeCardView"][];
+                };
+            };
+        };
+    };
+    aiStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AiPlanningStatusView"];
                 };
             };
         };

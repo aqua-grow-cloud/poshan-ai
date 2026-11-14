@@ -34,6 +34,7 @@ public abstract class FamilyIntegrationTest extends IntegrationTest {
     @BeforeEach
     void wipeFamilyData() {
         // Plans carry the family of their owner, so they go before the families.
+        jdbcTemplate.update("DELETE FROM mealplanning.generation_run");
         jdbcTemplate.update("DELETE FROM mealplanning.meal_plan_entry");
         jdbcTemplate.update("DELETE FROM mealplanning.meal_plan");
         jdbcTemplate.update("DELETE FROM family.family_invitation");

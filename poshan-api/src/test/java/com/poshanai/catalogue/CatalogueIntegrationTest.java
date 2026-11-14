@@ -38,6 +38,7 @@ public abstract class CatalogueIntegrationTest extends IntegrationTest {
     void wipeCatalogue() {
         // Plans and preferences point at catalogue recipes and ingredients, so they go first.
         for (String table : new String[] {
+            "mealplanning.generation_run",
             "mealplanning.meal_plan_entry",
             "mealplanning.meal_plan",
             "profile.profile_excluded_ingredient",

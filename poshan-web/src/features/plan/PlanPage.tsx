@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { StatusMessage } from '@/components/ui/status-message'
 import { ApiError } from '@/services/api/client'
 import type { MealPlan, MealSlot, PlanDay } from '@/services/api/mealplan'
-import { fetchCandidates, fetchPlan, removeEntry, setEntry } from './api'
+import { fetchAiStatus, fetchCandidates, fetchPlan, generatePlan, removeEntry, setEntry } from './api'
 import { addDays, formatDay } from './dates'
 
 const SLOTS: { slot: MealSlot; label: string }[] = [
@@ -66,6 +66,7 @@ export function PlanPage() {
               ) : null}
             </nav>
             {!plan.data.editable ? <p className="text-sm text-muted">This week is over, so it can only be looked at.</p> : null}
+            {plan.data.editable ? <AiPanel plan={plan.data} onPlanned={(updated) => queryClient.setQueryData(['plan', week ?? 'current'], updated)} /> : null}
             {change.isError ? (
               <p role="alert" className="rounded-md border border-danger/40 p-3 text-sm text-danger">
                 {change.error.message}
@@ -235,6 +236,79 @@ function Picker({
           </ul>
         </>
       )}
+    </section>
+  )
+}
+
+const DEFAULT_AI_SLOTS: MealSlot[] = ['LUNCH', 'DINNER']
+
+/**
+ * Asks the AI to plan the week. It chooses only among published recipes that fit the person's preferences and
+ * sees nothing about them; whatever it answers is checked before anything is saved.
+ */
+function AiPanel({ plan, onPlanned }: { plan: MealPlan; onPlanned: (plan: MealPlan) => void }) {
+  const queryClient = useQueryClient()
+  const status = useQuery({ queryKey: ['ai-status'], queryFn: ({ signal }) => fetchAiStatus(signal) })
+  const [slots, setSlots] = useState<MealSlot[]>(DEFAULT_AI_SLOTS)
+  const plan_ = useMutation({
+    mutationFn: () => generatePlan(plan.weekStart, slots),
+    onSuccess: (updated) => {
+      onPlanned(updated)
+      return queryClient.invalidateQueries({ queryKey: ['ai-status'] })
+    },
+    onError: () => queryClient.invalidateQueries({ queryKey: ['ai-status'] }),
+  })
+
+  const toggle = (slot: MealSlot) =>
+    setSlots((current) => (current.includes(slot) ? current.filter((item) => item !== slot) : [...current, slot]))
+
+  function start() {
+    const replaces = plan.days.some((day) => day.entries.some((entry) => slots.includes(entry.slot)))
+    if (replaces && !window.confirm('This replaces what is already planned for these meals. Continue?')) {
+      return
+    }
+    plan_.mutate()
+  }
+
+  if (status.isPending || status.isError) {
+    return null
+  }
+  const { available, remainingToday } = status.data
+  return (
+    <section aria-label="Plan with AI" className="space-y-3 rounded-xl border border-border bg-surface p-4">
+      <h2 className="font-semibold">Plan with AI</h2>
+      {!available ? (
+        <p className="text-sm text-muted">AI planning is switched off. You can still plan by hand below.</p>
+      ) : (
+        <>
+          <p className="text-sm text-muted">
+            The AI picks from published recipes that fit your food preferences. It sees only recipe names, cuisines and times, nothing
+            about you. Days that are over are left alone.
+          </p>
+          <fieldset className="flex flex-wrap gap-4">
+            <legend className="sr-only">Meals to plan</legend>
+            {SLOTS.map(({ slot, label }) => (
+              <label key={slot} className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={slots.includes(slot)} onChange={() => toggle(slot)} />
+                {label}
+              </label>
+            ))}
+          </fieldset>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button onClick={start} disabled={plan_.isPending || slots.length === 0 || remainingToday === 0}>
+              {plan_.isPending ? 'Asking the AI…' : 'Plan this week with AI'}
+            </Button>
+            <p className="text-xs text-muted">
+              {remainingToday === 0 ? "You have used all of today's AI plans." : `${remainingToday} AI plans left today.`}
+            </p>
+          </div>
+        </>
+      )}
+      {plan_.isError ? (
+        <p role="alert" className="rounded-md border border-danger/40 p-3 text-sm text-danger">
+          {plan_.error.message}
+        </p>
+      ) : null}
     </section>
   )
 }
