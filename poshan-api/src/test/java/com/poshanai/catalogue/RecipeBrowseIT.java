@@ -52,9 +52,11 @@ class RecipeBrowseIT extends CatalogueIntegrationTest {
         JsonNode recipe = json(get(RECIPES + "/" + recipeId("jeera-rice"), "alice"));
         JsonNode nutrition = recipe.get("nutrition");
 
-        // 160 g rice (350 kcal) + 15 g ghee (900 kcal) + salt (0) = 695 kcal for 2 servings.
-        assertThat(nutrition.get("total").get("kcal").decimalValue()).isEqualByComparingTo("695.0");
-        assertThat(nutrition.get("perServing").get("kcal").decimalValue()).isEqualByComparingTo("347.5");
+        // Calories come from the macros, not from the sourced kcal value (rice says 350 per 100 g in the file, its
+        // macros give 345.4): 160 g rice (7 g protein, 78 g carbs, 0.6 g fat) + 15 g ghee (100 g fat per 100 g):
+        // 44.8 + 499.2 + 143.64 = 687.64 kcal for 2 servings.
+        assertThat(nutrition.get("total").get("kcal").decimalValue()).isEqualByComparingTo("687.6");
+        assertThat(nutrition.get("perServing").get("kcal").decimalValue()).isEqualByComparingTo("343.8");
         assertThat(nutrition.get("perServing").get("proteinG").decimalValue()).isEqualByComparingTo("5.6");
         // Ghee has no fibre value: fibre is missing, not zero.
         assertThat(nutrition.get("perServing").get("fibreG").isNull()).isTrue();
@@ -127,7 +129,7 @@ class RecipeBrowseIT extends CatalogueIntegrationTest {
 
         assertThat(detail.get("status").asText()).isEqualTo("DRAFT");
         assertThat(detail.get("nutrition").get("perServing").get("kcal").decimalValue())
-                .isEqualByComparingTo("347.5");
+                .isEqualByComparingTo("343.8");
     }
 
     private void publishedThenSentBack(String key) throws Exception {

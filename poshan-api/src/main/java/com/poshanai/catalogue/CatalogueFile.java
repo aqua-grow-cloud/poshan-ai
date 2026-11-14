@@ -51,7 +51,10 @@ public record CatalogueFile(
         }
     }
 
-    /** Values per 100 g. A missing value stays null and is shown as missing; it is never read as zero. */
+    /**
+     * Values per 100 g. A missing value stays null and is shown as missing; it is never read as zero. The
+     * sourced {@code kcal} is accepted and kept but not used: calories are calculated from the macros.
+     */
     public record CompositionEntry(
             @NotBlank @Size(max = 100) String sourceName,
             @NotBlank @Size(max = 50) String sourceVersion,

@@ -463,7 +463,6 @@ export interface components {
             sourceName: string;
             sourceVersion: string;
             sourceRecordRef: string;
-            kcal?: number | null;
             proteinG?: number | null;
             carbsG?: number | null;
             fatG?: number | null;

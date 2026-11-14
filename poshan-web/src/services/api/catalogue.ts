@@ -134,7 +134,6 @@ export const ingredientDetailSchema = z.object({
       sourceName: z.string(),
       sourceVersion: z.string(),
       sourceRecordRef: z.string(),
-      kcal: z.number().nullish(),
       proteinG: z.number().nullish(),
       carbsG: z.number().nullish(),
       fatG: z.number().nullish(),

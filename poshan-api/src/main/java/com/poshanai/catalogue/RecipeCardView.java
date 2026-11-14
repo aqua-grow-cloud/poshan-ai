@@ -8,7 +8,7 @@ import java.util.UUID;
 /**
  * A published recipe as a family sees it in a list.
  *
- * @param kcalPerServing null when the energy cannot be computed because some ingredient lacks the value
+ * @param kcalPerServing null when the energy cannot be calculated because some ingredient lacks a protein, carbohydrate or fat value
  * @param approximate some amount in the recipe is an estimate
  */
 public record RecipeCardView(

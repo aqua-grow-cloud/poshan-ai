@@ -82,6 +82,7 @@ public class IngredientComposition extends AssignedIdEntity {
     }
 
     public boolean isMissingAnyValue() {
-        return kcal == null || proteinG == null || carbsG == null || fatG == null || fibreG == null;
+        // The sourced kcal value is stored but never used: calories are calculated from the macros.
+        return proteinG == null || carbsG == null || fatG == null || fibreG == null;
     }
 }

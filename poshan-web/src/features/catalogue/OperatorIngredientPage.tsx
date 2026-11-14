@@ -6,7 +6,6 @@ import { StatusMessage } from '@/components/ui/status-message'
 import { fetchIngredientForReview, moveIngredient } from './api'
 
 const VALUES = [
-  { label: 'Energy', key: 'kcal', unit: 'kcal' },
   { label: 'Protein', key: 'proteinG', unit: 'g' },
   { label: 'Carbohydrate', key: 'carbsG', unit: 'g' },
   { label: 'Fat', key: 'fatG', unit: 'g' },

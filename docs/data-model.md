@@ -32,7 +32,7 @@ Built in migration `V4` (schema `catalogue`). Differences from the first design,
 |---|---|---|
 | `composition_source` | `name` (USDA FDC, IFCT), `version`, `licence` | unique (`name`,`version`) |
 | `ingredient` | `name`, `german_shelf_name?`, `purchase_channel` (`SUPERMARKET`,`INDIAN_STORE`), `grocery_category`, `status` (`DRAFT`,`REVIEWED`,`PUBLISHED`) | unique lower(`name`) |
-| `ingredient_composition` | `ingredient_id`, `source_id`, `source_record_ref`, `kcal`, `protein_g`, `carbs_g`, `fat_g`, `fibre_g` (per 100 g, nullable) | null means "data missing"; never zero-filled |
+| `ingredient_composition` | `ingredient_id`, `source_id`, `source_record_ref`, `kcal` (kept, not used: calories are calculated from the macros), `protein_g`, `carbs_g`, `fat_g`, `fibre_g` (per 100 g, nullable) | null means "data missing"; never zero-filled |
 | `ingredient_allergen` | `ingredient_id`, `allergen` (EU 14) | informational only |
 | `recipe` | `name`, `description`, `cuisine`, `prep_minutes`, `cook_minutes`, `difficulty`, `servings`, `status`, `origin` (`KNOWLEDGE_BASE`,`AI_ADAPTED`), `parent_recipe_id?`, `owner_user_id?`, `owner_household_id?`, `family_group_id?`, `source_video_ref?`, `reviewed_by?`, `published_at?` | CHECK: `KNOWLEDGE_BASE` rows have no owner and no family; `AI_ADAPTED` rows have a parent, exactly one owner and a family |
 | `recipe_ingredient` | `recipe_id`, `ingredient_id`, `quantity_g`, `position`, `note` | `quantity_g > 0` |
@@ -41,17 +41,18 @@ Built in migration `V4` (schema `catalogue`). Differences from the first design,
 
 Nutrition totals are **not stored** on `recipe`; the engine computes them from `recipe_ingredient` × `ingredient_composition`. Any later cache is a derived table keyed by recipe and composition version.
 
-## M4: profile and personal plans
+## M4: preferences and personal plans
+
+Amended by [ADR 0010](adr/0010-food-preferences-and-calories.md): no body data, no energy target, no portion scaling. Built in migrations `V5` (schema `profile`) and `V6` (schema `mealplanning`).
 
 | Table | Key columns | Constraints |
 |---|---|---|
-| `nutrition_profile` | `user_id`, `date_of_birth`, `height_cm`, `weight_kg`, `activity_level`, `fitness_goal`, `max_cooking_minutes`, `preferred_units`, `energy_target_override_kcal?` | unique `user_id`; CHECK age ≥ 18 |
-| `profile_dietary_preference` | `profile_id`, `preference` | unique pair |
+| `food_profile` | `user_id`, `diet` (`ANY`,`VEGETARIAN`,`VEGAN`), `max_cooking_minutes?`, `version` | unique `user_id`; private to the owner |
 | `profile_cuisine_preference` | `profile_id`, `cuisine` | unique pair |
 | `profile_excluded_ingredient` | `profile_id`, `ingredient_id` | FK to catalogue; exclusions are IDs, not free text |
-| `meal_plan` | `scope` (`PERSONAL`,`HOUSEHOLD`), `owner_user_id?`, `household_id?`, `family_group_id`, `week_start`, `status` | CHECK exactly one owner; unique per owner per `week_start` |
-| `meal_plan_entry` | `meal_plan_id`, `plan_date`, `slot` (`BREAKFAST`,`LUNCH`,`DINNER`,`SNACK`), `recipe_id`, `servings` | |
-| `generation_run` | `meal_plan_id`, `provider`, `model`, `outcome`, `rejection_reason?`, `duration_ms` | no prompt or profile content stored |
+| `meal_plan` | `owner_user_id`, `family_group_id`, `week_start`, `status`, `version` | unique per owner per `week_start`; personal plans only until M5 |
+| `meal_plan_entry` | `meal_plan_id`, `plan_date`, `slot` (`BREAKFAST`,`LUNCH`,`DINNER`,`SNACK`), `recipe_id` | unique (`meal_plan_id`,`plan_date`,`slot`); the recipe as written, no servings |
+| `generation_run` | `meal_plan_id`, `provider`, `model`, `outcome`, `rejection_reason?`, `duration_ms` | no prompt, profile or recipe content stored |
 
 ## M5: households and sharing
 

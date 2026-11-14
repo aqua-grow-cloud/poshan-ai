@@ -34,7 +34,6 @@ public class RecipeNutrition {
         return composition == null
                 ? Per100g.UNKNOWN
                 : new Per100g(
-                        composition.getKcal(),
                         composition.getProteinG(),
                         composition.getCarbsG(),
                         composition.getFatG(),
