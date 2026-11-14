@@ -27,3 +27,10 @@ export type MealSlot = z.infer<typeof slot>
 export type PlanEntry = z.infer<typeof planEntrySchema>
 export type PlanDay = z.infer<typeof planDaySchema>
 export type MealPlan = z.infer<typeof mealPlanSchema>
+
+export const aiStatusSchema = z.object({
+  available: z.boolean(),
+  remainingToday: z.number(),
+}) satisfies z.ZodType<Schemas['AiPlanningStatusView']>
+
+export type AiStatus = z.infer<typeof aiStatusSchema>

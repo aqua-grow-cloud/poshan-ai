@@ -88,6 +88,8 @@ access control.
 | GET, PUT | `/api/v1/me/profile` | the signed-in person, only their own | Food preferences (diet, cuisines, excluded ingredients, cooking time); the PUT replaces them. No id in the path |
 | GET | `/api/v1/me/meal-plan[?week=]`, `/me/meal-plan/candidates` | the signed-in person, only their own plan; needs a family | The week (Monday to Sunday) with day nutrition; the published recipes that fit their food preferences |
 | PUT, DELETE | `/api/v1/me/meal-plan/entries` | the signed-in person | Put a recipe in a slot on a day (replacing what was there) or take it out; only the current week and 12 weeks ahead |
+| GET | `/api/v1/me/meal-plan/ai` | the signed-in person | Whether AI planning is on and how many plans are left today |
+| POST | `/api/v1/me/meal-plan/generate` | the signed-in person | The AI plans the week in the chosen slots from the recipes that fit their preferences; the answer is validated, retried once, and nothing is saved on failure. 5 per person per day (429 after) |
 | POST | `/api/v1/join/preview` | none | What a join link is: state (valid, expired, used, revoked, not valid); for a valid link also the family name and the wording version to accept |
 | POST | `/api/v1/join` | none (the link secret in the body) | Creates the login, account, consent and membership; see ADR 0009 |
 | GET | `/oauth2/authorization/keycloak` | none | Starts login |

@@ -27,6 +27,11 @@ public class PlanCalendar {
         return LocalDate.now(clock.withZone(PLANNING_ZONE));
     }
 
+    /** The moment today began in Germany: the daily AI allowance counts from here. */
+    public java.time.Instant startOfToday() {
+        return today().atStartOfDay(PLANNING_ZONE).toInstant();
+    }
+
     public LocalDate currentWeekStart() {
         return mondayOf(today());
     }
