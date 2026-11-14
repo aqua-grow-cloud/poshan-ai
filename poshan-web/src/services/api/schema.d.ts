@@ -4,6 +4,38 @@
  */
 
 export interface paths {
+    "/api/v1/operator/recipes/{recipeId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["changeRecipeStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/ingredients/{ingredientId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["changeIngredientStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/operator/families": {
         parameters: {
             query?: never;
@@ -46,6 +78,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["renewInvitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/catalogue/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["importCatalogue"];
         delete?: never;
         options?: never;
         head?: never;
@@ -140,6 +188,70 @@ export interface paths {
             cookie?: never;
         };
         get: operations["version"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/recipes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["recipes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/recipes/{recipeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["recipe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/ingredients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ingredients"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/ingredients/{ingredientId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ingredient"];
         put?: never;
         post?: never;
         delete?: never;
@@ -264,6 +376,70 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        StatusRequest: {
+            /** @enum {string} */
+            status: "DRAFT" | "REVIEWED" | "PUBLISHED";
+        };
+        RecipeDetailView: {
+            /** Format: uuid */
+            id: string;
+            key: string;
+            name: string;
+            description: string;
+            cuisine: string;
+            /** Format: int32 */
+            prepMinutes: number;
+            /** Format: int32 */
+            cookMinutes: number;
+            /** @enum {string} */
+            difficulty: "EASY" | "MEDIUM" | "HARD";
+            /** Format: int32 */
+            servings: number;
+            /** @enum {string} */
+            status: "DRAFT" | "REVIEWED" | "PUBLISHED";
+            sourceVideoRef: string;
+            dietTags: ("VEGETARIAN" | "VEGAN")[];
+            ingredients: components["schemas"]["RecipeLineView"][];
+            steps: string[];
+            warnings: string[];
+        };
+        RecipeLineView: {
+            /** Format: uuid */
+            ingredientId: string;
+            ingredientName: string;
+            /** @enum {string} */
+            ingredientStatus: "DRAFT" | "REVIEWED" | "PUBLISHED";
+            quantityG: number;
+            quantityEstimated: boolean;
+            note: string;
+        };
+        CompositionView: {
+            sourceName: string;
+            sourceVersion: string;
+            sourceRecordRef: string;
+            kcal: number;
+            proteinG: number;
+            carbsG: number;
+            fatG: number;
+            fibreG: number;
+        };
+        IngredientDetailView: {
+            /** Format: uuid */
+            id: string;
+            key: string;
+            name: string;
+            germanShelfName: string;
+            /** @enum {string} */
+            purchaseChannel: "SUPERMARKET" | "INDIAN_STORE";
+            groceryCategory: string;
+            /** @enum {string} */
+            dietClass: "VEGAN" | "VEGETARIAN" | "ANIMAL";
+            /** @enum {string} */
+            status: "DRAFT" | "REVIEWED" | "PUBLISHED";
+            allergens: ("CELERY" | "CEREALS_CONTAINING_GLUTEN" | "CRUSTACEANS" | "EGGS" | "FISH" | "LUPIN" | "MILK" | "MOLLUSCS" | "MUSTARD" | "NUTS" | "PEANUTS" | "SESAME" | "SOYBEANS" | "SULPHITES")[];
+            composition: components["schemas"]["CompositionView"];
+            warnings: string[];
+        };
         CreateFamilyRequest: {
             name: string;
             description?: string;
@@ -292,6 +468,75 @@ export interface components {
             /** Format: date-time */
             expiresAt: string;
         };
+        CatalogueFile: {
+            /** Format: int32 */
+            formatVersion: number;
+            sources: components["schemas"]["SourceEntry"][];
+            ingredients: components["schemas"]["IngredientEntry"][];
+            recipes: components["schemas"]["RecipeEntry"][];
+        };
+        CompositionEntry: {
+            sourceName: string;
+            sourceVersion: string;
+            sourceRecordRef: string;
+            kcal: number;
+            proteinG: number;
+            carbsG: number;
+            fatG: number;
+            fibreG: number;
+        };
+        IngredientEntry: {
+            key: string;
+            name: string;
+            germanShelfName: string;
+            /** @enum {string} */
+            purchaseChannel: "SUPERMARKET" | "INDIAN_STORE";
+            groceryCategory: string;
+            /** @enum {string} */
+            dietClass: "VEGAN" | "VEGETARIAN" | "ANIMAL";
+            allergens: ("CELERY" | "CEREALS_CONTAINING_GLUTEN" | "CRUSTACEANS" | "EGGS" | "FISH" | "LUPIN" | "MILK" | "MOLLUSCS" | "MUSTARD" | "NUTS" | "PEANUTS" | "SESAME" | "SOYBEANS" | "SULPHITES")[];
+            composition: components["schemas"]["CompositionEntry"];
+        };
+        RecipeEntry: {
+            key: string;
+            name: string;
+            description: string;
+            cuisine: string;
+            /** Format: int32 */
+            prepMinutes: number;
+            /** Format: int32 */
+            cookMinutes: number;
+            /** @enum {string} */
+            difficulty: "EASY" | "MEDIUM" | "HARD";
+            /** Format: int32 */
+            servings: number;
+            sourceVideoRef: string;
+            ingredients: components["schemas"]["RecipeIngredientEntry"][];
+            steps: string[];
+        };
+        RecipeIngredientEntry: {
+            ingredientKey: string;
+            quantityG: number;
+            estimated: boolean;
+            note: string;
+        };
+        SourceEntry: {
+            name: string;
+            version: string;
+            licence: string;
+        };
+        ImportReport: {
+            applied: boolean;
+            /** Format: int32 */
+            ingredientsCreated: number;
+            /** Format: int32 */
+            ingredientsUpdated: number;
+            /** Format: int32 */
+            recipesCreated: number;
+            /** Format: int32 */
+            recipesUpdated: number;
+            problems: string[];
+        };
         DeclarationRequest: {
             textVersion: string;
         };
@@ -318,6 +563,29 @@ export interface components {
         VersionResponse: {
             version: string;
             commit: string;
+        };
+        RecipeSummaryView: {
+            /** Format: uuid */
+            id: string;
+            key: string;
+            name: string;
+            cuisine: string;
+            /** @enum {string} */
+            status: "DRAFT" | "REVIEWED" | "PUBLISHED";
+            /** Format: int32 */
+            servings: number;
+            /** Format: int32 */
+            totalMinutes: number;
+        };
+        IngredientSummaryView: {
+            /** Format: uuid */
+            id: string;
+            key: string;
+            name: string;
+            /** @enum {string} */
+            status: "DRAFT" | "REVIEWED" | "PUBLISHED";
+            /** @enum {string} */
+            dietClass: "VEGAN" | "VEGETARIAN" | "ANIMAL";
         };
         FamilySummaryView: {
             /** Format: uuid */
@@ -371,6 +639,58 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    changeRecipeStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recipeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatusRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RecipeDetailView"];
+                };
+            };
+        };
+    };
+    changeIngredientStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ingredientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatusRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["IngredientDetailView"];
+                };
+            };
+        };
+    };
     list: {
         parameters: {
             query?: never;
@@ -460,6 +780,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["InvitationLinkResponse"];
+                };
+            };
+        };
+    };
+    importCatalogue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CatalogueFile"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ImportReport"];
                 };
             };
         };
@@ -614,6 +958,94 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["VersionResponse"];
+                };
+            };
+        };
+    };
+    recipes: {
+        parameters: {
+            query?: {
+                status?: "DRAFT" | "REVIEWED" | "PUBLISHED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RecipeSummaryView"][];
+                };
+            };
+        };
+    };
+    recipe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recipeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RecipeDetailView"];
+                };
+            };
+        };
+    };
+    ingredients: {
+        parameters: {
+            query?: {
+                status?: "DRAFT" | "REVIEWED" | "PUBLISHED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["IngredientSummaryView"][];
+                };
+            };
+        };
+    };
+    ingredient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ingredientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["IngredientDetailView"];
                 };
             };
         };

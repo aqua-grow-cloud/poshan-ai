@@ -1,6 +1,7 @@
 package com.poshanai.platform;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -19,6 +20,14 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(DomainException.class)
     ProblemDetail domainFailure(DomainException failure) {
         return ProblemDetail.forStatusAndDetail(statusOf(failure), failure.getMessage());
+    }
+
+    /** Two people changed the same row at once: the second one is told to look again. */
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    ProblemDetail changedMeanwhile(OptimisticLockingFailureException failure) {
+        log.warn("Concurrent change refused: {}", failure.getClass().getSimpleName());
+        return ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT, "This was changed by someone else a moment ago. Reload and try again.");
     }
 
     @ExceptionHandler(Exception.class)
