@@ -26,6 +26,7 @@ import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.BatchSize;
 
 /**
  * A knowledge-base recipe. Nutrition is not stored here: it is computed from the lines and the composition
@@ -78,18 +79,21 @@ public class Recipe extends AssignedIdEntity {
     @ElementCollection
     @CollectionTable(schema = "catalogue", name = "recipe_ingredient", joinColumns = @JoinColumn(name = "recipe_id"))
     @OrderColumn(name = "position")
+    @BatchSize(size = 50)
     private List<RecipeLine> lines = new ArrayList<>();
 
     @ElementCollection
     @CollectionTable(schema = "catalogue", name = "recipe_step", joinColumns = @JoinColumn(name = "recipe_id"))
     @OrderColumn(name = "position")
     @Column(name = "instruction", nullable = false)
+    @BatchSize(size = 50)
     private List<String> steps = new ArrayList<>();
 
     @ElementCollection
     @CollectionTable(schema = "catalogue", name = "recipe_diet_tag", joinColumns = @JoinColumn(name = "recipe_id"))
     @Column(name = "tag", nullable = false)
     @Enumerated(EnumType.STRING)
+    @BatchSize(size = 50)
     private Set<DietTag> dietTags = EnumSet.noneOf(DietTag.class);
 
     @Column(name = "created_at", nullable = false, updatable = false)

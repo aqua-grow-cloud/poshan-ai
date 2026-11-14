@@ -1,5 +1,6 @@
 package com.poshanai.catalogue;
 
+import com.poshanai.nutrition.NutritionResult;
 import java.util.List;
 import java.util.UUID;
 
@@ -19,4 +20,5 @@ public record RecipeDetailView(
         List<DietTag> dietTags,
         List<RecipeLineView> ingredients,
         List<String> steps,
+        NutritionResult nutrition,
         List<String> warnings) {}

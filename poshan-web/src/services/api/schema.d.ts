@@ -196,6 +196,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/recipes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recipes/{recipeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["recipe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/operator/recipes": {
         parameters: {
             query?: never;
@@ -219,7 +251,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["recipe"];
+        get: operations["recipe_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -380,6 +412,19 @@ export interface components {
             /** @enum {string} */
             status: "DRAFT" | "REVIEWED" | "PUBLISHED";
         };
+        Nutrients: {
+            kcal?: number | null;
+            proteinG?: number | null;
+            carbsG?: number | null;
+            fatG?: number | null;
+            fibreG?: number | null;
+        };
+        NutritionResult: {
+            total: components["schemas"]["Nutrients"];
+            perServing: components["schemas"]["Nutrients"];
+            missing: ("KCAL" | "PROTEIN" | "CARBS" | "FAT" | "FIBRE")[];
+            approximate: boolean;
+        };
         RecipeDetailView: {
             /** Format: uuid */
             id: string;
@@ -401,6 +446,7 @@ export interface components {
             dietTags: ("VEGETARIAN" | "VEGAN")[];
             ingredients: components["schemas"]["RecipeLineView"][];
             steps: string[];
+            nutrition: components["schemas"]["NutritionResult"];
             warnings: string[];
         };
         RecipeLineView: {
@@ -563,6 +609,47 @@ export interface components {
         VersionResponse: {
             version: string;
             commit: string;
+        };
+        RecipeCardView: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            cuisine: string;
+            /** @enum {string} */
+            difficulty: "EASY" | "MEDIUM" | "HARD";
+            /** Format: int32 */
+            totalMinutes: number;
+            /** Format: int32 */
+            servings: number;
+            dietTags: ("VEGETARIAN" | "VEGAN")[];
+            kcalPerServing?: number | null;
+            approximate: boolean;
+        };
+        PublishedRecipeLineView: {
+            ingredientName: string;
+            quantityG: number;
+            quantityEstimated: boolean;
+            note?: string | null;
+        };
+        PublishedRecipeView: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            description: string;
+            cuisine: string;
+            /** Format: int32 */
+            prepMinutes: number;
+            /** Format: int32 */
+            cookMinutes: number;
+            /** @enum {string} */
+            difficulty: "EASY" | "MEDIUM" | "HARD";
+            /** Format: int32 */
+            servings: number;
+            dietTags: ("VEGETARIAN" | "VEGAN")[];
+            ingredients: components["schemas"]["PublishedRecipeLineView"][];
+            steps: string[];
+            allergens: ("CELERY" | "CEREALS_CONTAINING_GLUTEN" | "CRUSTACEANS" | "EGGS" | "FISH" | "LUPIN" | "MILK" | "MOLLUSCS" | "MUSTARD" | "NUTS" | "PEANUTS" | "SESAME" | "SOYBEANS" | "SULPHITES")[];
+            nutrition: components["schemas"]["NutritionResult"];
         };
         RecipeSummaryView: {
             /** Format: uuid */
@@ -962,6 +1049,53 @@ export interface operations {
             };
         };
     };
+    search: {
+        parameters: {
+            query?: {
+                q?: string;
+                cuisine?: string;
+                diet?: "VEGETARIAN" | "VEGAN";
+                maxMinutes?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RecipeCardView"][];
+                };
+            };
+        };
+    };
+    recipe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recipeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PublishedRecipeView"];
+                };
+            };
+        };
+    };
     recipes: {
         parameters: {
             query?: {
@@ -984,7 +1118,7 @@ export interface operations {
             };
         };
     };
-    recipe: {
+    recipe_1: {
         parameters: {
             query?: never;
             header?: never;

@@ -388,6 +388,85 @@
         }
       }
     },
+    "/api/v1/recipes" : {
+      "get" : {
+        "tags" : [ "recipe-controller" ],
+        "operationId" : "search",
+        "parameters" : [ {
+          "name" : "q",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "cuisine",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "diet",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "VEGETARIAN", "VEGAN" ]
+          }
+        }, {
+          "name" : "maxMinutes",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/RecipeCardView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/recipes/{recipeId}" : {
+      "get" : {
+        "tags" : [ "recipe-controller" ],
+        "operationId" : "recipe",
+        "parameters" : [ {
+          "name" : "recipeId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PublishedRecipeView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/operator/recipes" : {
       "get" : {
         "tags" : [ "operator-catalogue-controller" ],
@@ -421,7 +500,7 @@
     "/api/v1/operator/recipes/{recipeId}" : {
       "get" : {
         "tags" : [ "operator-catalogue-controller" ],
-        "operationId" : "recipe",
+        "operationId" : "recipe_1",
         "parameters" : [ {
           "name" : "recipeId",
           "in" : "path",
@@ -667,6 +746,48 @@
         },
         "required" : [ "status" ]
       },
+      "Nutrients" : {
+        "type" : "object",
+        "properties" : {
+          "kcal" : {
+            "type" : [ "number", "null" ]
+          },
+          "proteinG" : {
+            "type" : [ "number", "null" ]
+          },
+          "carbsG" : {
+            "type" : [ "number", "null" ]
+          },
+          "fatG" : {
+            "type" : [ "number", "null" ]
+          },
+          "fibreG" : {
+            "type" : [ "number", "null" ]
+          }
+        }
+      },
+      "NutritionResult" : {
+        "type" : "object",
+        "properties" : {
+          "total" : {
+            "$ref" : "#/components/schemas/Nutrients"
+          },
+          "perServing" : {
+            "$ref" : "#/components/schemas/Nutrients"
+          },
+          "missing" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "KCAL", "PROTEIN", "CARBS", "FAT", "FIBRE" ]
+            }
+          },
+          "approximate" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "approximate", "missing", "perServing", "total" ]
+      },
       "RecipeDetailView" : {
         "type" : "object",
         "properties" : {
@@ -728,6 +849,9 @@
               "type" : "string"
             }
           },
+          "nutrition" : {
+            "$ref" : "#/components/schemas/NutritionResult"
+          },
           "warnings" : {
             "type" : "array",
             "items" : {
@@ -735,7 +859,7 @@
             }
           }
         },
-        "required" : [ "cookMinutes", "cuisine", "description", "dietTags", "difficulty", "id", "ingredients", "key", "name", "prepMinutes", "servings", "sourceVideoRef", "status", "steps", "warnings" ]
+        "required" : [ "cookMinutes", "cuisine", "description", "dietTags", "difficulty", "id", "ingredients", "key", "name", "nutrition", "prepMinutes", "servings", "sourceVideoRef", "status", "steps", "warnings" ]
       },
       "RecipeLineView" : {
         "type" : "object",
@@ -1278,6 +1402,129 @@
           }
         },
         "required" : [ "commit", "version" ]
+      },
+      "RecipeCardView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "cuisine" : {
+            "type" : "string"
+          },
+          "difficulty" : {
+            "type" : "string",
+            "enum" : [ "EASY", "MEDIUM", "HARD" ]
+          },
+          "totalMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "servings" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "dietTags" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "VEGETARIAN", "VEGAN" ]
+            }
+          },
+          "kcalPerServing" : {
+            "type" : [ "number", "null" ]
+          },
+          "approximate" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "approximate", "cuisine", "dietTags", "difficulty", "id", "name", "servings", "totalMinutes" ]
+      },
+      "PublishedRecipeLineView" : {
+        "type" : "object",
+        "properties" : {
+          "ingredientName" : {
+            "type" : "string"
+          },
+          "quantityG" : {
+            "type" : "number"
+          },
+          "quantityEstimated" : {
+            "type" : "boolean"
+          },
+          "note" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "ingredientName", "quantityEstimated", "quantityG" ]
+      },
+      "PublishedRecipeView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "cuisine" : {
+            "type" : "string"
+          },
+          "prepMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "cookMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "difficulty" : {
+            "type" : "string",
+            "enum" : [ "EASY", "MEDIUM", "HARD" ]
+          },
+          "servings" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "dietTags" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "VEGETARIAN", "VEGAN" ]
+            }
+          },
+          "ingredients" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PublishedRecipeLineView"
+            }
+          },
+          "steps" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "allergens" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "CELERY", "CEREALS_CONTAINING_GLUTEN", "CRUSTACEANS", "EGGS", "FISH", "LUPIN", "MILK", "MOLLUSCS", "MUSTARD", "NUTS", "PEANUTS", "SESAME", "SOYBEANS", "SULPHITES" ]
+            }
+          },
+          "nutrition" : {
+            "$ref" : "#/components/schemas/NutritionResult"
+          }
+        },
+        "required" : [ "allergens", "cookMinutes", "cuisine", "description", "dietTags", "difficulty", "id", "ingredients", "name", "nutrition", "prepMinutes", "servings", "steps" ]
       },
       "RecipeSummaryView" : {
         "type" : "object",

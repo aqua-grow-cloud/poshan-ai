@@ -21,6 +21,7 @@ public class RecipeViews {
 
     private final IngredientRepository ingredientRepository;
     private final IngredientCompositionRepository ingredientCompositionRepository;
+    private final RecipeNutrition recipeNutrition;
 
     public RecipeDetailView detail(Recipe recipe) {
         Set<UUID> ingredientIds = new LinkedHashSet<>();
@@ -59,6 +60,7 @@ public class RecipeViews {
                 recipe.getDietTags().stream().sorted().toList(),
                 lines,
                 List.copyOf(recipe.getSteps()),
+                recipeNutrition.of(recipe, compositions),
                 warnings(recipe, ingredients, compositions));
     }
 

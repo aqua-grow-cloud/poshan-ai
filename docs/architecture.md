@@ -82,6 +82,8 @@ access control.
 | GET | `/api/v1/operator/recipes[?status=]`, `/operator/recipes/{id}` | platform operator | Review list and detail with warnings |
 | POST | `/api/v1/operator/recipes/{id}/status` | platform operator | Move DRAFT, REVIEWED, PUBLISHED (or back to DRAFT) |
 | GET, POST | `/api/v1/operator/ingredients[?status=]`, `/{id}`, `/{id}/status` | platform operator | Same review for ingredients |
+| GET | `/api/v1/recipes[?q=&cuisine=&diet=&maxMinutes=]` | any signed-in user | Published recipes with energy per serving (null when data is missing) |
+| GET | `/api/v1/recipes/{id}` | any signed-in user | A published recipe with computed nutrition per serving and in total; drafts are 404 |
 | POST | `/api/v1/join/preview` | none | What a join link is: state (valid, expired, used, revoked, not valid); for a valid link also the family name and the wording version to accept |
 | POST | `/api/v1/join` | none (the link secret in the body) | Creates the login, account, consent and membership; see ADR 0009 |
 | GET | `/oauth2/authorization/keycloak` | none | Starts login |

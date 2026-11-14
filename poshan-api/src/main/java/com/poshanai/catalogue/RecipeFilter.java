@@ -1,0 +1,10 @@
+package com.poshanai.catalogue;
+
+/**
+ * What a family may narrow the recipe list by. Every part is optional.
+ *
+ * @param text part of the name
+ * @param cuisine exact cuisine, ignoring case
+ * @param maxMinutes preparation plus cooking time at most this long
+ */
+public record RecipeFilter(String text, String cuisine, DietTag diet, Integer maxMinutes) {}

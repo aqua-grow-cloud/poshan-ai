@@ -32,6 +32,21 @@ public interface RecipeRepository extends Repository<Recipe, UUID> {
             """)
     List<RecipeSummaryView> summariesWithStatus(@Param("status") ReviewStatus status);
 
+    /**
+     * Published recipes narrowed by name pattern, cuisine (empty means any) and total minutes. The diet filter
+     * is applied by the service, on the few rows this returns.
+     */
+    @Query("""
+            select r from Recipe r
+            where r.status = com.poshanai.catalogue.ReviewStatus.PUBLISHED
+              and lower(r.name) like :pattern escape '\\'
+              and (:cuisine = '' or lower(r.cuisine) = :cuisine)
+              and r.prepMinutes + r.cookMinutes <= :maxMinutes
+            order by r.name
+            """)
+    List<Recipe> searchPublished(
+            @Param("pattern") String pattern, @Param("cuisine") String cuisine, @Param("maxMinutes") int maxMinutes);
+
     /** True when some recipe in the given state uses the ingredient. */
     @Query("""
             select case when count(r) > 0 then true else false end
