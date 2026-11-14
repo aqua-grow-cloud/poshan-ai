@@ -1,0 +1,38 @@
+import { z } from 'zod'
+import { apiRequest } from '@/services/api/client'
+import {
+  type ImportReport,
+  type IngredientDetail,
+  ingredientDetailSchema,
+  ingredientSummarySchema,
+  importReportSchema,
+  type RecipeDetail,
+  recipeDetailSchema,
+  recipeSummarySchema,
+  type ReviewStatus,
+} from '@/services/api/catalogue'
+
+const base = '/api/v1/operator'
+const suffix = (status: ReviewStatus | '') => (status ? `?status=${status}` : '')
+
+/** A refused import answers 422 with the full list of problems; that report is the answer, not an error. */
+export const importCatalogue = (file: unknown): Promise<ImportReport> =>
+  apiRequest(`${base}/catalogue/import`, importReportSchema, { method: 'POST', body: file, alsoAccept: [422] })
+
+export const listRecipes = (status: ReviewStatus | '', signal?: AbortSignal) =>
+  apiRequest(`${base}/recipes${suffix(status)}`, z.array(recipeSummarySchema), { signal })
+
+export const listIngredients = (status: ReviewStatus | '', signal?: AbortSignal) =>
+  apiRequest(`${base}/ingredients${suffix(status)}`, z.array(ingredientSummarySchema), { signal })
+
+export const fetchRecipeForReview = (recipeId: string, signal?: AbortSignal): Promise<RecipeDetail> =>
+  apiRequest(`${base}/recipes/${recipeId}`, recipeDetailSchema, { signal })
+
+export const fetchIngredientForReview = (ingredientId: string, signal?: AbortSignal): Promise<IngredientDetail> =>
+  apiRequest(`${base}/ingredients/${ingredientId}`, ingredientDetailSchema, { signal })
+
+export const moveRecipe = (recipeId: string, status: ReviewStatus): Promise<RecipeDetail> =>
+  apiRequest(`${base}/recipes/${recipeId}/status`, recipeDetailSchema, { method: 'POST', body: { status } })
+
+export const moveIngredient = (ingredientId: string, status: ReviewStatus): Promise<IngredientDetail> =>
+  apiRequest(`${base}/ingredients/${ingredientId}/status`, ingredientDetailSchema, { method: 'POST', body: { status } })

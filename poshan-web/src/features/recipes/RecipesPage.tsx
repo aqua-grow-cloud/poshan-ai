@@ -1,0 +1,97 @@
+import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
+import { Link } from 'react-router'
+import { SignedInShell } from '@/components/layout/SignedInShell'
+import { StatusMessage } from '@/components/ui/status-message'
+import { NO_FILTERS, type RecipeFilters, searchRecipes } from './api'
+
+const DIETS: { value: RecipeFilters['diet']; label: string }[] = [
+  { value: '', label: 'Any diet' },
+  { value: 'VEGETARIAN', label: 'Vegetarian' },
+  { value: 'VEGAN', label: 'Vegan' },
+]
+
+const inputClass = 'h-10 rounded-md border border-border bg-surface px-3 text-sm'
+
+export function RecipesPage() {
+  const [filters, setFilters] = useState<RecipeFilters>(NO_FILTERS)
+  const recipes = useQuery({
+    queryKey: ['recipes', filters],
+    queryFn: ({ signal }) => searchRecipes(filters, signal),
+  })
+  const change = <K extends keyof RecipeFilters>(key: K, value: RecipeFilters[K]) =>
+    setFilters((current) => ({ ...current, [key]: value }))
+
+  return (
+    <SignedInShell>
+      <div className="space-y-6">
+        <h1 className="text-2xl font-semibold">Recipes</h1>
+        <form role="search" aria-label="Find recipes" className="flex flex-wrap items-end gap-3" onSubmit={(e) => e.preventDefault()}>
+          <div className="space-y-1">
+            <label htmlFor="recipe-q" className="text-sm font-medium">
+              Name
+            </label>
+            <input id="recipe-q" className={`${inputClass} w-48`} value={filters.q} onChange={(e) => change('q', e.target.value)} />
+          </div>
+          <div className="space-y-1">
+            <label htmlFor="recipe-cuisine" className="text-sm font-medium">
+              Cuisine
+            </label>
+            <input id="recipe-cuisine" className={`${inputClass} w-40`} value={filters.cuisine} onChange={(e) => change('cuisine', e.target.value)} />
+          </div>
+          <div className="space-y-1">
+            <label htmlFor="recipe-diet" className="text-sm font-medium">
+              Diet
+            </label>
+            <select id="recipe-diet" className={inputClass} value={filters.diet} onChange={(e) => change('diet', e.target.value as RecipeFilters['diet'])}>
+              {DIETS.map((diet) => (
+                <option key={diet.value} value={diet.value}>
+                  {diet.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="space-y-1">
+            <label htmlFor="recipe-minutes" className="text-sm font-medium">
+              Ready within (minutes)
+            </label>
+            <input id="recipe-minutes" inputMode="numeric" className={`${inputClass} w-28`} value={filters.maxMinutes} onChange={(e) => change('maxMinutes', e.target.value)} />
+          </div>
+        </form>
+
+        {recipes.isPending ? (
+          <StatusMessage title="Loading…">Getting the recipes.</StatusMessage>
+        ) : recipes.isError ? (
+          <StatusMessage title="We could not load the recipes" tone="danger" role="alert">
+            {recipes.error.message}
+          </StatusMessage>
+        ) : recipes.data.length === 0 ? (
+          <StatusMessage title="No recipes found">
+            {filters === NO_FILTERS || JSON.stringify(filters) === JSON.stringify(NO_FILTERS)
+              ? 'No recipes are published yet.'
+              : 'Try fewer or different filters.'}
+          </StatusMessage>
+        ) : (
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {recipes.data.map((recipe) => (
+              <li key={recipe.id}>
+                <Link to={`/recipes/${recipe.id}`} className="block space-y-1 rounded-xl border border-border bg-surface p-4 hover:bg-background">
+                  <p className="font-medium">{recipe.name}</p>
+                  <p className="text-xs text-muted">
+                    {recipe.cuisine} · {recipe.totalMinutes} min · serves {recipe.servings}
+                    {recipe.dietTags.length > 0 ? ` · ${recipe.dietTags.map((tag) => tag.toLowerCase()).join(', ')}` : ''}
+                  </p>
+                  <p className="text-sm">
+                    {recipe.kcalPerServing === null || recipe.kcalPerServing === undefined
+                      ? 'Energy not available'
+                      : `${recipe.approximate ? '≈ ' : ''}${recipe.kcalPerServing.toLocaleString('en-GB', { maximumFractionDigits: 1 })} kcal per serving`}
+                  </p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </SignedInShell>
+  )
+}

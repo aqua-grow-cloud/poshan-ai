@@ -442,7 +442,7 @@ export interface components {
             servings: number;
             /** @enum {string} */
             status: "DRAFT" | "REVIEWED" | "PUBLISHED";
-            sourceVideoRef: string;
+            sourceVideoRef?: string | null;
             dietTags: ("VEGETARIAN" | "VEGAN")[];
             ingredients: components["schemas"]["RecipeLineView"][];
             steps: string[];
@@ -457,24 +457,24 @@ export interface components {
             ingredientStatus: "DRAFT" | "REVIEWED" | "PUBLISHED";
             quantityG: number;
             quantityEstimated: boolean;
-            note: string;
+            note?: string | null;
         };
         CompositionView: {
             sourceName: string;
             sourceVersion: string;
             sourceRecordRef: string;
-            kcal: number;
-            proteinG: number;
-            carbsG: number;
-            fatG: number;
-            fibreG: number;
+            kcal?: number | null;
+            proteinG?: number | null;
+            carbsG?: number | null;
+            fatG?: number | null;
+            fibreG?: number | null;
         };
         IngredientDetailView: {
             /** Format: uuid */
             id: string;
             key: string;
             name: string;
-            germanShelfName: string;
+            germanShelfName?: string | null;
             /** @enum {string} */
             purchaseChannel: "SUPERMARKET" | "INDIAN_STORE";
             groceryCategory: string;
@@ -483,7 +483,7 @@ export interface components {
             /** @enum {string} */
             status: "DRAFT" | "REVIEWED" | "PUBLISHED";
             allergens: ("CELERY" | "CEREALS_CONTAINING_GLUTEN" | "CRUSTACEANS" | "EGGS" | "FISH" | "LUPIN" | "MILK" | "MOLLUSCS" | "MUSTARD" | "NUTS" | "PEANUTS" | "SESAME" | "SOYBEANS" | "SULPHITES")[];
-            composition: components["schemas"]["CompositionView"];
+            composition?: components["schemas"]["CompositionView"];
             warnings: string[];
         };
         CreateFamilyRequest: {
