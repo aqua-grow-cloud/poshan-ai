@@ -4,6 +4,8 @@ import com.poshanai.nutrition.IngredientAmount;
 import com.poshanai.nutrition.NutritionResult;
 import com.poshanai.nutrition.NutritionService;
 import com.poshanai.nutrition.Per100g;
+import java.math.BigDecimal;
+import java.math.MathContext;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -28,6 +30,23 @@ public class RecipeNutrition {
                         per100g(compositions.get(line.getIngredientId()))))
                 .toList();
         return nutritionService.compute(amounts, recipe.getServings());
+    }
+
+    /**
+     * What eating one serving of each of these recipes comes to (a recipe listed twice counts twice). Every
+     * ingredient amount is divided by its recipe's servings and the engine adds the lot up once, so the total is
+     * rounded once at the end rather than from already rounded per-serving figures.
+     */
+    public NutritionResult oneServingOfEach(List<Recipe> recipes, Map<UUID, IngredientComposition> compositions) {
+        List<IngredientAmount> amounts = recipes.stream()
+                .flatMap(recipe -> recipe.getLines().stream()
+                        .map(line -> new IngredientAmount(
+                                line.getQuantityG()
+                                        .divide(BigDecimal.valueOf(recipe.getServings()), MathContext.DECIMAL128),
+                                line.isQuantityEstimated(),
+                                per100g(compositions.get(line.getIngredientId())))))
+                .toList();
+        return nutritionService.compute(amounts, 1);
     }
 
     private static Per100g per100g(IngredientComposition composition) {

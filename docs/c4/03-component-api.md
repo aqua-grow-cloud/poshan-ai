@@ -8,7 +8,7 @@ flowchart TB
         subgraph planning["Planning"]
             feedback["<b>feedback</b><br/>Meal ratings, pilot feedback<br/><i>planned M6</i>"]:::planned
             shoppinglist["<b>shoppinglist</b><br/>Household shopping lists<br/><i>planned M6</i>"]:::planned
-            mealplanning["<b>mealplanning</b><br/>Personal and household plans<br/><i>planned M4, M5</i>"]:::planned
+            mealplanning["<b>mealplanning</b><br/>Personal and household plans<br/><i>M4, planned M5</i>"]:::built
         end
 
         subgraph personal["Personal data"]
@@ -52,6 +52,8 @@ flowchart TB
     catalogue -->|operator check| identity
 
     household -->|family membership| family
+    mealplanning -->|owner's family| family
+    mealplanning -->|caller| identity
     family -->|resolves users| identity
     identity -.->|records| audit
 
@@ -59,6 +61,7 @@ flowchart TB
     profile -.->|records| audit
     family -.->|records| audit
     catalogue -.->|records| audit
+    mealplanning -.->|records| audit
 
     classDef built stroke-width:3px
     classDef planned stroke-dasharray:6 4

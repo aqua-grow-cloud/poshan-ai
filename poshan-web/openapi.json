@@ -49,6 +49,67 @@
         }
       }
     },
+    "/api/v1/me/meal-plan/entries" : {
+      "put" : {
+        "tags" : [ "meal-plan-controller" ],
+        "operationId" : "setEntry",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SetEntryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MealPlanView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "meal-plan-controller" ],
+        "operationId" : "removeEntry",
+        "parameters" : [ {
+          "name" : "date",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "slot",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "BREAKFAST", "LUNCH", "DINNER", "SNACK" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MealPlanView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/operator/recipes/{recipeId}/status" : {
       "post" : {
         "tags" : [ "operator-catalogue-controller" ],
@@ -670,6 +731,54 @@
         }
       }
     },
+    "/api/v1/me/meal-plan" : {
+      "get" : {
+        "tags" : [ "meal-plan-controller" ],
+        "operationId" : "week",
+        "parameters" : [ {
+          "name" : "week",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MealPlanView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/meal-plan/candidates" : {
+      "get" : {
+        "tags" : [ "meal-plan-controller" ],
+        "operationId" : "candidates",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/RecipeCardView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/ingredients" : {
       "get" : {
         "tags" : [ "ingredient-controller" ],
@@ -900,15 +1009,42 @@
         },
         "required" : [ "id", "name" ]
       },
-      "StatusRequest" : {
+      "SetEntryRequest" : {
         "type" : "object",
         "properties" : {
-          "status" : {
+          "date" : {
             "type" : "string",
-            "enum" : [ "DRAFT", "REVIEWED", "PUBLISHED" ]
+            "format" : "date"
+          },
+          "slot" : {
+            "type" : "string",
+            "enum" : [ "BREAKFAST", "LUNCH", "DINNER", "SNACK" ]
+          },
+          "recipeId" : {
+            "type" : "string",
+            "format" : "uuid"
           }
         },
-        "required" : [ "status" ]
+        "required" : [ "date", "recipeId", "slot" ]
+      },
+      "MealPlanView" : {
+        "type" : "object",
+        "properties" : {
+          "weekStart" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "editable" : {
+            "type" : "boolean"
+          },
+          "days" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PlanDayView"
+            }
+          }
+        },
+        "required" : [ "days", "editable", "weekStart" ]
       },
       "Nutrients" : {
         "type" : "object",
@@ -951,6 +1087,94 @@
           }
         },
         "required" : [ "approximate", "missing", "perServing", "total" ]
+      },
+      "PlanDayView" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "entries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PlanEntryView"
+            }
+          },
+          "nutrition" : {
+            "type" : "null",
+            "$ref" : "#/components/schemas/NutritionResult"
+          }
+        },
+        "required" : [ "date", "entries" ]
+      },
+      "PlanEntryView" : {
+        "type" : "object",
+        "properties" : {
+          "slot" : {
+            "type" : "string",
+            "enum" : [ "BREAKFAST", "LUNCH", "DINNER", "SNACK" ]
+          },
+          "available" : {
+            "type" : "boolean"
+          },
+          "recipe" : {
+            "type" : "null",
+            "$ref" : "#/components/schemas/RecipeCardView"
+          }
+        },
+        "required" : [ "available", "slot" ]
+      },
+      "RecipeCardView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "cuisine" : {
+            "type" : "string"
+          },
+          "difficulty" : {
+            "type" : "string",
+            "enum" : [ "EASY", "MEDIUM", "HARD" ]
+          },
+          "totalMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "servings" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "dietTags" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "VEGETARIAN", "VEGAN" ]
+            }
+          },
+          "kcalPerServing" : {
+            "type" : [ "number", "null" ]
+          },
+          "approximate" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "approximate", "cuisine", "dietTags", "difficulty", "id", "name", "servings", "totalMinutes" ]
+      },
+      "StatusRequest" : {
+        "type" : "object",
+        "properties" : {
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "REVIEWED", "PUBLISHED" ]
+          }
+        },
+        "required" : [ "status" ]
       },
       "RecipeDetailView" : {
         "type" : "object",
@@ -1564,47 +1788,6 @@
           }
         },
         "required" : [ "commit", "version" ]
-      },
-      "RecipeCardView" : {
-        "type" : "object",
-        "properties" : {
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "name" : {
-            "type" : "string"
-          },
-          "cuisine" : {
-            "type" : "string"
-          },
-          "difficulty" : {
-            "type" : "string",
-            "enum" : [ "EASY", "MEDIUM", "HARD" ]
-          },
-          "totalMinutes" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "servings" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "dietTags" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string",
-              "enum" : [ "VEGETARIAN", "VEGAN" ]
-            }
-          },
-          "kcalPerServing" : {
-            "type" : [ "number", "null" ]
-          },
-          "approximate" : {
-            "type" : "boolean"
-          }
-        },
-        "required" : [ "approximate", "cuisine", "dietTags", "difficulty", "id", "name", "servings", "totalMinutes" ]
       },
       "PublishedRecipeLineView" : {
         "type" : "object",
