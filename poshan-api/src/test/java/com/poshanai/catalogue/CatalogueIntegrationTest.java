@@ -36,17 +36,21 @@ public abstract class CatalogueIntegrationTest extends IntegrationTest {
 
     @BeforeEach
     void wipeCatalogue() {
+        // People's preferences point at catalogue ingredients, so they go first.
         for (String table : new String[] {
-            "recipe_diet_tag",
-            "recipe_step",
-            "recipe_ingredient",
-            "recipe",
-            "ingredient_allergen",
-            "ingredient_composition",
-            "ingredient",
-            "composition_source"
+            "profile.profile_excluded_ingredient",
+            "profile.profile_cuisine_preference",
+            "profile.food_profile",
+            "catalogue.recipe_diet_tag",
+            "catalogue.recipe_step",
+            "catalogue.recipe_ingredient",
+            "catalogue.recipe",
+            "catalogue.ingredient_allergen",
+            "catalogue.ingredient_composition",
+            "catalogue.ingredient",
+            "catalogue.composition_source"
         }) {
-            jdbcTemplate.update("DELETE FROM catalogue." + table);
+            jdbcTemplate.update("DELETE FROM " + table);
         }
     }
 

@@ -47,6 +47,14 @@ public interface RecipeRepository extends Repository<Recipe, UUID> {
     List<Recipe> searchPublished(
             @Param("pattern") String pattern, @Param("cuisine") String cuisine, @Param("maxMinutes") int maxMinutes);
 
+    /** The cuisines of published recipes, each once, by name. */
+    @Query("""
+            select distinct r.cuisine from Recipe r
+            where r.status = com.poshanai.catalogue.ReviewStatus.PUBLISHED
+            order by r.cuisine
+            """)
+    List<String> publishedCuisines();
+
     /** True when some recipe in the given state uses the ingredient. */
     @Query("""
             select case when count(r) > 0 then true else false end
