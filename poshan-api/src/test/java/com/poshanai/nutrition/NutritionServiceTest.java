@@ -19,43 +19,92 @@ class NutritionServiceTest {
         return new IngredientAmount(d(grams), estimated, per100g);
     }
 
-    private static Per100g full(String kcal, String protein, String carbs, String fat, String fibre) {
-        return new Per100g(d(kcal), d(protein), d(carbs), d(fat), d(fibre));
+    private static Per100g macros(String protein, String carbs, String fat, String fibre) {
+        return new Per100g(d(protein), d(carbs), d(fat), d(fibre));
     }
 
     @Test
     void addsUpGramsTimesPer100gAndDividesByServings() {
         NutritionResult result = nutritionService.compute(
                 List.of(
-                        amount("160", false, full("350", "7", "78", "0.6", "1.2")),
-                        amount("15", false, full("900", "0", "0", "100", "0"))),
+                        amount("160", false, macros("7", "78", "0.6", "1.2")),
+                        amount("15", false, macros("0", "0", "100", "0"))),
                 2);
 
-        assertThat(result.total().kcal()).isEqualByComparingTo("695.0");
-        assertThat(result.perServing().kcal()).isEqualByComparingTo("347.5");
         assertThat(result.total().proteinG()).isEqualByComparingTo("11.2");
+        assertThat(result.total().carbsG()).isEqualByComparingTo("124.8");
+        assertThat(result.total().fatG()).isEqualByComparingTo("16.0");
+        assertThat(result.total().fibreG()).isEqualByComparingTo("1.9");
+        assertThat(result.perServing().proteinG()).isEqualByComparingTo("5.6");
         assertThat(result.perServing().fatG()).isEqualByComparingTo("8.0");
         assertThat(result.missing()).isEmpty();
         assertThat(result.approximate()).isFalse();
     }
 
     @Test
-    void aMissingValueMakesThatNutrientMissingAndOthersStillCount() {
-        Per100g noFibre = new Per100g(d("900"), d("0"), d("0"), d("100"), null);
+    void caloriesAreFourPerGramOfProteinAndCarbsAndNinePerGramOfFat() {
+        // 10 g protein, 20 g carbohydrate, 5 g fat in 100 g: 40 + 80 + 45 = 165 kcal.
+        NutritionResult result =
+                nutritionService.compute(List.of(amount("100", false, macros("10", "20", "5", "0"))), 1);
+
+        assertThat(result.total().kcal()).isEqualByComparingTo("165.0");
+        assertThat(result.perServing().kcal()).isEqualByComparingTo("165.0");
+    }
+
+    @Test
+    void fibreDoesNotChangeTheCalories() {
+        NutritionResult noFibre =
+                nutritionService.compute(List.of(amount("100", false, macros("10", "20", "5", "0"))), 1);
+        NutritionResult muchFibre =
+                nutritionService.compute(List.of(amount("100", false, macros("10", "20", "5", "15"))), 1);
+
+        assertThat(muchFibre.total().kcal())
+                .isEqualByComparingTo(noFibre.total().kcal());
+        assertThat(muchFibre.total().fibreG()).isEqualByComparingTo("15.0");
+    }
+
+    @Test
+    void caloriesAreRoundedOnceAtTheEnd() {
+        // 160 g of (7, 78, 0.6) plus 15 g fat: 44.8 + 499.2 + 143.64 = 687.64 kcal; 343.82 per serving.
+        NutritionResult result = nutritionService.compute(
+                List.of(
+                        amount("160", false, macros("7", "78", "0.6", "1.2")),
+                        amount("15", false, macros("0", "0", "100", "0"))),
+                2);
+
+        assertThat(result.total().kcal()).isEqualByComparingTo("687.6");
+        assertThat(result.perServing().kcal()).isEqualByComparingTo("343.8");
+    }
+
+    @Test
+    void aMissingFibreValueLeavesCaloriesAvailable() {
+        Per100g noFibre = new Per100g(d("0"), d("0"), d("100"), null);
 
         NutritionResult result = nutritionService.compute(
-                List.of(amount("100", false, full("350", "7", "78", "0.6", "1.2")), amount("10", false, noFibre)), 1);
+                List.of(amount("100", false, macros("7", "78", "0.6", "1.2")), amount("10", false, noFibre)), 1);
 
         assertThat(result.total().fibreG()).isNull();
-        assertThat(result.perServing().fibreG()).isNull();
         assertThat(result.missing()).containsExactly(Nutrient.FIBRE);
-        assertThat(result.total().kcal()).isEqualByComparingTo("440.0");
+        assertThat(result.total().kcal()).isNotNull();
+    }
+
+    @Test
+    void aMissingMacroMakesCaloriesMissingToo() {
+        Per100g noFat = new Per100g(d("10"), d("20"), null, d("1"));
+
+        NutritionResult result = nutritionService.compute(List.of(amount("100", false, noFat)), 1);
+
+        assertThat(result.total().fatG()).isNull();
+        assertThat(result.total().kcal()).isNull();
+        assertThat(result.perServing().kcal()).isNull();
+        assertThat(result.missing()).containsExactlyInAnyOrder(Nutrient.KCAL, Nutrient.FAT);
+        assertThat(result.total().proteinG()).isEqualByComparingTo("10.0");
     }
 
     @Test
     void anIngredientWithNoCompositionAtAllMakesEveryNutrientMissing() {
         NutritionResult result = nutritionService.compute(
-                List.of(amount("100", false, full("350", "7", "78", "0.6", "1.2")), amount("5", true, null)), 2);
+                List.of(amount("100", false, macros("7", "78", "0.6", "1.2")), amount("5", true, null)), 2);
 
         assertThat(result.total()).isEqualTo(new Nutrients(null, null, null, null, null));
         assertThat(result.perServing()).isEqualTo(new Nutrients(null, null, null, null, null));
@@ -64,8 +113,7 @@ class NutritionServiceTest {
 
     @Test
     void aRealZeroIsNotMissing() {
-        NutritionResult result =
-                nutritionService.compute(List.of(amount("5", false, full("0", "0", "0", "0", "0"))), 1);
+        NutritionResult result = nutritionService.compute(List.of(amount("5", false, macros("0", "0", "0", "0"))), 1);
 
         assertThat(result.total().kcal()).isEqualByComparingTo("0");
         assertThat(result.missing()).isEmpty();
@@ -75,8 +123,8 @@ class NutritionServiceTest {
     void anEstimatedAmountMakesTheWholeResultApproximate() {
         NutritionResult result = nutritionService.compute(
                 List.of(
-                        amount("100", false, full("350", "7", "78", "0.6", "1.2")),
-                        amount("5", true, full("10", "1", "1", "1", "1"))),
+                        amount("100", false, macros("7", "78", "0.6", "1.2")),
+                        amount("5", true, macros("1", "1", "1", "1"))),
                 1);
 
         assertThat(result.approximate()).isTrue();
@@ -95,21 +143,22 @@ class NutritionServiceTest {
     @Test
     void roundsOnceAtTheEndSoThirdsDoNotDrift() {
         NutritionResult result =
-                nutritionService.compute(List.of(amount("100", false, full("100", "0", "0", "0", "0"))), 3);
+                nutritionService.compute(List.of(amount("100", false, macros("100", "0", "0", "0"))), 3);
 
-        assertThat(result.perServing().kcal()).isEqualByComparingTo("33.3");
-        assertThat(result.total().kcal()).isEqualByComparingTo("100.0");
+        assertThat(result.perServing().kcal()).isEqualByComparingTo("133.3");
+        assertThat(result.total().kcal()).isEqualByComparingTo("400.0");
     }
 
     @Test
     void decimalsAddUpExactly() {
         NutritionResult result = nutritionService.compute(
                 List.of(
-                        amount("100", false, full("0.1", "0", "0", "0", "0")),
-                        amount("100", false, full("0.2", "0", "0", "0", "0"))),
+                        amount("100", false, macros("0.1", "0", "0", "0")),
+                        amount("100", false, macros("0.2", "0", "0", "0"))),
                 1);
 
-        assertThat(result.total().kcal()).isEqualByComparingTo("0.3");
+        assertThat(result.total().proteinG()).isEqualByComparingTo("0.3");
+        assertThat(result.total().kcal()).isEqualByComparingTo("1.2");
     }
 
     @Test

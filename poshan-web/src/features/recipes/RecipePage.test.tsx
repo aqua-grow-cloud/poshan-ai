@@ -55,6 +55,7 @@ describe('recipe page', () => {
     expect(fibre).toHaveTextContent('Not available')
     expect(fibre).not.toHaveTextContent('0 g')
     expect(screen.getByText(/no total is shown rather than a wrong one/)).toBeInTheDocument()
+    expect(screen.getByText(/Calories are calculated from protein, carbohydrate and fat/)).toBeInTheDocument()
   })
 
   it('marks estimated amounts and approximate figures', async () => {

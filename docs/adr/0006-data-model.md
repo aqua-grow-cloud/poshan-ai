@@ -13,7 +13,7 @@ The full table design is in [`docs/data-model.md`](../data-model.md).
 - Nutrition totals are computed, not stored.
 - Special-category data lives only in the `profile` schema.
 - Account erasure removes personal data and leaves tombstoned audit records.
-- Weight is a single current value on the profile; there is no history table.
+- Weight is a single current value on the profile; there is no history table. (Moot since [ADR 0010](0010-food-preferences-and-calories.md): the pilot stores no body data.)
 - Meal plans, personal and household, are weekly and keyed by `week_start`.
 
 ## Consequences

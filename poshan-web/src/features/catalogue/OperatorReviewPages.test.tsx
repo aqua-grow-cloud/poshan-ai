@@ -90,7 +90,7 @@ const ingredient = (over: object = {}) => ({
   dietClass: 'VEGETARIAN',
   status: 'DRAFT',
   allergens: ['MILK'],
-  composition: { sourceName: 'TEST-ONLY', sourceVersion: '0', sourceRecordRef: 'T-010', kcal: 900, proteinG: 0, carbsG: 0, fatG: 100, fibreG: null },
+  composition: { sourceName: 'TEST-ONLY', sourceVersion: '0', sourceRecordRef: 'T-010', proteinG: 0, carbsG: 0, fatG: 100, fibreG: null },
   warnings: ['Some composition values are missing.'],
   ...over,
 })
@@ -103,7 +103,8 @@ describe('operator ingredient review', () => {
 
     expect(await screen.findByRole('heading', { name: 'Ghee' })).toBeInTheDocument()
     expect(screen.getByRole('row', { name: /Fibre/ })).toHaveTextContent('Missing')
-    expect(screen.getByRole('row', { name: /Energy/ })).toHaveTextContent('900 kcal')
+    expect(screen.getByRole('row', { name: /Fat/ })).toHaveTextContent('100 g')
+    expect(screen.queryByRole('row', { name: /Energy/ })).not.toBeInTheDocument()
     expect(screen.getByText(/Source: TEST-ONLY 0, record T-010/)).toBeInTheDocument()
     expect(screen.getByText(/Allergens \(information only\): milk/)).toBeInTheDocument()
   })

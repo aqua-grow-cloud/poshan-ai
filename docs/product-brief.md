@@ -14,10 +14,10 @@ Poshan AI helps families in Germany plan healthier meals from a curated knowledg
 
 ## What the product does
 
-- **Private nutrition profile** per person: body data, activity, goal, dietary and cuisine preferences, excluded ingredients, cooking time.
+- **Private food profile** per person: diet, cuisine preferences, excluded ingredients, maximum cooking time. No body data and no energy target ([ADR 0010](adr/0010-food-preferences-and-calories.md)).
 - **Recipes** come only from the owner's knowledge base, built offline from the owner's cooking videos by an LLM-assisted pipeline and published after human review.
 - **Meal plans**, weekly, personal or per household. An LLM selects and adapts published recipes; it may only use catalogue ingredients and never produces nutrition values.
-- **Nutrition** is always calculated deterministically from ingredient quantities and sourced composition records. Missing data is shown as missing.
+- **Nutrition** is always calculated deterministically from ingredient quantities and sourced composition records; calories are calculated from protein, carbohydrate and fat (4, 4, 9 kcal per gram). Missing data is shown as missing.
 - **Households** share meal plans and shopping lists. A shared meal respects every participant's exclusions without revealing whose they are.
 - **Sharing** of personal information is explicit, per recipient, revocable and audited. Family or household membership is never consent.
 
@@ -40,7 +40,7 @@ Allergy safety features, billing, native mobile apps, household budgets, micronu
 | M0.5 | Knowledge base (parallel) | Pipeline and about 30 published recipes |
 | M2 | Identity and families | Platform operator, family groups, invitations, cross-family isolation tests |
 | M3 | Catalogue and nutrition | Ingredients, nutrition engine, recipe browsing, review and publish screen |
-| M4 | Profile and personal plans | Nutrition profile, LLM selection and adaptation, validation |
+| M4 | Preferences and personal plans | Food preferences, AI-chosen weekly plans of published recipes (by hand too), validation; adapted recipes last |
 | M5 | Households and sharing | Shared meal plans, two sharing scopes |
 | M6 | Shopping and feedback | Household shopping lists, meal and pilot feedback |
 | M7 | Pilot readiness | Consent, export, deletion, backups, move to an EU server, then family 2 |

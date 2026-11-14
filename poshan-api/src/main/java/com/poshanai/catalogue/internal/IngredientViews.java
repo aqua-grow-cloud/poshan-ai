@@ -30,7 +30,6 @@ public class IngredientViews {
                             source.getName(),
                             source.getVersion(),
                             values.getSourceRecordRef(),
-                            values.getKcal(),
                             values.getProteinG(),
                             values.getCarbsG(),
                             values.getFatG(),

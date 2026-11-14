@@ -899,9 +899,6 @@
           "sourceRecordRef" : {
             "type" : "string"
           },
-          "kcal" : {
-            "type" : [ "number", "null" ]
-          },
           "proteinG" : {
             "type" : [ "number", "null" ]
           },

@@ -48,10 +48,14 @@ export function NutritionPanel({ nutrition, servings }: { nutrition: Nutrition; 
           ))}
         </tbody>
       </table>
+      <p className="text-xs text-muted">
+        Calories are calculated from protein, carbohydrate and fat (4, 4 and 9 kcal per gram). Fibre is not counted
+        separately.
+      </p>
       {hasMissing ? (
         <p className="text-xs text-muted">
-          “Not available” means some ingredient has no data for that value, so no total is shown rather than a wrong
-          one.
+          “Not available” means some ingredient has no data for that value (calories need protein, carbohydrate and fat), so
+          no total is shown rather than a wrong one.
         </p>
       ) : null}
       {nutrition.approximate ? (

@@ -44,7 +44,9 @@ const recipe = (base: string, lines: object[]) => ({
   steps: ['Cook it.'],
 })
 
-// Invented, test-only numbers: 160 g rice (350 kcal/100 g) + 15 g ghee (900 kcal/100 g) = 695 kcal, 347.5 per serving.
+// Invented, test-only numbers. Calories are calculated from the macros, not taken from the file's kcal:
+// 160 g rice (7 g protein, 78 g carbs, 0.6 g fat per 100 g) + 15 g ghee (100 g fat per 100 g)
+// = 44.8 + 499.2 + 143.64 = 687.64 kcal, 343.8 per serving.
 // Ghee has no fibre value, so fibre must show as not available, never as zero.
 const catalogueFile = (extraRecipes: object[] = []) =>
   Buffer.from(
@@ -132,12 +134,12 @@ test('the operator imports and publishes a recipe, and a family sees only what i
   // 6. The family now finds exactly that recipe, with computed nutrition, and not the unpublished one.
   await alicePage.goto('/recipes')
   await alicePage.getByLabel('Name').fill(run)
-  await expect(alicePage.getByRole('link', { name: new RegExp(published) })).toContainText('347.5 kcal per serving')
+  await expect(alicePage.getByRole('link', { name: new RegExp(published) })).toContainText('343.8 kcal per serving')
   await expect(alicePage.getByRole('link', { name: new RegExp(draft) })).toHaveCount(0)
   await alicePage.getByRole('link', { name: new RegExp(published) }).click()
   const nutrition = alicePage.getByRole('region', { name: 'Nutrition' })
-  await expect(nutrition.getByRole('row', { name: /Energy/ })).toContainText('347.5 kcal')
-  await expect(nutrition.getByRole('row', { name: /Energy/ })).toContainText('695 kcal')
+  await expect(nutrition.getByRole('row', { name: /Energy/ })).toContainText('343.8 kcal')
+  await expect(nutrition.getByRole('row', { name: /Energy/ })).toContainText('687.6 kcal')
   await expect(nutrition.getByRole('row', { name: /Fibre/ })).toContainText('Not available')
   await expect(alicePage.getByText(/Contains: milk/)).toContainText('no promise about allergy safety')
   expect((await alicePage.request.get(`/api/v1/recipes/${draftId}`)).status()).toBe(404)

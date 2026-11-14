@@ -8,7 +8,6 @@ public record CompositionView(
         String sourceName,
         String sourceVersion,
         String sourceRecordRef,
-        @Schema(nullable = true) BigDecimal kcal,
         @Schema(nullable = true) BigDecimal proteinG,
         @Schema(nullable = true) BigDecimal carbsG,
         @Schema(nullable = true) BigDecimal fatG,
