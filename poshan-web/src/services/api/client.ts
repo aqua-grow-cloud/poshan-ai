@@ -41,6 +41,8 @@ type RequestOptions = {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   body?: unknown
   signal?: AbortSignal
+  /** Error statuses whose body is part of the normal answer (for example a refused import's report). */
+  alsoAccept?: number[]
 }
 
 async function send(path: string, options: RequestOptions): Promise<Response> {
@@ -64,7 +66,7 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
     signal: options.signal,
   })
 
-  if (!response.ok) {
+  if (!response.ok && !options.alsoAccept?.includes(response.status)) {
     throw await toApiError(response)
   }
   return response

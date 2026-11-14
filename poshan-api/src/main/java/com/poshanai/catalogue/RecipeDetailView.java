@@ -1,6 +1,7 @@
 package com.poshanai.catalogue;
 
 import com.poshanai.nutrition.NutritionResult;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import java.util.UUID;
 
@@ -16,7 +17,7 @@ public record RecipeDetailView(
         Difficulty difficulty,
         int servings,
         ReviewStatus status,
-        String sourceVideoRef,
+        @Schema(nullable = true) String sourceVideoRef,
         List<DietTag> dietTags,
         List<RecipeLineView> ingredients,
         List<String> steps,

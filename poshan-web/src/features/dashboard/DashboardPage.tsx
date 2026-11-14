@@ -21,6 +21,7 @@ export function DashboardPage() {
           </p>
         </div>
         {isOperator ? <OperatorCard /> : <FamilyCard />}
+        <RecipesCard />
       </section>
     </SignedInShell>
   )
@@ -30,9 +31,24 @@ const cardClass = 'block rounded-xl border border-border bg-surface p-6'
 
 function OperatorCard() {
   return (
-    <Link to="/operator" className={`${cardClass} hover:bg-background`}>
-      <p className="font-medium">Families</p>
-      <p className="mt-1 text-sm text-muted">Create families and give their admins a join link.</p>
+    <div className="grid gap-3 sm:grid-cols-2">
+      <Link to="/operator" className={`${cardClass} hover:bg-background`}>
+        <p className="font-medium">Families</p>
+        <p className="mt-1 text-sm text-muted">Create families and give their admins a join link.</p>
+      </Link>
+      <Link to="/operator/catalogue" className={`${cardClass} hover:bg-background`}>
+        <p className="font-medium">Catalogue</p>
+        <p className="mt-1 text-sm text-muted">Import recipes and ingredients, then review and publish them.</p>
+      </Link>
+    </div>
+  )
+}
+
+function RecipesCard() {
+  return (
+    <Link to="/recipes" className={`${cardClass} hover:bg-background`}>
+      <p className="font-medium">Recipes</p>
+      <p className="mt-1 text-sm text-muted">Browse published recipes with their nutrition.</p>
     </Link>
   )
 }

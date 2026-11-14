@@ -1,0 +1,100 @@
+import { screen, within } from '@testing-library/react'
+import { HttpResponse, http } from 'msw'
+import { describe, expect, it } from 'vitest'
+import { alice, problem, renderAt, signedInAs } from '@/test/render'
+import { server } from '@/test/server'
+
+const nutrients = (over: object = {}) => ({ kcal: 347.5, proteinG: 5.6, carbsG: 40, fatG: 8, fibreG: null, ...over })
+const recipe = (over: object = {}) => ({
+  id: 'r1',
+  name: 'Jeera rice',
+  description: 'Rice with ghee.',
+  cuisine: 'North Indian',
+  prepMinutes: 5,
+  cookMinutes: 20,
+  difficulty: 'EASY',
+  servings: 2,
+  dietTags: ['VEGETARIAN'],
+  ingredients: [
+    { ingredientName: 'Basmati rice', quantityG: 160, quantityEstimated: false, note: null },
+    { ingredientName: 'Curry leaves', quantityG: 5, quantityEstimated: true, note: 'a few leaves' },
+  ],
+  steps: ['Rinse the rice.', 'Cook with ghee and salt.'],
+  allergens: ['MILK'],
+  nutrition: {
+    total: nutrients({ kcal: 695, proteinG: 11.2 }),
+    perServing: nutrients(),
+    missing: ['FIBRE'],
+    approximate: false,
+  },
+  ...over,
+})
+
+describe('recipe page', () => {
+  it('shows ingredients, method and per-serving nutrition', async () => {
+    signedInAs(alice)
+    server.use(http.get('*/api/v1/recipes/r1', () => HttpResponse.json(recipe())))
+    renderAt('/recipes/r1')
+
+    expect(await screen.findByRole('heading', { name: 'Jeera rice' })).toBeInTheDocument()
+    expect(screen.getByText('Basmati rice')).toBeInTheDocument()
+    expect(screen.getByText('160 g')).toBeInTheDocument()
+    expect(screen.getByText('Rinse the rice.')).toBeInTheDocument()
+    const nutrition = screen.getByRole('region', { name: 'Nutrition' })
+    const energy = within(nutrition).getByRole('row', { name: /Energy/ })
+    expect(energy).toHaveTextContent('347.5 kcal')
+    expect(energy).toHaveTextContent('695 kcal')
+  })
+
+  it('says "not available" for a missing value and never shows it as zero', async () => {
+    signedInAs(alice)
+    server.use(http.get('*/api/v1/recipes/r1', () => HttpResponse.json(recipe())))
+    renderAt('/recipes/r1')
+
+    const fibre = within(await screen.findByRole('region', { name: 'Nutrition' })).getByRole('row', { name: /Fibre/ })
+    expect(fibre).toHaveTextContent('Not available')
+    expect(fibre).not.toHaveTextContent('0 g')
+    expect(screen.getByText(/no total is shown rather than a wrong one/)).toBeInTheDocument()
+  })
+
+  it('marks estimated amounts and approximate figures', async () => {
+    signedInAs(alice)
+    server.use(
+      http.get('*/api/v1/recipes/r1', () =>
+        HttpResponse.json(
+          recipe({ nutrition: { total: nutrients(), perServing: nutrients(), missing: [], approximate: true } }),
+        ),
+      ),
+    )
+    renderAt('/recipes/r1')
+
+    expect(await screen.findByText(/about\s*5 g/)).toBeInTheDocument()
+    const energy = within(screen.getByRole('region', { name: 'Nutrition' })).getByRole('row', { name: /Energy/ })
+    expect(energy).toHaveTextContent('≈ 347.5 kcal')
+    expect(screen.getByText(/at least one amount in this recipe is an estimate/)).toBeInTheDocument()
+  })
+
+  it('states allergens as information only', async () => {
+    signedInAs(alice)
+    server.use(http.get('*/api/v1/recipes/r1', () => HttpResponse.json(recipe())))
+    renderAt('/recipes/r1')
+
+    expect(await screen.findByText(/Contains: milk/)).toHaveTextContent('no promise about allergy safety')
+  })
+
+  it('does not claim a recipe is allergen-free when none are recorded', async () => {
+    signedInAs(alice)
+    server.use(http.get('*/api/v1/recipes/r1', () => HttpResponse.json(recipe({ allergens: [] }))))
+    renderAt('/recipes/r1')
+
+    expect(await screen.findByText(/not an allergy-safety promise/)).toBeInTheDocument()
+  })
+
+  it('says a recipe is not available when the API answers 404', async () => {
+    signedInAs(alice)
+    server.use(http.get('*/api/v1/recipes/r1', () => problem(404, 'This recipe does not exist.')))
+    renderAt('/recipes/r1')
+
+    expect(await screen.findByText('This recipe is not available')).toBeInTheDocument()
+  })
+})

@@ -828,7 +828,7 @@
             "enum" : [ "DRAFT", "REVIEWED", "PUBLISHED" ]
           },
           "sourceVideoRef" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "dietTags" : {
             "type" : "array",
@@ -859,7 +859,7 @@
             }
           }
         },
-        "required" : [ "cookMinutes", "cuisine", "description", "dietTags", "difficulty", "id", "ingredients", "key", "name", "nutrition", "prepMinutes", "servings", "sourceVideoRef", "status", "steps", "warnings" ]
+        "required" : [ "cookMinutes", "cuisine", "description", "dietTags", "difficulty", "id", "ingredients", "key", "name", "nutrition", "prepMinutes", "servings", "status", "steps", "warnings" ]
       },
       "RecipeLineView" : {
         "type" : "object",
@@ -882,10 +882,10 @@
             "type" : "boolean"
           },
           "note" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "ingredientId", "ingredientName", "ingredientStatus", "note", "quantityEstimated", "quantityG" ]
+        "required" : [ "ingredientId", "ingredientName", "ingredientStatus", "quantityEstimated", "quantityG" ]
       },
       "CompositionView" : {
         "type" : "object",
@@ -900,22 +900,22 @@
             "type" : "string"
           },
           "kcal" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "proteinG" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "carbsG" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "fatG" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           },
           "fibreG" : {
-            "type" : "number"
+            "type" : [ "number", "null" ]
           }
         },
-        "required" : [ "carbsG", "fatG", "fibreG", "kcal", "proteinG", "sourceName", "sourceRecordRef", "sourceVersion" ]
+        "required" : [ "sourceName", "sourceRecordRef", "sourceVersion" ]
       },
       "IngredientDetailView" : {
         "type" : "object",
@@ -931,7 +931,7 @@
             "type" : "string"
           },
           "germanShelfName" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "purchaseChannel" : {
             "type" : "string",
@@ -956,6 +956,7 @@
             }
           },
           "composition" : {
+            "type" : "null",
             "$ref" : "#/components/schemas/CompositionView"
           },
           "warnings" : {
@@ -965,7 +966,7 @@
             }
           }
         },
-        "required" : [ "allergens", "composition", "dietClass", "germanShelfName", "groceryCategory", "id", "key", "name", "purchaseChannel", "status", "warnings" ]
+        "required" : [ "allergens", "dietClass", "groceryCategory", "id", "key", "name", "purchaseChannel", "status", "warnings" ]
       },
       "CreateFamilyRequest" : {
         "type" : "object",

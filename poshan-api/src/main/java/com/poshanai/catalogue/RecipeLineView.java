@@ -1,5 +1,6 @@
 package com.poshanai.catalogue;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 import java.util.UUID;
 
@@ -10,4 +11,4 @@ public record RecipeLineView(
         ReviewStatus ingredientStatus,
         BigDecimal quantityG,
         boolean quantityEstimated,
-        String note) {}
+        @Schema(nullable = true) String note) {}
