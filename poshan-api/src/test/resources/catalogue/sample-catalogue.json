@@ -1,0 +1,516 @@
+{
+  "formatVersion": 1,
+  "sources": [
+    {
+      "name": "TEST-ONLY",
+      "version": "0",
+      "licence": "Invented values for automated tests. Never load into a deployed environment."
+    }
+  ],
+  "ingredients": [
+    {
+      "key": "toor-dal",
+      "name": "Toor dal",
+      "purchaseChannel": "INDIAN_STORE",
+      "groceryCategory": "pulses",
+      "dietClass": "VEGAN",
+      "allergens": [],
+      "germanShelfName": "Taube Erbsen, geschaelt",
+      "composition": {
+        "sourceName": "TEST-ONLY",
+        "sourceVersion": "0",
+        "sourceRecordRef": "T-001",
+        "kcal": 340,
+        "proteinG": 22,
+        "carbsG": 63,
+        "fatG": 1.5,
+        "fibreG": 15
+      }
+    },
+    {
+      "key": "basmati-rice",
+      "name": "Basmati rice",
+      "purchaseChannel": "SUPERMARKET",
+      "groceryCategory": "grains",
+      "dietClass": "VEGAN",
+      "allergens": [],
+      "composition": {
+        "sourceName": "TEST-ONLY",
+        "sourceVersion": "0",
+        "sourceRecordRef": "T-002",
+        "kcal": 350,
+        "proteinG": 7,
+        "carbsG": 78,
+        "fatG": 0.6,
+        "fibreG": 1.2
+      }
+    },
+    {
+      "key": "onion",
+      "name": "Onion",
+      "purchaseChannel": "SUPERMARKET",
+      "groceryCategory": "vegetables",
+      "dietClass": "VEGAN",
+      "allergens": [],
+      "germanShelfName": "Zwiebel",
+      "composition": {
+        "sourceName": "TEST-ONLY",
+        "sourceVersion": "0",
+        "sourceRecordRef": "T-003",
+        "kcal": 40,
+        "proteinG": 1.1,
+        "carbsG": 9.3,
+        "fatG": 0.1,
+        "fibreG": 1.7
+      }
+    },
+    {
+      "key": "tomato",
+      "name": "Tomato",
+      "purchaseChannel": "SUPERMARKET",
+      "groceryCategory": "vegetables",
+      "dietClass": "VEGAN",
+      "allergens": [],
+      "germanShelfName": "Tomate",
+      "composition": {
+        "sourceName": "TEST-ONLY",
+        "sourceVersion": "0",
+        "sourceRecordRef": "T-004",
+        "kcal": 18,
+        "proteinG": 0.9,
+        "carbsG": 3.9,
+        "fatG": 0.2,
+        "fibreG": 1.2
+      }
+    },
+    {
+      "key": "turmeric",
+      "name": "Turmeric powder",
+      "purchaseChannel": "INDIAN_STORE",
+      "groceryCategory": "spices",
+      "dietClass": "VEGAN",
+      "allergens": [],
+      "germanShelfName": "Kurkuma",
+      "composition": {
+        "sourceName": "TEST-ONLY",
+        "sourceVersion": "0",
+        "sourceRecordRef": "T-005",
+        "kcal": 312,
+        "proteinG": 9.7,
+        "carbsG": 67,
+        "fatG": 3.3,
+        "fibreG": 22.7
+      }
+    },
+    {
+      "key": "mustard-seeds",
+      "name": "Mustard seeds",
+      "purchaseChannel": "INDIAN_STORE",
+      "groceryCategory": "spices",
+      "dietClass": "VEGAN",
+      "allergens": [
+        "MUSTARD"
+      ],
+      "composition": {
+        "sourceName": "TEST-ONLY",
+        "sourceVersion": "0",
+        "sourceRecordRef": "T-006",
+        "kcal": 508,
+        "proteinG": 26,
+        "carbsG": 28,
+        "fatG": 36,
+        "fibreG": 12
+      }
+    },
+    {
+      "key": "curry-leaves",
+      "name": "Curry leaves",
+      "purchaseChannel": "INDIAN_STORE",
+      "groceryCategory": "herbs",
+      "dietClass": "VEGAN",
+      "allergens": []
+    },
+    {
+      "key": "rapeseed-oil",
+      "name": "Rapeseed oil",
+      "purchaseChannel": "SUPERMARKET",
+      "groceryCategory": "oils",
+      "dietClass": "VEGAN",
+      "allergens": [],
+      "germanShelfName": "Rapsoel",
+      "composition": {
+        "sourceName": "TEST-ONLY",
+        "sourceVersion": "0",
+        "sourceRecordRef": "T-008",
+        "kcal": 123.45,
+        "proteinG": 0,
+        "carbsG": 0,
+        "fatG": 100,
+        "fibreG": 0
+      }
+    },
+    {
+      "key": "salt",
+      "name": "Salt",
+      "purchaseChannel": "SUPERMARKET",
+      "groceryCategory": "spices",
+      "dietClass": "VEGAN",
+      "allergens": [],
+      "germanShelfName": "Salz",
+      "composition": {
+        "sourceName": "TEST-ONLY",
+        "sourceVersion": "0",
+        "sourceRecordRef": "T-009",
+        "kcal": 0,
+        "proteinG": 0,
+        "carbsG": 0,
+        "fatG": 0,
+        "fibreG": 0
+      }
+    },
+    {
+      "key": "ghee",
+      "name": "Ghee",
+      "purchaseChannel": "INDIAN_STORE",
+      "groceryCategory": "dairy",
+      "dietClass": "VEGETARIAN",
+      "allergens": [
+        "MILK"
+      ],
+      "composition": {
+        "sourceName": "TEST-ONLY",
+        "sourceVersion": "0",
+        "sourceRecordRef": "T-010",
+        "kcal": 900,
+        "proteinG": 0,
+        "carbsG": 0,
+        "fatG": 100,
+        "fibreG": null
+      }
+    },
+    {
+      "key": "paneer",
+      "name": "Paneer",
+      "purchaseChannel": "INDIAN_STORE",
+      "groceryCategory": "dairy",
+      "dietClass": "VEGETARIAN",
+      "allergens": [
+        "MILK"
+      ],
+      "composition": {
+        "sourceName": "TEST-ONLY",
+        "sourceVersion": "0",
+        "sourceRecordRef": "T-011",
+        "kcal": 296,
+        "proteinG": 18,
+        "carbsG": 3.4,
+        "fatG": 22,
+        "fibreG": 0
+      }
+    },
+    {
+      "key": "spinach",
+      "name": "Spinach",
+      "purchaseChannel": "SUPERMARKET",
+      "groceryCategory": "vegetables",
+      "dietClass": "VEGAN",
+      "allergens": [],
+      "germanShelfName": "Spinat",
+      "composition": {
+        "sourceName": "TEST-ONLY",
+        "sourceVersion": "0",
+        "sourceRecordRef": "T-012",
+        "kcal": 23,
+        "proteinG": 2.9,
+        "carbsG": 3.6,
+        "fatG": 0.4,
+        "fibreG": 2.2
+      }
+    },
+    {
+      "key": "potato",
+      "name": "Potato",
+      "purchaseChannel": "SUPERMARKET",
+      "groceryCategory": "vegetables",
+      "dietClass": "VEGAN",
+      "allergens": [],
+      "germanShelfName": "Kartoffel",
+      "composition": {
+        "sourceName": "TEST-ONLY",
+        "sourceVersion": "0",
+        "sourceRecordRef": "T-013",
+        "kcal": 77,
+        "proteinG": 2,
+        "carbsG": 17,
+        "fatG": 0.1,
+        "fibreG": 2.2
+      }
+    },
+    {
+      "key": "chickpeas",
+      "name": "Chickpeas, cooked",
+      "purchaseChannel": "SUPERMARKET",
+      "groceryCategory": "pulses",
+      "dietClass": "VEGAN",
+      "allergens": [],
+      "germanShelfName": "Kichererbsen",
+      "composition": {
+        "sourceName": "TEST-ONLY",
+        "sourceVersion": "0",
+        "sourceRecordRef": "T-014",
+        "kcal": 164,
+        "proteinG": 8.9,
+        "carbsG": 27,
+        "fatG": 2.6,
+        "fibreG": 7.6
+      }
+    },
+    {
+      "key": "chicken-breast",
+      "name": "Chicken breast",
+      "purchaseChannel": "SUPERMARKET",
+      "groceryCategory": "meat",
+      "dietClass": "ANIMAL",
+      "allergens": [],
+      "germanShelfName": "Haehnchenbrust",
+      "composition": {
+        "sourceName": "TEST-ONLY",
+        "sourceVersion": "0",
+        "sourceRecordRef": "T-015",
+        "kcal": 120,
+        "proteinG": 23,
+        "carbsG": 0,
+        "fatG": 2.6,
+        "fibreG": 0
+      }
+    }
+  ],
+  "recipes": [
+    {
+      "key": "sambar",
+      "name": "Sambar",
+      "description": "Lentil and vegetable stew.",
+      "cuisine": "South Indian",
+      "prepMinutes": 15,
+      "cookMinutes": 30,
+      "difficulty": "MEDIUM",
+      "servings": 4,
+      "sourceVideoRef": "test-video-1",
+      "ingredients": [
+        {
+          "ingredientKey": "toor-dal",
+          "quantityG": 150,
+          "estimated": false
+        },
+        {
+          "ingredientKey": "onion",
+          "quantityG": 100,
+          "estimated": false
+        },
+        {
+          "ingredientKey": "tomato",
+          "quantityG": 120,
+          "estimated": false
+        },
+        {
+          "ingredientKey": "turmeric",
+          "quantityG": 2,
+          "estimated": false
+        },
+        {
+          "ingredientKey": "mustard-seeds",
+          "quantityG": 3,
+          "estimated": false
+        },
+        {
+          "ingredientKey": "curry-leaves",
+          "quantityG": 5,
+          "estimated": true,
+          "note": "a few leaves"
+        },
+        {
+          "ingredientKey": "rapeseed-oil",
+          "quantityG": 15,
+          "estimated": false
+        },
+        {
+          "ingredientKey": "salt",
+          "quantityG": 5,
+          "estimated": false
+        }
+      ],
+      "steps": [
+        "Cook the dal until soft.",
+        "Add the vegetables and spices.",
+        "Temper mustard seeds and curry leaves in oil and stir in."
+      ]
+    },
+    {
+      "key": "jeera-rice",
+      "name": "Jeera rice",
+      "description": "Rice with ghee.",
+      "cuisine": "North Indian",
+      "prepMinutes": 5,
+      "cookMinutes": 20,
+      "difficulty": "EASY",
+      "servings": 2,
+      "ingredients": [
+        {
+          "ingredientKey": "basmati-rice",
+          "quantityG": 160,
+          "estimated": false
+        },
+        {
+          "ingredientKey": "ghee",
+          "quantityG": 15,
+          "estimated": false
+        },
+        {
+          "ingredientKey": "salt",
+          "quantityG": 3,
+          "estimated": false
+        }
+      ],
+      "steps": [
+        "Rinse the rice.",
+        "Cook with ghee and salt."
+      ]
+    },
+    {
+      "key": "palak-paneer",
+      "name": "Palak paneer",
+      "description": "Spinach with paneer.",
+      "cuisine": "North Indian",
+      "prepMinutes": 10,
+      "cookMinutes": 25,
+      "difficulty": "MEDIUM",
+      "servings": 3,
+      "ingredients": [
+        {
+          "ingredientKey": "spinach",
+          "quantityG": 300,
+          "estimated": false
+        },
+        {
+          "ingredientKey": "paneer",
+          "quantityG": 200,
+          "estimated": false
+        },
+        {
+          "ingredientKey": "onion",
+          "quantityG": 80,
+          "estimated": false
+        },
+        {
+          "ingredientKey": "tomato",
+          "quantityG": 80,
+          "estimated": false
+        },
+        {
+          "ingredientKey": "rapeseed-oil",
+          "quantityG": 15,
+          "estimated": false
+        },
+        {
+          "ingredientKey": "salt",
+          "quantityG": 4,
+          "estimated": false
+        }
+      ],
+      "steps": [
+        "Blanch and blend the spinach.",
+        "Fry the onion and tomato.",
+        "Add spinach and paneer and simmer."
+      ]
+    },
+    {
+      "key": "aloo-chana",
+      "name": "Aloo chana",
+      "description": "Potato and chickpeas.",
+      "cuisine": "North Indian",
+      "prepMinutes": 10,
+      "cookMinutes": 25,
+      "difficulty": "EASY",
+      "servings": 4,
+      "ingredients": [
+        {
+          "ingredientKey": "potato",
+          "quantityG": 300,
+          "estimated": false
+        },
+        {
+          "ingredientKey": "chickpeas",
+          "quantityG": 240,
+          "estimated": false
+        },
+        {
+          "ingredientKey": "onion",
+          "quantityG": 100,
+          "estimated": false
+        },
+        {
+          "ingredientKey": "turmeric",
+          "quantityG": 2,
+          "estimated": false
+        },
+        {
+          "ingredientKey": "rapeseed-oil",
+          "quantityG": 15,
+          "estimated": false
+        },
+        {
+          "ingredientKey": "salt",
+          "quantityG": 3,
+          "estimated": true,
+          "note": "to taste"
+        }
+      ],
+      "steps": [
+        "Fry the onion and spices.",
+        "Add potato, chickpeas and water.",
+        "Simmer until the potato is soft."
+      ]
+    },
+    {
+      "key": "chicken-curry",
+      "name": "Chicken curry",
+      "description": "Simple chicken curry.",
+      "cuisine": "North Indian",
+      "prepMinutes": 15,
+      "cookMinutes": 30,
+      "difficulty": "MEDIUM",
+      "servings": 3,
+      "ingredients": [
+        {
+          "ingredientKey": "chicken-breast",
+          "quantityG": 450,
+          "estimated": false
+        },
+        {
+          "ingredientKey": "onion",
+          "quantityG": 120,
+          "estimated": false
+        },
+        {
+          "ingredientKey": "tomato",
+          "quantityG": 150,
+          "estimated": false
+        },
+        {
+          "ingredientKey": "rapeseed-oil",
+          "quantityG": 20,
+          "estimated": false
+        },
+        {
+          "ingredientKey": "salt",
+          "quantityG": 5,
+          "estimated": false
+        }
+      ],
+      "steps": [
+        "Brown the chicken.",
+        "Add onion and tomato and simmer."
+      ]
+    }
+  ]
+}

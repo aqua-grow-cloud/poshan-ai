@@ -18,8 +18,8 @@ flowchart TB
 
         subgraph content["Recipes and nutrition"]
             ai["<b>ai</b><br/>LLM provider interface<br/><i>planned M4</i>"]:::planned
-            nutrition["<b>nutrition</b><br/>Deterministic calculation<br/><i>planned M3</i>"]:::planned
-            catalogue["<b>catalogue</b><br/>Ingredients, published recipes<br/><i>planned M3</i>"]:::planned
+            nutrition["<b>nutrition</b><br/>Pure calculation, no database<br/><i>planned M3</i>"]:::planned
+            catalogue["<b>catalogue</b><br/>Ingredients, recipes, review<br/><i>M3</i>"]:::built
         end
 
         subgraph tenancy["Families"]
@@ -48,7 +48,8 @@ flowchart TB
     sharing -->|granted scopes| profile
     profile -->|excluded ingredient IDs| catalogue
     profile -->|owner lookup| identity
-    nutrition -->|composition data| catalogue
+    catalogue -->|totals| nutrition
+    catalogue -->|operator check| identity
 
     household -->|family membership| family
     family -->|resolves users| identity
@@ -57,6 +58,7 @@ flowchart TB
     sharing -.->|records| audit
     profile -.->|records| audit
     family -.->|records| audit
+    catalogue -.->|records| audit
 
     classDef built stroke-width:3px
     classDef planned stroke-dasharray:6 4
@@ -68,7 +70,7 @@ Each component is one top-level package and one Postgres schema. Only the arrows
 
 - Every module may use `platform`, and any module performing a sensitive operation may write to `audit`.
 - Only `mealplanning` and `sharing` may read from `profile`. `ai` never sees a profile; it receives derived constraints from `mealplanning`.
-- `nutrition` and `ai` have no dependency on each other: nutrition values never come from the LLM.
+- `nutrition` depends on nothing: `catalogue` gathers the grams and per-100 g values and asks it for totals, so nutrition stays a pure calculation. `nutrition` and `ai` have no dependency on each other: nutrition values never come from the LLM.
 - Modules reference each other's data by ID through published interfaces, never through JPA entities.
 
 This diagram is a Mermaid flowchart rather than a Mermaid C4 diagram because the C4 renderer cannot route this many relationships legibly.

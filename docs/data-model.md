@@ -26,6 +26,8 @@ Ships in two migrations: `V2` (`identity` and `audit` schemas: `user_account`, `
 
 ## M3: catalogue and nutrition (global, read-only to families)
 
+Built in migration `V4` (schema `catalogue`). Differences from the first design, decided with the owner for M3: `ingredient.import_key` and `recipe.import_key` (stable key that the operator's import file matches on, unique), `ingredient.diet_class` (`VEGAN`, `VEGETARIAN`, `ANIMAL`; recipe diet tags are derived from it at publish), `ingredient.reviewed_by` / `published_at`, `recipe_ingredient.quantity_estimated` (an informal amount converted to grams is flagged, never silently exact). `recipe.origin` allows only `KNOWLEDGE_BASE` until M4 adds adapted recipes and their owner columns. Ingredients and recipes arrive only through the operator import, as DRAFT.
+
 | Table | Key columns | Constraints |
 |---|---|---|
 | `composition_source` | `name` (USDA FDC, IFCT), `version`, `licence` | unique (`name`,`version`) |

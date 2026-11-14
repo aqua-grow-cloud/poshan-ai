@@ -78,6 +78,10 @@ access control.
 | GET, POST | `/api/v1/operator/families` | platform operator | List families; create one |
 | GET | `/api/v1/operator/families/{id}` | platform operator | Family with member names and roles, and its links |
 | POST, DELETE | `/api/v1/operator/families/{id}/invitations[/{invId}[/renew]]` | platform operator | Create a family-admin link; renew; revoke |
+| POST | `/api/v1/operator/catalogue/import` | platform operator | Load an import file as drafts; applied whole or refused with every problem listed (422) |
+| GET | `/api/v1/operator/recipes[?status=]`, `/operator/recipes/{id}` | platform operator | Review list and detail with warnings |
+| POST | `/api/v1/operator/recipes/{id}/status` | platform operator | Move DRAFT, REVIEWED, PUBLISHED (or back to DRAFT) |
+| GET, POST | `/api/v1/operator/ingredients[?status=]`, `/{id}`, `/{id}/status` | platform operator | Same review for ingredients |
 | POST | `/api/v1/join/preview` | none | What a join link is: state (valid, expired, used, revoked, not valid); for a valid link also the family name and the wording version to accept |
 | POST | `/api/v1/join` | none (the link secret in the body) | Creates the login, account, consent and membership; see ADR 0009 |
 | GET | `/oauth2/authorization/keycloak` | none | Starts login |
