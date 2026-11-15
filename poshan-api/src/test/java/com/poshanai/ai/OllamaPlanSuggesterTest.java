@@ -173,8 +173,7 @@ class OllamaPlanSuggesterTest {
 
     @Test
     void swapsMapLabelsBackAndNullLeavesTheIngredientOut() throws Exception {
-        answer = chat("{\"swaps\":[{\"ingredient\":\"I1\",\"replacement\":\"O1\"},"
-                + "{\"ingredient\":\"I2\",\"replacement\":null}]}");
+        answer = chat("{\"I1\":\"O1\",\"I2\":null}");
         AdaptationRequest request = new AdaptationRequest(
                 "Pad thai",
                 List.of(
@@ -186,19 +185,14 @@ class OllamaPlanSuggesterTest {
         List<SwapPick> swaps = suggester().suggestSwaps(request);
 
         assertThat(swaps).containsExactly(new SwapPick(PEANUT, JEERA), new SwapPick(SESAME, null));
-        JsonNode item = jsonMapper
-                .readTree(seenBody.get())
-                .get("format")
-                .get("properties")
-                .get("swaps")
-                .get("items")
-                .get("properties");
-        assertThat(item.get("replacement").get("enum").toString()).isEqualTo("[\"O1\",null]");
+        JsonNode format = jsonMapper.readTree(seenBody.get()).get("format");
+        assertThat(format.get("required").toString()).isEqualTo("[\"I1\",\"I2\"]");
+        assertThat(format.get("properties").get("I1").get("enum").toString()).isEqualTo("[\"O1\",null]");
     }
 
     @Test
     void aSwapToAnUnknownLabelIsAFailedAttempt() {
-        answer = chat("{\"swaps\":[{\"ingredient\":\"I1\",\"replacement\":\"O7\"}]}");
+        answer = chat("{\"I1\":\"O7\"}");
         AdaptationRequest request = new AdaptationRequest(
                 "Pad thai",
                 List.of(new AdaptationRequest.Line(PEANUT, "Peanut", BigDecimal.TEN)),

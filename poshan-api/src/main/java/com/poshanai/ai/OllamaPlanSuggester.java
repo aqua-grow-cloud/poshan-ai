@@ -140,36 +140,29 @@ class OllamaPlanSuggester implements PlanSuggester {
         List<String> lineLabels = labels("I", lines.size());
         List<String> optionLabels = labels("O", options.size());
 
+        // One required key per ingredient to change, holding a replacement label or null: each ingredient is answered
+        // exactly once, which a free-form list let a small model get wrong.
         List<String> replacementValues = new ArrayList<>(optionLabels);
         replacementValues.add(null);
-        Map<String, Object> swap = new LinkedHashMap<>();
-        swap.put("ingredient", Map.of("enum", lineLabels));
-        swap.put("replacement", Map.of("enum", replacementValues));
-        JsonNode answer = chat(
-                swapsSystemPrompt(),
-                swapsUserPrompt(request, lineLabels, optionLabels),
-                schema("swaps", pickItem(swap)));
+        Map<String, Object> properties = new LinkedHashMap<>();
+        lineLabels.forEach(label -> properties.put(label, Map.of("enum", replacementValues)));
+        Map<String, Object> format =
+                Map.of("type", "object", "properties", properties, "required", List.copyOf(lineLabels));
+        JsonNode answer = chat(swapsSystemPrompt(), swapsUserPrompt(request, lineLabels, optionLabels), format);
 
-        Map<String, UUID> lineIds = new HashMap<>();
-        for (int i = 0; i < lines.size(); i++) {
-            lineIds.put(lineLabels.get(i), lines.get(i).ingredientId());
-        }
         Map<String, UUID> optionIds = new HashMap<>();
         for (int i = 0; i < options.size(); i++) {
             optionIds.put(optionLabels.get(i), options.get(i).ingredientId());
         }
         List<SwapPick> swaps = new ArrayList<>();
-        for (JsonNode item : answer.path("swaps")) {
-            UUID ingredient = lineIds.get(item.path("ingredient").asString(""));
-            JsonNode replacement = item.path("replacement");
-            UUID replacementId = replacement.isNull() || replacement.isMissingNode()
-                    ? null
-                    : optionIds.get(replacement.asString(""));
-            boolean unknownReplacement = replacementId == null && !replacement.isNull() && !replacement.isMissingNode();
-            if (ingredient == null || unknownReplacement) {
+        for (int i = 0; i < lines.size(); i++) {
+            JsonNode replacement = answer.path(lineLabels.get(i));
+            boolean leaveOut = replacement.isNull();
+            UUID replacementId = leaveOut ? null : optionIds.get(replacement.asString(""));
+            if (!leaveOut && replacementId == null) {
                 throw new PlanSuggestionException("The AI answered with a change that is not an ingredient.");
             }
-            swaps.add(new SwapPick(ingredient, replacementId));
+            swaps.add(new SwapPick(lines.get(i).ingredientId(), replacementId));
         }
         return swaps;
     }
@@ -180,17 +173,6 @@ class OllamaPlanSuggester implements PlanSuggester {
             labels.add(prefix + i);
         }
         return labels;
-    }
-
-    private static Map<String, Object> pickItem(Map<String, Object> properties) {
-        return Map.of("type", "object", "properties", properties, "required", List.copyOf(properties.keySet()));
-    }
-
-    private static Map<String, Object> schema(String listName, Map<String, Object> item) {
-        return Map.of(
-                "type", "object",
-                "properties", Map.of(listName, Map.of("type", "array", "items", item)),
-                "required", List.of(listName));
     }
 
     /** One chat request; the model's reply is JSON by construction, parsed here. */
@@ -287,8 +269,9 @@ class OllamaPlanSuggester implements PlanSuggester {
             AdaptationRequest request, List<String> lineLabels, List<String> optionLabels) {
         StringBuilder text = new StringBuilder();
         text.append("Recipe: ").append(request.recipeName()).append("\n\n");
-        text.append("Ingredients to change (label | name | grams). Give each one a replacement, or null when "
-                + "nothing in the list suits the recipe:\n");
+        text.append("Answer with a JSON object that has exactly one key for each ingredient to change, holding a "
+                + "replacement label, or null when nothing in the list suits the recipe.\n");
+        text.append("Ingredients to change (label | name | grams):\n");
         for (int i = 0; i < request.conflicting().size(); i++) {
             AdaptationRequest.Line line = request.conflicting().get(i);
             text.append(lineLabels.get(i))
