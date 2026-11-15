@@ -1,37 +1,10 @@
-import { expect, type Page, test } from '@playwright/test'
-import { signIn } from './helpers'
+import { expect, test } from '@playwright/test'
+import { createFamilyWithAdminLink, joinThroughLink, newRun, personOf, signIn } from './helpers'
 import { operator } from './users'
 
 // Each run uses fresh names and emails, so the test can run again against the same development stack.
-const run = Date.now().toString(36)
-const person = (name: string) => ({
-  firstName: name,
-  lastName: `Run${run}`,
-  email: `${name.toLowerCase()}.${run}@example.test`,
-  password: `pw-${run}-long-enough`,
-})
-
-async function createFamilyWithAdminLink(page: Page, familyName: string): Promise<string> {
-  await page.goto('/operator')
-  await page.getByLabel('New family name').fill(familyName)
-  await page.getByRole('button', { name: 'Create family' }).click()
-  await expect(page.getByRole('heading', { name: familyName })).toBeVisible()
-  await page.getByRole('button', { name: 'New family admin link' }).click()
-  return page.getByRole('textbox', { name: 'Join link', exact: true }).inputValue()
-}
-
-async function joinThroughLink(page: Page, link: string, who: ReturnType<typeof person>, familyName: string) {
-  await page.goto(link)
-  await expect(page.getByRole('heading', { name: `Join the ${familyName} family` })).toBeVisible()
-  await page.getByLabel('First name').fill(who.firstName)
-  await page.getByLabel('Last name').fill(who.lastName)
-  await page.getByLabel('Email').fill(who.email)
-  await page.getByLabel('Password', { exact: true }).fill(who.password)
-  await page.getByLabel('Confirm password').fill(who.password)
-  await page.getByRole('checkbox').check()
-  await page.getByRole('button', { name: 'Create my account' }).click()
-  await expect(page.getByText('Your account is ready')).toBeVisible()
-}
+const run = newRun()
+const person = (name: string) => personOf(run, name)
 
 test('operator, family admins and members: onboarding through join links, and families stay apart', async ({
   browser,
