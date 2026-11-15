@@ -62,7 +62,7 @@ poshan:
     api-version: "2026-10-21"
     daily-limit: 5
     max-repeats: 2
-    timeout-seconds: 60
+    timeout-seconds: ${POSHAN_AI_TIMEOUT_SECONDS:60}
 
 server:
   port: 8080
