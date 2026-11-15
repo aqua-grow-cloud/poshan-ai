@@ -91,6 +91,7 @@ access control.
 | GET | `/api/v1/me/meal-plan/ai` | the signed-in person | Whether AI planning is on and how many plans are left today |
 | POST | `/api/v1/me/meal-plan/generate` | the signed-in person | The AI plans the week in the chosen slots from the recipes that fit their preferences; the answer is validated, retried once, and nothing is saved on failure. 5 per person per day (429 after) |
 | GET | `/api/v1/me/adaptations`, `/me/adaptations/candidates` | the signed-in person, only their own; needs a family | Their adapted recipes; the published recipes that conflict with their ingredients or diet (and which ingredients) |
+| POST | `/api/v1/me/adaptations/propose` | the signed-in person | The AI proposes swaps for one recipe; the changes are checked, retried once, and shown with nutrition before and after. Saves nothing; counts as one of the 5 AI uses a day |
 | POST, DELETE | `/api/v1/me/adaptations`, `/me/adaptations/{id}` | the signed-in person | Save an adapted version from swaps (checked against their preferences, whoever proposed them); delete one, which also takes it out of their plans |
 | POST | `/api/v1/join/preview` | none | What a join link is: state (valid, expired, used, revoked, not valid); for a valid link also the family name and the wording version to accept |
 | POST | `/api/v1/join` | none (the link secret in the body) | Creates the login, account, consent and membership; see ADR 0009 |

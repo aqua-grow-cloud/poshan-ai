@@ -43,4 +43,17 @@ class FakePlanSuggester implements PlanSuggester {
         }
         return picks;
     }
+
+    /** The first allowed replacement for each conflicting ingredient; none allowed means leave it out. */
+    @Override
+    public List<SwapPick> suggestSwaps(AdaptationRequest request) {
+        return request.conflicting().stream()
+                .map(line -> new SwapPick(
+                        line.ingredientId(),
+                        request.allowedReplacements().stream()
+                                .map(AdaptationRequest.Option::ingredientId)
+                                .findFirst()
+                                .orElse(null)))
+                .toList();
+    }
 }

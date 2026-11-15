@@ -24,6 +24,14 @@ public interface IngredientRepository extends Repository<Ingredient, UUID> {
     @Query("select i from Ingredient i where lower(i.name) in :lowerCaseNames")
     List<Ingredient> findAllByLowerCaseNameIn(@Param("lowerCaseNames") Collection<String> lowerCaseNames);
 
+    /** Every published ingredient, by name: the pilot catalogue is small. */
+    @Query("""
+            select i from Ingredient i
+            where i.status = com.poshanai.catalogue.ReviewStatus.PUBLISHED
+            order by i.name
+            """)
+    List<Ingredient> findAllPublished();
+
     /** Published ingredients whose name contains the pattern (lower case, already escaped), by name. */
     @Query("""
             select i from Ingredient i

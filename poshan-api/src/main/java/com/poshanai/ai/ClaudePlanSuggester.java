@@ -32,6 +32,7 @@ import tools.jackson.databind.json.JsonMapper;
 class ClaudePlanSuggester implements PlanSuggester {
 
     private static final String TOOL = "submit_plan";
+    private static final String SWAPS_TOOL = "submit_swaps";
     private static final int MAX_TOKENS = 4096;
 
     private final PoshanProperties.Ai settings;
@@ -69,11 +70,22 @@ class ClaudePlanSuggester implements PlanSuggester {
 
     @Override
     public List<PlanPick> suggest(PlanRequest request) {
+        requireKey();
+        JsonNode response = send(requestBody(systemPrompt(), userPrompt(request), planTool(request)));
+        return picksFrom(response);
+    }
+
+    @Override
+    public List<SwapPick> suggestSwaps(AdaptationRequest request) {
+        requireKey();
+        JsonNode response = send(requestBody(swapsSystemPrompt(), swapsUserPrompt(request), swapsTool()));
+        return swapsFrom(response);
+    }
+
+    private void requireKey() {
         if (!available()) {
             throw new PlanSuggestionException("AI planning has no key configured.");
         }
-        JsonNode response = send(requestBody(request));
-        return picksFrom(response);
     }
 
     private JsonNode send(Map<String, Object> body) {
@@ -103,13 +115,96 @@ class ClaudePlanSuggester implements PlanSuggester {
         }
     }
 
-    private Map<String, Object> requestBody(PlanRequest request) {
+    private Map<String, Object> requestBody(String system, String user, Map<String, Object> tool) {
         return Map.of(
                 "model", settings.model(),
                 "max_tokens", MAX_TOKENS,
-                "system", systemPrompt(),
-                "messages", List.of(Map.of("role", "user", "content", userPrompt(request))),
-                "tools", List.of(planTool(request)));
+                "system", system,
+                "messages", List.of(Map.of("role", "user", "content", user)),
+                "tools", List.of(tool));
+    }
+
+    private static String swapsSystemPrompt() {
+        return "You adapt one recipe. For each ingredient you are told to change, you choose a replacement only from "
+                + "the list you are given, by its id, or you leave the ingredient out. You answer only by calling the "
+                + SWAPS_TOOL + " tool. You never invent an ingredient or an id.";
+    }
+
+    private static String swapsUserPrompt(AdaptationRequest request) {
+        StringBuilder text = new StringBuilder();
+        text.append("Recipe: ").append(request.recipeName()).append("\n\n");
+        text.append("Ingredients to change (id | name | grams). Give each one a replacement, or leave it out when "
+                + "nothing in the list suits the recipe:\n");
+        for (AdaptationRequest.Line line : request.conflicting()) {
+            text.append(line.ingredientId())
+                    .append(" | ")
+                    .append(line.name())
+                    .append(" | ")
+                    .append(line.grams())
+                    .append('\n');
+        }
+        text.append("\nAllowed replacements (id | name):\n");
+        for (AdaptationRequest.Option option : request.allowedReplacements()) {
+            text.append(option.ingredientId())
+                    .append(" | ")
+                    .append(option.name())
+                    .append('\n');
+        }
+        if (request.problemWithLastAnswer() != null) {
+            text.append("\nYour previous answer was refused: ")
+                    .append(request.problemWithLastAnswer())
+                    .append('\n');
+        }
+        return text.toString();
+    }
+
+    private static Map<String, Object> swapsTool() {
+        Map<String, Object> swap = Map.of(
+                "type", "object",
+                "properties",
+                        Map.of(
+                                "ingredientId",
+                                        Map.of("type", "string", "description", "The id of the ingredient to change."),
+                                "replacementId",
+                                        Map.of(
+                                                "type",
+                                                List.of("string", "null"),
+                                                "description",
+                                                "The id of the replacement, or null to leave the ingredient out.")),
+                "required", List.of("ingredientId", "replacementId"));
+        return Map.of(
+                "name",
+                SWAPS_TOOL,
+                "description",
+                "Submit the changes: one replacement, or none, for each ingredient to change.",
+                "input_schema",
+                Map.of(
+                        "type", "object",
+                        "properties", Map.of("swaps", Map.of("type", "array", "items", swap)),
+                        "required", List.of("swaps")));
+    }
+
+    private List<SwapPick> swapsFrom(JsonNode response) {
+        for (JsonNode block : response.path("content")) {
+            if ("tool_use".equals(block.path("type").asString())
+                    && SWAPS_TOOL.equals(block.path("name").asString())) {
+                List<SwapPick> swaps = new ArrayList<>();
+                for (JsonNode swap : block.path("input").path("swaps")) {
+                    try {
+                        JsonNode replacement = swap.path("replacementId");
+                        swaps.add(new SwapPick(
+                                UUID.fromString(swap.path("ingredientId").asString()),
+                                replacement.isNull() || replacement.isMissingNode()
+                                        ? null
+                                        : UUID.fromString(replacement.asString())));
+                    } catch (RuntimeException e) {
+                        throw new PlanSuggestionException("The AI answered with a change that is not an ingredient.");
+                    }
+                }
+                return swaps;
+            }
+        }
+        throw new PlanSuggestionException("The AI did not submit changes.");
     }
 
     private static String systemPrompt() {

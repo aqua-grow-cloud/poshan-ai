@@ -28,4 +28,9 @@ class DisabledPlanSuggester implements PlanSuggester {
     public List<PlanPick> suggest(PlanRequest request) {
         throw new PlanSuggestionException("AI planning is switched off.");
     }
+
+    @Override
+    public List<SwapPick> suggestSwaps(AdaptationRequest request) {
+        throw new PlanSuggestionException("AI planning is switched off.");
+    }
 }

@@ -7,6 +7,7 @@ import { StatusMessage } from '@/components/ui/status-message'
 import { ApiError } from '@/services/api/client'
 import type { MealPlan, MealSlot, PlanDay } from '@/services/api/mealplan'
 import { fetchAiStatus, fetchCandidates, fetchPlan, generatePlan, removeEntry, setEntry } from './api'
+import { AdaptSection } from './AdaptSection'
 import { addDays, formatDay } from './dates'
 
 const SLOTS: { slot: MealSlot; label: string }[] = [
@@ -237,6 +238,7 @@ function Picker({
           </ul>
         </>
       )}
+      <AdaptSection />
     </section>
   )
 }

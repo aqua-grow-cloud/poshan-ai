@@ -23,13 +23,19 @@ public class RecipeNutrition {
     private final NutritionService nutritionService;
 
     public NutritionResult of(Recipe recipe, Map<UUID, IngredientComposition> compositions) {
-        List<IngredientAmount> amounts = recipe.getLines().stream()
+        return ofLines(recipe.getLines(), recipe.getServings(), compositions);
+    }
+
+    /** The same for lines that are not (yet) a recipe, for example an adaptation that has not been saved. */
+    public NutritionResult ofLines(
+            List<RecipeLine> lines, int servings, Map<UUID, IngredientComposition> compositions) {
+        List<IngredientAmount> amounts = lines.stream()
                 .map(line -> new IngredientAmount(
                         line.getQuantityG(),
                         line.isQuantityEstimated(),
                         per100g(compositions.get(line.getIngredientId()))))
                 .toList();
-        return nutritionService.compute(amounts, recipe.getServings());
+        return nutritionService.compute(amounts, servings);
     }
 
     /**

@@ -1,5 +1,6 @@
 package com.poshanai.mealplanning.internal;
 
+import com.poshanai.mealplanning.GenerationKind;
 import com.poshanai.mealplanning.GenerationOutcome;
 import com.poshanai.platform.AssignedIdEntity;
 import com.poshanai.platform.Ids;
@@ -28,8 +29,13 @@ public class GenerationRun extends AssignedIdEntity {
     @Column(name = "family_group_id", nullable = false, updatable = false)
     private UUID familyGroupId;
 
-    @Column(name = "week_start", nullable = false, updatable = false)
+    /** The week that was planned; null for a request to adapt a recipe. */
+    @Column(name = "week_start", updatable = false)
     private LocalDate weekStart;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, updatable = false)
+    private GenerationKind kind;
 
     @Column(nullable = false, updatable = false)
     private String provider;
@@ -54,6 +60,7 @@ public class GenerationRun extends AssignedIdEntity {
             UUID ownerUserId,
             UUID familyGroupId,
             LocalDate weekStart,
+            GenerationKind kind,
             String provider,
             String model,
             GenerationOutcome outcome,
@@ -64,6 +71,7 @@ public class GenerationRun extends AssignedIdEntity {
         this.ownerUserId = ownerUserId;
         this.familyGroupId = familyGroupId;
         this.weekStart = weekStart;
+        this.kind = kind;
         this.provider = provider;
         this.model = model;
         this.outcome = outcome;
@@ -76,6 +84,7 @@ public class GenerationRun extends AssignedIdEntity {
             UUID ownerUserId,
             UUID familyGroupId,
             LocalDate weekStart,
+            GenerationKind kind,
             String provider,
             String model,
             GenerationOutcome outcome,
@@ -86,6 +95,7 @@ public class GenerationRun extends AssignedIdEntity {
                 ownerUserId,
                 familyGroupId,
                 weekStart,
+                kind,
                 provider,
                 model,
                 outcome,

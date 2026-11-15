@@ -45,7 +45,10 @@ const aiStatus = (status: { available: boolean; remainingToday: number }) =>
 
 describe('plan page', () => {
   // Unless a test says otherwise the AI is off.
-  beforeEach(() => aiStatus({ available: false, remainingToday: 0 }))
+  beforeEach(() => {
+    aiStatus({ available: false, remainingToday: 0 })
+    server.use(http.get('*/api/v1/me/adaptations/candidates', () => HttpResponse.json([])))
+  })
 
   it('shows the seven days with what is planned and the day nutrition', async () => {
     signedInAs(alice)
