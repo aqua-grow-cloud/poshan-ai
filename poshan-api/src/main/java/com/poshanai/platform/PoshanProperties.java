@@ -21,7 +21,7 @@ public record PoshanProperties(
 
     /**
      * AI planning. {@code provider} decides what plans the week: {@code disabled} (nothing, the default), {@code fake}
-     * (a deterministic picker for tests and the dev stack) or {@code claude}. The key is a secret from the environment.
+     * (a deterministic picker for tests and the dev stack) or {@code claude} or {@code ollama} (a model in the cluster, no key). The key is a secret from the environment.
      */
     public record Ai(
             @NotNull Provider provider,
@@ -36,7 +36,8 @@ public record PoshanProperties(
         public enum Provider {
             DISABLED,
             FAKE,
-            CLAUDE
+            CLAUDE,
+            OLLAMA
         }
     }
 
