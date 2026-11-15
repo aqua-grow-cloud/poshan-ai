@@ -38,4 +38,24 @@ class FakePlanSuggesterTest {
         assertThat(fake.available()).isTrue();
         assertThat(fake.provider()).isEqualTo("fake");
     }
+
+    @Test
+    void swapsUseTheFirstAllowedReplacementOrLeaveTheIngredientOut() {
+        UUID ghee = UUID.randomUUID();
+        UUID oil = UUID.randomUUID();
+
+        List<SwapPick> withOptions = fake.suggestSwaps(new AdaptationRequest(
+                "Jeera rice",
+                List.of(new AdaptationRequest.Line(ghee, "Ghee", java.math.BigDecimal.TEN)),
+                List.of(new AdaptationRequest.Option(oil, "Oil")),
+                null));
+        List<SwapPick> withoutOptions = fake.suggestSwaps(new AdaptationRequest(
+                "Jeera rice",
+                List.of(new AdaptationRequest.Line(ghee, "Ghee", java.math.BigDecimal.TEN)),
+                List.of(),
+                null));
+
+        assertThat(withOptions).containsExactly(new SwapPick(ghee, oil));
+        assertThat(withoutOptions).containsExactly(new SwapPick(ghee, null));
+    }
 }

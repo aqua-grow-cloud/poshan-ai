@@ -45,3 +45,19 @@ model; it does not change ADRs 0001 to 0009 except where noted.
   reply without the tool call counts as a failed attempt.
 - The provider is chosen by `poshan.ai.provider` (`disabled` by default, `fake` in the development profile, `claude`
   with `ANTHROPIC_API_KEY`). A request to the provider is never made inside a database transaction.
+
+## Adapted recipes (added with the pull request that lets the AI propose changes)
+
+- The AI may only **swap or leave out the ingredients of one recipe that conflict with the person** (one they avoid,
+  or one that breaks their diet), choosing each replacement from published catalogue ingredients. Amounts and steps
+  stay as in the original. The description of the changes is written by our code, never by the AI.
+- A request to the provider contains this recipe's name, its conflicting ingredients with their amounts, and the
+  names of the allowed replacements (every published ingredient that fits the person, so the avoided ones are left
+  out). It does not contain who the person is, their other ingredients to avoid, or any other recipe. This is the
+  one place where an ingredient the person avoids is named to the provider; it is named without them.
+- The AI's answer is checked by the same rules that check a request to save (the changes cover exactly the
+  conflicting ingredients, each replacement is published and fits, something is left to cook); a refused answer is
+  retried once; otherwise nothing is proposed. Saving checks the changes again, whoever proposed them.
+- A proposal counts as one of the person's 5 AI uses a day, like planning a week, successful or not.
+- An adapted recipe is private to its owner (never in the public list, the operator's review, or another person's
+  picker, plan or lookup, including family members) and is removed with the person's data in milestone M7.

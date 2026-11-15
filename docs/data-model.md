@@ -52,7 +52,7 @@ Amended by [ADR 0010](adr/0010-food-preferences-and-calories.md): no body data, 
 | `profile_excluded_ingredient` | `profile_id`, `ingredient_id` | FK to catalogue; exclusions are IDs, not free text |
 | `meal_plan` | `owner_user_id`, `family_group_id`, `week_start` (a Monday) | unique per owner per `week_start`; personal plans only until M5; no status column yet, plans are never edited, only their entries |
 | `meal_plan_entry` | `meal_plan_id`, `plan_date`, `slot` (`BREAKFAST`,`LUNCH`,`DINNER`,`SNACK`), `recipe_id` | unique (`meal_plan_id`,`plan_date`,`slot`); the recipe as written, no servings |
-| `generation_run` | `owner_user_id`, `family_group_id`, `week_start`, `provider`, `model`, `outcome` (`SUCCESS`,`REJECTED`,`PROVIDER_ERROR`), `rejection_reason?` (a fixed code), `duration_ms` | insert-only; no prompt, profile, recipe or answer stored; counted for the daily limit, failures included. Migration `V7` |
+| `generation_run` | `owner_user_id`, `family_group_id`, `week_start`, `provider`, `model`, `outcome` (`SUCCESS`,`REJECTED`,`PROVIDER_ERROR`), `rejection_reason?` (a fixed code), `duration_ms` | insert-only; no prompt, profile, recipe or answer stored; counted for the daily limit, failures included. Migration `V7`. Since `V9` it also has `kind` (`PLAN` or `ADAPTATION`; a request to propose recipe changes has no `week_start`) |
 
 ## M5: households and sharing
 

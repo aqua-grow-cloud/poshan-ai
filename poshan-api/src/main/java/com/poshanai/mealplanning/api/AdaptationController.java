@@ -1,11 +1,13 @@
 package com.poshanai.mealplanning.api;
 
 import com.poshanai.catalogue.AdaptableRecipeView;
+import com.poshanai.catalogue.AdaptationPreview;
 import com.poshanai.catalogue.IngredientSwap;
 import com.poshanai.catalogue.RecipeCardView;
 import com.poshanai.identity.AccountView;
 import com.poshanai.identity.UserAccountService;
 import com.poshanai.identity.api.CurrentUserMapper;
+import com.poshanai.mealplanning.AdaptationProposalService;
 import com.poshanai.mealplanning.RecipeAdaptationService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
@@ -33,6 +35,8 @@ class AdaptationController {
 
     record SwapRequest(@NotNull UUID ingredientId, UUID replacementIngredientId) {}
 
+    record ProposeRequest(@NotNull UUID recipeId) {}
+
     record SaveRequest(
             @NotNull UUID recipeId,
             @NotEmpty @Size(max = 60) List<@Valid @NotNull SwapRequest> swaps) {}
@@ -40,6 +44,7 @@ class AdaptationController {
     private final CurrentUserMapper currentUserMapper;
     private final UserAccountService userAccountService;
     private final RecipeAdaptationService recipeAdaptationService;
+    private final AdaptationProposalService adaptationProposalService;
 
     @GetMapping
     List<RecipeCardView> mine(Authentication authentication) {
@@ -49,6 +54,12 @@ class AdaptationController {
     @GetMapping("/candidates")
     List<AdaptableRecipeView> candidates(Authentication authentication) {
         return recipeAdaptationService.adaptable(caller(authentication));
+    }
+
+    /** Asks the AI how to adapt a recipe and shows what that would do. Saves nothing and counts as one AI use. */
+    @PostMapping("/propose")
+    AdaptationPreview propose(Authentication authentication, @Valid @RequestBody ProposeRequest request) {
+        return adaptationProposalService.propose(caller(authentication), request.recipeId());
     }
 
     @PostMapping

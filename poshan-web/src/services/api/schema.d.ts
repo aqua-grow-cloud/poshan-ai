@@ -180,6 +180,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/adaptations/propose": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["propose"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/join": {
         parameters: {
             query?: never;
@@ -829,6 +845,27 @@ export interface components {
         DeclarationRequest: {
             textVersion: string;
         };
+        ProposeRequest: {
+            /** Format: uuid */
+            recipeId: string;
+        };
+        AdaptationPreview: {
+            /** Format: uuid */
+            recipeId: string;
+            recipeName: string;
+            changes: components["schemas"]["Change"][];
+            before: components["schemas"]["NutritionResult"];
+            after: components["schemas"]["NutritionResult"];
+            dietTagsAfter: ("VEGETARIAN" | "VEGAN")[];
+        };
+        Change: {
+            /** Format: uuid */
+            ingredientId: string;
+            ingredientName: string;
+            /** Format: uuid */
+            replacementIngredientId?: string | null;
+            replacementName?: string | null;
+        };
         JoinRequest: {
             token: string;
             firstName: string;
@@ -1310,6 +1347,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["RecipeCardView"];
+                };
+            };
+        };
+    };
+    propose: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdaptationPreview"];
                 };
             };
         };

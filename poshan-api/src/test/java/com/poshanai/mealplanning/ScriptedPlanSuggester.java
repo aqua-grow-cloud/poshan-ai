@@ -1,8 +1,10 @@
 package com.poshanai.mealplanning;
 
+import com.poshanai.ai.AdaptationRequest;
 import com.poshanai.ai.PlanPick;
 import com.poshanai.ai.PlanRequest;
 import com.poshanai.ai.PlanSuggester;
+import com.poshanai.ai.SwapPick;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,11 +20,16 @@ public class ScriptedPlanSuggester implements PlanSuggester {
 
     public final List<PlanRequest> requests = new CopyOnWriteArrayList<>();
     private final ConcurrentLinkedDeque<Function<PlanRequest, List<PlanPick>>> script = new ConcurrentLinkedDeque<>();
+    public final List<AdaptationRequest> swapRequests = new CopyOnWriteArrayList<>();
+    private final ConcurrentLinkedDeque<Function<AdaptationRequest, List<SwapPick>>> swapScript =
+            new ConcurrentLinkedDeque<>();
     public volatile boolean available = true;
 
     public void reset() {
         requests.clear();
         script.clear();
+        swapRequests.clear();
+        swapScript.clear();
         available = true;
     }
 
@@ -67,5 +74,25 @@ public class ScriptedPlanSuggester implements PlanSuggester {
         requests.add(request);
         Function<PlanRequest, List<PlanPick>> next = script.pollFirst();
         return next == null ? good(request) : next.apply(request);
+    }
+
+    public void thenSwaps(Function<AdaptationRequest, List<SwapPick>> answer) {
+        swapScript.addLast(answer);
+    }
+
+    /** A valid answer: the first allowed replacement for every conflicting ingredient. */
+    public static List<SwapPick> goodSwaps(AdaptationRequest request) {
+        return request.conflicting().stream()
+                .map(line -> new SwapPick(
+                        line.ingredientId(),
+                        request.allowedReplacements().get(0).ingredientId()))
+                .toList();
+    }
+
+    @Override
+    public List<SwapPick> suggestSwaps(AdaptationRequest request) {
+        swapRequests.add(request);
+        Function<AdaptationRequest, List<SwapPick>> next = swapScript.pollFirst();
+        return next == null ? goodSwaps(request) : next.apply(request);
     }
 }

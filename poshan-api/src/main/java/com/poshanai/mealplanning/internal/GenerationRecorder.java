@@ -5,6 +5,7 @@ import com.poshanai.ai.PlanSuggester;
 import com.poshanai.audit.AuditAction;
 import com.poshanai.audit.AuditService;
 import com.poshanai.identity.AccountView;
+import com.poshanai.mealplanning.GenerationKind;
 import com.poshanai.mealplanning.GenerationOutcome;
 import com.poshanai.platform.Ids;
 import java.time.Clock;
@@ -61,12 +62,30 @@ public class GenerationRecorder {
         record(caller, context, outcome, reason, durationMs);
     }
 
+    /** An AI request to propose changes to a recipe: recorded and counted, never any content. */
+    @Transactional
+    public void adaptationFinished(
+            AccountView caller, UUID familyGroupId, GenerationOutcome outcome, String reason, long durationMs) {
+        generationRunRepository.save(GenerationRun.finished(
+                caller.id(),
+                familyGroupId,
+                null,
+                GenerationKind.ADAPTATION,
+                planSuggester.provider(),
+                planSuggester.model(),
+                outcome,
+                reason,
+                durationMs,
+                clock.instant()));
+    }
+
     private void record(
             AccountView caller, GenerationContext context, GenerationOutcome outcome, String reason, long durationMs) {
         generationRunRepository.save(GenerationRun.finished(
                 caller.id(),
                 context.familyGroupId(),
                 context.weekStart(),
+                GenerationKind.PLAN,
                 planSuggester.provider(),
                 planSuggester.model(),
                 outcome,

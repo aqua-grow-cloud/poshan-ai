@@ -427,6 +427,34 @@
         }
       }
     },
+    "/api/v1/me/adaptations/propose" : {
+      "post" : {
+        "tags" : [ "adaptation-controller" ],
+        "operationId" : "propose",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProposeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdaptationPreview"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/join" : {
       "post" : {
         "tags" : [ "join-controller" ],
@@ -1865,6 +1893,68 @@
           }
         },
         "required" : [ "textVersion" ]
+      },
+      "ProposeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "recipeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "recipeId" ]
+      },
+      "AdaptationPreview" : {
+        "type" : "object",
+        "properties" : {
+          "recipeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "recipeName" : {
+            "type" : "string"
+          },
+          "changes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Change"
+            }
+          },
+          "before" : {
+            "$ref" : "#/components/schemas/NutritionResult"
+          },
+          "after" : {
+            "$ref" : "#/components/schemas/NutritionResult"
+          },
+          "dietTagsAfter" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "VEGETARIAN", "VEGAN" ]
+            }
+          }
+        },
+        "required" : [ "after", "before", "changes", "dietTagsAfter", "recipeId", "recipeName" ]
+      },
+      "Change" : {
+        "type" : "object",
+        "properties" : {
+          "ingredientId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "ingredientName" : {
+            "type" : "string"
+          },
+          "replacementIngredientId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "replacementName" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "ingredientId", "ingredientName" ]
       },
       "JoinRequest" : {
         "type" : "object",

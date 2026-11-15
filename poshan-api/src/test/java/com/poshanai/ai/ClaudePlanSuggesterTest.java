@@ -182,4 +182,61 @@ class ClaudePlanSuggesterTest {
         assertThat(suggester(KEY).available()).isTrue();
         assertThat(suggester(KEY).provider()).isEqualTo("claude");
     }
+
+    private static AdaptationRequest adaptation(String problem) {
+        return new AdaptationRequest(
+                "Jeera rice",
+                List.of(new AdaptationRequest.Line(JEERA, "Ghee", new java.math.BigDecimal("15"))),
+                List.of(
+                        new AdaptationRequest.Option(ALOO, "Rapeseed oil"),
+                        new AdaptationRequest.Option(UUID.fromString("00000000-0000-4000-8000-000000000003"), "Tofu")),
+                problem);
+    }
+
+    private static String swapsAnswer(String swapsJson) {
+        return "{\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_2\",\"name\":\"submit_swaps\","
+                + "\"input\":{\"swaps\":" + swapsJson + "}}],\"stop_reason\":\"tool_use\"}";
+    }
+
+    @Test
+    void forSwapsItSendsTheRecipeTheConflictingIngredientsAndTheAllowedReplacementsAndNothingElse() throws Exception {
+        answer = swapsAnswer("[{\"ingredientId\":\"" + JEERA + "\",\"replacementId\":\"" + ALOO + "\"}]");
+
+        List<SwapPick> swaps = suggester(KEY).suggestSwaps(adaptation(null));
+
+        JsonNode body = jsonMapper.readTree(seenBody.get());
+        assertThat(body.get("tools").get(0).get("name").asString()).isEqualTo("submit_swaps");
+        String prompt = body.get("messages").get(0).get("content").asString();
+        assertThat(prompt)
+                .contains("Jeera rice")
+                .contains("Ghee")
+                .contains("Rapeseed oil")
+                .contains("Tofu");
+        assertThat(prompt).doesNotContain("previous answer");
+        assertThat(body.get("system").asString()).contains("never invent");
+        assertThat(swaps).containsExactly(new SwapPick(JEERA, ALOO));
+    }
+
+    @Test
+    void aNullReplacementMeansLeaveItOut_andARefusedAnswerIsToldOnTheRetry() throws Exception {
+        answer = swapsAnswer("[{\"ingredientId\":\"" + JEERA + "\",\"replacementId\":null}]");
+
+        List<SwapPick> swaps = suggester(KEY).suggestSwaps(adaptation("A replacement is not an available ingredient."));
+
+        assertThat(swaps).containsExactly(new SwapPick(JEERA, null));
+        assertThat(seenBody.get())
+                .contains("Your previous answer was refused: A replacement is not an available ingredient.");
+    }
+
+    @Test
+    void swapAnswersThatAreNotChangesAreFailures() {
+        answer = "{\"content\":[{\"type\":\"text\",\"text\":\"Use tofu\"}]}";
+        assertThatThrownBy(() -> suggester(KEY).suggestSwaps(adaptation(null)))
+                .isInstanceOf(PlanSuggestionException.class)
+                .hasMessageContaining("did not submit changes");
+
+        answer = swapsAnswer("[{\"ingredientId\":\"nope\",\"replacementId\":null}]");
+        assertThatThrownBy(() -> suggester(KEY).suggestSwaps(adaptation(null)))
+                .isInstanceOf(PlanSuggestionException.class);
+    }
 }

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { adaptableRecipeSchema, adaptationPreviewSchema, type AdaptationChange } from '@/services/api/adaptation'
 import { apiRequest } from '@/services/api/client'
 import { recipeCardSchema } from '@/services/api/catalogue'
 import { aiStatusSchema, type MealPlan, type MealSlot, mealPlanSchema } from '@/services/api/mealplan'
@@ -23,3 +24,23 @@ export const fetchAiStatus = (signal?: AbortSignal) => apiRequest(`${base}/ai`, 
 /** Lets the AI plan the week that contains `week` in the given slots; answers with the whole updated week. */
 export const generatePlan = (week: string, slots: MealSlot[]): Promise<MealPlan> =>
   apiRequest(`${base}/generate`, mealPlanSchema, { method: 'POST', body: { week, slots } })
+
+export const fetchAdaptable = (signal?: AbortSignal) =>
+  apiRequest('/api/v1/me/adaptations/candidates', z.array(adaptableRecipeSchema), { signal })
+
+/** Asks the AI how to adapt a recipe; nothing is saved. Counts as one of the day's AI uses. */
+export const proposeAdaptation = (recipeId: string) =>
+  apiRequest('/api/v1/me/adaptations/propose', adaptationPreviewSchema, { method: 'POST', body: { recipeId } })
+
+/** Saves the proposed changes as the person's own adapted recipe. The server checks them again. */
+export const saveAdaptation = (recipeId: string, changes: AdaptationChange[]) =>
+  apiRequest('/api/v1/me/adaptations', recipeCardSchema, {
+    method: 'POST',
+    body: {
+      recipeId,
+      swaps: changes.map((change) => ({
+        ingredientId: change.ingredientId,
+        replacementIngredientId: change.replacementIngredientId ?? null,
+      })),
+    },
+  })
