@@ -104,29 +104,31 @@ class OllamaPlanSuggester implements PlanSuggester {
         List<PlanCandidate> candidates =
                 request.candidates().stream().limit(MAX_CANDIDATES).toList();
         List<String> labels = labels("R", candidates.size());
-        List<String> days = request.days().stream().map(LocalDate::toString).toList();
-
-        Map<String, Object> pick = new LinkedHashMap<>();
-        pick.put("date", Map.of("enum", days));
-        pick.put("slot", Map.of("enum", request.slots()));
-        pick.put("recipe", Map.of("enum", labels));
-        JsonNode answer =
-                chat(planSystemPrompt(), planUserPrompt(request, candidates, labels), schema("picks", pickItem(pick)));
+        // One required key for every day and slot, each holding a recipe label: the model cannot repeat a slot or
+        // leave one out, which a free-form list let a small model do.
+        Map<String, Object> properties = new LinkedHashMap<>();
+        Map<String, PlanPick> slots = new LinkedHashMap<>();
+        for (LocalDate day : request.days()) {
+            for (String slot : request.slots()) {
+                String key = day + " " + slot;
+                properties.put(key, Map.of("enum", labels));
+                slots.put(key, new PlanPick(day, slot, null));
+            }
+        }
+        Map<String, Object> format =
+                Map.of("type", "object", "properties", properties, "required", List.copyOf(properties.keySet()));
+        JsonNode answer = chat(planSystemPrompt(), planUserPrompt(request, candidates, labels, slots.keySet()), format);
 
         List<PlanPick> picks = new ArrayList<>();
-        for (JsonNode item : answer.path("picks")) {
-            int index = labels.indexOf(item.path("recipe").asString(""));
+        for (Map.Entry<String, PlanPick> slot : slots.entrySet()) {
+            int index = labels.indexOf(answer.path(slot.getKey()).asString(""));
             if (index < 0) {
                 throw new PlanSuggestionException("The AI answered with a pick that is not one of the recipes.");
             }
-            try {
-                picks.add(new PlanPick(
-                        LocalDate.parse(item.path("date").asString()),
-                        item.path("slot").asString(),
-                        candidates.get(index).id()));
-            } catch (RuntimeException e) {
-                throw new PlanSuggestionException("The AI answered with a pick that is not a recipe, day and slot.");
-            }
+            picks.add(new PlanPick(
+                    slot.getValue().date(),
+                    slot.getValue().slot(),
+                    candidates.get(index).id()));
         }
         return picks;
     }
@@ -243,15 +245,20 @@ class OllamaPlanSuggester implements PlanSuggester {
                 + "You answer only with JSON. You never invent a recipe.";
     }
 
-    private static String planUserPrompt(PlanRequest request, List<PlanCandidate> candidates, List<String> labels) {
+    private static String planUserPrompt(
+            PlanRequest request,
+            List<PlanCandidate> candidates,
+            List<String> labels,
+            java.util.Collection<String> keys) {
         StringBuilder text = new StringBuilder();
         text.append(
                 "Choose exactly one recipe for every combination of day and slot below, using only these recipes.\n");
         text.append("Use no recipe more than ")
                 .append(request.maxRepeats())
                 .append(" times. Prefer variety of cuisines.\n\n");
-        text.append("Days: ").append(request.days()).append("\nSlots: ");
-        text.append(String.join(", ", request.slots())).append("\n\n");
+        text.append("Answer with a JSON object that has exactly these keys, each holding one recipe label:\n");
+        keys.forEach(key -> text.append("- ").append(key).append('\n'));
+        text.append('\n');
         text.append("Recipes (label | name | cuisine | minutes | diet tags):\n");
         for (int i = 0; i < candidates.size(); i++) {
             PlanCandidate candidate = candidates.get(i);

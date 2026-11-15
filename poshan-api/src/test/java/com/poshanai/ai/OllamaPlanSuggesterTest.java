@@ -100,8 +100,7 @@ class OllamaPlanSuggesterTest {
 
     @Test
     void sendsOneNonStreamingRequestWithoutThinkingAndALabelledSchema() throws Exception {
-        answer = chat("{\"picks\":[{\"date\":\"2026-11-17\",\"slot\":\"LUNCH\",\"recipe\":\"R2\"},"
-                + "{\"date\":\"2026-11-17\",\"slot\":\"DINNER\",\"recipe\":\"R1\"}]}");
+        answer = chat("{\"2026-11-17 LUNCH\":\"R2\",\"2026-11-17 DINNER\":\"R1\"}");
 
         List<PlanPick> picks = suggester().suggest(request(null));
 
@@ -111,11 +110,10 @@ class OllamaPlanSuggesterTest {
         assertThat(body.get("stream").asBoolean()).isFalse();
         assertThat(body.get("think").asBoolean()).isFalse();
         assertThat(body.get("options").get("num_ctx").asInt()).isPositive();
-        JsonNode item =
-                body.get("format").get("properties").get("picks").get("items").get("properties");
-        assertThat(item.get("recipe").get("enum").toString()).isEqualTo("[\"R1\",\"R2\"]");
-        assertThat(item.get("slot").get("enum").toString()).isEqualTo("[\"LUNCH\",\"DINNER\"]");
-        assertThat(item.get("date").get("enum").toString()).isEqualTo("[\"2026-11-17\"]");
+        JsonNode format = body.get("format");
+        assertThat(format.get("required").toString()).isEqualTo("[\"2026-11-17 LUNCH\",\"2026-11-17 DINNER\"]");
+        assertThat(format.get("properties").get("2026-11-17 LUNCH").get("enum").toString())
+                .isEqualTo("[\"R1\",\"R2\"]");
         String prompt = seenBody.get();
         assertThat(prompt).contains("Jeera rice").contains("North Indian").doesNotContain(JEERA.toString());
         assertThat(picks)
@@ -126,7 +124,7 @@ class OllamaPlanSuggesterTest {
 
     @Test
     void aLabelThatIsNotARecipeIsAFailedAttempt() {
-        answer = chat("{\"picks\":[{\"date\":\"2026-11-17\",\"slot\":\"LUNCH\",\"recipe\":\"R9\"}]}");
+        answer = chat("{\"2026-11-17 LUNCH\":\"R9\",\"2026-11-17 DINNER\":\"R1\"}");
 
         assertThatThrownBy(() -> suggester().suggest(request(null))).isInstanceOf(PlanSuggestionException.class);
     }
@@ -140,7 +138,7 @@ class OllamaPlanSuggesterTest {
 
     @Test
     void aRefusedAnswerIsToldToTheModelOnTheRetry() throws Exception {
-        answer = chat("{\"picks\":[]}");
+        answer = chat("{\"2026-11-17 LUNCH\":\"R1\",\"2026-11-17 DINNER\":\"R2\"}");
 
         suggester().suggest(request("Recipe used three times."));
 
@@ -153,7 +151,7 @@ class OllamaPlanSuggesterTest {
         for (int i = 0; i < 100; i++) {
             many.add(new PlanCandidate(UUID.randomUUID(), "Dish " + i, "Any", 20, List.of()));
         }
-        answer = chat("{\"picks\":[]}");
+        answer = chat("{\"2026-11-17 LUNCH\":\"R1\"}");
 
         suggester().suggest(new PlanRequest(many, List.of(LocalDate.parse("2026-11-17")), List.of("LUNCH"), 2, null));
 
@@ -161,12 +159,16 @@ class OllamaPlanSuggesterTest {
                 .readTree(seenBody.get())
                 .get("format")
                 .get("properties")
-                .get("picks")
-                .get("items")
-                .get("properties")
-                .get("recipe")
+                .get("2026-11-17 LUNCH")
                 .get("enum");
         assertThat(recipes.size()).isEqualTo(OllamaPlanSuggester.MAX_CANDIDATES);
+    }
+
+    @Test
+    void aMissingSlotIsAFailedAttempt() {
+        answer = chat("{\"2026-11-17 LUNCH\":\"R1\"}");
+
+        assertThatThrownBy(() -> suggester().suggest(request(null))).isInstanceOf(PlanSuggestionException.class);
     }
 
     @Test
