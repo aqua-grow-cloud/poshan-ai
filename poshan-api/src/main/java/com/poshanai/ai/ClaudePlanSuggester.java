@@ -101,10 +101,12 @@ class ClaudePlanSuggester implements PlanSuggester {
                     .body(String.class);
             return jsonMapper.readTree(answer);
         } catch (RestClientResponseException e) {
-            // Status only: the body can echo the request.
+            // Why the provider refused (its error type and a short message, for example a low credit balance), so a
+            // failure can be understood from the log. The key is blanked out if it ever appears.
             log.warn(
-                    "The AI provider refused a planning request with status {}",
-                    e.getStatusCode().value());
+                    "The AI provider refused a request with status {}: {}",
+                    e.getStatusCode().value(),
+                    reasonIn(e.getResponseBodyAsString()));
             throw new PlanSuggestionException("The AI provider answered with an error ("
                     + e.getStatusCode().value() + ").");
         } catch (RestClientException e) {
@@ -112,6 +114,19 @@ class ClaudePlanSuggester implements PlanSuggester {
             throw new PlanSuggestionException("The AI provider could not be reached.", e);
         } catch (RuntimeException e) {
             throw new PlanSuggestionException("The AI provider's answer could not be read.", e);
+        }
+    }
+
+    /** The provider's error type and message from an error body, short and without the key; or "no reason given". */
+    private String reasonIn(String body) {
+        try {
+            JsonNode error = jsonMapper.readTree(body).path("error");
+            String reason = error.path("type").asString("") + " | "
+                    + error.path("message").asString("");
+            reason = reason.replace(settings.apiKey(), "[key]");
+            return reason.length() > 300 ? reason.substring(0, 300) + "…" : reason;
+        } catch (RuntimeException e) {
+            return "no reason given";
         }
     }
 

@@ -151,18 +151,46 @@ class ClaudePlanSuggesterTest {
     }
 
     @Test
-    void errorsAreFailuresThatNameTheStatusButNeverTheKeyOrTheBody(CapturedOutput output) {
+    void errorsAreFailuresWhoseExceptionNamesOnlyTheStatus() {
         for (int code : new int[] {401, 429, 500, 529}) {
             status = code;
-            answer = "{\"type\":\"error\",\"error\":{\"type\":\"x\",\"message\":\"echo of Jeera rice and " + KEY
-                    + "\"}}";
+            answer = "{\"type\":\"error\",\"error\":{\"type\":\"x\",\"message\":\"echo of " + KEY + "\"}}";
 
             assertThatThrownBy(() -> suggester(KEY).suggest(request(null)))
                     .isInstanceOf(PlanSuggestionException.class)
                     .hasMessageContaining(String.valueOf(code))
-                    .hasMessageNotContaining(KEY);
+                    .hasMessageNotContaining(KEY)
+                    .hasMessageNotContaining("echo");
         }
-        assertThat(output.getAll()).contains("status 401").doesNotContain(KEY).doesNotContain("Jeera rice");
+    }
+
+    @Test
+    void theLogSaysWhyTheProviderRefusedButNeverShowsTheKey(CapturedOutput output) {
+        status = 400;
+        answer = "{\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\","
+                + "\"message\":\"Your credit balance is too low. Key " + KEY + " was used.\"}}";
+
+        assertThatThrownBy(() -> suggester(KEY).suggest(request(null))).isInstanceOf(PlanSuggestionException.class);
+
+        assertThat(output.getAll())
+                .contains("status 400")
+                .contains("invalid_request_error")
+                .contains("credit balance is too low")
+                .contains("[key]")
+                .doesNotContain(KEY);
+    }
+
+    @Test
+    void anErrorWithoutAReadableBodyIsLoggedAsSuch(CapturedOutput output) {
+        status = 502;
+        answer = "<html>Bad gateway</html>";
+
+        assertThatThrownBy(() -> suggester(KEY).suggest(request(null))).isInstanceOf(PlanSuggestionException.class);
+
+        assertThat(output.getAll())
+                .contains("status 502")
+                .contains("no reason given")
+                .doesNotContain("Bad gateway");
     }
 
     @Test
