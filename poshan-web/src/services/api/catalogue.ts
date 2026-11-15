@@ -48,6 +48,7 @@ export const recipeCardSchema = z.object({
   dietTags: z.array(dietTag),
   kcalPerServing: z.number().nullish(),
   approximate: z.boolean(),
+  adaptedFrom: z.string().nullish(),
 }) satisfies z.ZodType<Schemas['RecipeCardView']>
 
 export const publishedRecipeSchema = z.object({
@@ -71,6 +72,7 @@ export const publishedRecipeSchema = z.object({
   steps: z.array(z.string()),
   allergens: z.array(allergen),
   nutrition: nutritionSchema,
+  adaptedFrom: z.string().nullish(),
 }) satisfies z.ZodType<Schemas['PublishedRecipeView']>
 
 export const recipeSummarySchema = z.object({

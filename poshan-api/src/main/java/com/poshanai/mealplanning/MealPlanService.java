@@ -91,7 +91,7 @@ public class MealPlanService {
     }
 
     private void requirePickable(AccountView caller, UUID recipeId) {
-        if (recipeBrowseService.cardsOf(List.of(recipeId)).isEmpty()) {
+        if (recipeBrowseService.cardsOf(List.of(recipeId), caller.id()).isEmpty()) {
             throw new ResourceNotFoundException("This recipe does not exist.");
         }
         boolean fits = planCandidates.forPerson(caller).stream()
@@ -109,7 +109,7 @@ public class MealPlanService {
         List<MealPlanEntry> entries = find(caller, familyGroupId, weekStart)
                 .map(plan -> mealPlanEntryRepository.findAllByMealPlanIdOrderByPlanDateAscSlotAsc(plan.getId()))
                 .orElse(List.of());
-        return mealPlanViews.week(weekStart, planCalendar.isEditable(weekStart), entries);
+        return mealPlanViews.week(weekStart, planCalendar.isEditable(weekStart), entries, caller.id());
     }
 
     private void auditChange(

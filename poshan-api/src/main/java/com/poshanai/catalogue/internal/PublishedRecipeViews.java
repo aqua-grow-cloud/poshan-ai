@@ -24,9 +24,11 @@ public class PublishedRecipeViews {
     private final IngredientRepository ingredientRepository;
     private final IngredientCompositionRepository ingredientCompositionRepository;
     private final RecipeNutrition recipeNutrition;
+    private final RecipeRepository recipeRepository;
 
     public List<RecipeCardView> cards(Collection<Recipe> recipes) {
         Map<UUID, IngredientComposition> compositions = compositionsFor(recipes);
+        Map<UUID, String> parents = parentNames(recipes);
         return recipes.stream()
                 .map(recipe -> {
                     NutritionResult nutrition = recipeNutrition.of(recipe, compositions);
@@ -39,7 +41,8 @@ public class PublishedRecipeViews {
                             recipe.getServings(),
                             recipe.getDietTags().stream().sorted().toList(),
                             nutrition.perServing().kcal(),
-                            nutrition.approximate());
+                            nutrition.approximate(),
+                            parentNameOf(recipe, parents));
                 })
                 .toList();
     }
@@ -70,7 +73,26 @@ public class PublishedRecipeViews {
                 lines,
                 List.copyOf(recipe.getSteps()),
                 List.copyOf(allergens),
-                recipeNutrition.of(recipe, compositions));
+                recipeNutrition.of(recipe, compositions),
+                parentNameOf(recipe, parentNames(List.of(recipe))));
+    }
+
+    /** The parent's name for an adapted recipe, or null for a catalogue recipe (an immutable map cannot be asked for null). */
+    private static String parentNameOf(Recipe recipe, Map<UUID, String> parents) {
+        return recipe.getParentRecipeId() == null ? null : parents.get(recipe.getParentRecipeId());
+    }
+
+    /** Names of the catalogue recipes that the given adapted recipes were made from, by the parent's id. */
+    private Map<UUID, String> parentNames(Collection<Recipe> recipes) {
+        Set<UUID> parentIds = recipes.stream()
+                .map(Recipe::getParentRecipeId)
+                .filter(java.util.Objects::nonNull)
+                .collect(Collectors.toSet());
+        if (parentIds.isEmpty()) {
+            return Map.of();
+        }
+        return recipeRepository.findAllByIdIn(parentIds).stream()
+                .collect(Collectors.toMap(Recipe::getId, Recipe::getName));
     }
 
     private Map<UUID, IngredientComposition> compositionsFor(Collection<Recipe> recipes) {

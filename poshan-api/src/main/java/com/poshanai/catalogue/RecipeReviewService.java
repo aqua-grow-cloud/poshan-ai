@@ -77,7 +77,7 @@ public class RecipeReviewService {
 
     private Recipe find(UUID recipeId) {
         return recipeRepository
-                .findById(recipeId)
+                .findKnowledgeBaseById(recipeId)
                 .orElseThrow(() -> new ResourceNotFoundException("This recipe does not exist."));
     }
 }

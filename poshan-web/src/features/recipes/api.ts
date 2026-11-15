@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { apiRequest } from '@/services/api/client'
+import { apiCommand, apiRequest } from '@/services/api/client'
 import { type RecipeCard, recipeCardSchema, publishedRecipeSchema } from '@/services/api/catalogue'
 
 export type RecipeFilters = { q: string; cuisine: string; diet: '' | 'VEGETARIAN' | 'VEGAN'; maxMinutes: string }
@@ -22,3 +22,7 @@ export const searchRecipes = (filters: RecipeFilters, signal?: AbortSignal): Pro
 
 export const fetchRecipe = (recipeId: string, signal?: AbortSignal) =>
   apiRequest(`/api/v1/recipes/${recipeId}`, publishedRecipeSchema, { signal })
+
+/** Deletes one of the person's own adapted recipes; it also leaves their plans. */
+export const deleteAdaptedRecipe = (recipeId: string) =>
+  apiCommand(`/api/v1/me/adaptations/${recipeId}`, { method: 'DELETE' })

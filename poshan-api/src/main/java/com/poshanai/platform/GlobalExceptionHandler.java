@@ -1,6 +1,7 @@
 package com.poshanai.platform;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -28,6 +29,14 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         log.warn("Concurrent change refused: {}", failure.getClass().getSimpleName());
         return ProblemDetail.forStatusAndDetail(
                 HttpStatus.CONFLICT, "This was changed by someone else a moment ago. Reload and try again.");
+    }
+
+    /** A unique rule in the database caught two changes made at the same moment: the second one tries again. */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ProblemDetail changedAtTheSameMoment(DataIntegrityViolationException failure) {
+        log.warn("A database rule refused a change: {}", failure.getClass().getSimpleName());
+        return ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT, "This was changed at the same moment by someone else. Reload and try again.");
     }
 
     @ExceptionHandler(Exception.class)

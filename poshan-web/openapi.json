@@ -380,6 +380,53 @@
         }
       }
     },
+    "/api/v1/me/adaptations" : {
+      "get" : {
+        "tags" : [ "adaptation-controller" ],
+        "operationId" : "mine",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/RecipeCardView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "adaptation-controller" ],
+        "operationId" : "save_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RecipeCardView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/join" : {
       "post" : {
         "tags" : [ "join-controller" ],
@@ -825,6 +872,27 @@
         }
       }
     },
+    "/api/v1/me/adaptations/candidates" : {
+      "get" : {
+        "tags" : [ "adaptation-controller" ],
+        "operationId" : "candidates_1",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AdaptableRecipeView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/ingredients" : {
       "get" : {
         "tags" : [ "ingredient-controller" ],
@@ -928,6 +996,26 @@
           }
         }, {
           "name" : "invitationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/me/adaptations/{recipeId}" : {
+      "delete" : {
+        "tags" : [ "adaptation-controller" ],
+        "operationId" : "delete",
+        "parameters" : [ {
+          "name" : "recipeId",
           "in" : "path",
           "required" : true,
           "schema" : {
@@ -1208,6 +1296,9 @@
           },
           "approximate" : {
             "type" : "boolean"
+          },
+          "adaptedFrom" : {
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "approximate", "cuisine", "dietTags", "difficulty", "id", "name", "servings", "totalMinutes" ]
@@ -1932,6 +2023,9 @@
           },
           "nutrition" : {
             "$ref" : "#/components/schemas/NutritionResult"
+          },
+          "adaptedFrom" : {
+            "type" : [ "string", "null" ]
           }
         },
         "required" : [ "allergens", "cookMinutes", "cuisine", "description", "dietTags", "difficulty", "id", "ingredients", "name", "nutrition", "prepMinutes", "servings", "steps" ]
@@ -2104,6 +2198,21 @@
           }
         },
         "required" : [ "available", "remainingToday" ]
+      },
+      "AdaptableRecipeView" : {
+        "type" : "object",
+        "properties" : {
+          "recipe" : {
+            "$ref" : "#/components/schemas/RecipeCardView"
+          },
+          "conflictingIngredients" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "conflictingIngredients", "recipe" ]
       },
       "MyFamilyView" : {
         "type" : "object",

@@ -2,6 +2,7 @@ package com.poshanai.catalogue.internal;
 
 import com.poshanai.catalogue.DietTag;
 import com.poshanai.catalogue.Difficulty;
+import com.poshanai.catalogue.RecipeOrigin;
 import com.poshanai.catalogue.ReviewStatus;
 import com.poshanai.platform.AssignedIdEntity;
 import com.poshanai.platform.BusinessRuleViolationException;
@@ -70,6 +71,21 @@ public class Recipe extends AssignedIdEntity {
     @Column(name = "source_video_ref")
     private String sourceVideoRef;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, updatable = false)
+    private RecipeOrigin origin = RecipeOrigin.KNOWLEDGE_BASE;
+
+    /** For an adapted recipe: the catalogue recipe it was made from. */
+    @Column(name = "parent_recipe_id", updatable = false)
+    private UUID parentRecipeId;
+
+    /** For an adapted recipe: the one person it belongs to. Knowledge-base recipes belong to nobody. */
+    @Column(name = "owner_user_id", updatable = false)
+    private UUID ownerUserId;
+
+    @Column(name = "family_group_id", updatable = false)
+    private UUID familyGroupId;
+
     @Column(name = "reviewed_by")
     private UUID reviewedBy;
 
@@ -113,13 +129,57 @@ public class Recipe extends AssignedIdEntity {
         apply(data, now);
     }
 
+    private Recipe(
+            UUID ownerUserId,
+            UUID familyGroupId,
+            UUID parentRecipeId,
+            RecipeData data,
+            Set<DietTag> tags,
+            Instant now) {
+        super(Ids.newId());
+        // A colon cannot appear in an import key, so an adapted recipe's key can never clash with an imported one.
+        this.importKey = "adapted:" + getId();
+        this.origin = RecipeOrigin.AI_ADAPTED;
+        this.parentRecipeId = parentRecipeId;
+        this.ownerUserId = ownerUserId;
+        this.familyGroupId = familyGroupId;
+        this.status = ReviewStatus.PUBLISHED;
+        this.publishedAt = now;
+        this.createdAt = now;
+        apply(data, now);
+        this.dietTags.addAll(tags);
+    }
+
+    /** A variant of a catalogue recipe for one person, available to them at once: its ingredients are all published. */
+    public static Recipe adaptedFor(
+            UUID ownerUserId,
+            UUID familyGroupId,
+            UUID parentRecipeId,
+            RecipeData data,
+            Set<DietTag> tags,
+            Instant now) {
+        return new Recipe(ownerUserId, familyGroupId, parentRecipeId, data, tags, now);
+    }
+
+    /**
+     * Whether this person may see the recipe: a published knowledge-base recipe is for everyone, an adapted one only
+     * for its owner. The single place that rule is written down.
+     */
+    public boolean isVisibleTo(UUID viewerUserId) {
+        return status == ReviewStatus.PUBLISHED && (!isAdapted() || ownerUserId.equals(viewerUserId));
+    }
+
+    public boolean isAdapted() {
+        return origin == RecipeOrigin.AI_ADAPTED;
+    }
+
     public static Recipe draft(RecipeData data, Instant now) {
         return new Recipe(data, now);
     }
 
     /** Only a draft may be rewritten by an import: reviewed and published content never changes silently. */
     public void rewriteDraft(RecipeData data, Instant now) {
-        if (status != ReviewStatus.DRAFT) {
+        if (isAdapted() || status != ReviewStatus.DRAFT) {
             throw new BusinessRuleViolationException("Only a draft recipe can be changed.");
         }
         apply(data, now);

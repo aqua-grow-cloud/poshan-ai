@@ -27,6 +27,11 @@ public class PlanCandidates {
     private final RecipeBrowseService recipeBrowseService;
 
     public List<RecipeCardView> forPerson(AccountView caller) {
+        return recipeBrowseService.candidates(criteriaFor(caller), caller.id());
+    }
+
+    /** What the person's food preferences ask of a recipe. */
+    public RecipeCriteria criteriaFor(AccountView caller) {
         FoodProfileView profile = foodProfileService.get(caller);
         Set<UUID> excluded = new HashSet<>();
         profile.excludedIngredients().stream().map(IngredientOptionView::id).forEach(excluded::add);
@@ -35,7 +40,6 @@ public class PlanCandidates {
             case VEGETARIAN -> DietTag.VEGETARIAN;
             case VEGAN -> DietTag.VEGAN;
         };
-        return recipeBrowseService.candidates(
-                new RecipeCriteria(required, Set.copyOf(profile.cuisines()), profile.maxCookingMinutes(), excluded));
+        return new RecipeCriteria(required, Set.copyOf(profile.cuisines()), profile.maxCookingMinutes(), excluded);
     }
 }

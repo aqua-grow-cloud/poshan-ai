@@ -25,9 +25,9 @@ public class MealPlanViews {
     private final RecipeBrowseService recipeBrowseService;
     private final RecipeNutritionService recipeNutritionService;
 
-    public MealPlanView week(LocalDate weekStart, boolean editable, List<MealPlanEntry> entries) {
+    public MealPlanView week(LocalDate weekStart, boolean editable, List<MealPlanEntry> entries, UUID viewerUserId) {
         Map<UUID, RecipeCardView> cards = recipeBrowseService.cardsOf(
-                entries.stream().map(MealPlanEntry::getRecipeId).distinct().toList());
+                entries.stream().map(MealPlanEntry::getRecipeId).distinct().toList(), viewerUserId);
         Map<LocalDate, List<MealPlanEntry>> byDate =
                 entries.stream().collect(Collectors.groupingBy(MealPlanEntry::getPlanDate));
         List<PlanDayView> days = IntStream.range(0, 7)

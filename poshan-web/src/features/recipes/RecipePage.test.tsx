@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { HttpResponse, http } from 'msw'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { alice, problem, renderAt, signedInAs } from '@/test/render'
 import { server } from '@/test/server'
 
@@ -97,5 +98,49 @@ describe('recipe page', () => {
     renderAt('/recipes/r1')
 
     expect(await screen.findByText('This recipe is not available')).toBeInTheDocument()
+  })
+
+  it('labels a recipe adapted for the person and says its steps keep the original names', async () => {
+    signedInAs(alice)
+    server.use(http.get('*/api/v1/recipes/r1', () => HttpResponse.json(recipe({ adaptedFrom: 'Jeera rice' }))))
+    renderAt('/recipes/r1')
+
+    expect(await screen.findByText('Adapted for you from Jeera rice. Only you can see it.')).toBeInTheDocument()
+    expect(screen.getByText(/still use the names of the original ingredients/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Delete my adapted version' })).toBeInTheDocument()
+  })
+
+  it('offers no deleting for a catalogue recipe', async () => {
+    signedInAs(alice)
+    server.use(http.get('*/api/v1/recipes/r1', () => HttpResponse.json(recipe())))
+    renderAt('/recipes/r1')
+
+    await screen.findByRole('heading', { name: 'Jeera rice' })
+
+    expect(screen.queryByText(/Adapted for you/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Delete my adapted version' })).not.toBeInTheDocument()
+  })
+
+  it('deletes only after the person confirms, then goes back to the recipes', async () => {
+    signedInAs(alice)
+    let deleted = 0
+    server.use(
+      http.get('*/api/v1/recipes/r1', () => HttpResponse.json(recipe({ adaptedFrom: 'Jeera rice' }))),
+      http.get('*/api/v1/recipes', () => HttpResponse.json([])),
+      http.delete('*/api/v1/me/adaptations/r1', () => {
+        deleted += 1
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
+    renderAt('/recipes/r1')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete my adapted version' }))
+    expect(deleted).toBe(0)
+    await userEvent.click(screen.getByRole('button', { name: 'Delete my adapted version' }))
+
+    expect(await screen.findByRole('heading', { name: 'Recipes' })).toBeInTheDocument()
+    expect(deleted).toBe(1)
+    expect(confirm).toHaveBeenCalledTimes(2)
   })
 })

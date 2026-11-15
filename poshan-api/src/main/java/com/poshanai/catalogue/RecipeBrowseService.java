@@ -13,13 +13,14 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Published recipes for everyone who is signed in. The catalogue holds no personal data, so there is no
+ * Published recipes for everyone who is signed in, and a person's own adapted recipes for that person only. The catalogue holds no personal data, so there is no
  * family or role to check; drafts and reviewed recipes simply do not exist from this side.
  */
 @Service
@@ -45,13 +46,18 @@ public class RecipeBrowseService {
         return publishedRecipeViews.cards(withDiet);
     }
 
-    /** Published recipes that satisfy the criteria, by name. The same rule serves manual picks and AI planning. */
+    /**
+     * Recipes that satisfy the criteria, by name: the published catalogue plus the viewer's own adapted recipes.
+     * The same rule serves manual picks and AI planning.
+     */
     @Transactional(readOnly = true)
-    public List<RecipeCardView> candidates(RecipeCriteria criteria) {
+    public List<RecipeCardView> candidates(RecipeCriteria criteria, UUID viewerUserId) {
         Set<String> cuisines = criteria.cuisines().stream()
                 .map(cuisine -> cuisine.strip().toLowerCase(Locale.ROOT))
                 .collect(Collectors.toSet());
-        List<Recipe> fitting = recipeRepository.findAllPublished().stream()
+        List<Recipe> fitting = Stream.concat(
+                        recipeRepository.findAllPublished().stream(),
+                        recipeRepository.findAdaptedOwnedBy(viewerUserId).stream())
                 .filter(recipe ->
                         criteria.diet() == null || recipe.getDietTags().contains(criteria.diet()))
                 .filter(recipe -> cuisines.isEmpty()
@@ -63,14 +69,17 @@ public class RecipeBrowseService {
         return publishedRecipeViews.cards(fitting);
     }
 
-    /** Cards for the given ids that are published right now; others are simply absent from the result. */
+    /**
+     * Cards for the given ids that this person may see right now (published, and an adapted one only if it is
+     * theirs); others are simply absent from the result.
+     */
     @Transactional(readOnly = true)
-    public Map<UUID, RecipeCardView> cardsOf(Collection<UUID> recipeIds) {
+    public Map<UUID, RecipeCardView> cardsOf(Collection<UUID> recipeIds, UUID viewerUserId) {
         if (recipeIds.isEmpty()) {
             return Map.of();
         }
         List<Recipe> published = recipeRepository.findAllByIdIn(recipeIds).stream()
-                .filter(recipe -> recipe.getStatus() == ReviewStatus.PUBLISHED)
+                .filter(recipe -> recipe.isVisibleTo(viewerUserId))
                 .toList();
         return publishedRecipeViews.cards(published).stream()
                 .collect(Collectors.toMap(RecipeCardView::id, Function.identity()));
@@ -83,10 +92,10 @@ public class RecipeBrowseService {
     }
 
     @Transactional(readOnly = true)
-    public PublishedRecipeView get(UUID recipeId) {
+    public PublishedRecipeView get(UUID recipeId, UUID viewerUserId) {
         Recipe recipe = recipeRepository
                 .findById(recipeId)
-                .filter(found -> found.getStatus() == ReviewStatus.PUBLISHED)
+                .filter(found -> found.isVisibleTo(viewerUserId))
                 .orElseThrow(() -> new ResourceNotFoundException("This recipe does not exist."));
         return publishedRecipeViews.detail(recipe);
     }

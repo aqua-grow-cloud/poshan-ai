@@ -294,3 +294,35 @@ describe('plan with AI', () => {
     expect(screen.queryByRole('region', { name: 'Plan with AI' })).not.toBeInTheDocument()
   })
 })
+
+describe('adapted recipes in the plan', () => {
+  const adapted = { ...jeera, id: 'r9', name: 'Jeera rice (adapted)', adaptedFrom: 'Jeera rice' }
+
+  it('labels an adapted recipe in the picker and in the plan', async () => {
+    signedInAs(alice)
+    aiStatus({ available: false, remainingToday: 0 })
+    server.use(
+      http.get('*/api/v1/me/meal-plan', () =>
+        HttpResponse.json(
+          week({
+            days: {
+              '2026-11-17': {
+                date: '2026-11-17',
+                entries: [{ slot: 'LUNCH', available: true, recipe: adapted }],
+                nutrition: null,
+              },
+            },
+          }),
+        ),
+      ),
+      http.get('*/api/v1/me/meal-plan/candidates', () => HttpResponse.json([adapted, aloo])),
+    )
+    renderAt('/plan')
+
+    const tuesday = await screen.findByRole('listitem', { name: /Tue 17 Nov/ })
+    expect(within(tuesday).getByText('(adapted for you)')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Add dinner on Mon 16 Nov' }))
+    const picker = await screen.findByRole('region', { name: 'Pick a recipe' })
+    expect(within(picker).getByText(/adapted for you from Jeera rice/)).toBeInTheDocument()
+  })
+})
