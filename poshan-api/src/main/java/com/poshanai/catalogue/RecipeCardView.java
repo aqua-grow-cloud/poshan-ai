@@ -10,6 +10,7 @@ import java.util.UUID;
  *
  * @param kcalPerServing null when the energy cannot be calculated because some ingredient lacks a protein, carbohydrate or fat value
  * @param approximate some amount in the recipe is an estimate
+ * @param adaptedFrom for a person's own adapted recipe, the catalogue recipe it was made from; otherwise null
  */
 public record RecipeCardView(
         UUID id,
@@ -20,4 +21,5 @@ public record RecipeCardView(
         int servings,
         List<DietTag> dietTags,
         @Schema(nullable = true) BigDecimal kcalPerServing,
-        boolean approximate) {}
+        boolean approximate,
+        @Schema(nullable = true) String adaptedFrom) {}

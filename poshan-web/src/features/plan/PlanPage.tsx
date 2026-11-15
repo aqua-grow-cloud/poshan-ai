@@ -132,6 +132,7 @@ function DayCard({
                       <Link to={`/recipes/${entry.recipe.id}`} className="font-medium underline-offset-4 hover:underline">
                         {entry.recipe.name}
                       </Link>
+                      {entry.recipe.adaptedFrom ? <span className="text-xs font-medium"> (adapted for you)</span> : null}
                       <span className="text-xs text-muted">
                         {' '}
                         · {entry.recipe.totalMinutes} min ·{' '}
@@ -228,7 +229,7 @@ function Picker({
                   <span className="font-medium">{recipe.name}</span>
                   <span className="text-xs text-muted">
                     {' '}
-                    · {recipe.cuisine} · {recipe.totalMinutes} min
+                    · {recipe.adaptedFrom ? `adapted for you from ${recipe.adaptedFrom}` : recipe.cuisine} · {recipe.totalMinutes} min
                   </span>
                 </button>
               </li>

@@ -1,10 +1,11 @@
-import { useQuery } from '@tanstack/react-query'
-import { Link, useParams } from 'react-router'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link, useNavigate, useParams } from 'react-router'
 import { NutritionPanel } from '@/components/recipes/NutritionPanel'
 import { SignedInShell } from '@/components/layout/SignedInShell'
 import { StatusMessage } from '@/components/ui/status-message'
 import { ApiError } from '@/services/api/client'
-import { fetchRecipe } from './api'
+import { Button } from '@/components/ui/button'
+import { deleteAdaptedRecipe, fetchRecipe } from './api'
 
 const ALLERGEN_NAMES: Record<string, string> = {
   CELERY: 'celery',
@@ -26,6 +27,17 @@ const ALLERGEN_NAMES: Record<string, string> = {
 export function RecipePage() {
   const { recipeId = '' } = useParams()
   const recipe = useQuery({ queryKey: ['recipe', recipeId], queryFn: ({ signal }) => fetchRecipe(recipeId, signal) })
+  const queryClient = useQueryClient()
+  const navigate = useNavigate()
+  const remove = useMutation({
+    mutationFn: () => deleteAdaptedRecipe(recipeId),
+    onSuccess: async () => {
+      // The recipe is also taken out of the person's plans, so what they show is stale.
+      await queryClient.invalidateQueries({ queryKey: ['plan'] })
+      queryClient.removeQueries({ queryKey: ['recipe', recipeId] })
+      await navigate('/recipes')
+    },
+  })
 
   return (
     <SignedInShell>
@@ -53,6 +65,28 @@ export function RecipePage() {
                 {recipe.data.dietTags.length > 0 ? ` · ${recipe.data.dietTags.map((tag) => tag.toLowerCase()).join(', ')}` : ''}
               </p>
               {recipe.data.description ? <p className="pt-2 text-sm">{recipe.data.description}</p> : null}
+              {recipe.data.adaptedFrom ? (
+                <div className="space-y-2 pt-2">
+                  <p className="text-sm font-medium">Adapted for you from {recipe.data.adaptedFrom}. Only you can see it.</p>
+                  <p className="text-xs text-muted">The steps below still use the names of the original ingredients.</p>
+                  <Button
+                    variant="outline"
+                    disabled={remove.isPending}
+                    onClick={() => {
+                      if (window.confirm('Delete your adapted version? It is also taken out of your plans.')) {
+                        remove.mutate()
+                      }
+                    }}
+                  >
+                    Delete my adapted version
+                  </Button>
+                  {remove.isError ? (
+                    <p role="alert" className="text-sm text-danger">
+                      {remove.error.message}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
             </header>
 
             <section aria-label="Ingredients" className="space-y-2">

@@ -47,6 +47,8 @@ public abstract class CatalogueIntegrationTest extends IntegrationTest {
             "catalogue.recipe_diet_tag",
             "catalogue.recipe_step",
             "catalogue.recipe_ingredient",
+            // Adapted recipes point at their parents, so they go first.
+            "catalogue.recipe WHERE origin = 'AI_ADAPTED'",
             "catalogue.recipe",
             "catalogue.ingredient_allergen",
             "catalogue.ingredient_composition",

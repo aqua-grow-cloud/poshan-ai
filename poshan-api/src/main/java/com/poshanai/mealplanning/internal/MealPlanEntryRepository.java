@@ -37,4 +37,10 @@ public interface MealPlanEntryRepository extends Repository<MealPlanEntry, UUID>
             @Param("mealPlanId") UUID mealPlanId,
             @Param("planDate") LocalDate planDate,
             @Param("slot") com.poshanai.mealplanning.MealSlot slot);
+
+    /** Takes a recipe out of every plan of one person, for when they delete their own adapted recipe. */
+    @Modifying
+    @Query("delete from MealPlanEntry e where e.recipeId = :recipeId and e.mealPlanId in"
+            + " (select p.id from MealPlan p where p.ownerUserId = :ownerUserId)")
+    int removeRecipeFromPlansOf(@Param("ownerUserId") UUID ownerUserId, @Param("recipeId") UUID recipeId);
 }
