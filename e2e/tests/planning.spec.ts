@@ -75,6 +75,14 @@ const catalogueFile = () =>
     }),
   )
 
+/** The names of every recipe planned in the person's current week, as the API reports them. */
+async function plannedNames(page: Page): Promise<string[]> {
+  const plan = (await (await page.request.get('/api/v1/me/meal-plan')).json()) as {
+    days: { entries: { recipe?: { name: string } | null }[] }[]
+  }
+  return plan.days.flatMap((day) => day.entries.map((entry) => entry.recipe?.name ?? ''))
+}
+
 /** Today's label on the plan page, worked out by the browser itself so it matches however it formats dates. */
 async function todayLabel(page: Page): Promise<{ label: string; daysLeftInWeek: number }> {
   return page.evaluate(() => {
@@ -148,7 +156,7 @@ test('a person sets preferences, plans by hand and with the AI, and nobody else 
   const picker = priyaPage.getByRole('region', { name: 'Pick a recipe' })
   await picker.getByLabel('Filter by name').fill(run)
   await picker.getByRole('button', { name: new RegExp(`${named('Jeera rice')} \\(adapted\\).*adapted for you from`) }).click()
-  await expect(priyaPage.getByRole('listitem', { name: label }).getByText('(adapted for you)')).toBeVisible()
+  await expect(priyaPage.getByRole('region', { name: label }).getByText('(adapted for you)')).toBeVisible()
 
   // 5. By hand: a dinner today shows what one serving of each planned recipe comes to; the original is still not offered.
   await priyaPage.getByRole('button', { name: `Add dinner on ${label}` }).click()
@@ -157,21 +165,20 @@ test('a person sets preferences, plans by hand and with the AI, and nobody else 
   // The catalogue recipe with ghee is not offered; only the person's own adapted version is, and it is already planned.
   await expect(picker.getByRole('button', { name: new RegExp(`^${named('Jeera rice')} · `) })).toHaveCount(0)
   await picker.getByRole('button', { name: new RegExp(named('Dal')) }).first().click()
-  const today = priyaPage.getByRole('listitem', { name: label })
+  const today = priyaPage.getByRole('region', { name: label })
   await expect(today.getByRole('link', { name: named('Dal') })).toBeVisible()
-  await expect(today.getByText(/One serving of each: [\d.]+ kcal/)).toBeVisible()
+  await expect(today.getByRole('region', { name: 'Day total' })).toContainText(/[\d.]+ kcal/)
 
   // 6. The AI plans lunch for the rest of the week; the hand-picked dinner stays, ghee never appears.
   const panel = priyaPage.getByRole('region', { name: 'Plan with AI' })
   await expect(panel.getByText(/AI plans left today/)).toBeVisible()
   await panel.getByRole('checkbox', { name: 'Dinner' }).uncheck()
   await panel.getByRole('button', { name: 'Plan this week with AI' }).click()
-  // One recipe link per planned lunch (every remaining day), the adapted breakfast and the dinner picked by hand.
-  await expect(priyaPage.getByRole('link', { name: new RegExp(run) })).toHaveCount(daysLeftInWeek + 2)
-  // Every slot of the four daily ones is "Nothing planned" except one lunch per remaining day and the one dinner.
-  await expect(priyaPage.getByText('Nothing planned')).toHaveCount(28 - daysLeftInWeek - 2)
+  // One entry per planned lunch (every remaining day), the adapted breakfast and the dinner picked by hand. The page
+  // shows one day at a time, so the week is read from the API.
+  await expect.poll(async () => (await plannedNames(priyaPage)).length).toBe(daysLeftInWeek + 2)
+  expect(await plannedNames(priyaPage)).not.toContain(named('Jeera rice'))
   await expect(today.getByRole('link', { name: named('Dal') })).toBeVisible()
-  await expect(priyaPage.getByRole('link', { name: named('Jeera rice'), exact: true })).toHaveCount(0)
 
   // 7. Asking again replaces the lunches, after a confirmation.
   const dialogs: string[] = []
@@ -182,14 +189,13 @@ test('a person sets preferences, plans by hand and with the AI, and nobody else 
   await panel.getByRole('button', { name: 'Plan this week with AI' }).click()
   await expect.poll(() => dialogs.length).toBe(1)
   expect(dialogs[0]).toContain('replaces what is already planned')
-  await expect(priyaPage.getByText('Nothing planned')).toHaveCount(28 - daysLeftInWeek - 2)
-  await expect(priyaPage.getByRole('link', { name: new RegExp(run) })).toHaveCount(daysLeftInWeek + 2)
-  await expect(priyaPage.getByRole('link', { name: named('Jeera rice'), exact: true })).toHaveCount(0)
+  await expect.poll(async () => (await plannedNames(priyaPage)).length).toBe(daysLeftInWeek + 2)
+  expect(await plannedNames(priyaPage)).not.toContain(named('Jeera rice'))
 
   // 8. The plan is private: Arjun, in the same family, sees an empty week, and so does the API.
   await arjunPage.goto('/plan')
   await expect(arjunPage.getByRole('button', { name: /^Add lunch on/ }).first()).toBeVisible()
-  await expect(arjunPage.getByText('Nothing planned')).toHaveCount(28)
+  await expect(arjunPage.getByText('Nothing planned')).toHaveCount(4)
   await expect(arjunPage.getByRole('link', { name: new RegExp(run) })).toHaveCount(0)
   const arjunsWeek = (await (await arjunPage.request.get('/api/v1/me/meal-plan')).json()) as {
     days: { entries: unknown[] }[]

@@ -5,17 +5,12 @@ import { SignedInShell } from '@/components/layout/SignedInShell'
 import { Button } from '@/components/ui/button'
 import { StatusMessage } from '@/components/ui/status-message'
 import { ApiError } from '@/services/api/client'
-import type { MealPlan, MealSlot, PlanDay } from '@/services/api/mealplan'
+import type { MealPlan, MealSlot } from '@/services/api/mealplan'
 import { fetchAiStatus, fetchCandidates, fetchPlan, generatePlan, removeEntry, setEntry } from './api'
 import { AdaptSection } from './AdaptSection'
-import { addDays, formatDay } from './dates'
-
-const SLOTS: { slot: MealSlot; label: string }[] = [
-  { slot: 'BREAKFAST', label: 'Breakfast' },
-  { slot: 'LUNCH', label: 'Lunch' },
-  { slot: 'DINNER', label: 'Dinner' },
-  { slot: 'SNACK', label: 'Snack' },
-]
+import { DayView } from './DayView'
+import { addDays, formatDay, todayInBerlin } from './dates'
+import { SLOTS } from './slots'
 
 type Target = { date: string; slot: MealSlot }
 
@@ -24,6 +19,7 @@ export function PlanPage() {
   const queryClient = useQueryClient()
   const [week, setWeek] = useState<string | undefined>(undefined)
   const [target, setTarget] = useState<Target | null>(null)
+  const [chosenDay, setChosenDay] = useState<string | undefined>(undefined)
   const plan = useQuery({ queryKey: ['plan', week ?? 'current'], queryFn: ({ signal }) => fetchPlan(week, signal), retry: false })
   const change = useMutation({
     mutationFn: (work: () => Promise<MealPlan>) => work(),
@@ -33,6 +29,11 @@ export function PlanPage() {
       queryClient.setQueryData(['plan', week ?? 'current'], updated)
     },
   })
+
+  const goToWeek = (next: string | undefined) => {
+    setWeek(next)
+    setChosenDay(undefined)
+  }
 
   return (
     <SignedInShell>
@@ -51,17 +52,17 @@ export function PlanPage() {
         ) : (
           <>
             <nav aria-label="Week" className="flex flex-wrap items-center gap-3">
-              <Button variant="outline" onClick={() => setWeek(addDays(plan.data.weekStart, -7))}>
+              <Button variant="outline" onClick={() => goToWeek(addDays(plan.data.weekStart, -7))}>
                 ← Earlier
               </Button>
               <p className="text-sm font-medium">
                 Week of {formatDay(plan.data.weekStart)} to {formatDay(addDays(plan.data.weekStart, 6))}
               </p>
-              <Button variant="outline" onClick={() => setWeek(addDays(plan.data.weekStart, 7))}>
+              <Button variant="outline" onClick={() => goToWeek(addDays(plan.data.weekStart, 7))}>
                 Later →
               </Button>
               {week ? (
-                <Button variant="outline" onClick={() => setWeek(undefined)}>
+                <Button variant="outline" onClick={() => goToWeek(undefined)}>
                   This week
                 </Button>
               ) : null}
@@ -73,9 +74,15 @@ export function PlanPage() {
                 {change.error.message}
               </p>
             ) : null}
-            <ul className="space-y-4">
-              {plan.data.days.map((day) => (
-                <DayCard
+            <DayStrip
+              days={plan.data.days.map((day) => day.date)}
+              selected={shownDay(plan.data.days.map((day) => day.date), chosenDay, week === undefined)}
+              onSelect={setChosenDay}
+            />
+            {plan.data.days
+              .filter((day) => day.date === shownDay(plan.data.days.map((d) => d.date), chosenDay, week === undefined))
+              .map((day) => (
+                <DayView
                   key={day.date}
                   day={day}
                   editable={plan.data.editable}
@@ -84,7 +91,6 @@ export function PlanPage() {
                   onRemove={(slot) => change.mutate(() => removeEntry(day.date, slot))}
                 />
               ))}
-            </ul>
             {target ? (
               <Picker
                 target={target}
@@ -100,79 +106,22 @@ export function PlanPage() {
   )
 }
 
-function number(value: number | null | undefined, unit: string): string {
-  return value === null || value === undefined ? 'not available' : `${value.toLocaleString('en-GB', { maximumFractionDigits: 1 })} ${unit}`
+/** The day on show: the person's choice, else today when this is the current week, else the first day of the week. */
+function shownDay(days: string[], chosen: string | undefined, currentWeek: boolean): string | undefined {
+  if (chosen && days.includes(chosen)) return chosen
+  const today = todayInBerlin()
+  return currentWeek && days.includes(today) ? today : days[0]
 }
 
-function DayCard({
-  day,
-  editable,
-  busy,
-  onPick,
-  onRemove,
-}: {
-  day: PlanDay
-  editable: boolean
-  busy: boolean
-  onPick: (slot: MealSlot) => void
-  onRemove: (slot: MealSlot) => void
-}) {
+function DayStrip({ days, selected, onSelect }: { days: string[]; selected: string | undefined; onSelect: (day: string) => void }) {
   return (
-    <li aria-label={formatDay(day.date)} className="space-y-2 rounded-xl border border-border bg-surface p-4">
-      <h2 className="font-semibold">{formatDay(day.date)}</h2>
-      <ul className="space-y-1">
-        {SLOTS.map(({ slot, label }) => {
-          const entry = day.entries.find((candidate) => candidate.slot === slot)
-          return (
-            <li key={slot} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-              <span className="w-24 text-muted">{label}</span>
-              <span className="flex-1">
-                {entry ? (
-                  entry.available && entry.recipe ? (
-                    <>
-                      <Link to={`/recipes/${entry.recipe.id}`} className="font-medium underline-offset-4 hover:underline">
-                        {entry.recipe.name}
-                      </Link>
-                      {entry.recipe.adaptedFrom ? <span className="text-xs font-medium"> (adapted for you)</span> : null}
-                      <span className="text-xs text-muted">
-                        {' '}
-                        · {entry.recipe.totalMinutes} min ·{' '}
-                        {entry.recipe.kcalPerServing === null || entry.recipe.kcalPerServing === undefined
-                          ? 'energy not available'
-                          : `${entry.recipe.approximate ? '≈ ' : ''}${entry.recipe.kcalPerServing.toLocaleString('en-GB', { maximumFractionDigits: 1 })} kcal`}
-                      </span>
-                    </>
-                  ) : (
-                    <span className="text-muted">This recipe is no longer available.</span>
-                  )
-                ) : (
-                  <span className="text-muted">Nothing planned</span>
-                )}
-              </span>
-              {editable ? (
-                <span className="flex gap-2">
-                  <Button variant="outline" disabled={busy} onClick={() => onPick(slot)} aria-label={`${entry ? 'Change' : 'Add'} ${label.toLowerCase()} on ${formatDay(day.date)}`}>
-                    {entry ? 'Change' : 'Add'}
-                  </Button>
-                  {entry ? (
-                    <Button variant="outline" disabled={busy} onClick={() => onRemove(slot)} aria-label={`Remove ${label.toLowerCase()} on ${formatDay(day.date)}`}>
-                      Remove
-                    </Button>
-                  ) : null}
-                </span>
-              ) : null}
-            </li>
-          )
-        })}
-      </ul>
-      {day.nutrition ? (
-        <p className="border-t border-border pt-2 text-xs text-muted">
-          One serving of each: {number(day.nutrition.total.kcal, 'kcal')} · protein {number(day.nutrition.total.proteinG, 'g')} ·
-          carbohydrate {number(day.nutrition.total.carbsG, 'g')} · fat {number(day.nutrition.total.fatG, 'g')}
-          {day.nutrition.approximate ? ' (approximate)' : ''}
-        </p>
-      ) : null}
-    </li>
+    <nav aria-label="Day" className="flex flex-wrap gap-2">
+      {days.map((day) => (
+        <Button key={day} variant={day === selected ? 'primary' : 'outline'} aria-current={day === selected ? 'date' : undefined} onClick={() => onSelect(day)}>
+          {formatDay(day)}
+        </Button>
+      ))}
+    </nav>
   )
 }
 
