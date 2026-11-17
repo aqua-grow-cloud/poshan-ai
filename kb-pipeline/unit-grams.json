@@ -1,0 +1,213 @@
+{
+  "_about": "Grams per unit, for turning informal amounts into quantityG. Every value is an ESTIMATE from general knowledge, not from a source; the converter sets estimated=true on every line that uses it. A line with a null quantity is read as quantity 1 of its unit. A missing ingredient/unit pair is reported, never guessed. Review and correct these values.",
+  "skip": [
+    "Water",
+    "Hot water"
+  ],
+  "adjustable_units": [
+    "as required",
+    "a little",
+    "a few",
+    "to taste",
+    "generous amount",
+    "small quantity",
+    "for tempering"
+  ],
+  "adjustable_note": "As required: adjust to taste, small deviation expected.",
+  "grams_per_unit": {
+    "Ginger": {
+      "inch": 5,
+      "as required": 5
+    },
+    "Cinnamon stick": {
+      "stick": 3
+    },
+    "Cloves": {
+      "pieces": 0.2
+    },
+    "Tulsi leaves": {
+      "a few": 2
+    },
+    "Lemon": {
+      "whole": 60,
+      "piece": 60
+    },
+    "Chia seeds": {
+      "tablespoon": 12,
+      "as required": 10,
+      "tbsp": 12
+    },
+    "Black chana": {
+      "as required": 40
+    },
+    "Oats": {
+      "tablespoon": 6,
+      "tbsp": 6
+    },
+    "Curd": {
+      "spoons": 15,
+      "a little": 30,
+      "as required": 50
+    },
+    "Salt": {
+      "as required": 2,
+      "to taste": 2
+    },
+    "Cumin": {
+      "as required": 1,
+      "tsp": 2
+    },
+    "Oil": {
+      "a little": 5
+    },
+    "Cheese": {
+      "a little": 15
+    },
+    "Onion": {
+      "as required": 40,
+      "large cup": 150
+    },
+    "Cucumber": {
+      "as required": 60
+    },
+    "Tomato": {
+      "as required": 50
+    },
+    "Chilli flakes": {
+      "as required": 1
+    },
+    "Lemon juice": {
+      "as required": 5,
+      "a little": 5,
+      "to taste": 5
+    },
+    "Mint leaves": {
+      "as required": 10,
+      "generous amount": 10
+    },
+    "Coconut": {
+      "as required": 30
+    },
+    "Green chilli": {
+      "as required": 5
+    },
+    "Almonds": {
+      "pieces": 1.2
+    },
+    "Cashews": {
+      "pieces": 1.5
+    },
+    "Pistachios": {
+      "pieces": 0.8
+    },
+    "Walnuts": {
+      "handful": 25
+    },
+    "Dried fig": {
+      "piece": 15
+    },
+    "Dried prune": {
+      "piece": 9
+    },
+    "Date": {
+      "piece": 10
+    },
+    "Apple": {
+      "piece": 180
+    },
+    "Fenugreek seeds": {
+      "tsp": 3.5
+    },
+    "Wheatgrass powder": {
+      "tsp": 2.5
+    },
+    "Sweet potato": {
+      "small": 130
+    },
+    "Coriander leaves": {
+      "generous amount": 10
+    },
+    "Curry leaves": {
+      "generous amount": 3
+    },
+    "Mushrooms": {
+      "as required": 30
+    },
+    "Boiled egg whites": {
+      "pieces": 33
+    },
+    "Whole egg": {
+      "piece": 50
+    },
+    "Whole boiled egg": {
+      "piece": 50
+    },
+    "Egg whites": {
+      "pieces": 33
+    },
+    "Pumpkin seeds": {
+      "tbsp": 9,
+      "as required": 10
+    },
+    "Black pepper": {
+      "to taste": 0.5
+    },
+    "Paneer": {
+      "as required": 30
+    },
+    "Beans": {
+      "tbsp": 8
+    },
+    "Capsicum": {
+      "tbsp": 8
+    },
+    "Green peas": {
+      "tbsp": 10
+    },
+    "Sweet corn": {
+      "tbsp": 10
+    },
+    "Cooked rice": {
+      "tbsp": 14
+    },
+    "Ginger garlic paste": {
+      "as required": 10
+    },
+    "Egg curry masala": {
+      "as required": 5
+    },
+    "Salt and spices": {
+      "to taste": 3
+    },
+    "Butter": {
+      "tsp": 5
+    },
+    "Cheese slice": {
+      "piece": 20
+    },
+    "Oregano": {
+      "a little": 0.5
+    },
+    "Banana": {
+      "piece": 120
+    },
+    "Peanut butter": {
+      "tsp": 5
+    },
+    "Greek yogurt": {
+      "small portions": 60
+    },
+    "Peanuts": {
+      "small quantity": 15
+    },
+    "Ghee": {
+      "for tempering": 5
+    },
+    "Sunflower seeds": {
+      "as required": 10
+    },
+    "Watermelon seeds": {
+      "as required": 10
+    }
+  }
+}

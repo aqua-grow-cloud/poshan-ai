@@ -1,0 +1,366 @@
+{
+  "_about": "What the import needs about each ingredient name besides grams. Assigned by hand from general knowledge, for review. Allergens use the EU list names. An ingredient missing here is reported and its recipe lines are left out.",
+  "ingredients": {
+    "Ginger": {
+      "channel": "SUPERMARKET",
+      "category": "herbs-spices",
+      "diet": "VEGAN"
+    },
+    "Cinnamon stick": {
+      "channel": "SUPERMARKET",
+      "category": "herbs-spices",
+      "diet": "VEGAN"
+    },
+    "Cloves": {
+      "channel": "SUPERMARKET",
+      "category": "herbs-spices",
+      "diet": "VEGAN"
+    },
+    "Tulsi leaves": {
+      "channel": "INDIAN_STORE",
+      "category": "herbs-spices",
+      "diet": "VEGAN"
+    },
+    "Lemon": {
+      "channel": "SUPERMARKET",
+      "category": "fruit",
+      "diet": "VEGAN"
+    },
+    "Chia seeds": {
+      "channel": "SUPERMARKET",
+      "category": "nuts-seeds",
+      "diet": "VEGAN"
+    },
+    "Black chana": {
+      "channel": "INDIAN_STORE",
+      "category": "pulses",
+      "diet": "VEGAN"
+    },
+    "Oats": {
+      "channel": "SUPERMARKET",
+      "category": "grains",
+      "diet": "VEGAN",
+      "allergens": [
+        "CEREALS_CONTAINING_GLUTEN"
+      ]
+    },
+    "Curd": {
+      "channel": "SUPERMARKET",
+      "category": "dairy",
+      "diet": "VEGETARIAN",
+      "allergens": [
+        "MILK"
+      ]
+    },
+    "Salt": {
+      "channel": "SUPERMARKET",
+      "category": "herbs-spices",
+      "diet": "VEGAN"
+    },
+    "Cumin": {
+      "channel": "SUPERMARKET",
+      "category": "herbs-spices",
+      "diet": "VEGAN"
+    },
+    "Oil": {
+      "channel": "SUPERMARKET",
+      "category": "oils-fats",
+      "diet": "VEGAN"
+    },
+    "Cheese": {
+      "channel": "SUPERMARKET",
+      "category": "dairy",
+      "diet": "VEGETARIAN",
+      "allergens": [
+        "MILK"
+      ]
+    },
+    "Onion": {
+      "channel": "SUPERMARKET",
+      "category": "vegetables",
+      "diet": "VEGAN"
+    },
+    "Cucumber": {
+      "channel": "SUPERMARKET",
+      "category": "vegetables",
+      "diet": "VEGAN"
+    },
+    "Tomato": {
+      "channel": "SUPERMARKET",
+      "category": "vegetables",
+      "diet": "VEGAN"
+    },
+    "Chilli flakes": {
+      "channel": "SUPERMARKET",
+      "category": "herbs-spices",
+      "diet": "VEGAN"
+    },
+    "Lemon juice": {
+      "channel": "SUPERMARKET",
+      "category": "fruit",
+      "diet": "VEGAN"
+    },
+    "Mint leaves": {
+      "channel": "SUPERMARKET",
+      "category": "herbs-spices",
+      "diet": "VEGAN"
+    },
+    "Coconut": {
+      "channel": "INDIAN_STORE",
+      "category": "fruit",
+      "diet": "VEGAN"
+    },
+    "Green chilli": {
+      "channel": "INDIAN_STORE",
+      "category": "vegetables",
+      "diet": "VEGAN"
+    },
+    "Almonds": {
+      "channel": "SUPERMARKET",
+      "category": "nuts-seeds",
+      "diet": "VEGAN",
+      "allergens": [
+        "NUTS"
+      ]
+    },
+    "Cashews": {
+      "channel": "SUPERMARKET",
+      "category": "nuts-seeds",
+      "diet": "VEGAN",
+      "allergens": [
+        "NUTS"
+      ]
+    },
+    "Pistachios": {
+      "channel": "SUPERMARKET",
+      "category": "nuts-seeds",
+      "diet": "VEGAN",
+      "allergens": [
+        "NUTS"
+      ]
+    },
+    "Walnuts": {
+      "channel": "SUPERMARKET",
+      "category": "nuts-seeds",
+      "diet": "VEGAN",
+      "allergens": [
+        "NUTS"
+      ]
+    },
+    "Dried fig": {
+      "channel": "SUPERMARKET",
+      "category": "fruit",
+      "diet": "VEGAN"
+    },
+    "Dried prune": {
+      "channel": "SUPERMARKET",
+      "category": "fruit",
+      "diet": "VEGAN"
+    },
+    "Date": {
+      "channel": "SUPERMARKET",
+      "category": "fruit",
+      "diet": "VEGAN"
+    },
+    "Apple": {
+      "channel": "SUPERMARKET",
+      "category": "fruit",
+      "diet": "VEGAN"
+    },
+    "Fenugreek seeds": {
+      "channel": "INDIAN_STORE",
+      "category": "herbs-spices",
+      "diet": "VEGAN"
+    },
+    "Wheatgrass powder": {
+      "channel": "SUPERMARKET",
+      "category": "herbs-spices",
+      "diet": "VEGAN"
+    },
+    "Sweet potato": {
+      "channel": "SUPERMARKET",
+      "category": "vegetables",
+      "diet": "VEGAN"
+    },
+    "Coriander leaves": {
+      "channel": "SUPERMARKET",
+      "category": "herbs-spices",
+      "diet": "VEGAN"
+    },
+    "Curry leaves": {
+      "channel": "INDIAN_STORE",
+      "category": "herbs-spices",
+      "diet": "VEGAN"
+    },
+    "Mushrooms": {
+      "channel": "SUPERMARKET",
+      "category": "vegetables",
+      "diet": "VEGAN"
+    },
+    "Boiled egg whites": {
+      "channel": "SUPERMARKET",
+      "category": "eggs",
+      "diet": "VEGETARIAN",
+      "allergens": [
+        "EGGS"
+      ]
+    },
+    "Whole egg": {
+      "channel": "SUPERMARKET",
+      "category": "eggs",
+      "diet": "VEGETARIAN",
+      "allergens": [
+        "EGGS"
+      ]
+    },
+    "Whole boiled egg": {
+      "channel": "SUPERMARKET",
+      "category": "eggs",
+      "diet": "VEGETARIAN",
+      "allergens": [
+        "EGGS"
+      ]
+    },
+    "Egg whites": {
+      "channel": "SUPERMARKET",
+      "category": "eggs",
+      "diet": "VEGETARIAN",
+      "allergens": [
+        "EGGS"
+      ]
+    },
+    "Pumpkin seeds": {
+      "channel": "SUPERMARKET",
+      "category": "nuts-seeds",
+      "diet": "VEGAN"
+    },
+    "Black pepper": {
+      "channel": "SUPERMARKET",
+      "category": "herbs-spices",
+      "diet": "VEGAN"
+    },
+    "Paneer": {
+      "channel": "SUPERMARKET",
+      "category": "dairy",
+      "diet": "VEGETARIAN",
+      "allergens": [
+        "MILK"
+      ]
+    },
+    "Beans": {
+      "channel": "SUPERMARKET",
+      "category": "vegetables",
+      "diet": "VEGAN"
+    },
+    "Capsicum": {
+      "channel": "SUPERMARKET",
+      "category": "vegetables",
+      "diet": "VEGAN"
+    },
+    "Green peas": {
+      "channel": "SUPERMARKET",
+      "category": "vegetables",
+      "diet": "VEGAN"
+    },
+    "Sweet corn": {
+      "channel": "SUPERMARKET",
+      "category": "vegetables",
+      "diet": "VEGAN"
+    },
+    "Cooked rice": {
+      "channel": "SUPERMARKET",
+      "category": "grains",
+      "diet": "VEGAN"
+    },
+    "Ginger garlic paste": {
+      "channel": "INDIAN_STORE",
+      "category": "herbs-spices",
+      "diet": "VEGAN"
+    },
+    "Egg curry masala": {
+      "channel": "INDIAN_STORE",
+      "category": "herbs-spices",
+      "diet": "VEGAN"
+    },
+    "Salt and spices": {
+      "channel": "SUPERMARKET",
+      "category": "herbs-spices",
+      "diet": "VEGAN"
+    },
+    "Butter": {
+      "channel": "SUPERMARKET",
+      "category": "dairy",
+      "diet": "VEGETARIAN",
+      "allergens": [
+        "MILK"
+      ]
+    },
+    "Cheese slice": {
+      "channel": "SUPERMARKET",
+      "category": "dairy",
+      "diet": "VEGETARIAN",
+      "allergens": [
+        "MILK"
+      ]
+    },
+    "Oregano": {
+      "channel": "SUPERMARKET",
+      "category": "herbs-spices",
+      "diet": "VEGAN"
+    },
+    "Banana": {
+      "channel": "SUPERMARKET",
+      "category": "fruit",
+      "diet": "VEGAN"
+    },
+    "Peanut butter": {
+      "channel": "SUPERMARKET",
+      "category": "nuts-seeds",
+      "diet": "VEGAN",
+      "allergens": [
+        "PEANUTS"
+      ]
+    },
+    "Greek yogurt": {
+      "channel": "SUPERMARKET",
+      "category": "dairy",
+      "diet": "VEGETARIAN",
+      "allergens": [
+        "MILK"
+      ]
+    },
+    "Peanuts": {
+      "channel": "SUPERMARKET",
+      "category": "nuts-seeds",
+      "diet": "VEGAN",
+      "allergens": [
+        "PEANUTS"
+      ]
+    },
+    "Ghee": {
+      "channel": "SUPERMARKET",
+      "category": "oils-fats",
+      "diet": "VEGETARIAN",
+      "allergens": [
+        "MILK"
+      ]
+    },
+    "Sunflower seeds": {
+      "channel": "SUPERMARKET",
+      "category": "nuts-seeds",
+      "diet": "VEGAN"
+    },
+    "Watermelon seeds": {
+      "channel": "SUPERMARKET",
+      "category": "nuts-seeds",
+      "diet": "VEGAN"
+    }
+  },
+  "aliases": {
+    "Tomatoes": "Tomato",
+    "Fresh ginger": "Ginger",
+    "Cumin seeds": "Cumin",
+    "Cashew nuts": "Cashews"
+  },
+  "_about_aliases": "Other spellings of an ingredient already listed; they become the same ingredient."
+}
