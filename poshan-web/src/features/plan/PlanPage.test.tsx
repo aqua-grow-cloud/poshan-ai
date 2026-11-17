@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HttpResponse, http } from 'msw'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { alice, problem, renderAt, signedInAs } from '@/test/render'
 import { server } from '@/test/server'
 import { addDays } from './dates'
@@ -37,8 +37,40 @@ const lunchOn = (date: string) => ({
 })
 
 function dayCard(label: string) {
-  return screen.getByRole('listitem', { name: label })
+  return screen.getByRole('region', { name: label })
 }
+
+const jeeraRecipe = {
+  id: 'r1',
+  name: 'Jeera rice',
+  description: 'Rice with cumin.',
+  cuisine: 'North Indian',
+  prepMinutes: 5,
+  cookMinutes: 20,
+  difficulty: 'EASY',
+  servings: 2,
+  dietTags: ['VEGETARIAN'],
+  ingredients: [
+    { ingredientName: 'Basmati rice', quantityG: 200, quantityEstimated: false, note: null },
+    { ingredientName: 'Cumin', quantityG: 1, quantityEstimated: true, note: 'As required: adjust to taste' },
+  ],
+  steps: ['Wash the rice.', 'Fry the cumin and add the rice.'],
+  allergens: [],
+  nutrition: { total: nutrients, perServing: nutrients, missing: [], approximate: false },
+}
+
+/** Opens a day of the week by its button in the day strip. */
+const openDay = (label: string) => userEvent.click(screen.getByRole('button', { name: label }))
+
+// A fixed clock, so "today" is a Monday in the week the tests use; only the date is faked, timers keep running.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-11-16T10:00:00Z'))
+  server.use(http.get('*/api/v1/recipes/:id', () => HttpResponse.json(jeeraRecipe)))
+})
+afterEach(() => {
+  vi.useRealTimers()
+})
 
 const aiStatus = (status: { available: boolean; remainingToday: number }) =>
   server.use(http.get('*/api/v1/me/meal-plan/ai', () => HttpResponse.json(status)))
@@ -50,17 +82,44 @@ describe('plan page', () => {
     server.use(http.get('*/api/v1/me/adaptations/candidates', () => HttpResponse.json([])))
   })
 
-  it('shows the seven days with what is planned and the day nutrition', async () => {
+  it('shows today with a card for each meal, and any other day of the week from the day strip', async () => {
     signedInAs(alice)
     server.use(http.get('*/api/v1/me/meal-plan', () => HttpResponse.json(week({ days: { '2026-11-18': lunchOn('2026-11-18') } }))))
     renderAt('/plan')
 
-    const wednesday = await screen.findByRole('listitem', { name: /Wed 18 Nov/ })
+    const strip = await screen.findByRole('navigation', { name: 'Day' })
+    expect(within(strip).getAllByRole('button')).toHaveLength(7)
+    expect(within(strip).getByRole('button', { name: 'Mon 16 Nov' })).toHaveAttribute('aria-current', 'date')
+    expect(within(dayCard('Mon 16 Nov')).getAllByText('Nothing planned')).toHaveLength(4)
+    expect(within(dayCard('Mon 16 Nov')).getAllByRole('article')).toHaveLength(4)
+
+    await openDay('Wed 18 Nov')
+
+    const wednesday = dayCard('Wed 18 Nov')
     expect(within(wednesday).getByRole('link', { name: 'Jeera rice' })).toHaveAttribute('href', '/recipes/r1')
     expect(within(wednesday).getByText(/25 min · 343.8 kcal/)).toBeInTheDocument()
-    expect(within(wednesday).getByText(/One serving of each: 343.8 kcal · protein 5.6 g · carbohydrate 62.4 g · fat 8 g/)).toBeInTheDocument()
-    expect(within(dayCard('Mon 16 Nov')).getAllByText('Nothing planned')).toHaveLength(4)
-    expect(screen.getAllByRole('listitem', { name: /\w{3} \d+ Nov/ })).toHaveLength(7)
+    const lunch = within(wednesday).getByRole('article', { name: 'Lunch' })
+    expect(await within(lunch).findByText(/Basmati rice, 200 g/)).toBeInTheDocument()
+    expect(within(lunch).getByText(/Cumin, ≈ 1 g/)).toBeInTheDocument()
+    expect(within(lunch).getByText('Fry the cumin and add the rice.')).toBeInTheDocument()
+    const totals = within(wednesday).getByRole('region', { name: 'Day total' })
+    expect(within(totals).getByText('343.8 kcal')).toBeInTheDocument()
+    expect(within(totals).getByText('5.6 g')).toBeInTheDocument()
+    expect(within(totals).getByText('62.4 g')).toBeInTheDocument()
+    expect(within(totals).getByText('8 g')).toBeInTheDocument()
+  })
+
+  it('opens on today when the current week is shown, and says so when the recipe details cannot be loaded', async () => {
+    signedInAs(alice)
+    vi.setSystemTime(new Date('2026-11-19T10:00:00Z'))
+    server.use(
+      http.get('*/api/v1/me/meal-plan', () => HttpResponse.json(week({ days: { '2026-11-19': lunchOn('2026-11-19') } }))),
+      http.get('*/api/v1/recipes/:id', () => problem(500, 'Broken.')),
+    )
+    renderAt('/plan')
+
+    expect(await screen.findByRole('button', { name: 'Thu 19 Nov' })).toHaveAttribute('aria-current', 'date')
+    expect(await screen.findByText('We could not load the ingredients and steps.', undefined, { timeout: 5000 })).toBeInTheDocument()
   })
 
   it('picks a recipe for a slot from the ones that fit the preferences', async () => {
@@ -76,6 +135,7 @@ describe('plan page', () => {
     )
     renderAt('/plan')
 
+    await userEvent.click(await screen.findByRole('button', { name: 'Tue 17 Nov' }))
     await userEvent.click(await screen.findByRole('button', { name: 'Add lunch on Tue 17 Nov' }))
     const picker = await screen.findByRole('region', { name: 'Pick a recipe' })
     await userEvent.type(within(picker).getByLabelText('Filter by name'), 'jeera')
@@ -99,6 +159,7 @@ describe('plan page', () => {
     )
     renderAt('/plan')
 
+    await userEvent.click(await screen.findByRole('button', { name: 'Wed 18 Nov' }))
     await userEvent.click(await screen.findByRole('button', { name: 'Remove lunch on Wed 18 Nov' }))
 
     await within(dayCard('Wed 18 Nov')).findAllByText('Nothing planned')
@@ -166,9 +227,10 @@ describe('plan page', () => {
     )
     renderAt('/plan')
 
-    const thursday = await screen.findByRole('listitem', { name: /Thu 19 Nov/ })
+    await userEvent.click(await screen.findByRole('button', { name: 'Thu 19 Nov' }))
+    const thursday = dayCard('Thu 19 Nov')
     expect(within(thursday).getByText('This recipe is no longer available.')).toBeInTheDocument()
-    expect(within(thursday).queryByText(/One serving of each/)).not.toBeInTheDocument()
+    expect(within(thursday).queryByRole('region', { name: 'Day total' })).not.toBeInTheDocument()
   })
 
   it('tells someone with no family to ask for a join link', async () => {
@@ -214,6 +276,7 @@ describe('plan with AI', () => {
     await userEvent.click(within(panel).getByRole('checkbox', { name: 'Dinner' }))
     await userEvent.click(within(panel).getByRole('button', { name: 'Plan this week with AI' }))
 
+    await openDay('Tue 17 Nov')
     expect(await within(dayCard('Tue 17 Nov')).findByRole('link', { name: 'Jeera rice' })).toBeInTheDocument()
     expect(sent).toEqual({ week: MONDAY, slots: ['LUNCH'] })
   })
@@ -322,9 +385,9 @@ describe('adapted recipes in the plan', () => {
     )
     renderAt('/plan')
 
-    const tuesday = await screen.findByRole('listitem', { name: /Tue 17 Nov/ })
-    expect(within(tuesday).getByText('(adapted for you)')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Add dinner on Mon 16 Nov' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Tue 17 Nov' }))
+    expect(within(dayCard('Tue 17 Nov')).getByText('(adapted for you)')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Add dinner on Tue 17 Nov' }))
     const picker = await screen.findByRole('region', { name: 'Pick a recipe' })
     expect(within(picker).getByText(/adapted for you from Jeera rice/)).toBeInTheDocument()
   })

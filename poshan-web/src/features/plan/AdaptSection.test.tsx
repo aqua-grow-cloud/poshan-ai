@@ -1,12 +1,21 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HttpResponse, http } from 'msw'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { alice, problem, renderAt, signedInAs } from '@/test/render'
 import { server } from '@/test/server'
 import { addDays } from './dates'
 
 const MONDAY = '2026-11-16'
+
+// A fixed clock, so the page opens on Monday of the week these tests use.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-11-16T10:00:00Z'))
+})
+afterEach(() => {
+  vi.useRealTimers()
+})
 const emptyWeek = {
   weekStart: MONDAY,
   editable: true,

@@ -13,3 +13,8 @@ export function formatDay(date: string): string {
     timeZone: 'UTC',
   })
 }
+
+/** Today as YYYY-MM-DD in the plan's own time zone, the same day the server calls today. */
+export function todayInBerlin(): string {
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Berlin' })
+}
