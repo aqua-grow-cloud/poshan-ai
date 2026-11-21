@@ -15,6 +15,7 @@ import java.util.UUID;
 public record RecipeCardView(
         UUID id,
         String name,
+        RecipeKind kind,
         String cuisine,
         Difficulty difficulty,
         int totalMinutes,

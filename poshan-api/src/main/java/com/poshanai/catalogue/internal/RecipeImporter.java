@@ -113,6 +113,7 @@ public class RecipeImporter {
                 .toList();
         return new RecipeData(
                 entry.key(),
+                entry.kind(),
                 entry.name().strip(),
                 entry.description(),
                 entry.cuisine().strip(),

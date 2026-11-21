@@ -141,14 +141,16 @@ function WhatToCook({ recipeId }: { recipeId: string }) {
           ))}
         </ul>
       </div>
-      <div>
-        <h4 className="mb-1 font-medium">Preparation</h4>
-        <ol className="list-decimal space-y-0.5 pl-5">
-          {recipe.data.steps.map((step, index) => (
-            <li key={index}>{step}</li>
-          ))}
-        </ol>
-      </div>
+      {recipe.data.steps.length > 0 ? (
+        <div>
+          <h4 className="mb-1 font-medium">Preparation</h4>
+          <ol className="list-decimal space-y-0.5 pl-5">
+            {recipe.data.steps.map((step, index) => (
+              <li key={index}>{step}</li>
+            ))}
+          </ol>
+        </div>
+      ) : null}
     </>
   )
 }

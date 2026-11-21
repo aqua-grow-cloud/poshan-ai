@@ -249,4 +249,68 @@ class MealPlanIT extends PlanningIntegrationTest {
                 .isEqualTo(2);
         assertThat(output.getAll()).contains("A meal plan was changed").doesNotContain("Jeera rice");
     }
+
+    /** Imports one extra recipe of the given kind (one existing ingredient, no steps) and publishes it. */
+    private UUID publishedRecipeOfKind(String key, String kind) throws Exception {
+        var file = sampleFile();
+        array(file, "recipes").removeAll();
+        array(file, "recipes").add(jsonMapper.readTree("""
+                        {"key":"%s","kind":"%s","name":"Roasted chana %s","cuisine":"North Indian","prepMinutes":0,
+                         "cookMinutes":0,"difficulty":"EASY","servings":1,
+                         "ingredients":[{"ingredientKey":"chickpeas","quantityG":40,"estimated":true}],
+                         "steps":%s}
+                        """.formatted(
+                        key, kind, key, "SNACK_OPTION".equals(kind) ? "[]" : "[\"Roast it.\"]")));
+        assertThat(importAsOperator(file).statusCode()).isEqualTo(200);
+        publishAllIngredientsAndRecipe(key);
+        return recipeId(key);
+    }
+
+    @Test
+    void aSnackOptionCanBePlannedForTheSnackSlotOnly() throws Exception {
+        UUID chana = publishedRecipeOfKind("roasted-chana", "SNACK_OPTION");
+        LocalDate day = monday.plusDays(2);
+
+        HttpResponse<String> snack = set("alice", day, "SNACK", chana);
+        HttpResponse<String> lunch = set("alice", day, "LUNCH", chana);
+
+        assertThat(snack.statusCode()).as(snack.body()).isEqualTo(200);
+        assertThat(lunch.statusCode()).isEqualTo(400);
+        assertThat(lunch.body()).contains("cannot be planned for lunch");
+        assertThat(day(week("alice", day), day).get("entries").size()).isEqualTo(1);
+    }
+
+    @Test
+    void aMealCanBePlannedForTheSnackSlotToo() throws Exception {
+        assertThat(set("alice", monday, "SNACK", aloo).statusCode()).isEqualTo(200);
+    }
+
+    @Test
+    void aDrinkCannotBePlannedYet() throws Exception {
+        UUID tea = publishedRecipeOfKind("herbal-tea", "DRINK");
+
+        for (String slot : new String[] {"BREAKFAST", "SNACK"}) {
+            HttpResponse<String> response = set("alice", monday, slot, tea);
+
+            assertThat(response.statusCode()).as(slot).isEqualTo(400);
+        }
+    }
+
+    @Test
+    void theCandidatesForASlotLeaveOutWhatItDoesNotAccept() throws Exception {
+        UUID chana = publishedRecipeOfKind("roasted-chana", "SNACK_OPTION");
+        publishedRecipeOfKind("herbal-tea", "DRINK");
+
+        JsonNode forLunch = json(get(PLAN + "/candidates?slot=LUNCH", "alice"));
+        JsonNode forSnack = json(get(PLAN + "/candidates?slot=SNACK", "alice"));
+
+        assertThat(ids(forLunch)).containsExactlyInAnyOrder(jeera.toString(), aloo.toString());
+        assertThat(ids(forSnack)).containsExactlyInAnyOrder(jeera.toString(), aloo.toString(), chana.toString());
+    }
+
+    private static java.util.List<String> ids(JsonNode cards) {
+        java.util.List<String> ids = new java.util.ArrayList<>();
+        cards.forEach(card -> ids.add(card.get("id").asText()));
+        return ids;
+    }
 }

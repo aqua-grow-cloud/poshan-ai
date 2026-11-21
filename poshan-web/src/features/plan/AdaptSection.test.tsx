@@ -24,6 +24,7 @@ const emptyWeek = {
 const jeera = {
   id: 'r1',
   name: 'Jeera rice',
+  kind: 'MEAL',
   cuisine: 'North Indian',
   difficulty: 'EASY',
   totalMinutes: 25,

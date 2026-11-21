@@ -3,6 +3,7 @@ package com.poshanai.mealplanning.internal;
 import com.poshanai.ai.PlanCandidate;
 import com.poshanai.ai.PlanSuggester;
 import com.poshanai.catalogue.RecipeCardView;
+import com.poshanai.catalogue.RecipeKind;
 import com.poshanai.family.FamilyAccessService;
 import com.poshanai.identity.AccountView;
 import com.poshanai.mealplanning.MealSlot;
@@ -57,7 +58,9 @@ public class GenerationPreparation {
                 .limit(weekStart.plusDays(7).toEpochDay() - first.toEpochDay())
                 .toList();
 
+        // The AI chooses among meals only: snack options and the rest are picked by hand.
         List<PlanCandidate> candidates = planCandidates.forPerson(caller).stream()
+                .filter(card -> card.kind() == RecipeKind.MEAL)
                 .map(GenerationPreparation::toCandidate)
                 .toList();
         int meals = days.size() * slots.size();

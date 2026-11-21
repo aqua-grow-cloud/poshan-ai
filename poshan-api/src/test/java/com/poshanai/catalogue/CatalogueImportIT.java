@@ -204,4 +204,46 @@ class CatalogueImportIT extends CatalogueIntegrationTest {
         assertThat(withoutToken.statusCode()).isEqualTo(401);
         assertThat(count("SELECT count(*) FROM catalogue.ingredient")).isZero();
     }
+
+    private ObjectNode fileWithRecipe(String key, String kind, String stepsJson) throws Exception {
+        ObjectNode file = sampleFile();
+        array(file, "recipes").removeAll();
+        array(file, "recipes")
+                .add(jsonMapper.readTree("""
+                        {"key":"%s","kind":%s,"name":"Roasted chana","cuisine":"Snack","prepMinutes":0,
+                         "cookMinutes":0,"difficulty":"EASY","servings":1,
+                         "ingredients":[{"ingredientKey":"chickpeas","quantityG":40,"estimated":true}],
+                         "steps":%s}
+                        """.formatted(key, kind == null ? "null" : "\"" + kind + "\"", stepsJson)));
+        return file;
+    }
+
+    @Test
+    void aRecipeWithoutAKindIsAMeal() throws Exception {
+        importSample();
+
+        assertThat(count("SELECT count(*) FROM catalogue.recipe WHERE kind = 'MEAL'"))
+                .isEqualTo(5);
+    }
+
+    @Test
+    void aSnackOptionMayHaveNoStepsAndKeepsItsKind() throws Exception {
+        HttpResponse<String> response = importAsOperator(fileWithRecipe("roasted-chana", "SNACK_OPTION", "[]"));
+
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
+        assertThat(count("SELECT count(*) FROM catalogue.recipe WHERE kind = 'SNACK_OPTION'"))
+                .isEqualTo(1);
+        assertThat(count("SELECT count(*) FROM catalogue.recipe_step")).isZero();
+    }
+
+    @Test
+    void aMealOrDrinkWithoutStepsIsRefused() throws Exception {
+        for (String kind : new String[] {null, "MEAL", "DRINK", "SIDE_DISH"}) {
+            HttpResponse<String> response = importAsOperator(fileWithRecipe("no-steps", kind, "[]"));
+
+            assertThat(response.statusCode()).as(String.valueOf(kind)).isEqualTo(422);
+            assertThat(json(response).get("problems").toString()).contains("needs at least one step");
+        }
+        assertThat(count("SELECT count(*) FROM catalogue.recipe")).isZero();
+    }
 }

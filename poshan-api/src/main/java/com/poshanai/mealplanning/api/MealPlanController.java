@@ -55,8 +55,8 @@ class MealPlanController {
     }
 
     @GetMapping("/candidates")
-    List<RecipeCardView> candidates(Authentication authentication) {
-        return mealPlanService.candidates(caller(authentication));
+    List<RecipeCardView> candidates(Authentication authentication, @RequestParam(required = false) MealSlot slot) {
+        return mealPlanService.candidates(caller(authentication), slot);
     }
 
     @PutMapping("/entries")

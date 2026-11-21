@@ -10,8 +10,9 @@ const base = '/api/v1/me/meal-plan'
 export const fetchPlan = (week: string | undefined, signal?: AbortSignal): Promise<MealPlan> =>
   apiRequest(week ? `${base}?week=${week}` : base, mealPlanSchema, { signal })
 
-export const fetchCandidates = (signal?: AbortSignal) =>
-  apiRequest(`${base}/candidates`, z.array(recipeCardSchema), { signal })
+/** The recipes that fit the person's preferences and may go in the given slot. */
+export const fetchCandidates = (slot: MealSlot, signal?: AbortSignal) =>
+  apiRequest(`${base}/candidates?slot=${slot}`, z.array(recipeCardSchema), { signal })
 
 export const setEntry = (date: string, slot: MealSlot, recipeId: string): Promise<MealPlan> =>
   apiRequest(`${base}/entries`, mealPlanSchema, { method: 'PUT', body: { date, slot, recipeId } })

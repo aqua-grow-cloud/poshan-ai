@@ -12,6 +12,7 @@ const detail = (over: object = {}) => ({
   key: 'jeera-rice',
   name: 'Jeera rice',
   description: '',
+  kind: 'MEAL',
   cuisine: 'North Indian',
   prepMinutes: 5,
   cookMinutes: 20,

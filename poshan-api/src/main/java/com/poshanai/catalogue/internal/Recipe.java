@@ -2,6 +2,7 @@ package com.poshanai.catalogue.internal;
 
 import com.poshanai.catalogue.DietTag;
 import com.poshanai.catalogue.Difficulty;
+import com.poshanai.catalogue.RecipeKind;
 import com.poshanai.catalogue.RecipeOrigin;
 import com.poshanai.catalogue.ReviewStatus;
 import com.poshanai.platform.AssignedIdEntity;
@@ -63,6 +64,10 @@ public class Recipe extends AssignedIdEntity {
 
     @Column(nullable = false)
     private int servings;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private RecipeKind kind = RecipeKind.MEAL;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -195,7 +200,8 @@ public class Recipe extends AssignedIdEntity {
                 return false;
             }
         }
-        return name.equals(data.name())
+        return kind == data.kind()
+                && name.equals(data.name())
                 && description.equals(data.description() == null ? "" : data.description())
                 && cuisine.equals(data.cuisine())
                 && prepMinutes == data.prepMinutes()
@@ -233,6 +239,7 @@ public class Recipe extends AssignedIdEntity {
     }
 
     private void apply(RecipeData data, Instant now) {
+        this.kind = data.kind();
         this.name = data.name();
         this.description = data.description() == null ? "" : data.description();
         this.cuisine = data.cuisine();

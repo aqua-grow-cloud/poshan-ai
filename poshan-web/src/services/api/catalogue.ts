@@ -4,6 +4,7 @@ import type { Schemas } from './contract'
 const status = z.enum(['DRAFT', 'REVIEWED', 'PUBLISHED'])
 const dietTag = z.enum(['VEGETARIAN', 'VEGAN'])
 const difficulty = z.enum(['EASY', 'MEDIUM', 'HARD'])
+const kind = z.enum(['MEAL', 'DRINK', 'SNACK_OPTION', 'SIDE_DISH'])
 const dietClass = z.enum(['VEGAN', 'VEGETARIAN', 'ANIMAL'])
 const nutrient = z.enum(['KCAL', 'PROTEIN', 'CARBS', 'FAT', 'FIBRE'])
 const allergen = z.enum([
@@ -41,6 +42,7 @@ export const nutritionSchema = z.object({
 export const recipeCardSchema = z.object({
   id: z.string(),
   name: z.string(),
+  kind,
   cuisine: z.string(),
   difficulty,
   totalMinutes: z.number(),
@@ -79,6 +81,7 @@ export const recipeSummarySchema = z.object({
   id: z.string(),
   key: z.string(),
   name: z.string(),
+  kind,
   cuisine: z.string(),
   status,
   servings: z.number(),
@@ -88,6 +91,7 @@ export const recipeSummarySchema = z.object({
 export const recipeDetailSchema = z.object({
   id: z.string(),
   key: z.string(),
+  kind,
   name: z.string(),
   description: z.string(),
   cuisine: z.string(),
@@ -159,6 +163,7 @@ export const importReportSchema = z.object({
 export type ReviewStatus = z.infer<typeof recipeSummarySchema>['status']
 export type Nutrients = z.infer<typeof nutrientsSchema>
 export type Nutrition = z.infer<typeof nutritionSchema>
+export type RecipeKind = z.infer<typeof kind>
 export type RecipeCard = z.infer<typeof recipeCardSchema>
 export type PublishedRecipe = z.infer<typeof publishedRecipeSchema>
 export type RecipeSummary = z.infer<typeof recipeSummarySchema>

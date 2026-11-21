@@ -67,6 +67,7 @@ public record CatalogueFile(
 
     public record RecipeEntry(
             @NotBlank @Pattern(regexp = KEY_PATTERN) String key,
+            RecipeKind kind,
             @NotBlank @Size(max = 160) String name,
             @Size(max = 2000) String description,
             @NotBlank @Size(max = 60) String cuisine,
@@ -76,7 +77,14 @@ public record CatalogueFile(
             @Min(1) @Max(50) int servings,
             @Size(max = 300) String sourceVideoRef,
             @NotEmpty @Size(max = 60) List<@Valid @NotNull RecipeIngredientEntry> ingredients,
-            @NotEmpty @Size(max = 60) List<@NotBlank @Size(max = 2000) String> steps) {}
+            @Size(max = 60) List<@NotBlank @Size(max = 2000) String> steps) {
+
+        /** The kind defaults to a meal and the steps to none; a kind that needs steps is checked with the file. */
+        public RecipeEntry {
+            kind = kind == null ? RecipeKind.MEAL : kind;
+            steps = steps == null ? List.of() : steps;
+        }
+    }
 
     public record RecipeIngredientEntry(
             @NotBlank String ingredientKey,

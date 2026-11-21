@@ -23,7 +23,8 @@ public class RecipePublicationPolicy {
             throw new BusinessRuleViolationException(
                     "Publish the ingredients first: " + String.join(", ", blockers) + ".");
         }
-        if (recipe.getLines().isEmpty() || recipe.getSteps().isEmpty()) {
+        if (recipe.getLines().isEmpty()
+                || recipe.getKind().needsSteps() && recipe.getSteps().isEmpty()) {
             throw new BusinessRuleViolationException("A recipe needs ingredients and steps before it is published.");
         }
         return DietTags.deriveFrom(

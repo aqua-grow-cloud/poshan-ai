@@ -55,11 +55,13 @@ public class MealPlanService {
         return view(caller, familyGroupId, weekStart);
     }
 
-    /** The recipes this person may put in their plan. */
+    /** The recipes this person may put in their plan, for one slot when given, else for any slot. */
     @Transactional(readOnly = true)
-    public List<RecipeCardView> candidates(AccountView caller) {
+    public List<RecipeCardView> candidates(AccountView caller, MealSlot slot) {
         familyAccessService.requireMember(caller);
-        return planCandidates.forPerson(caller);
+        return planCandidates.forPerson(caller).stream()
+                .filter(card -> slot == null || slot.accepts(card.kind()))
+                .toList();
     }
 
     @Transactional
@@ -67,7 +69,7 @@ public class MealPlanService {
         UUID familyGroupId = familyAccessService.requireMember(caller).id();
         LocalDate weekStart = PlanCalendar.mondayOf(date);
         planCalendar.requireEditable(weekStart);
-        requirePickable(caller, recipeId);
+        requirePickable(caller, recipeId, slot);
 
         var now = clock.instant();
         mealPlanRepository.insertIfAbsent(Ids.newId(), caller.id(), familyGroupId, weekStart, now);
@@ -90,9 +92,15 @@ public class MealPlanService {
         return view(caller, familyGroupId, weekStart);
     }
 
-    private void requirePickable(AccountView caller, UUID recipeId) {
-        if (recipeBrowseService.cardsOf(List.of(recipeId), caller.id()).isEmpty()) {
+    private void requirePickable(AccountView caller, UUID recipeId, MealSlot slot) {
+        RecipeCardView picked =
+                recipeBrowseService.cardsOf(List.of(recipeId), caller.id()).get(recipeId);
+        if (picked == null) {
             throw new ResourceNotFoundException("This recipe does not exist.");
+        }
+        if (!slot.accepts(picked.kind())) {
+            throw new InvalidInputException(
+                    "This recipe cannot be planned for " + slot.name().toLowerCase(java.util.Locale.ROOT) + ".");
         }
         boolean fits = planCandidates.forPerson(caller).stream()
                 .anyMatch(card -> card.id().equals(recipeId));

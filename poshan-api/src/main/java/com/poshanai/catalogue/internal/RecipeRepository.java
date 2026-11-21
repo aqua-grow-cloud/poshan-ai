@@ -43,14 +43,14 @@ public interface RecipeRepository extends Repository<Recipe, UUID> {
 
     @Query("""
             select new com.poshanai.catalogue.RecipeSummaryView(
-                r.id, r.importKey, r.name, r.cuisine, r.status, r.servings, r.prepMinutes + r.cookMinutes)
+                r.id, r.importKey, r.name, r.kind, r.cuisine, r.status, r.servings, r.prepMinutes + r.cookMinutes)
             from Recipe r where r.origin = com.poshanai.catalogue.RecipeOrigin.KNOWLEDGE_BASE order by r.name
             """)
     List<RecipeSummaryView> summaries();
 
     @Query("""
             select new com.poshanai.catalogue.RecipeSummaryView(
-                r.id, r.importKey, r.name, r.cuisine, r.status, r.servings, r.prepMinutes + r.cookMinutes)
+                r.id, r.importKey, r.name, r.kind, r.cuisine, r.status, r.servings, r.prepMinutes + r.cookMinutes)
             from Recipe r where r.status = :status and r.origin = com.poshanai.catalogue.RecipeOrigin.KNOWLEDGE_BASE order by r.name
             """)
     List<RecipeSummaryView> summariesWithStatus(@Param("status") ReviewStatus status);

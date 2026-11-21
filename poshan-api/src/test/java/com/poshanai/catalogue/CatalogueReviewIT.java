@@ -169,4 +169,23 @@ class CatalogueReviewIT extends CatalogueIntegrationTest {
                 String.class,
                 recipeKey);
     }
+
+    @Test
+    void aSnackOptionWithoutStepsCanBePublished() throws Exception {
+        var file = sampleFile();
+        array(file, "recipes").removeAll();
+        array(file, "recipes").add(jsonMapper.readTree("""
+                        {"key":"roasted-chana","kind":"SNACK_OPTION","name":"Roasted chana","cuisine":"Snack",
+                         "prepMinutes":0,"cookMinutes":0,"difficulty":"EASY","servings":1,
+                         "ingredients":[{"ingredientKey":"chickpeas","quantityG":40,"estimated":true}],
+                         "steps":[]}
+                        """));
+        assertThat(importAsOperator(file).statusCode()).isEqualTo(200);
+
+        publishAllIngredientsAndRecipe("roasted-chana");
+
+        assertThat(count("SELECT count(*) FROM catalogue.recipe WHERE import_key = 'roasted-chana'"
+                        + " AND status = 'PUBLISHED' AND kind = 'SNACK_OPTION'"))
+                .isEqualTo(1);
+    }
 }

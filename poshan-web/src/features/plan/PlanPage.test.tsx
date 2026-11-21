@@ -10,6 +10,7 @@ const MONDAY = '2026-11-16'
 const jeera = {
   id: 'r1',
   name: 'Jeera rice',
+  kind: 'MEAL',
   cuisine: 'North Indian',
   difficulty: 'EASY',
   totalMinutes: 25,
@@ -44,6 +45,7 @@ const jeeraRecipe = {
   id: 'r1',
   name: 'Jeera rice',
   description: 'Rice with cumin.',
+  kind: 'MEAL',
   cuisine: 'North Indian',
   prepMinutes: 5,
   cookMinutes: 20,
@@ -145,6 +147,44 @@ describe('plan page', () => {
     expect(await within(dayCard('Tue 17 Nov')).findByRole('link', { name: 'Jeera rice' })).toBeInTheDocument()
     expect(sent).toEqual({ date: '2026-11-17', slot: 'LUNCH', recipeId: 'r1' })
     expect(screen.queryByRole('region', { name: 'Pick a recipe' })).not.toBeInTheDocument()
+  })
+
+  it('asks only for recipes that suit the slot and marks a snack option in the picker', async () => {
+    signedInAs(alice)
+    const chana = { ...jeera, id: 'r7', name: 'Roasted chana', kind: 'SNACK_OPTION' }
+    let asked: string | null = null
+    server.use(
+      http.get('*/api/v1/me/meal-plan', () => HttpResponse.json(week())),
+      http.get('*/api/v1/me/meal-plan/candidates', ({ request }) => {
+        asked = new URL(request.url).searchParams.get('slot')
+        return HttpResponse.json([chana])
+      }),
+    )
+    renderAt('/plan')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Add snack on Mon 16 Nov' }))
+
+    const picker = await screen.findByRole('region', { name: 'Pick a recipe' })
+    expect(await within(picker).findByRole('button', { name: /Roasted chana.*snack option/ })).toBeInTheDocument()
+    expect(asked).toBe('SNACK')
+  })
+
+  it('shows the ingredients of a snack option that has no steps, and no empty preparation list', async () => {
+    signedInAs(alice)
+    const chana = { ...jeera, id: 'r7', name: 'Roasted chana', kind: 'SNACK_OPTION' }
+    server.use(
+      http.get('*/api/v1/me/meal-plan', () =>
+        HttpResponse.json(
+          week({ days: { '2026-11-16': { date: '2026-11-16', entries: [{ slot: 'SNACK', available: true, recipe: chana }], nutrition: null } } }),
+        ),
+      ),
+      http.get('*/api/v1/recipes/:id', () => HttpResponse.json({ ...jeeraRecipe, id: 'r7', name: 'Roasted chana', steps: [] })),
+    )
+    renderAt('/plan')
+
+    const snack = within(await screen.findByRole('article', { name: 'Snack' }))
+    expect(await snack.findByText(/Basmati rice, 200 g/)).toBeInTheDocument()
+    expect(snack.queryByRole('heading', { name: 'Preparation' })).not.toBeInTheDocument()
   })
 
   it('removes an entry', async () => {

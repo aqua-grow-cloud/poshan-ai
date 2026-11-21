@@ -664,6 +664,8 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
+            /** @enum {string} */
+            kind: "MEAL" | "DRINK" | "SNACK_OPTION" | "SIDE_DISH";
             cuisine: string;
             /** @enum {string} */
             difficulty: "EASY" | "MEDIUM" | "HARD";
@@ -684,6 +686,8 @@ export interface components {
             /** Format: uuid */
             id: string;
             key: string;
+            /** @enum {string} */
+            kind: "MEAL" | "DRINK" | "SNACK_OPTION" | "SIDE_DISH";
             name: string;
             description: string;
             cuisine: string;
@@ -799,6 +803,8 @@ export interface components {
         };
         RecipeEntry: {
             key: string;
+            /** @enum {string} */
+            kind: "MEAL" | "DRINK" | "SNACK_OPTION" | "SIDE_DISH";
             name: string;
             description: string;
             cuisine: string;
@@ -922,6 +928,8 @@ export interface components {
             id: string;
             key: string;
             name: string;
+            /** @enum {string} */
+            kind: "MEAL" | "DRINK" | "SNACK_OPTION" | "SIDE_DISH";
             cuisine: string;
             /** @enum {string} */
             status: "DRAFT" | "REVIEWED" | "PUBLISHED";
@@ -1708,7 +1716,9 @@ export interface operations {
     };
     candidates: {
         parameters: {
-            query?: never;
+            query?: {
+                slot?: "BREAKFAST" | "LUNCH" | "DINNER" | "SNACK";
+            };
             header?: never;
             path?: never;
             cookie?: never;
