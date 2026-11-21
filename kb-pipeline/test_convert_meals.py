@@ -106,5 +106,36 @@ class MealPlanLayoutTest(unittest.TestCase):
         self.assertEqual([], [s for s in self.report["left_out_lines"] if "skipped on purpose" not in s])
 
 
+class KindTest(unittest.TestCase):
+    def convert(self, meals):
+        return convert_meals.convert({"meals": meals})
+
+    def test_a_snack_option_without_steps_is_imported_and_carries_its_kind(self):
+        catalogue, report = self.convert([{
+            "meal_id": "s1", "name": "Roasted moong dal", "kind": "SNACK_OPTION", "servings": 1,
+            "ingredients": [{"name": "Salt", "quantity": None, "unit": "as required"}], "preparation_steps": []}])
+        self.assertEqual("SNACK_OPTION", catalogue["recipes"][0]["kind"])
+        self.assertEqual([], catalogue["recipes"][0]["steps"])
+        self.assertEqual([], report["skipped_meals"])
+
+    def test_a_meal_without_steps_is_still_skipped_and_the_kind_defaults_to_meal(self):
+        catalogue, report = self.convert([
+            {"meal_id": "m1", "name": "Plain", "servings": 1,
+             "ingredients": [{"name": "Salt", "quantity": None, "unit": "as required"}], "preparation_steps": []},
+            {"meal_id": "m2", "name": "Cooked", "servings": 1,
+             "ingredients": [{"name": "Salt", "quantity": None, "unit": "as required"}], "preparation_steps": ["Cook."]}])
+        self.assertEqual(["MEAL"], [r["kind"] for r in catalogue["recipes"]])
+        self.assertEqual(1, len(report["skipped_meals"]))
+
+    def test_long_unit_names_find_their_grams(self):
+        catalogue, _ = self.convert([{
+            "meal_id": "m1", "name": "Oats", "servings": 1,
+            "ingredients": [{"name": "Oats", "quantity": 2, "unit": "tablespoons"},
+                            {"name": "Peanut butter", "quantity": 1, "unit": "teaspoon"}],
+            "preparation_steps": ["Mix."]}])
+        grams = {l["ingredientKey"]: l["quantityG"] for l in catalogue["recipes"][0]["ingredients"]}
+        self.assertEqual({"oats": 12, "peanut-butter": 5}, grams)
+
+
 if __name__ == "__main__":
     unittest.main()
