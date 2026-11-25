@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # The build stage uses the JDK the project's Gradle toolchain asks for (build.gradle: Java 21); the toolchain
 # cannot be downloaded in the image build. The runtime stage below may be newer: Java 21 bytecode runs on it.
-FROM eclipse-temurin:21-jdk AS build
+FROM eclipse-temurin:25-jdk AS build
 WORKDIR /workspace
 COPY gradlew settings.gradle build.gradle ./
 COPY gradle gradle
@@ -10,7 +10,7 @@ COPY src src
 RUN ./gradlew --no-daemon bootJar -x test \
  && java -Djarmode=tools -jar build/libs/*.jar extract --layers --destination extracted
 
-FROM eclipse-temurin:24-jre
+FROM eclipse-temurin:25-jre
 RUN groupadd --system --gid 10001 poshan && useradd --system --uid 10001 --gid poshan --no-create-home poshan
 WORKDIR /app
 COPY --from=build /workspace/extracted/dependencies/ ./
