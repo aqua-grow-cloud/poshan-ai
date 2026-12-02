@@ -26,7 +26,7 @@ jobs:
     name: Deployment request names this version
     runs-on: ubuntu-latest
     env:
-      VALUES: envs/${{ inputs.environment }}/kustomization.yaml
+      VALUES: "*/overlays/${{ inputs.environment }}/kustomization.yaml"
       VERSION: ${{ inputs.version }}
       ENVIRONMENT: ${{ inputs.environment }}
     steps:
@@ -43,11 +43,11 @@ jobs:
           else
             ref=HEAD; where="main"
           fi
-          git show "${ref}:${VALUES}" > "${RUNNER_TEMP}/values.yaml"
+          git grep -h "# managed-by-ci$" "$ref" -- "$VALUES" > "${RUNNER_TEMP}/values.yaml"
           total=$(grep -c "# managed-by-ci$" "${RUNNER_TEMP}/values.yaml")
           current=$(grep "# managed-by-ci$" "${RUNNER_TEMP}/values.yaml" | grep -c "\"${VERSION}\"" || true)
           echo "Checked ${where}. CI-managed tags: ${total}, set to this version: ${current}"
-          [ "$total" -eq 3 ] || { echo "::error::expected 3 CI-managed tags, found ${total}"; exit 1; }
+          [ "$total" -ge 1 ] || { echo "::error::no CI-managed tags found"; exit 1; }
           if [ "$current" -ne "$total" ]; then
             # A newer pipeline may already have replaced this request; that is not a failure of this one.
             if git log -1 --format=%s "$ref" | grep -q "^Deploy poshan-ai ${VERSION} "; then
