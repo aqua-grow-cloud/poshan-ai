@@ -105,6 +105,7 @@ public class AdaptedRecipeService {
                 .toList());
         RecipeData data = new RecipeData(
                 "adapted",
+                parent.getKind(),
                 parent.getName() + " (adapted)",
                 "Adapted for you from " + parent.getName() + ". Changes: " + describe(swaps, ingredients) + ".",
                 parent.getCuisine(),

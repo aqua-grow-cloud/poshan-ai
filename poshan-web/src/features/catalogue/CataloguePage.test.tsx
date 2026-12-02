@@ -6,7 +6,7 @@ import { alice, problem, renderAt, signedInAs } from '@/test/render'
 import { server } from '@/test/server'
 
 const operator = { ...alice, roles: ['PLATFORM_OPERATOR'] }
-const recipe = { id: 'r1', key: 'sambar', name: 'Sambar', cuisine: 'South Indian', status: 'DRAFT', servings: 4, totalMinutes: 45 }
+const recipe = { id: 'r1', key: 'sambar', name: 'Sambar', kind: 'MEAL', cuisine: 'South Indian', status: 'DRAFT', servings: 4, totalMinutes: 45 }
 const ingredient = { id: 'i1', key: 'toor-dal', name: 'Toor dal', status: 'REVIEWED', dietClass: 'VEGAN' }
 
 function lists() {

@@ -50,6 +50,10 @@ public class CatalogueFileChecker {
             if (!recipeKeys.add(recipe.key())) {
                 problems.add("Recipe key '" + recipe.key() + "' appears twice.");
             }
+            if (recipe.kind().needsSteps() && recipe.steps().isEmpty()) {
+                problems.add("Recipe '" + recipe.key() + "' is a " + recipe.kind()
+                        + " and needs at least one step; only a SNACK_OPTION may have none.");
+            }
             for (CatalogueFile.RecipeIngredientEntry line : recipe.ingredients()) {
                 String ingredientKey = line.ingredientKey();
                 if (!ingredientKeys.contains(ingredientKey)

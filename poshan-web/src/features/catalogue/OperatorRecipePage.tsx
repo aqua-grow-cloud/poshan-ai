@@ -40,7 +40,7 @@ export function OperatorRecipePage() {
                 <StatusBadge status={recipe.data.status} />
               </div>
               <p className="text-sm text-muted">
-                {recipe.data.key} · {recipe.data.cuisine} · prep {recipe.data.prepMinutes} min, cook {recipe.data.cookMinutes} min ·
+                {recipe.data.key} · {recipe.data.kind.toLowerCase().replace('_', ' ')} · {recipe.data.cuisine} · prep {recipe.data.prepMinutes} min, cook {recipe.data.cookMinutes} min ·
                 serves {recipe.data.servings}
                 {recipe.data.dietTags.length > 0 ? ` · ${recipe.data.dietTags.map((tag) => tag.toLowerCase()).join(', ')}` : ''}
               </p>

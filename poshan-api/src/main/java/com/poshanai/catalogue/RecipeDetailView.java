@@ -9,6 +9,7 @@ import java.util.UUID;
 public record RecipeDetailView(
         UUID id,
         String key,
+        RecipeKind kind,
         String name,
         String description,
         String cuisine,

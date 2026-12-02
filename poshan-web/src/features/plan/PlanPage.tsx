@@ -137,7 +137,7 @@ function Picker({
   onChoose: (recipeId: string) => void
 }) {
   const [text, setText] = useState('')
-  const candidates = useQuery({ queryKey: ['plan-candidates'], queryFn: ({ signal }) => fetchCandidates(signal) })
+  const candidates = useQuery({ queryKey: ['plan-candidates', target.slot], queryFn: ({ signal }) => fetchCandidates(target.slot, signal) })
   const shown = (candidates.data ?? []).filter((recipe) => recipe.name.toLowerCase().includes(text.trim().toLowerCase()))
 
   return (
@@ -179,7 +179,8 @@ function Picker({
                   <span className="font-medium">{recipe.name}</span>
                   <span className="text-xs text-muted">
                     {' '}
-                    · {recipe.adaptedFrom ? `adapted for you from ${recipe.adaptedFrom}` : recipe.cuisine} · {recipe.totalMinutes} min
+                    · {recipe.kind === 'SNACK_OPTION' ? 'snack option · ' : ''}
+                    {recipe.adaptedFrom ? `adapted for you from ${recipe.adaptedFrom}` : recipe.cuisine} · {recipe.totalMinutes} min
                   </span>
                 </button>
               </li>

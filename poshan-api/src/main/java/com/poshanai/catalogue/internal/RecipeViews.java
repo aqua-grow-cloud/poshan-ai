@@ -48,6 +48,7 @@ public class RecipeViews {
         return new RecipeDetailView(
                 recipe.getId(),
                 recipe.getImportKey(),
+                recipe.getKind(),
                 recipe.getName(),
                 recipe.getDescription(),
                 recipe.getCuisine(),

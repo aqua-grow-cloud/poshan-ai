@@ -35,6 +35,7 @@ public class PublishedRecipeViews {
                     return new RecipeCardView(
                             recipe.getId(),
                             recipe.getName(),
+                            recipe.getKind(),
                             recipe.getCuisine(),
                             recipe.getDifficulty(),
                             recipe.totalMinutes(),

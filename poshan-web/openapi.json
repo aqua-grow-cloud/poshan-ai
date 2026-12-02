@@ -865,6 +865,15 @@
       "get" : {
         "tags" : [ "meal-plan-controller" ],
         "operationId" : "candidates",
+        "parameters" : [ {
+          "name" : "slot",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "BREAKFAST", "LUNCH", "DINNER", "SNACK" ]
+          }
+        } ],
         "responses" : {
           "200" : {
             "description" : "OK",
@@ -1297,6 +1306,10 @@
           "name" : {
             "type" : "string"
           },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "MEAL", "DRINK", "SNACK_OPTION", "SIDE_DISH" ]
+          },
           "cuisine" : {
             "type" : "string"
           },
@@ -1329,7 +1342,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "approximate", "cuisine", "dietTags", "difficulty", "id", "name", "servings", "totalMinutes" ]
+        "required" : [ "approximate", "cuisine", "dietTags", "difficulty", "id", "kind", "name", "servings", "totalMinutes" ]
       },
       "StatusRequest" : {
         "type" : "object",
@@ -1350,6 +1363,10 @@
           },
           "key" : {
             "type" : "string"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "MEAL", "DRINK", "SNACK_OPTION", "SIDE_DISH" ]
           },
           "name" : {
             "type" : "string"
@@ -1412,7 +1429,7 @@
             }
           }
         },
-        "required" : [ "cookMinutes", "cuisine", "description", "dietTags", "difficulty", "id", "ingredients", "key", "name", "nutrition", "prepMinutes", "servings", "status", "steps", "warnings" ]
+        "required" : [ "cookMinutes", "cuisine", "description", "dietTags", "difficulty", "id", "ingredients", "key", "kind", "name", "nutrition", "prepMinutes", "servings", "status", "steps", "warnings" ]
       },
       "RecipeLineView" : {
         "type" : "object",
@@ -1728,6 +1745,10 @@
             "minLength" : 1,
             "pattern" : "[a-z0-9][a-z0-9_-]{0,79}"
           },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "MEAL", "DRINK", "SNACK_OPTION", "SIDE_DISH" ]
+          },
           "name" : {
             "type" : "string",
             "maxLength" : 160,
@@ -1789,7 +1810,7 @@
             "minItems" : 0
           }
         },
-        "required" : [ "cookMinutes", "cuisine", "description", "difficulty", "ingredients", "key", "name", "prepMinutes", "servings", "sourceVideoRef", "steps" ]
+        "required" : [ "cookMinutes", "cuisine", "description", "difficulty", "ingredients", "key", "kind", "name", "prepMinutes", "servings", "sourceVideoRef", "steps" ]
       },
       "RecipeIngredientEntry" : {
         "type" : "object",
@@ -2133,6 +2154,10 @@
           "name" : {
             "type" : "string"
           },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "MEAL", "DRINK", "SNACK_OPTION", "SIDE_DISH" ]
+          },
           "cuisine" : {
             "type" : "string"
           },
@@ -2149,7 +2174,7 @@
             "format" : "int32"
           }
         },
-        "required" : [ "cuisine", "id", "key", "name", "servings", "status", "totalMinutes" ]
+        "required" : [ "cuisine", "id", "key", "kind", "name", "servings", "status", "totalMinutes" ]
       },
       "IngredientSummaryView" : {
         "type" : "object",
