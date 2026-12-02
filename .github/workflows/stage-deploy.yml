@@ -26,7 +26,7 @@ jobs:
       group: promote-${{ inputs.environment }}
       cancel-in-progress: false
     env:
-      VALUES: envs/${{ inputs.environment }}/values.yaml
+      VALUES: envs/${{ inputs.environment }}/kustomization.yaml
       VERSION: ${{ inputs.version }}
       COMMIT: ${{ inputs.commit }}
       ENVIRONMENT: ${{ inputs.environment }}
@@ -42,7 +42,7 @@ jobs:
           ssh-key: ${{ secrets.CONFIG_REPO_DEPLOY_KEY }}
       - name: Set image tags
         run: |
-          sed -i -E "s|^(\s*tag:\s*).*(\s#\s*managed-by-ci)$|\1\"${VERSION}\"\2|" "$VALUES"
+          sed -i -E "s|^(\s*newTag:\s*).*(\s#\s*managed-by-ci)$|\1\"${VERSION}\"\2|" "$VALUES"
           grep -n "managed-by-ci" "$VALUES"
       - name: Push the deployment request
         env:

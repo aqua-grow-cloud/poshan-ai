@@ -26,7 +26,7 @@ jobs:
     name: Deployment request names this version
     runs-on: ubuntu-latest
     env:
-      VALUES: envs/${{ inputs.environment }}/values.yaml
+      VALUES: envs/${{ inputs.environment }}/kustomization.yaml
       VERSION: ${{ inputs.version }}
       ENVIRONMENT: ${{ inputs.environment }}
     steps:
