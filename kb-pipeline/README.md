@@ -19,3 +19,19 @@ It writes `out/catalogue.json` and `out/report.md`. The report lists meals not i
 - Ingredients carry no composition, so they show "not available" until sourced values (USDA FoodData Central) are loaded.
 
 Tests: `PYTHONPATH=. python3 -m unittest test_convert_meals`
+
+## kb_extract.py
+
+Reads transcripts (`*.en.txt`, English translations of audio with `[unclear]` markers) and writes "meals" files for `convert_meals.py`. It uses a local Ollama model (default `qwen3:8b`); nothing leaves the machine and the model never supplies nutrition.
+
+```bash
+python3 kb_extract.py inventory SOURCE_DIR out-extract     # usable, duplicate and unusable transcripts
+python3 kb_extract.py extract SOURCE_DIR out-extract [--only ID,ID] [--model NAME]
+python3 kb_extract.py merge out-extract                    # merge same-named dishes into out-extract/merged/meals.json
+python3 convert_meals.py out-extract/merged/meals.json out-catalogue --existing salt,onion
+```
+
+- Each item has a kind: `MEAL`, `DRINK`, `SNACK_OPTION` (a food to eat when hungry, may have no steps) or `SIDE_DISH`.
+- Everything the model says is checked against the transcript: an ingredient whose quote is not in the text is flagged, a quantity or unit the quote does not support is dropped to "as required".
+- The output is a draft for a person to review: the model names and classifies some items wrongly, and steps are the transcript's own fragments.
+- Tests: `PYTHONPATH=. python3 -m unittest test_kb_extract test_convert_meals`

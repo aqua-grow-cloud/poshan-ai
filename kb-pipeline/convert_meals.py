@@ -58,6 +58,11 @@ def normalise(data):
     return meals, True
 
 
+KINDS = {"MEAL", "DRINK", "SNACK_OPTION", "SIDE_DISH"}
+UNIT_ALIASES = {"teaspoon": "tsp", "teaspoons": "tsp", "tablespoon": "tbsp", "tablespoons": "tbsp", "spoon": "spoons",
+                "as needed": "as required", "glasses": "glass", "slices": "slice", "pieces": "piece", "cups": "cup"}
+
+
 def parse_quantity(qty):
     """A number, a range like "4-5" (its middle), or None."""
     if isinstance(qty, str):
@@ -95,6 +100,14 @@ def convert(meals_file, cuisine="Indian", difficulty="EASY", tables=None, existi
                 continue
             attr = attr_table.get(norm(ing))
             per_unit = unit_table.get(norm(ing), {}).get(unit)
+            if per_unit is None:
+                unit = UNIT_ALIASES.get(unit, unit)
+                per_unit = unit_table.get(norm(ing), {}).get(unit)
+            if per_unit is None and unit in UNIT_ALIASES.values():  # the table may use the long form
+                for long_form, short in UNIT_ALIASES.items():
+                    if short == unit and unit_table.get(norm(ing), {}).get(long_form) is not None:
+                        per_unit = unit_table[norm(ing)][long_form]
+                        break
             if attr is None:
                 report["left_out_lines"].append(f"{label}: {ing}: no entry in ingredient-attributes.json")
                 continue
@@ -131,13 +144,15 @@ def convert(meals_file, cuisine="Indian", difficulty="EASY", tables=None, existi
                 }
             lines.append({"ingredientKey": key, "quantityG": quantity_g, "estimated": True, "note": note[:MAX_NOTE]})
             report["estimated"].append(f"{label}: {ing} = {quantity_g} g ({note})")
-        if not lines or not steps:
+        kind = meal.get("kind") if meal.get("kind") in KINDS else "MEAL"
+        if not lines or (not steps and kind != "SNACK_OPTION"):
             report["skipped_meals"].append(
                 f"{label}: {'no usable ingredients' if not lines else 'no steps'}; not imported")
             continue
         notes = " ".join(n.strip() for n in meal.get("preparation_notes", []) if n and n.strip())
         recipes.append({
             "key": slug(name),
+            "kind": kind,
             "name": name,
             "description": notes[:2000] or None,
             "cuisine": cuisine,
