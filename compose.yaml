@@ -4,7 +4,7 @@ name: poshan-dev
 
 services:
   postgres:
-    image: postgres:17.11-alpine
+    image: postgres:18.7-alpine
     environment:
       POSTGRES_USER: poshan
       POSTGRES_PASSWORD: poshan-dev-only
