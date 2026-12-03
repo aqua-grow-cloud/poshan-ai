@@ -84,24 +84,32 @@ jobs:
       packages: write
 
   deploy:
-    name: Deploy
+    name: Deploy / ${{ matrix.environment }}
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: ${{ fromJSON(needs.prepare.outputs.environments) }}
     needs: [prepare, release, artifact]
     uses: ./.github/workflows/stage-deploy.yml
     with:
       config-repo: ${{ needs.prepare.outputs.config-repo }}
-      environment: ${{ needs.prepare.outputs.environment }}
+      environment: ${{ matrix.environment }}
       version: ${{ needs.release.outputs.version }}
       commit: ${{ needs.release.outputs.commit }}
     secrets:
       CONFIG_REPO_DEPLOY_KEY: ${{ secrets.CONFIG_REPO_DEPLOY_KEY }}
 
   verify:
-    name: Verify
+    name: Verify / ${{ matrix.environment }}
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: ${{ fromJSON(needs.prepare.outputs.environments) }}
     needs: [prepare, release, deploy]
     uses: ./.github/workflows/stage-verify.yml
     with:
       config-repo: ${{ needs.prepare.outputs.config-repo }}
-      environment: ${{ needs.prepare.outputs.environment }}
+      environment: ${{ matrix.environment }}
       image-prefix: ${{ needs.prepare.outputs.image-prefix }}
       version: ${{ needs.release.outputs.version }}
     secrets:
@@ -115,7 +123,7 @@ jobs:
     needs: [prepare, release, verify]
     uses: ./.github/workflows/stage-assemble.yml
     with:
-      environment: ${{ needs.prepare.outputs.environment }}
+      environment: ${{ join(fromJSON(needs.prepare.outputs.environments), ',') }}
       image-prefix: ${{ needs.prepare.outputs.image-prefix }}
       version: ${{ needs.release.outputs.version }}
       commit: ${{ needs.release.outputs.commit }}
