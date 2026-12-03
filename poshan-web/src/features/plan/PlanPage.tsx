@@ -159,7 +159,7 @@ function Picker({
       ) : candidates.data.length === 0 ? (
         <p className="text-sm text-muted">
           No recipe fits your food preferences yet. You can{' '}
-          <Link to="/profile" className="text-primary underline-offset-4 hover:underline">
+          <Link to="/account/food" className="text-primary underline-offset-4 hover:underline">
             change your preferences
           </Link>
           .

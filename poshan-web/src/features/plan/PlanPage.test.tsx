@@ -218,7 +218,7 @@ describe('plan page', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Add dinner on Mon 16 Nov' }))
 
     expect(await screen.findByText(/No recipe fits your food preferences yet/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'change your preferences' })).toHaveAttribute('href', '/profile')
+    expect(screen.getByRole('link', { name: 'change your preferences' })).toHaveAttribute('href', '/account/food')
   })
 
   it("shows the server's refusal and keeps the plan as it was", async () => {

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
-import { createBrowserRouter, type RouteObject } from 'react-router'
+import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 import { SessionGate } from '@/features/authentication'
+import { AccountProfilePage } from '@/features/account/AccountProfilePage'
 import { CataloguePage } from '@/features/catalogue/CataloguePage'
 import { OperatorIngredientPage } from '@/features/catalogue/OperatorIngredientPage'
 import { OperatorRecipePage } from '@/features/catalogue/OperatorRecipePage'
@@ -19,14 +20,17 @@ const signedIn = (page: ReactNode) => <SessionGate>{page}</SessionGate>
 
 const routes: RouteObject[] = [
   { path: '/', element: signedIn(<DashboardPage />) },
-  { path: '/family', element: signedIn(<FamilyPage />) },
+  { path: '/account', element: signedIn(<AccountProfilePage />) },
+  { path: '/account/family', element: signedIn(<FamilyPage />) },
+  { path: '/account/food', element: signedIn(<ProfilePage />) },
+  { path: '/family', element: <Navigate to="/account/family" replace /> },
   { path: '/operator', element: signedIn(<OperatorPage />) },
   { path: '/operator/families/:familyId', element: signedIn(<OperatorFamilyPage />) },
   { path: '/operator/catalogue', element: signedIn(<CataloguePage />) },
   { path: '/operator/recipes/:recipeId', element: signedIn(<OperatorRecipePage />) },
   { path: '/operator/ingredients/:ingredientId', element: signedIn(<OperatorIngredientPage />) },
   { path: '/plan', element: signedIn(<PlanPage />) },
-  { path: '/profile', element: signedIn(<ProfilePage />) },
+  { path: '/profile', element: <Navigate to="/account/food" replace /> },
   { path: '/recipes', element: signedIn(<RecipesPage />) },
   { path: '/recipes/:recipeId', element: signedIn(<RecipePage />) },
   // Public: a person with a join link has no account yet.

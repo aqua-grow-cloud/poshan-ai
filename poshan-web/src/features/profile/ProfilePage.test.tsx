@@ -32,7 +32,7 @@ describe('food preferences page', () => {
         HttpResponse.json(saved({ diet: 'VEGAN', maxCookingMinutes: 30, cuisines: ['North Indian'], excludedIngredients: [{ id: 'i1', name: 'Ghee' }] })),
       ),
     )
-    renderAt('/profile')
+    renderAt('/account/food')
 
     expect(await screen.findByLabelText('Diet')).toHaveValue('VEGAN')
     expect(screen.getByLabelText(/Longest I want to spend cooking/)).toHaveValue('30')
@@ -54,7 +54,7 @@ describe('food preferences page', () => {
         return HttpResponse.json(saved({ diet: 'VEGETARIAN', maxCookingMinutes: 45, cuisines: ['South Indian'], excludedIngredients: [{ id: 'i1', name: 'Ghee' }] }))
       }),
     )
-    renderAt('/profile')
+    renderAt('/account/food')
 
     await userEvent.selectOptions(await screen.findByLabelText('Diet'), 'VEGETARIAN')
     await userEvent.type(screen.getByLabelText(/Longest I want to spend cooking/), '45')
@@ -79,7 +79,7 @@ describe('food preferences page', () => {
         return HttpResponse.json(saved())
       }),
     )
-    renderAt('/profile')
+    renderAt('/account/food')
 
     await userEvent.click(await screen.findByRole('button', { name: 'Remove Ghee' }))
     expect(screen.getByText('Nothing excluded.')).toBeInTheDocument()
@@ -100,7 +100,7 @@ describe('food preferences page', () => {
         return HttpResponse.json(saved())
       }),
     )
-    renderAt('/profile')
+    renderAt('/account/food')
 
     await userEvent.type(await screen.findByLabelText(/Longest I want to spend cooking/), '2')
 
@@ -116,7 +116,7 @@ describe('food preferences page', () => {
       http.get('*/api/v1/me/profile', () => HttpResponse.json(saved())),
       http.put('*/api/v1/me/profile', () => problem(400, 'One of the ingredients is not available. Remove it and try again.')),
     )
-    renderAt('/profile')
+    renderAt('/account/food')
 
     await userEvent.click(await screen.findByRole('button', { name: 'Save preferences' }))
 

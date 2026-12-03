@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { InvitationsPanel } from '@/components/families/InvitationsPanel'
 import { MembersList } from '@/components/families/MembersList'
 import { SignedInShell } from '@/components/layout/SignedInShell'
+import { AccountTabs } from '@/features/account/AccountTabs'
 import { StatusMessage } from '@/components/ui/status-message'
 import {
   createInvitation,
@@ -21,6 +22,7 @@ export function FamilyPage() {
 
   return (
     <SignedInShell>
+      <AccountTabs />
       {family.isPending ? (
         <StatusMessage title="Loading…">Getting your family.</StatusMessage>
       ) : family.isError ? (
@@ -32,7 +34,7 @@ export function FamilyPage() {
       ) : (
         <div className="space-y-8">
           <div className="space-y-1">
-            <h1 className="text-2xl font-semibold">{family.data.name}</h1>
+            <h2 className="text-xl font-semibold">{family.data.name}</h2>
             <p className="text-sm text-muted">
               {family.data.role === 'FAMILY_ADMIN' ? 'You are a family admin.' : 'You are a member of this family.'}
             </p>
