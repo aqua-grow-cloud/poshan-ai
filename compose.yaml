@@ -11,7 +11,7 @@ services:
       POSTGRES_DB: poshan
     ports: ["127.0.0.1:5432:5432"]
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql
       - ./compose/postgres-init.sql:/docker-entrypoint-initdb.d/10-keycloak.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U poshan -d poshan"]
