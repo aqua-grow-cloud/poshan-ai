@@ -31,4 +31,4 @@ done
 
 count=$(find docs/c4/out -name '*.svg' | wc -l | tr -d ' ')
 echo "rendered $count diagram(s)"
-[ "$count" -eq 6 ] || { echo "expected 6 diagrams, got $count" >&2; exit 1; }
+[ "$count" -eq 9 ] || { echo "expected 9 diagrams, got $count" >&2; exit 1; }
