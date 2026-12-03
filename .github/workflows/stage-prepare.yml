@@ -14,8 +14,9 @@ on:
         value: ${{ jobs.settings.outputs.image-prefix }}
       config-repo:
         value: ${{ jobs.settings.outputs.config-repo }}
-      environment:
-        value: ${{ jobs.settings.outputs.environment }}
+      environments:
+        description: JSON list of the environments that get a deployment pull request
+        value: ${{ jobs.settings.outputs.environments }}
       on-main:
         description: "'true' for a push to main or a manual run on main: the release stage runs"
         value: ${{ jobs.settings.outputs.on-main }}
@@ -29,7 +30,8 @@ env:
   NODE_VERSION: "24"
   REGISTRY: ghcr.io
   CONFIG_REPO_NAME: poshan-ai-config
-  ENVIRONMENT: k3d-local
+  # One deployment pull request per environment; merging it is the deployment (ArgoCD syncs main).
+  ENVIRONMENTS: '["k3d-local","cloudpe"]'
 
 jobs:
   settings:
@@ -40,7 +42,7 @@ jobs:
       node-version: ${{ steps.set.outputs.node-version }}
       image-prefix: ${{ steps.set.outputs.image-prefix }}
       config-repo: ${{ steps.set.outputs.config-repo }}
-      environment: ${{ steps.set.outputs.environment }}
+      environments: ${{ steps.set.outputs.environments }}
       on-main: ${{ steps.set.outputs.on-main }}
     steps:
       - name: Compute settings
@@ -53,7 +55,7 @@ jobs:
             echo "node-version=${NODE_VERSION}"
             echo "image-prefix=${REGISTRY}/${GITHUB_REPOSITORY_OWNER,,}"
             echo "config-repo=${GITHUB_REPOSITORY_OWNER}/${CONFIG_REPO_NAME}"
-            echo "environment=${ENVIRONMENT}"
+            echo "environments=${ENVIRONMENTS}"
             echo "on-main=${ON_MAIN}"
           } | tee -a "$GITHUB_OUTPUT"
 

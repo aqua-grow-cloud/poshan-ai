@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   promote:
-    name: Request deployment to ${{ inputs.environment }} (pull request)
+    name: Open deployment pull request for ${{ inputs.environment }}
     runs-on: ubuntu-latest
     concurrency:
       group: promote-${{ inputs.environment }}

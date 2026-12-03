@@ -2,7 +2,7 @@
 # for approval in the config repository asks for exactly this version, and every image it asks for can
 # be pulled. It does not wait for the approval.
 #
-# It cannot look inside the cluster: k3d-local runs on a laptop that GitHub cannot reach. Whether
+# It cannot look inside the cluster (k3d-local is a laptop; cloudpe is not reachable from here). Whether
 # ArgoCD has finished rolling out is checked there with `make status`. When a reachable environment
 # exists (milestone 7), a smoke test against its URL belongs in this stage.
 name: "Stage: verify"
