@@ -13,7 +13,7 @@
     "api:types": "npx --yes --package=typescript@5.9.3 --package=openapi-typescript@7.13.0 openapi-typescript openapi.json -o src/services/api/schema.d.ts"
   },
   "dependencies": {
-    "@hookform/resolvers": "^7.0.9",
+    "@hookform/resolvers": "^7.0.10",
     "@radix-ui/react-slot": "^1.5.0",
     "@tanstack/react-query": "^5.108.4",
     "class-variance-authority": "^0.7.1",
