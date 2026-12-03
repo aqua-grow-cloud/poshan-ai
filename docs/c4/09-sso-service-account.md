@@ -18,7 +18,7 @@ sequenceDiagram
 
     Note over O,F: Join link (poshan ADR 0009): no self-registration, no email sent by the platform
     O->>A: create a join link for a family admin (admins create links for members)
-    A-->>O: /join/<token> shown once (single use, 7 days; only its SHA-256 is stored)
+    A-->>O: /join/<token> shown once (single use, 7 days, only its SHA-256 is stored)
     O-->>F: shares the link in any messaging app
     F->>A: open /join/<token> (public page of poshan-web)
     A-->>F: family name and link state, then the form (name, email, password, allergy declaration)
