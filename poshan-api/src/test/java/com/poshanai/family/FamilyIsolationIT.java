@@ -66,6 +66,23 @@ class FamilyIsolationIT extends FamilyIntegrationTest {
     }
 
     @Test
+    void anotherFamilysAdminCannotChangeTheRoleOfAMemberOfThisFamily() throws Exception {
+        assertThat(call("PUT", FAMILY + "/members/" + bobId + "/role", "carol", "{\"role\":\"FAMILY_ADMIN\"}")
+                        .statusCode())
+                .isEqualTo(404);
+        assertThat(json(get(FAMILY, "bob")).get("role").asText()).isEqualTo("FAMILY_MEMBER");
+    }
+
+    @Test
+    void renamingChangesOnlyTheCallersOwnFamily() throws Exception {
+        assertThat(call("PATCH", FAMILY, "carol", "{\"name\":\"Renamed\"}").statusCode())
+                .isEqualTo(200);
+
+        assertThat(json(get(FAMILY, "carol")).get("name").asText()).isEqualTo("Renamed");
+        assertThat(json(get(FAMILY, "alice")).get("name").asText()).isEqualTo("Family A");
+    }
+
+    @Test
     void aMemberWhoIsNotAdminCannotManageAnything() throws Exception {
         UUID link = createMemberLink("alice");
 
@@ -76,6 +93,11 @@ class FamilyIsolationIT extends FamilyIntegrationTest {
         assertThat(call("DELETE", FAMILY + "/invitations/" + link, "bob", null).statusCode())
                 .isEqualTo(403);
         assertThat(call("DELETE", FAMILY + "/members/" + bobId, "bob", null).statusCode())
+                .isEqualTo(403);
+        assertThat(call("PUT", FAMILY + "/members/" + bobId + "/role", "bob", "{\"role\":\"FAMILY_ADMIN\"}")
+                        .statusCode())
+                .isEqualTo(403);
+        assertThat(call("PATCH", FAMILY, "bob", "{\"name\":\"Mine\"}").statusCode())
                 .isEqualTo(403);
     }
 
@@ -103,6 +125,9 @@ class FamilyIsolationIT extends FamilyIntegrationTest {
     void withoutCredentialsEveryFamilyEndpointIsRefused() throws Exception {
         assertThat(get(FAMILY).statusCode()).isEqualTo(401);
         assertThat(get(FAMILY + "/members").statusCode()).isEqualTo(401);
+        assertThat(sendWithBearer("PATCH", FAMILY, "not-a-token", "{\"name\":\"X\"}")
+                        .statusCode())
+                .isEqualTo(401);
         assertThat(get(OPERATOR_FAMILIES).statusCode()).isEqualTo(401);
     }
 

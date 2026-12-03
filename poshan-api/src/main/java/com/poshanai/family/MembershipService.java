@@ -55,6 +55,34 @@ public class MembershipService {
                 .toList();
     }
 
+    /** Promotes or demotes a member. The last admin cannot be demoted; the family row is locked like in {@link #remove}. */
+    @Transactional
+    public void changeRole(UUID familyGroupId, UUID userId, FamilyRole newRole, UUID actorUserId) {
+        familyGroupRepository
+                .findByIdForUpdate(familyGroupId)
+                .orElseThrow(() -> new ResourceNotFoundException("This family does not exist."));
+        FamilyMembership membership = familyMembershipRepository
+                .findByFamilyGroupIdAndUserIdAndStatus(familyGroupId, userId, MembershipStatus.ACTIVE)
+                .orElseThrow(() -> new ResourceNotFoundException("This person is not in the family."));
+        if (membership.getRole() == newRole) {
+            return;
+        }
+        if (membership.isAdmin()
+                && familyMembershipRepository.countByFamilyGroupIdAndRoleAndStatus(
+                                familyGroupId, FamilyRole.FAMILY_ADMIN, MembershipStatus.ACTIVE)
+                        <= 1) {
+            throw new BusinessRuleViolationException("A family needs at least one admin.");
+        }
+        membership.changeRole(newRole, clock.instant());
+        auditService.record(
+                AuditAction.MEMBER_ROLE_CHANGED,
+                actorUserId,
+                familyGroupId,
+                "family_membership",
+                membership.getId(),
+                Map.of("role", newRole.name()));
+    }
+
     /** A family always keeps at least one admin. The family row is locked so two admins cannot remove each other. */
     @Transactional
     public void remove(UUID familyGroupId, UUID userId, UUID actorUserId) {
@@ -69,6 +97,10 @@ public class MembershipService {
                                 familyGroupId, FamilyRole.FAMILY_ADMIN, MembershipStatus.ACTIVE)
                         <= 1) {
             throw new BusinessRuleViolationException("A family needs at least one admin.");
+        }
+        if (userId.equals(actorUserId)) {
+            // Leaving is not offered in the pilot: the operator removes an admin who has to go.
+            throw new BusinessRuleViolationException("You cannot remove yourself. Ask another admin or the operator.");
         }
         membership.remove(clock.instant());
         auditService.record(

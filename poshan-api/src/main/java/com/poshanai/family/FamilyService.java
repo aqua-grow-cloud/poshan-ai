@@ -34,6 +34,16 @@ public class FamilyService {
         return toView(family);
     }
 
+    @Transactional
+    public void rename(UUID familyGroupId, String name, UUID actorUserId) {
+        FamilyGroup family = familyGroupRepository
+                .findById(familyGroupId)
+                .orElseThrow(() -> new ResourceNotFoundException("This family does not exist."));
+        family.rename(name.strip(), clock.instant());
+        auditService.record(
+                AuditAction.FAMILY_RENAMED, actorUserId, familyGroupId, "family_group", familyGroupId, Map.of());
+    }
+
     @Transactional(readOnly = true)
     public List<FamilySummaryView> summaries() {
         return familyGroupRepository.summaries(MembershipStatus.ACTIVE, InvitationStatus.PENDING, clock.instant());

@@ -127,4 +127,66 @@ describe('family page', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('at least one admin')
     expect(confirm).toHaveBeenCalledTimes(2)
   })
+
+  it('promotes a member and refreshes the list', async () => {
+    signedInAs(alice)
+    let sent: unknown
+    server.use(
+      http.get('*/api/v1/family', () => HttpResponse.json(admin)),
+      http.get('*/api/v1/family/members', () => HttpResponse.json(members)),
+      http.get('*/api/v1/family/invitations', () => HttpResponse.json([])),
+      http.put('*/api/v1/family/members/u2/role', async ({ request }) => {
+        sent = await request.json()
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    renderAt('/family')
+
+    const row = (await screen.findByText('Arjun Sharma')).closest('li') as HTMLElement
+    await userEvent.click(within(row).getByRole('button', { name: 'Make admin' }))
+
+    await vi.waitFor(() => expect(sent).toEqual({ role: 'FAMILY_ADMIN' }))
+    const admins = (await screen.findByText('Priya Sharma')).closest('li') as HTMLElement
+    expect(within(admins).getByRole('button', { name: 'Make member' })).toBeInTheDocument()
+  })
+
+  it("shows the API's refusal when the last admin is demoted", async () => {
+    signedInAs(alice)
+    server.use(
+      http.get('*/api/v1/family', () => HttpResponse.json(admin)),
+      http.get('*/api/v1/family/members', () => HttpResponse.json(members)),
+      http.get('*/api/v1/family/invitations', () => HttpResponse.json([])),
+      http.put('*/api/v1/family/members/u1/role', () => problem(409, 'A family needs at least one admin.')),
+    )
+    renderAt('/family')
+
+    const row = (await screen.findByText('Priya Sharma')).closest('li') as HTMLElement
+    await userEvent.click(within(row).getByRole('button', { name: 'Make member' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('at least one admin')
+  })
+
+  it('renames the family and shows the new name', async () => {
+    signedInAs(alice)
+    let sent: unknown
+    server.use(
+      http.get('*/api/v1/family', () => HttpResponse.json(admin)),
+      http.get('*/api/v1/family/members', () => HttpResponse.json(members)),
+      http.get('*/api/v1/family/invitations', () => HttpResponse.json([])),
+      http.patch('*/api/v1/family', async ({ request }) => {
+        sent = await request.json()
+        return HttpResponse.json({ ...admin, name: 'Sharma-Rao' })
+      }),
+    )
+    renderAt('/family')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Rename family' }))
+    const field = screen.getByLabelText('Family name')
+    await userEvent.clear(field)
+    await userEvent.type(field, 'Sharma-Rao')
+    await userEvent.click(screen.getByRole('button', { name: 'Save name' }))
+
+    expect(await screen.findByRole('heading', { name: 'Sharma-Rao' })).toBeInTheDocument()
+    expect(sent).toEqual({ name: 'Sharma-Rao' })
+  })
 })

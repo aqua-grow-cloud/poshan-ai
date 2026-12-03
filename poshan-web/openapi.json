@@ -110,6 +110,36 @@
         }
       }
     },
+    "/api/v1/family/members/{userId}/role" : {
+      "put" : {
+        "tags" : [ "my-family-controller" ],
+        "operationId" : "changeMemberRole",
+        "parameters" : [ {
+          "name" : "userId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RoleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
     "/api/v1/operator/recipes/{recipeId}/status" : {
       "post" : {
         "tags" : [ "operator-catalogue-controller" ],
@@ -578,6 +608,50 @@
         }
       }
     },
+    "/api/v1/family" : {
+      "get" : {
+        "tags" : [ "my-family-controller" ],
+        "operationId" : "myFamily",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MyFamilyView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "my-family-controller" ],
+        "operationId" : "rename",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RenameRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MyFamilyView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/version" : {
       "get" : {
         "tags" : [ "version-controller" ],
@@ -959,24 +1033,6 @@
         }
       }
     },
-    "/api/v1/family" : {
-      "get" : {
-        "tags" : [ "my-family-controller" ],
-        "operationId" : "myFamily",
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/MyFamilyView"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/family/members" : {
       "get" : {
         "tags" : [ "my-family-controller" ],
@@ -1343,6 +1399,16 @@
           }
         },
         "required" : [ "approximate", "cuisine", "dietTags", "difficulty", "id", "kind", "name", "servings", "totalMinutes" ]
+      },
+      "RoleRequest" : {
+        "type" : "object",
+        "properties" : {
+          "role" : {
+            "type" : "string",
+            "enum" : [ "FAMILY_ADMIN", "FAMILY_MEMBER" ]
+          }
+        },
+        "required" : [ "role" ]
       },
       "StatusRequest" : {
         "type" : "object",
@@ -2044,6 +2110,34 @@
         },
         "required" : [ "status" ]
       },
+      "RenameRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "name" ]
+      },
+      "MyFamilyView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "FAMILY_ADMIN", "FAMILY_MEMBER" ]
+          }
+        },
+        "required" : [ "id", "name", "role" ]
+      },
       "VersionResponse" : {
         "type" : "object",
         "properties" : {
@@ -2328,23 +2422,6 @@
           }
         },
         "required" : [ "conflictingIngredients", "recipe" ]
-      },
-      "MyFamilyView" : {
-        "type" : "object",
-        "properties" : {
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "name" : {
-            "type" : "string"
-          },
-          "role" : {
-            "type" : "string",
-            "enum" : [ "FAMILY_ADMIN", "FAMILY_MEMBER" ]
-          }
-        },
-        "required" : [ "id", "name", "role" ]
       }
     }
   }
