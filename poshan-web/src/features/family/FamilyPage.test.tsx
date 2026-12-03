@@ -20,7 +20,7 @@ describe('family page', () => {
       http.get('*/api/v1/family/members', () => HttpResponse.json(members)),
       http.get('*/api/v1/family/invitations', () => HttpResponse.json([pending])),
     )
-    renderAt('/family')
+    renderAt('/account/family')
 
     expect(await screen.findByRole('heading', { name: 'Sharma' })).toBeInTheDocument()
     expect(await screen.findByText('Arjun Sharma')).toBeInTheDocument()
@@ -37,7 +37,7 @@ describe('family page', () => {
       http.get('*/api/v1/family/members', () => adminCalls()),
       http.get('*/api/v1/family/invitations', () => adminCalls()),
     )
-    renderAt('/family')
+    renderAt('/account/family')
 
     expect(await screen.findByText('You are a member of this family.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /link/i })).not.toBeInTheDocument()
@@ -47,7 +47,7 @@ describe('family page', () => {
   it('tells someone with no family to ask for a link', async () => {
     signedInAs(alice)
     server.use(http.get('*/api/v1/family', () => problem(404, 'You are not part of a family.')))
-    renderAt('/family')
+    renderAt('/account/family')
 
     expect(await screen.findByText('You are not in a family yet')).toBeInTheDocument()
   })
@@ -69,7 +69,7 @@ describe('family page', () => {
         )
       }),
     )
-    renderAt('/family')
+    renderAt('/account/family')
 
     await userEvent.type(await screen.findByLabelText(/Who is this link for/), 'Meera')
     await userEvent.click(screen.getByRole('button', { name: 'New member link' }))
@@ -99,7 +99,7 @@ describe('family page', () => {
         return new HttpResponse(null, { status: 204 })
       }),
     )
-    renderAt('/family')
+    renderAt('/account/family')
 
     await userEvent.click(await screen.findByRole('button', { name: 'New link' }))
     expect(await screen.findByLabelText('Join link')).toHaveValue('http://localhost:5173/join/renewed')
@@ -117,7 +117,7 @@ describe('family page', () => {
       http.delete('*/api/v1/family/members/u1', () => problem(409, 'A family needs at least one admin.')),
     )
     const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
-    renderAt('/family')
+    renderAt('/account/family')
 
     const row = (await screen.findByText('Priya Sharma')).closest('li') as HTMLElement
     await userEvent.click(within(row).getByRole('button', { name: 'Remove' }))

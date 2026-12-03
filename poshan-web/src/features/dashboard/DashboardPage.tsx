@@ -59,7 +59,7 @@ function PlanCard() {
 
 function ProfileCard() {
   return (
-    <Link to="/profile" className={`${cardClass} hover:bg-background`}>
+    <Link to="/account/food" className={`${cardClass} hover:bg-background`}>
       <p className="font-medium">Food preferences</p>
       <p className="mt-1 text-sm text-muted">Your diet, cuisines and ingredients to avoid. Private to you.</p>
     </Link>
@@ -97,7 +97,7 @@ function FamilyCard() {
     )
   }
   return (
-    <Link to="/family" className={`${cardClass} hover:bg-background`}>
+    <Link to="/account/family" className={`${cardClass} hover:bg-background`}>
       <p className="font-medium">{family.data.name}</p>
       <p className="mt-1 text-sm text-muted">
         {family.data.role === 'FAMILY_ADMIN' ? 'Manage members and join links.' : 'You are a member of this family.'}

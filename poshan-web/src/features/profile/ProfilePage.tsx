@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 import { SignedInShell } from '@/components/layout/SignedInShell'
 import { Button } from '@/components/ui/button'
+import { AccountTabs } from '@/features/account/AccountTabs'
 import { StatusMessage } from '@/components/ui/status-message'
 import type { Diet, FoodProfile, IngredientOption } from '@/services/api/profile'
 import { fetchCuisines, fetchProfile, saveProfile, searchIngredients } from './api'
@@ -20,9 +21,10 @@ export function ProfilePage() {
 
   return (
     <SignedInShell>
+      <AccountTabs />
       <div className="space-y-6">
         <div className="space-y-1">
-          <h1 className="text-2xl font-semibold">Food preferences</h1>
+          <h2 className="text-xl font-semibold">Food preferences</h2>
           <p className="text-sm text-muted">
             Only you can see this. Recipes that do not fit are left out of the plans made for you. We do not ask for any
             body data.
