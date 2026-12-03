@@ -18,6 +18,7 @@ public class MyFamilyService {
     private final FamilyAccessService familyAccessService;
     private final MembershipService membershipService;
     private final InvitationService invitationService;
+    private final FamilyService familyService;
 
     public MyFamilyView myFamily(AccountView caller) {
         return familyAccessService.requireMember(caller);
@@ -31,6 +32,17 @@ public class MyFamilyService {
     public void removeMember(AccountView caller, UUID userId) {
         MyFamilyView family = familyAccessService.requireAdmin(caller);
         membershipService.remove(family.id(), userId, caller.id());
+    }
+
+    public void changeMemberRole(AccountView caller, UUID userId, FamilyRole role) {
+        MyFamilyView family = familyAccessService.requireAdmin(caller);
+        membershipService.changeRole(family.id(), userId, role, caller.id());
+    }
+
+    public MyFamilyView rename(AccountView caller, String name) {
+        MyFamilyView family = familyAccessService.requireAdmin(caller);
+        familyService.rename(family.id(), name, caller.id());
+        return familyAccessService.requireMember(caller);
     }
 
     public IssuedInvitation createMemberInvitation(AccountView caller, String label) {

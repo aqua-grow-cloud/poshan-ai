@@ -36,6 +36,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/family/members/{userId}/role": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["changeMemberRole"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/operator/recipes/{recipeId}/status": {
         parameters: {
             query?: never;
@@ -258,6 +274,22 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/family": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["myFamily"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["rename"];
         trace?: never;
     };
     "/api/v1/version": {
@@ -484,22 +516,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/family": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["myFamily"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/family/members": {
         parameters: {
             query?: never;
@@ -677,6 +693,10 @@ export interface components {
             kcalPerServing?: number | null;
             approximate: boolean;
             adaptedFrom?: string | null;
+        };
+        RoleRequest: {
+            /** @enum {string} */
+            role: "FAMILY_ADMIN" | "FAMILY_MEMBER";
         };
         StatusRequest: {
             /** @enum {string} */
@@ -892,6 +912,16 @@ export interface components {
             role?: "FAMILY_ADMIN" | "FAMILY_MEMBER" | null;
             declarationVersion?: string | null;
         };
+        RenameRequest: {
+            name: string;
+        };
+        MyFamilyView: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            role: "FAMILY_ADMIN" | "FAMILY_MEMBER";
+        };
         VersionResponse: {
             version: string;
             commit: string;
@@ -993,13 +1023,6 @@ export interface components {
             recipe: components["schemas"]["RecipeCardView"];
             conflictingIngredients: string[];
         };
-        MyFamilyView: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            /** @enum {string} */
-            role: "FAMILY_ADMIN" | "FAMILY_MEMBER";
-        };
     };
     responses: never;
     parameters: never;
@@ -1097,6 +1120,30 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["MealPlanView"];
                 };
+            };
+        };
+    };
+    changeMemberRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoleRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -1495,6 +1542,50 @@ export interface operations {
             };
         };
     };
+    myFamily: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MyFamilyView"];
+                };
+            };
+        };
+    };
+    rename: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RenameRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MyFamilyView"];
+                };
+            };
+        };
+    };
     version: {
         parameters: {
             query?: never;
@@ -1794,26 +1885,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["IngredientOptionView"][];
-                };
-            };
-        };
-    };
-    myFamily: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["MyFamilyView"];
                 };
             };
         };

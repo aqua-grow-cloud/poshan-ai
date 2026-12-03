@@ -62,6 +62,11 @@ public class FamilyMembership extends AssignedIdEntity {
         return role == FamilyRole.FAMILY_ADMIN;
     }
 
+    public void changeRole(FamilyRole newRole, Instant now) {
+        this.role = newRole;
+        this.updatedAt = now;
+    }
+
     public void remove(Instant now) {
         this.status = MembershipStatus.REMOVED;
         this.updatedAt = now;

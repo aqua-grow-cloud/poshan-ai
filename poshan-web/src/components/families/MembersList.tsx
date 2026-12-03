@@ -5,10 +5,12 @@ type MembersListProps = {
   members: Member[]
   /** Given only where removing is allowed (a family admin, not the operator). */
   onRemove?: (member: Member) => void
+  /** Given only where a family admin may promote or demote. */
+  onChangeRole?: (member: Member) => void
   removing?: boolean
 }
 
-export function MembersList({ members, onRemove, removing = false }: MembersListProps) {
+export function MembersList({ members, onRemove, onChangeRole, removing = false }: MembersListProps) {
   return (
     <ul className="divide-y divide-border rounded-xl border border-border bg-surface">
       {members.map((member) => (
@@ -17,11 +19,18 @@ export function MembersList({ members, onRemove, removing = false }: MembersList
             <p className="font-medium">{member.displayName}</p>
             <p className="text-xs text-muted">{member.role === 'FAMILY_ADMIN' ? 'Family admin' : 'Member'}</p>
           </div>
-          {onRemove ? (
-            <Button variant="outline" disabled={removing} onClick={() => onRemove(member)}>
-              Remove
-            </Button>
-          ) : null}
+          <div className="flex gap-2">
+            {onChangeRole ? (
+              <Button variant="outline" disabled={removing} onClick={() => onChangeRole(member)}>
+                {member.role === 'FAMILY_ADMIN' ? 'Make member' : 'Make admin'}
+              </Button>
+            ) : null}
+            {onRemove ? (
+              <Button variant="outline" disabled={removing} onClick={() => onRemove(member)}>
+                Remove
+              </Button>
+            ) : null}
+          </div>
         </li>
       ))}
     </ul>

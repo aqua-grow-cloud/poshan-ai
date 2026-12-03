@@ -156,6 +156,74 @@ class FamilyApiIT extends FamilyIntegrationTest {
     }
 
     @Test
+    void anAdminCannotRemoveThemselves() throws Exception {
+        UUID familyId = createFamily("Sharma");
+        UUID aliceId = putInFamily(familyId, "alice", FamilyRole.FAMILY_ADMIN);
+        putInFamily(familyId, "carol", FamilyRole.FAMILY_ADMIN);
+
+        HttpResponse<String> response = call("DELETE", FAMILY + "/members/" + aliceId, "alice", null);
+
+        assertThat(response.statusCode()).isEqualTo(409);
+        assertThat(get(FAMILY, "alice").statusCode()).isEqualTo(200);
+    }
+
+    @Test
+    void anAdminPromotesAndDemotesAndEveryChangeIsAudited() throws Exception {
+        UUID familyId = createFamily("Sharma");
+        putInFamily(familyId, "alice", FamilyRole.FAMILY_ADMIN);
+        UUID bobId = putInFamily(familyId, "bob", FamilyRole.FAMILY_MEMBER);
+
+        assertThat(call("PUT", FAMILY + "/members/" + bobId + "/role", "alice", "{\"role\":\"FAMILY_ADMIN\"}")
+                        .statusCode())
+                .isEqualTo(204);
+        assertThat(json(get(FAMILY, "bob")).get("role").asText()).isEqualTo("FAMILY_ADMIN");
+        assertThat(call("PUT", FAMILY + "/members/" + bobId + "/role", "alice", "{\"role\":\"FAMILY_MEMBER\"}")
+                        .statusCode())
+                .isEqualTo(204);
+        assertThat(json(get(FAMILY, "bob")).get("role").asText()).isEqualTo("FAMILY_MEMBER");
+        assertThat(count(
+                        "SELECT count(*) FROM audit.audit_event WHERE action = 'MEMBER_ROLE_CHANGED' AND family_group_id = ?",
+                        familyId))
+                .isEqualTo(2);
+    }
+
+    @Test
+    void theLastAdminCannotBeDemotedAndAnUnknownRoleIsRefused() throws Exception {
+        UUID familyId = createFamily("Sharma");
+        UUID aliceId = putInFamily(familyId, "alice", FamilyRole.FAMILY_ADMIN);
+
+        HttpResponse<String> demote =
+                call("PUT", FAMILY + "/members/" + aliceId + "/role", "alice", "{\"role\":\"FAMILY_MEMBER\"}");
+
+        assertThat(demote.statusCode()).isEqualTo(409);
+        assertThat(demote.body()).contains("at least one admin");
+        assertThat(call("PUT", FAMILY + "/members/" + aliceId + "/role", "alice", "{\"role\":\"OWNER\"}")
+                        .statusCode())
+                .isEqualTo(400);
+        assertThat(call("PUT", FAMILY + "/members/" + aliceId + "/role", "alice", "{}")
+                        .statusCode())
+                .isEqualTo(400);
+    }
+
+    @Test
+    void anAdminRenamesTheFamilyAndItIsAudited() throws Exception {
+        UUID familyId = createFamily("Sharma");
+        putInFamily(familyId, "alice", FamilyRole.FAMILY_ADMIN);
+
+        HttpResponse<String> response = call("PATCH", FAMILY, "alice", "{\"name\":\"  Sharma-Rao  \"}");
+
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
+        assertThat(json(response).get("name").asText()).isEqualTo("Sharma-Rao");
+        assertThat(json(get(FAMILY, "alice")).get("name").asText()).isEqualTo("Sharma-Rao");
+        assertThat(count(
+                        "SELECT count(*) FROM audit.audit_event WHERE action = 'FAMILY_RENAMED' AND family_group_id = ?",
+                        familyId))
+                .isEqualTo(1);
+        assertThat(call("PATCH", FAMILY, "alice", "{\"name\":\"   \"}").statusCode())
+                .isEqualTo(400);
+    }
+
+    @Test
     void aRemovedMemberLosesAccessAndTheRemovalIsAudited() throws Exception {
         UUID familyId = createFamily("Sharma");
         putInFamily(familyId, "alice", FamilyRole.FAMILY_ADMIN);

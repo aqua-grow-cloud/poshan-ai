@@ -45,6 +45,11 @@ public class FamilyGroup extends AssignedIdEntity {
         this.updatedAt = now;
     }
 
+    public void rename(String newName, Instant now) {
+        this.name = newName;
+        this.updatedAt = now;
+    }
+
     public static FamilyGroup create(String name, String description, UUID createdBy, Instant now) {
         return new FamilyGroup(name, description, createdBy, now);
     }
