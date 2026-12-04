@@ -156,6 +156,42 @@ class FamilyApiIT extends FamilyIntegrationTest {
     }
 
     @Test
+    void theOperatorRemovesAMemberOfAnyFamilyAndItIsAudited() throws Exception {
+        UUID familyId = createFamily("Sharma");
+        putInFamily(familyId, "alice", FamilyRole.FAMILY_ADMIN);
+        UUID bobId = putInFamily(familyId, "bob", FamilyRole.FAMILY_MEMBER);
+
+        assertThat(call("DELETE", OPERATOR_FAMILIES + "/" + familyId + "/members/" + bobId, "operator", null)
+                        .statusCode())
+                .isEqualTo(204);
+
+        assertThat(get(FAMILY, "bob").statusCode()).isEqualTo(404);
+        assertThat(count(
+                        "SELECT count(*) FROM audit.audit_event e JOIN identity.user_account u ON u.id = e.actor_user_id"
+                                + " WHERE e.action = 'MEMBER_REMOVED' AND e.family_group_id = ? AND lower(u.email) = 'operator@poshan.test'",
+                        familyId))
+                .isEqualTo(1);
+    }
+
+    @Test
+    void theOperatorCannotRemoveTheLastAdminButCanOnceAnotherExists() throws Exception {
+        UUID familyId = createFamily("Sharma");
+        UUID aliceId = putInFamily(familyId, "alice", FamilyRole.FAMILY_ADMIN);
+
+        HttpResponse<String> refused =
+                call("DELETE", OPERATOR_FAMILIES + "/" + familyId + "/members/" + aliceId, "operator", null);
+        assertThat(refused.statusCode()).isEqualTo(409);
+        assertThat(refused.body()).contains("at least one admin");
+
+        putInFamily(familyId, "carol", FamilyRole.FAMILY_ADMIN);
+        assertThat(call("DELETE", OPERATOR_FAMILIES + "/" + familyId + "/members/" + aliceId, "operator", null)
+                        .statusCode())
+                .isEqualTo(204);
+        assertThat(get(FAMILY, "alice").statusCode()).isEqualTo(404);
+        assertThat(get(FAMILY, "carol").statusCode()).isEqualTo(200);
+    }
+
+    @Test
     void anAdminCannotRemoveThemselves() throws Exception {
         UUID familyId = createFamily("Sharma");
         UUID aliceId = putInFamily(familyId, "alice", FamilyRole.FAMILY_ADMIN);

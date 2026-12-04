@@ -1,7 +1,7 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HttpResponse, http } from 'msw'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { alice, problem, renderAt, signedInAs } from '@/test/render'
 import { server } from '@/test/server'
 
@@ -67,6 +67,29 @@ describe('operator pages', () => {
     await userEvent.click(screen.getByRole('button', { name: 'New family admin link' }))
 
     expect(await screen.findByLabelText('Join link')).toHaveValue('http://localhost:5173/join/admin-secret')
+  })
+
+  it('removes a member after the operator confirms, and shows the API refusal for the last admin', async () => {
+    signedInAs(operator)
+    let removed = 0
+    server.use(
+      http.get('*/api/v1/operator/families/f1', () => HttpResponse.json(detail)),
+      http.delete('*/api/v1/operator/families/f1/members/u1', () => {
+        removed += 1
+        return problem(409, 'A family needs at least one admin.')
+      }),
+    )
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
+    renderAt('/operator/families/f1')
+
+    const row = (await screen.findByText('Priya Sharma')).closest('li') as HTMLElement
+    await userEvent.click(within(row).getByRole('button', { name: 'Remove' }))
+    expect(removed).toBe(0)
+    await userEvent.click(within(row).getByRole('button', { name: 'Remove' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('at least one admin')
+    expect(removed).toBe(1)
+    expect(confirm).toHaveBeenCalledTimes(2)
   })
 
   it("shows the API's refusal to someone who is not the operator", async () => {

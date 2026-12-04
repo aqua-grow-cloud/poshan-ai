@@ -28,8 +28,8 @@ One **Account** area at `/account` with three tabs. The old `/family` and `/prof
 
 ### Family
 
-- **A member leaves only by being removed by an admin.** There is no "leave" action. An admin cannot remove
-  themselves; another admin demotes and then removes them. A family always keeps at least one admin, so the
+- **A member leaves only by being removed by an admin or the operator.** There is no "leave" action. An admin cannot
+  remove themselves; another admin demotes and then removes them, or the operator removes them. A family always keeps at least one admin, so the
   last admin can neither be removed nor demoted (409).
 - **Admins promote and demote.** `PUT /api/v1/family/members/{userId}/role`, admin only; audit event
   `MEMBER_ROLE_CHANGED` carries the new role.
@@ -50,8 +50,10 @@ One **Account** area at `/account` with three tabs. The old `/family` and `/prof
   A request that authenticates with an older bearer token would put the old name back. The browser flow never does.
 - If the Keycloak call succeeds and the database step fails, Keycloak has the new name and the account catches up
   at the next sign-in.
-- An admin who must leave, or a family whose only admin is gone, cannot be handled in the app: the operator has no
-  member-removal endpoint. Adding one is the way out if it comes up.
+- An admin who must leave is removed by the operator (`DELETE /api/v1/operator/families/{familyId}/members/{userId}`,
+  audited with the operator as actor) or by another admin after demoting them. The last admin is protected in both
+  cases: to replace a lone admin, the operator makes a join link for a new admin first and removes the old one after
+  the new one has joined.
 - Self-removal that is refused is a behaviour change for any client of `DELETE /api/v1/family/members/{userId}`.
   Only the web app uses it and it never offered the action.
 

@@ -83,6 +83,17 @@ class FamilyIsolationIT extends FamilyIntegrationTest {
     }
 
     @Test
+    void theOperatorCannotRemoveAMemberThroughTheWrongFamily() throws Exception {
+        assertThat(call("DELETE", OPERATOR_FAMILIES + "/" + familyB + "/members/" + bobId, "operator", null)
+                        .statusCode())
+                .isEqualTo(404);
+        assertThat(call("DELETE", OPERATOR_FAMILIES + "/" + UUID.randomUUID() + "/members/" + bobId, "operator", null)
+                        .statusCode())
+                .isEqualTo(404);
+        assertThat(get(FAMILY, "bob").statusCode()).isEqualTo(200);
+    }
+
+    @Test
     void aMemberWhoIsNotAdminCannotManageAnything() throws Exception {
         UUID link = createMemberLink("alice");
 
@@ -109,6 +120,12 @@ class FamilyIsolationIT extends FamilyIntegrationTest {
                         .statusCode())
                 .isEqualTo(403);
         assertThat(call("POST", OPERATOR_FAMILIES + "/" + familyB + "/invitations", "alice", "{}")
+                        .statusCode())
+                .isEqualTo(403);
+        assertThat(call("DELETE", OPERATOR_FAMILIES + "/" + familyA + "/members/" + bobId, "alice", null)
+                        .statusCode())
+                .isEqualTo(403);
+        assertThat(call("DELETE", OPERATOR_FAMILIES + "/" + familyA + "/members/" + bobId, "bob", null)
                         .statusCode())
                 .isEqualTo(403);
     }
