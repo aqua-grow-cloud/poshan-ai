@@ -99,8 +99,8 @@ public class MembershipService {
             throw new BusinessRuleViolationException("A family needs at least one admin.");
         }
         if (userId.equals(actorUserId)) {
-            // Leaving is not offered in the pilot: the operator removes an admin who has to go.
-            throw new BusinessRuleViolationException("You cannot remove yourself. Ask another admin or the operator.");
+            // Leaving is not offered in the pilot: another admin demotes and then removes an admin who has to go.
+            throw new BusinessRuleViolationException("You cannot remove yourself. Ask another admin.");
         }
         membership.remove(clock.instant());
         auditService.record(
