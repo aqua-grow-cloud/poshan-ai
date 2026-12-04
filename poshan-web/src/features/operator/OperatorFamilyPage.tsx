@@ -1,10 +1,16 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router'
 import { InvitationsPanel } from '@/components/families/InvitationsPanel'
 import { MembersList } from '@/components/families/MembersList'
 import { SignedInShell } from '@/components/layout/SignedInShell'
 import { StatusMessage } from '@/components/ui/status-message'
-import { createAdminInvitation, fetchFamilyDetail, renewAdminInvitation, revokeAdminInvitation } from './api'
+import {
+  createAdminInvitation,
+  fetchFamilyDetail,
+  removeFamilyMember,
+  renewAdminInvitation,
+  revokeAdminInvitation,
+} from './api'
 
 /** One family as the operator sees it: who is in it and the links for its admins. Names and roles only. */
 export function OperatorFamilyPage() {
@@ -12,6 +18,10 @@ export function OperatorFamilyPage() {
   const queryClient = useQueryClient()
   const key = ['operator', 'families', familyId] as const
   const detail = useQuery({ queryKey: key, queryFn: ({ signal }) => fetchFamilyDetail(familyId, signal) })
+  const remove = useMutation({
+    mutationFn: (userId: string) => removeFamilyMember({ familyId, userId }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: key }),
+  })
 
   return (
     <SignedInShell>
@@ -33,8 +43,21 @@ export function OperatorFamilyPage() {
               {detail.data.members.length === 0 ? (
                 <p className="text-sm text-muted">Nobody has joined yet. Make a link for the family admin.</p>
               ) : (
-                <MembersList members={detail.data.members} />
+                <MembersList
+                  members={detail.data.members}
+                  removing={remove.isPending}
+                  onRemove={(member) => {
+                    if (window.confirm(`Remove ${member.displayName} from this family?`)) {
+                      remove.mutate(member.userId)
+                    }
+                  }}
+                />
               )}
+              {remove.isError ? (
+                <p role="alert" className="rounded-md border border-danger/40 p-3 text-sm text-danger">
+                  {remove.error.message}
+                </p>
+              ) : null}
             </section>
             <InvitationsPanel
               title="Join links for the family admin"

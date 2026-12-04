@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button'
 
 type MembersListProps = {
   members: Member[]
-  /** Given only where removing is allowed (a family admin, not the operator). */
+  /** Given only where removing is allowed (a family admin or the operator). */
   onRemove?: (member: Member) => void
   /** Given only where a family admin may promote or demote. */
   onChangeRole?: (member: Member) => void

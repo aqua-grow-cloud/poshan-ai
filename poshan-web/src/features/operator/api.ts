@@ -36,6 +36,9 @@ export const createFamily = (name: string, description: string) =>
 export const fetchFamilyDetail = (familyId: string, signal?: AbortSignal) =>
   apiRequest(`${base}/${familyId}`, familyDetailSchema, { signal })
 
+export const removeFamilyMember = ({ familyId, userId }: { familyId: string; userId: string }) =>
+  apiCommand(`${base}/${familyId}/members/${userId}`, { method: 'DELETE' })
+
 export const createAdminInvitation = (familyId: string, label: string): Promise<IssuedLink> =>
   apiRequest(`${base}/${familyId}/invitations`, issuedLinkSchema, { method: 'POST', body: { label } })
 

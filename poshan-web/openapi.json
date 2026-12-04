@@ -1101,6 +1101,34 @@
         }
       }
     },
+    "/api/v1/operator/families/{familyId}/members/{userId}" : {
+      "delete" : {
+        "tags" : [ "operator-family-controller" ],
+        "operationId" : "removeMember",
+        "parameters" : [ {
+          "name" : "familyId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "userId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
     "/api/v1/operator/families/{familyId}/invitations/{invitationId}" : {
       "delete" : {
         "tags" : [ "operator-family-controller" ],
@@ -1152,7 +1180,7 @@
     "/api/v1/family/members/{userId}" : {
       "delete" : {
         "tags" : [ "my-family-controller" ],
-        "operationId" : "removeMember",
+        "operationId" : "removeMember_1",
         "parameters" : [ {
           "name" : "userId",
           "in" : "path",

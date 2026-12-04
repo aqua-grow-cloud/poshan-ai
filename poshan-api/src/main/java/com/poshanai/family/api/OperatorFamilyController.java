@@ -57,6 +57,12 @@ class OperatorFamilyController {
         return operatorFamilyService.familyDetail(caller(authentication), familyId);
     }
 
+    @DeleteMapping("/{familyId}/members/{userId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void removeMember(Authentication authentication, @PathVariable UUID familyId, @PathVariable UUID userId) {
+        operatorFamilyService.removeMember(caller(authentication), familyId, userId);
+    }
+
     @PostMapping("/{familyId}/invitations")
     @ResponseStatus(HttpStatus.CREATED)
     InvitationLinkResponse createAdminInvitation(

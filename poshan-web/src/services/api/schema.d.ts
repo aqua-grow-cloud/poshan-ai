@@ -548,6 +548,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/operator/families/{familyId}/members/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["removeMember"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/operator/families/{familyId}/invitations/{invitationId}": {
         parameters: {
             query?: never;
@@ -590,7 +606,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["removeMember"];
+        delete: operations["removeMember_1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1959,6 +1975,27 @@ export interface operations {
             };
         };
     };
+    removeMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                familyId: string;
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     revokeInvitation: {
         parameters: {
             query?: never;
@@ -2000,7 +2037,7 @@ export interface operations {
             };
         };
     };
-    removeMember: {
+    removeMember_1: {
         parameters: {
             query?: never;
             header?: never;

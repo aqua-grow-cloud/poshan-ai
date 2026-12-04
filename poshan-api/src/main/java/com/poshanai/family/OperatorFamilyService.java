@@ -39,6 +39,15 @@ public class OperatorFamilyService {
                 family, membershipService.members(familyGroupId), invitationService.list(familyGroupId));
     }
 
+    /**
+     * Removes a member of any family, for example an admin who has to go. The last admin of a family is still
+     * protected: make a link for a new admin first, then remove the old one.
+     */
+    public void removeMember(AccountView caller, UUID familyGroupId, UUID userId) {
+        familyAccessService.requireOperator(caller);
+        membershipService.remove(familyGroupId, userId, caller.id());
+    }
+
     public IssuedInvitation createAdminInvitation(AccountView caller, UUID familyGroupId, String label) {
         familyAccessService.requireOperator(caller);
         return invitationService.issue(familyGroupId, FamilyRole.FAMILY_ADMIN, label, caller.id());
