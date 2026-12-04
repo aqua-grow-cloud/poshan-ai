@@ -71,6 +71,16 @@ function ProfileForm({ initial }: { initial: FoodProfile }) {
     save.mutate({ diet, maxCookingMinutes: minutesNumber, cuisines: chosenCuisines, excludedIngredientIds: excluded.map((item) => item.id) })
   }
 
+  /** Puts the form back to the defaults (any diet, no limit, nothing excluded). Nothing is saved until Save. */
+  const resetToDefaults = () => {
+    setDiet('ANY')
+    setMinutes('')
+    setChosenCuisines([])
+    setExcluded([])
+    setSearch('')
+    save.reset()
+  }
+
   const toggleCuisine = (cuisine: string) =>
     setChosenCuisines((current) => (current.includes(cuisine) ? current.filter((item) => item !== cuisine) : [...current, cuisine]))
   const exclude = (option: IngredientOption) => {
@@ -175,9 +185,14 @@ function ProfileForm({ initial }: { initial: FoodProfile }) {
           Saved.
         </p>
       ) : null}
-      <Button type="submit" disabled={save.isPending || minutesInvalid}>
-        {save.isPending ? 'Saving…' : 'Save preferences'}
-      </Button>
+      <div className="flex gap-2">
+        <Button type="submit" disabled={save.isPending || minutesInvalid}>
+          {save.isPending ? 'Saving…' : 'Save preferences'}
+        </Button>
+        <Button type="button" variant="outline" onClick={resetToDefaults}>
+          Reset to defaults
+        </Button>
+      </div>
     </form>
   )
 }
