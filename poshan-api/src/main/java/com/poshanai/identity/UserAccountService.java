@@ -85,6 +85,17 @@ public class UserAccountService {
         return toView(account);
     }
 
+    /** Stores a new display name after the identity provider accepted it. The audit event holds no name. */
+    @Transactional
+    public AccountView changeDisplayName(UUID accountId, String displayName) {
+        UserAccount account = userAccountRepository
+                .findById(accountId)
+                .orElseThrow(() -> new AuthenticationRequiredException("Sign in again to continue."));
+        account.changeDisplayName(displayName, clock.instant());
+        auditService.record(AuditAction.ACCOUNT_NAME_CHANGED, accountId, null, "user_account", accountId, Map.of());
+        return toView(account);
+    }
+
     /** Display names for a set of users, for screens that list people. Unknown ids are simply absent. */
     @Transactional(readOnly = true)
     public Map<UUID, String> displayNames(Collection<UUID> userIds) {

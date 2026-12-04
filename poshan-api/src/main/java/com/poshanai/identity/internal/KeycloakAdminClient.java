@@ -4,6 +4,7 @@ import com.poshanai.platform.BusinessRuleViolationException;
 import com.poshanai.platform.ExternalServiceException;
 import com.poshanai.platform.InvalidInputException;
 import com.poshanai.platform.PoshanProperties;
+import com.poshanai.platform.ResourceNotFoundException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.time.Clock;
@@ -70,6 +71,48 @@ public class KeycloakAdminClient {
             return path.substring(path.lastIndexOf('/') + 1);
         } catch (HttpClientErrorException.Conflict conflict) {
             throw new BusinessRuleViolationException("An account with this email already exists. Sign in instead.");
+        } catch (HttpClientErrorException.BadRequest rejected) {
+            throw new InvalidInputException(rejectionReason(rejected));
+        } catch (HttpClientErrorException unauthorized) {
+            cachedToken = null;
+            log.warn(
+                    "The sign-in system refused the account service ({})",
+                    unauthorized.getStatusCode().value());
+            throw new ExternalServiceException("The sign-in system is not available. Try again later.");
+        } catch (RestClientException unavailable) {
+            log.warn(
+                    "The sign-in system could not be reached: {}",
+                    unavailable.getClass().getSimpleName());
+            throw new ExternalServiceException("The sign-in system is not available. Try again later.");
+        }
+    }
+
+    /**
+     * Changes first and last name of an existing login and nothing else. The user is read first and written
+     * back whole: Keycloak's user profile validates the full representation, so a partial update would be
+     * refused for the missing email.
+     */
+    @SuppressWarnings("unchecked")
+    public void updateName(String userId, String firstName, String lastName) {
+        try {
+            Map<String, Object> user = new java.util.HashMap<>(restClient
+                    .get()
+                    .uri(usersUrl() + "/" + userId)
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken())
+                    .retrieve()
+                    .body(Map.class));
+            user.put("firstName", firstName);
+            user.put("lastName", lastName);
+            restClient
+                    .put()
+                    .uri(usersUrl() + "/" + userId)
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(user)
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (HttpClientErrorException.NotFound missing) {
+            throw new ResourceNotFoundException("Your sign-in account was not found.");
         } catch (HttpClientErrorException.BadRequest rejected) {
             throw new InvalidInputException(rejectionReason(rejected));
         } catch (HttpClientErrorException unauthorized) {

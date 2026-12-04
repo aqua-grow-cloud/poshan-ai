@@ -276,6 +276,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["rename"];
+        trace?: never;
+    };
     "/api/v1/family": {
         parameters: {
             query?: never;
@@ -289,7 +305,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["rename"];
+        patch: operations["rename_1"];
         trace?: never;
     };
     "/api/v1/version": {
@@ -412,22 +428,6 @@ export interface paths {
             cookie?: never;
         };
         get: operations["detail"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["me"];
         put?: never;
         post?: never;
         delete?: never;
@@ -912,6 +912,23 @@ export interface components {
             role?: "FAMILY_ADMIN" | "FAMILY_MEMBER" | null;
             declarationVersion?: string | null;
         };
+        NameRequest: {
+            firstName: string;
+            lastName: string;
+        };
+        MeResponse: {
+            /** Format: uuid */
+            userId: string;
+            loginId: string;
+            email?: string | null;
+            displayName?: string | null;
+            roles: string[];
+            operator: boolean;
+            consentRequired: boolean;
+            declarationVersion: string;
+            /** Format: date-time */
+            noAllergyDeclaredAt?: string | null;
+        };
         RenameRequest: {
             name: string;
         };
@@ -1002,17 +1019,6 @@ export interface components {
             role: "FAMILY_ADMIN" | "FAMILY_MEMBER";
             /** Format: date-time */
             joinedAt: string;
-        };
-        MeResponse: {
-            /** Format: uuid */
-            userId: string;
-            loginId: string;
-            email?: string | null;
-            displayName?: string | null;
-            roles: string[];
-            operator: boolean;
-            consentRequired: boolean;
-            declarationVersion: string;
         };
         AiPlanningStatusView: {
             available: boolean;
@@ -1542,6 +1548,50 @@ export interface operations {
             };
         };
     };
+    me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    rename: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NameRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
     myFamily: {
         parameters: {
             query?: never;
@@ -1562,7 +1612,7 @@ export interface operations {
             };
         };
     };
-    rename: {
+    rename_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -1759,26 +1809,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["FamilyDetailView"];
-                };
-            };
-        };
-    };
-    me: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["MeResponse"];
                 };
             };
         };

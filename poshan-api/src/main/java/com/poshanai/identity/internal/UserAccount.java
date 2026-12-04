@@ -60,6 +60,11 @@ public class UserAccount {
         this.updatedAt = now;
     }
 
+    public void changeDisplayName(String newDisplayName, Instant now) {
+        this.displayName = newDisplayName;
+        this.updatedAt = now;
+    }
+
     public void ensureActive() {
         if (!ACTIVE.equals(status)) {
             throw new OperationNotAllowedException("Your account is disabled.");
