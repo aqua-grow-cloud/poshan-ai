@@ -6,7 +6,9 @@ import com.poshanai.identity.internal.ConsentRecord;
 import com.poshanai.identity.internal.ConsentRecordRepository;
 import com.poshanai.platform.InvalidInputException;
 import java.time.Clock;
+import java.time.Instant;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +28,15 @@ public class ConsentService {
     public boolean hasNoAllergyDeclaration(UUID userId) {
         return consentRecordRepository.existsByUserIdAndTypeAndTextVersionAndWithdrawnAtIsNull(
                 userId, ConsentType.NO_ALLERGY_DECLARATION, ConsentTexts.NO_ALLERGY_DECLARATION_VERSION);
+    }
+
+    /** When the person gave the current declaration, if they have. */
+    @Transactional(readOnly = true)
+    public Optional<Instant> noAllergyDeclaredAt(UUID userId) {
+        return consentRecordRepository
+                .findFirstByUserIdAndTypeAndTextVersionAndWithdrawnAtIsNullOrderByGrantedAtDesc(
+                        userId, ConsentType.NO_ALLERGY_DECLARATION, ConsentTexts.NO_ALLERGY_DECLARATION_VERSION)
+                .map(ConsentRecord::getGrantedAt);
     }
 
     /** Idempotent: declaring again for the same text version adds nothing. */

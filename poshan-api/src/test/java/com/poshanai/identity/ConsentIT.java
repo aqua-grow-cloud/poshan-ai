@@ -22,7 +22,8 @@ class ConsentIT extends IntegrationTest {
         String token = accessToken(REALM, "operator", "operator-test-only");
         assertThat(getWithBearer(ME, token).body())
                 .contains("\"consentRequired\":true")
-                .contains("\"declarationVersion\":\"" + VERSION + "\"");
+                .contains("\"declarationVersion\":\"" + VERSION + "\"")
+                .contains("\"noAllergyDeclaredAt\":null");
 
         HttpResponse<String> first = postWithBearer(DECLARE, token, "{\"textVersion\":\"" + VERSION + "\"}");
         HttpResponse<String> again = postWithBearer(DECLARE, token, "{\"textVersion\":\"" + VERSION + "\"}");
@@ -30,6 +31,7 @@ class ConsentIT extends IntegrationTest {
         assertThat(first.statusCode()).isEqualTo(204);
         assertThat(again.statusCode()).isEqualTo(204);
         assertThat(getWithBearer(ME, token).body()).contains("\"consentRequired\":false");
+        assertThat(getWithBearer(ME, token).body()).containsPattern("\"noAllergyDeclaredAt\":\"20[0-9T:.Z-]+\"");
         assertThat(jdbcTemplate.queryForObject("""
                         SELECT count(*) FROM identity.consent_record c
                         JOIN identity.user_account u ON u.id = c.user_id

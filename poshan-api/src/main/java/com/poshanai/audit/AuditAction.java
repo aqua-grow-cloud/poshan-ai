@@ -3,6 +3,7 @@ package com.poshanai.audit;
 /** Every audited operation. Add a value here before auditing a new kind of action. */
 public enum AuditAction {
     CONSENT_GRANTED,
+    ACCOUNT_NAME_CHANGED,
     FAMILY_CREATED,
     INVITATION_CREATED,
     INVITATION_RENEWED,

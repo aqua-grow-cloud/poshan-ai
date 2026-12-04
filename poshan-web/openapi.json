@@ -608,6 +608,50 @@
         }
       }
     },
+    "/api/v1/me" : {
+      "get" : {
+        "tags" : [ "me-controller" ],
+        "operationId" : "me",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "me-controller" ],
+        "operationId" : "rename",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NameRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/family" : {
       "get" : {
         "tags" : [ "my-family-controller" ],
@@ -627,7 +671,7 @@
       },
       "patch" : {
         "tags" : [ "my-family-controller" ],
-        "operationId" : "rename",
+        "operationId" : "rename_1",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -883,24 +927,6 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/FamilyDetailView"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/me" : {
-      "get" : {
-        "tags" : [ "me-controller" ],
-        "operationId" : "me",
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/MeResponse"
                 }
               }
             }
@@ -2110,6 +2136,60 @@
         },
         "required" : [ "status" ]
       },
+      "NameRequest" : {
+        "type" : "object",
+        "properties" : {
+          "firstName" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "lastName" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "firstName", "lastName" ]
+      },
+      "MeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "loginId" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : [ "string", "null" ]
+          },
+          "displayName" : {
+            "type" : [ "string", "null" ]
+          },
+          "roles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "operator" : {
+            "type" : "boolean"
+          },
+          "consentRequired" : {
+            "type" : "boolean"
+          },
+          "declarationVersion" : {
+            "type" : "string"
+          },
+          "noAllergyDeclaredAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "consentRequired", "declarationVersion", "loginId", "operator", "roles", "userId" ]
+      },
       "RenameRequest" : {
         "type" : "object",
         "properties" : {
@@ -2360,40 +2440,6 @@
           }
         },
         "required" : [ "displayName", "joinedAt", "role", "userId" ]
-      },
-      "MeResponse" : {
-        "type" : "object",
-        "properties" : {
-          "userId" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "loginId" : {
-            "type" : "string"
-          },
-          "email" : {
-            "type" : [ "string", "null" ]
-          },
-          "displayName" : {
-            "type" : [ "string", "null" ]
-          },
-          "roles" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          },
-          "operator" : {
-            "type" : "boolean"
-          },
-          "consentRequired" : {
-            "type" : "boolean"
-          },
-          "declarationVersion" : {
-            "type" : "string"
-          }
-        },
-        "required" : [ "consentRequired", "declarationVersion", "loginId", "operator", "roles", "userId" ]
       },
       "AiPlanningStatusView" : {
         "type" : "object",
