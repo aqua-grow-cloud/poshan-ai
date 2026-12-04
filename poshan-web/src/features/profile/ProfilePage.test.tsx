@@ -68,6 +68,38 @@ describe('food preferences page', () => {
     expect(sent).toEqual({ diet: 'VEGETARIAN', maxCookingMinutes: 45, cuisines: ['South Indian'], excludedIngredientIds: ['i1'] })
   })
 
+  it('resets the form to the defaults and saves nothing until asked', async () => {
+    signedInAs(alice)
+    pickers()
+    let sent: unknown
+    let puts = 0
+    server.use(
+      http.get('*/api/v1/me/profile', () =>
+        HttpResponse.json(
+          saved({ diet: 'VEGAN', maxCookingMinutes: 30, cuisines: ['North Indian'], excludedIngredients: [{ id: 'i1', name: 'Ghee' }] }),
+        ),
+      ),
+      http.put('*/api/v1/me/profile', async ({ request }) => {
+        puts += 1
+        sent = await request.json()
+        return HttpResponse.json(saved())
+      }),
+    )
+    renderAt('/account/food')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Reset to defaults' }))
+
+    expect(screen.getByLabelText('Diet')).toHaveValue('ANY')
+    expect(screen.getByLabelText(/Longest I want to spend cooking/)).toHaveValue('')
+    expect(await screen.findByRole('checkbox', { name: 'North Indian' })).not.toBeChecked()
+    expect(screen.getByText('Nothing excluded.')).toBeInTheDocument()
+    expect(puts).toBe(0)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Save preferences' }))
+    expect(await screen.findByRole('status')).toHaveTextContent('Saved.')
+    expect(sent).toEqual({ diet: 'ANY', maxCookingMinutes: null, cuisines: [], excludedIngredientIds: [] })
+  })
+
   it('removes an excluded ingredient', async () => {
     signedInAs(alice)
     pickers()
