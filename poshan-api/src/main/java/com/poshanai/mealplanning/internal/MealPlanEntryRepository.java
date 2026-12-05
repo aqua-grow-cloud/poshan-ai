@@ -13,6 +13,24 @@ public interface MealPlanEntryRepository extends Repository<MealPlanEntry, UUID>
 
     List<MealPlanEntry> findAllByMealPlanIdOrderByPlanDateAscSlotAsc(UUID mealPlanId);
 
+    /** The recipes this person planned in a stretch of days (a family is the tenant, the owner the person). */
+    @Query("select e.recipeId from MealPlanEntry e, MealPlan p where e.mealPlanId = p.id"
+            + " and p.ownerUserId = :ownerUserId and p.familyGroupId = :familyGroupId"
+            + " and e.planDate between :from and :to")
+    List<UUID> findRecipeIdsPlanned(
+            @Param("ownerUserId") UUID ownerUserId,
+            @Param("familyGroupId") UUID familyGroupId,
+            @Param("from") LocalDate from,
+            @Param("to") LocalDate to);
+
+    /** The slots this person has filled on one day. */
+    @Query("select e.slot from MealPlanEntry e, MealPlan p where e.mealPlanId = p.id"
+            + " and p.ownerUserId = :ownerUserId and p.familyGroupId = :familyGroupId and e.planDate = :planDate")
+    List<com.poshanai.mealplanning.MealSlot> findFilledSlots(
+            @Param("ownerUserId") UUID ownerUserId,
+            @Param("familyGroupId") UUID familyGroupId,
+            @Param("planDate") LocalDate planDate);
+
     /**
      * Puts the recipe in the slot, replacing what was there. Native SQL because the atomic upsert is what keeps two
      * simultaneous edits of one slot from colliding on the unique key.

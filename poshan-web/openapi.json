@@ -961,6 +961,41 @@
         }
       }
     },
+    "/api/v1/me/meal-plan/recommendations" : {
+      "get" : {
+        "tags" : [ "meal-plan-controller" ],
+        "operationId" : "recommendations",
+        "parameters" : [ {
+          "name" : "date",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "slot",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "BREAKFAST", "LUNCH", "DINNER", "SNACK" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MealRecommendationView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/meal-plan/candidates" : {
       "get" : {
         "tags" : [ "meal-plan-controller" ],
@@ -2468,6 +2503,44 @@
           }
         },
         "required" : [ "displayName", "joinedAt", "role", "userId" ]
+      },
+      "MealRecommendationView" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "slot" : {
+            "type" : "string",
+            "enum" : [ "BREAKFAST", "LUNCH", "DINNER", "SNACK" ]
+          },
+          "slotFilled" : {
+            "type" : "boolean"
+          },
+          "picks" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RecommendedMealView"
+            }
+          }
+        },
+        "required" : [ "date", "picks", "slot", "slotFilled" ]
+      },
+      "RecommendedMealView" : {
+        "type" : "object",
+        "properties" : {
+          "recipe" : {
+            "$ref" : "#/components/schemas/RecipeCardView"
+          },
+          "reasons" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "reasons", "recipe" ]
       },
       "AiPlanningStatusView" : {
         "type" : "object",

@@ -452,6 +452,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/meal-plan/recommendations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["recommendations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/meal-plan/candidates": {
         parameters: {
             query?: never;
@@ -1035,6 +1051,18 @@ export interface components {
             role: "FAMILY_ADMIN" | "FAMILY_MEMBER";
             /** Format: date-time */
             joinedAt: string;
+        };
+        MealRecommendationView: {
+            /** Format: date */
+            date: string;
+            /** @enum {string} */
+            slot: "BREAKFAST" | "LUNCH" | "DINNER" | "SNACK";
+            slotFilled: boolean;
+            picks: components["schemas"]["RecommendedMealView"][];
+        };
+        RecommendedMealView: {
+            recipe: components["schemas"]["RecipeCardView"];
+            reasons: string[];
         };
         AiPlanningStatusView: {
             available: boolean;
@@ -1847,6 +1875,29 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MealPlanView"];
+                };
+            };
+        };
+    };
+    recommendations: {
+        parameters: {
+            query?: {
+                date?: string;
+                slot?: "BREAKFAST" | "LUNCH" | "DINNER" | "SNACK";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MealRecommendationView"];
                 };
             };
         };
