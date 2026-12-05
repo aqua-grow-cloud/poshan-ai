@@ -43,8 +43,9 @@ public class MealRecommendationService {
         planCalendar.requireEditable(PlanCalendar.mondayOf(day));
 
         Set<MealSlot> filled = new HashSet<>(mealPlanEntryRepository.findFilledSlots(caller.id(), familyGroupId, day));
-        MealSlot chosen =
-                slot != null ? slot : firstFreeFrom(day.equals(next.date()) ? next.slot() : MealSlot.BREAKFAST, filled);
+        MealSlot chosen = slot != null
+                ? slot
+                : MealRecommender.nextFreeSlot(day.equals(next.date()) ? next.slot() : MealSlot.BREAKFAST, filled);
 
         List<RecipeCardView> fitting = planCandidates.forPerson(caller).stream()
                 .filter(card -> chosen.accepts(card.kind()))
@@ -56,14 +57,5 @@ public class MealRecommendationService {
                 day.plusDays(MealRecommender.RECENT_DAYS)));
         return new MealRecommendationView(
                 day, chosen, filled.contains(chosen), MealRecommender.pick(fitting, recent, chosen, caller.id(), day));
-    }
-
-    /** The first slot from this one on that is empty; when the rest of the day is full, this slot itself. */
-    private static MealSlot firstFreeFrom(MealSlot from, Set<MealSlot> filled) {
-        List<MealSlot> order = PlanCalendar.DAY_ORDER;
-        return order.subList(order.indexOf(from), order.size()).stream()
-                .filter(candidate -> !filled.contains(candidate))
-                .findFirst()
-                .orElse(from);
     }
 }

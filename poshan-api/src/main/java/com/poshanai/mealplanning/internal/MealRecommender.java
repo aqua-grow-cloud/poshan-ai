@@ -51,6 +51,20 @@ public final class MealRecommender {
         return UUID.nameUUIDFromBytes((userId + "|" + date + "|" + recipeId).getBytes(StandardCharsets.UTF_8));
     }
 
+    /**
+     * The first slot from this one on that is empty; when the rest of the day is full, this slot itself. The snack
+     * slot is only suggested when the clock points at it: snack options are few, and a person who filled breakfast,
+     * lunch and dinner should not be sent to an empty snack list.
+     */
+    public static MealSlot nextFreeSlot(MealSlot from, Set<MealSlot> filled) {
+        List<MealSlot> order = PlanCalendar.DAY_ORDER;
+        return order.subList(order.indexOf(from), order.size()).stream()
+                .filter(candidate -> candidate != MealSlot.SNACK || candidate == from)
+                .filter(candidate -> !filled.contains(candidate))
+                .findFirst()
+                .orElse(from);
+    }
+
     private static List<String> reasons(RecipeCardView card, boolean recent) {
         List<String> reasons = new ArrayList<>();
         for (DietTag tag : card.dietTags()) {
