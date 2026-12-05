@@ -7,6 +7,8 @@ import com.poshanai.identity.api.CurrentUserMapper;
 import com.poshanai.mealplanning.AiPlanningStatusView;
 import com.poshanai.mealplanning.MealPlanService;
 import com.poshanai.mealplanning.MealPlanView;
+import com.poshanai.mealplanning.MealRecommendationService;
+import com.poshanai.mealplanning.MealRecommendationView;
 import com.poshanai.mealplanning.MealSlot;
 import com.poshanai.mealplanning.PlanGenerationService;
 import jakarta.validation.Valid;
@@ -46,6 +48,7 @@ class MealPlanController {
     private final UserAccountService userAccountService;
     private final MealPlanService mealPlanService;
     private final PlanGenerationService planGenerationService;
+    private final MealRecommendationService mealRecommendationService;
 
     @GetMapping
     MealPlanView week(
@@ -57,6 +60,15 @@ class MealPlanController {
     @GetMapping("/candidates")
     List<RecipeCardView> candidates(Authentication authentication, @RequestParam(required = false) MealSlot slot) {
         return mealPlanService.candidates(caller(authentication), slot);
+    }
+
+    /** What to eat next: the next free slot of today by default, or the given day and slot. */
+    @GetMapping("/recommendations")
+    MealRecommendationView recommendations(
+            Authentication authentication,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @RequestParam(required = false) MealSlot slot) {
+        return mealRecommendationService.recommend(caller(authentication), date, slot);
     }
 
     @PutMapping("/entries")
