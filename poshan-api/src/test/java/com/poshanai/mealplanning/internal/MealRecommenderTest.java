@@ -131,4 +131,18 @@ class MealRecommenderTest {
         assertThat(late.slot()).isEqualTo(MealSlot.BREAKFAST);
         assertThat(late.date()).isEqualTo(DAY.plusDays(1));
     }
+
+    @Test
+    void theNextFreeSlotSkipsFilledOnesAndSnacksUnlessTheClockPointsAtSnack() {
+        assertThat(MealRecommender.nextFreeSlot(MealSlot.BREAKFAST, Set.of(MealSlot.BREAKFAST)))
+                .isEqualTo(MealSlot.LUNCH);
+        assertThat(MealRecommender.nextFreeSlot(MealSlot.LUNCH, Set.of(MealSlot.LUNCH)))
+                .isEqualTo(MealSlot.DINNER);
+        assertThat(MealRecommender.nextFreeSlot(MealSlot.SNACK, Set.of())).isEqualTo(MealSlot.SNACK);
+        assertThat(MealRecommender.nextFreeSlot(MealSlot.SNACK, Set.of(MealSlot.SNACK)))
+                .isEqualTo(MealSlot.DINNER);
+        // Everything left is full: stay on the slot the clock points at.
+        assertThat(MealRecommender.nextFreeSlot(MealSlot.LUNCH, Set.of(MealSlot.LUNCH, MealSlot.DINNER)))
+                .isEqualTo(MealSlot.LUNCH);
+    }
 }
