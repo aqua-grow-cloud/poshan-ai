@@ -213,6 +213,21 @@ test('a person sets preferences, plans by hand and with the AI, and nobody else 
   const publicList = (await (await arjunPage.request.get(`/api/v1/recipes?q=${run}`)).json()) as { name: string }[]
   expect(publicList.map((recipe) => recipe.name)).not.toContain(`${named('Jeera rice')} (adapted)`)
 
+  // 8b. The dashboard suggests recipes that fit her preferences: this run's cuisine only, never the ghee recipe. She
+  // adds the first suggestion and it is in her plan.
+  await priyaPage.goto('/')
+  const suggestions = priyaPage.getByRole('region', { name: 'What should I eat next?' })
+  await expect(suggestions.getByRole('listitem').first()).toBeVisible()
+  await expect(suggestions.getByRole('link', { name: named('Jeera rice'), exact: true })).toHaveCount(0)
+  const firstPick = suggestions.getByRole('listitem').first()
+  const pickedName = (await firstPick.getByRole('link').first().innerText()).trim()
+  expect(pickedName).toContain(run)
+  await firstPick.getByRole('button', { name: /^Add to / }).click()
+  await expect(firstPick.getByRole('status')).toContainText('Added to')
+  expect(await plannedNames(priyaPage)).toContain(pickedName)
+  // Arjun has not set preferences yet but his plan is his own: the suggestion did not touch it.
+  expect(((await (await arjunPage.request.get('/api/v1/me/meal-plan')).json()) as { days: { entries: unknown[] }[] }).days.flatMap((day) => day.entries)).toHaveLength(0)
+
   // 9. Someone in no family has no plan at all.
   await signIn(alicePage, alice)
   await alicePage.goto('/plan')
