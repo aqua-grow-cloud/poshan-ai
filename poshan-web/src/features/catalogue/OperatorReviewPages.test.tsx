@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HttpResponse, http } from 'msw'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { alice, problem, renderAt, signedInAs } from '@/test/render'
 import { server } from '@/test/server'
 
@@ -22,6 +22,7 @@ const detail = (over: object = {}) => ({
   sourceVideoRef: null,
   dietTags: [],
   categoryIds: [],
+  attributeOptionIds: [],
   ingredients: [
     { ingredientId: 'i1', ingredientName: 'Basmati rice', ingredientStatus: 'DRAFT', quantityG: 160, quantityEstimated: false, note: null },
   ],
@@ -30,6 +31,8 @@ const detail = (over: object = {}) => ({
   warnings: ["Ingredient 'Basmati rice' is DRAFT, so this recipe cannot be published yet."],
   ...over,
 })
+
+beforeEach(() => server.use(http.get('*/api/v1/attribute-classes', () => HttpResponse.json([]))))
 
 describe('operator recipe review', () => {
   it('shows what needs attention and offers only the moves allowed from the status', async () => {

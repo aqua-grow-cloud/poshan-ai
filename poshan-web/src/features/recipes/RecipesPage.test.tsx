@@ -1,7 +1,7 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HttpResponse, http } from 'msw'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { alice, problem, renderAt, signedInAs } from '@/test/render'
 import { server } from '@/test/server'
 
@@ -18,6 +18,8 @@ const card = (over: object = {}) => ({
   approximate: false,
   ...over,
 })
+
+beforeEach(() => server.use(http.get('*/api/v1/attribute-classes', () => HttpResponse.json([]))))
 
 describe('recipes page', () => {
   it('lists published recipes with energy per serving, or says it is not available', async () => {
@@ -92,6 +94,34 @@ describe('recipes page', () => {
     await screen.findByText('Jeera rice')
     expect(seen[0]).toBeNull()
     expect(seen.at(-1)).toBe('c1')
+  })
+
+  it('filters by attribute values, sending each chosen value', async () => {
+    signedInAs(alice)
+    const seen: string[][] = []
+    server.use(
+      http.get('*/api/v1/attribute-classes', () => HttpResponse.json([{
+    id: 'k1',
+    name: 'Gut health',
+    categoryIds: ['c1'],
+    attributes: [
+      { id: 'a1', name: 'Fibre', kind: 'SINGLE', options: [{ id: 'o1', label: 'Low' }, { id: 'o2', label: 'High' }] },
+      { id: 'a2', name: 'Fermented', kind: 'YES_NO', options: [{ id: 'o3', label: 'Yes' }, { id: 'o4', label: 'No' }] },
+    ],
+  }])),
+      http.get('*/api/v1/recipes', ({ request }) => {
+        seen.push(new URL(request.url).searchParams.getAll('attribute'))
+        return HttpResponse.json([card()])
+      }),
+    )
+    renderAt('/recipes')
+    await screen.findByText('Jeera rice')
+
+    await userEvent.click(await screen.findByRole('checkbox', { name: 'High' }))
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Yes' }))
+
+    await waitFor(() => expect(seen.at(-1)).toEqual(['o2', 'o3']))
+    expect(seen[0]).toEqual([])
   })
 
   it('explains an empty list differently with and without filters', async () => {

@@ -125,6 +125,16 @@ public class Recipe extends AssignedIdEntity {
     @BatchSize(size = 50)
     private Set<UUID> categoryIds = new HashSet<>();
 
+    /** The attribute values (options) chosen for this recipe. Like categories, not reviewed content. */
+    @ElementCollection
+    @CollectionTable(
+            schema = "catalogue",
+            name = "recipe_attribute_option",
+            joinColumns = @JoinColumn(name = "recipe_id"))
+    @Column(name = "option_id", nullable = false)
+    @BatchSize(size = 50)
+    private Set<UUID> attributeOptionIds = new HashSet<>();
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -249,6 +259,16 @@ public class Recipe extends AssignedIdEntity {
         }
         this.categoryIds.clear();
         this.categoryIds.addAll(categories);
+        this.updatedAt = now;
+    }
+
+    /** Replaces the attribute values of a catalogue recipe; the caller has checked that they fit it. */
+    public void describeAs(Set<UUID> optionIds, Instant now) {
+        if (isAdapted()) {
+            throw new BusinessRuleViolationException("Only a catalogue recipe can be described by attributes.");
+        }
+        this.attributeOptionIds.clear();
+        this.attributeOptionIds.addAll(optionIds);
         this.updatedAt = now;
     }
 

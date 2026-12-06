@@ -44,6 +44,7 @@ public abstract class CatalogueIntegrationTest extends IntegrationTest {
             "profile.profile_excluded_ingredient",
             "profile.profile_cuisine_preference",
             "profile.food_profile",
+            "catalogue.recipe_attribute_option",
             "catalogue.recipe_category",
             "catalogue.recipe_diet_tag",
             "catalogue.recipe_step",
@@ -51,6 +52,10 @@ public abstract class CatalogueIntegrationTest extends IntegrationTest {
             // Adapted recipes point at their parents, so they go first.
             "catalogue.recipe WHERE origin = 'AI_ADAPTED'",
             "catalogue.recipe",
+            "catalogue.attribute_option",
+            "catalogue.attribute",
+            "catalogue.attribute_class_category",
+            "catalogue.attribute_class",
             "catalogue.category",
             "catalogue.ingredient_allergen",
             "catalogue.ingredient_composition",

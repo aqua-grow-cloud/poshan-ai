@@ -42,6 +42,43 @@
         }
       }
     },
+    "/api/v1/operator/recipes/{recipeId}/attributes" : {
+      "put" : {
+        "tags" : [ "operator-catalogue-controller" ],
+        "operationId" : "describeRecipe",
+        "parameters" : [ {
+          "name" : "recipeId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DescribeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RecipeDetailView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/operator/categories/{categoryId}" : {
       "put" : {
         "tags" : [ "operator-catalogue-controller" ],
@@ -102,6 +139,142 @@
                   "type" : "array",
                   "items" : {
                     "$ref" : "#/components/schemas/CategoryView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/attributes/{attributeId}" : {
+      "put" : {
+        "tags" : [ "operator-catalogue-controller" ],
+        "operationId" : "updateAttribute",
+        "parameters" : [ {
+          "name" : "attributeId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AttributeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AttributeClassView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "operator-catalogue-controller" ],
+        "operationId" : "deleteAttribute",
+        "parameters" : [ {
+          "name" : "attributeId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AttributeClassView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/attribute-classes/{classId}" : {
+      "put" : {
+        "tags" : [ "operator-catalogue-controller" ],
+        "operationId" : "updateClass",
+        "parameters" : [ {
+          "name" : "classId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ClassRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AttributeClassView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "operator-catalogue-controller" ],
+        "operationId" : "deleteClass",
+        "parameters" : [ {
+          "name" : "classId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AttributeClassView"
                   }
                 }
               }
@@ -547,6 +720,77 @@
         }
       }
     },
+    "/api/v1/operator/attribute-classes" : {
+      "post" : {
+        "tags" : [ "operator-catalogue-controller" ],
+        "operationId" : "createClass",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ClassRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AttributeClassView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/attribute-classes/{classId}/attributes" : {
+      "post" : {
+        "tags" : [ "operator-catalogue-controller" ],
+        "operationId" : "createAttribute",
+        "parameters" : [ {
+          "name" : "classId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewAttributeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AttributeClassView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/meal-plan/generate" : {
       "post" : {
         "tags" : [ "meal-plan-controller" ],
@@ -941,6 +1185,18 @@
           "schema" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }, {
+          "name" : "attribute",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "uniqueItems" : true
           }
         } ],
         "responses" : {
@@ -1351,6 +1607,27 @@
         }
       }
     },
+    "/api/v1/attribute-classes" : {
+      "get" : {
+        "tags" : [ "attribute-controller" ],
+        "operationId" : "attributeClasses",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AttributeClassView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/operator/families/{familyId}/members/{userId}" : {
       "delete" : {
         "tags" : [ "operator-family-controller" ],
@@ -1588,6 +1865,13 @@
               "format" : "uuid"
             }
           },
+          "attributeOptionIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
           "ingredients" : {
             "type" : "array",
             "items" : {
@@ -1610,7 +1894,7 @@
             }
           }
         },
-        "required" : [ "categoryIds", "cookMinutes", "cuisine", "description", "dietTags", "difficulty", "id", "ingredients", "key", "kind", "name", "nutrition", "prepMinutes", "servings", "status", "steps", "warnings" ]
+        "required" : [ "attributeOptionIds", "categoryIds", "cookMinutes", "cuisine", "description", "dietTags", "difficulty", "id", "ingredients", "key", "kind", "name", "nutrition", "prepMinutes", "servings", "status", "steps", "warnings" ]
       },
       "RecipeLineView" : {
         "type" : "object",
@@ -1637,6 +1921,22 @@
           }
         },
         "required" : [ "ingredientId", "ingredientName", "ingredientStatus", "quantityEstimated", "quantityG" ]
+      },
+      "DescribeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "optionIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 100,
+            "minItems" : 0,
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "optionIds" ]
       },
       "CategoryRequest" : {
         "type" : "object",
@@ -1673,6 +1973,123 @@
           }
         },
         "required" : [ "id", "name", "recipeCount" ]
+      },
+      "AttributeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "options" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OptionRequest"
+            },
+            "maxItems" : 30,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "name", "options" ]
+      },
+      "OptionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "label" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "label" ]
+      },
+      "AttributeClassView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "categoryIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "attributes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AttributeView"
+            }
+          }
+        },
+        "required" : [ "attributes", "categoryIds", "id", "name" ]
+      },
+      "AttributeView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "SINGLE", "MULTI", "YES_NO" ]
+          },
+          "options" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OptionView"
+            }
+          }
+        },
+        "required" : [ "id", "kind", "name", "options" ]
+      },
+      "OptionView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "label" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "label" ]
+      },
+      "ClassRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "categoryIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 50,
+            "minItems" : 0,
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "categoryIds", "name" ]
       },
       "SaveRequest" : {
         "type" : "object",
@@ -2397,6 +2814,31 @@
         },
         "required" : [ "applied", "ingredientsCreated", "ingredientsUpdated", "problems", "recipesCreated", "recipesUpdated" ]
       },
+      "NewAttributeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "SINGLE", "MULTI", "YES_NO" ]
+          },
+          "labels" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 80,
+              "minLength" : 0
+            },
+            "maxItems" : 30,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "kind", "name" ]
+      },
       "GenerateRequest" : {
         "type" : "object",
         "properties" : {
@@ -2706,6 +3148,13 @@
               "enum" : [ "VEGETARIAN", "VEGAN" ]
             }
           },
+          "attributeOptionIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
           "ingredients" : {
             "type" : "array",
             "items" : {
@@ -2732,7 +3181,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "allergens", "cookMinutes", "cuisine", "description", "dietTags", "difficulty", "id", "ingredients", "name", "nutrition", "prepMinutes", "servings", "steps" ]
+        "required" : [ "allergens", "attributeOptionIds", "cookMinutes", "cuisine", "description", "dietTags", "difficulty", "id", "ingredients", "name", "nutrition", "prepMinutes", "servings", "steps" ]
       },
       "RecipeSummaryView" : {
         "type" : "object",

@@ -63,6 +63,7 @@ export const publishedRecipeSchema = z.object({
   difficulty,
   servings: z.number(),
   dietTags: z.array(dietTag),
+  attributeOptionIds: z.array(z.string()),
   ingredients: z.array(
     z.object({
       ingredientName: z.string(),
@@ -103,6 +104,7 @@ export const recipeDetailSchema = z.object({
   sourceVideoRef: z.string().nullish(),
   dietTags: z.array(dietTag),
   categoryIds: z.array(z.string()),
+  attributeOptionIds: z.array(z.string()),
   ingredients: z.array(
     z.object({
       ingredientId: z.string(),
@@ -159,6 +161,22 @@ export const categorySchema = z.object({
   recipeCount: z.number(),
 }) satisfies z.ZodType<Schemas['CategoryView']>
 
+export const attributeKind = z.enum(['SINGLE', 'MULTI', 'YES_NO'])
+
+export const attributeClassSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  categoryIds: z.array(z.string()),
+  attributes: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      kind: attributeKind,
+      options: z.array(z.object({ id: z.string(), label: z.string() })),
+    }),
+  ),
+}) satisfies z.ZodType<Schemas['AttributeClassView']>
+
 export const importReportSchema = z.object({
   applied: z.boolean(),
   ingredientsCreated: z.number(),
@@ -179,4 +197,7 @@ export type RecipeDetail = z.infer<typeof recipeDetailSchema>
 export type IngredientSummary = z.infer<typeof ingredientSummarySchema>
 export type IngredientDetail = z.infer<typeof ingredientDetailSchema>
 export type Category = z.infer<typeof categorySchema>
+export type AttributeKind = z.infer<typeof attributeKind>
+export type AttributeClass = z.infer<typeof attributeClassSchema>
+export type Attribute = AttributeClass['attributes'][number]
 export type ImportReport = z.infer<typeof importReportSchema>

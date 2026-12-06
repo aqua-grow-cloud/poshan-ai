@@ -14,6 +14,7 @@ const card = (n: number) => ({
   totalMinutes: 20 + n,
   servings: 2,
   dietTags: ['VEGETARIAN'],
+  attributeOptionIds: [],
   kcalPerServing: 340,
   approximate: false,
 })

@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { SignedInShell } from '@/components/layout/SignedInShell'
 import { StatusMessage } from '@/components/ui/status-message'
 import { categoryOptions } from '@/components/recipes/categoryTree'
-import { fetchCategories, NO_FILTERS, type RecipeFilters, searchRecipes } from './api'
+import { fetchAttributeClasses, fetchCategories, NO_FILTERS, type RecipeFilters, searchRecipes } from './api'
 
 const DIETS: { value: RecipeFilters['diet']; label: string }[] = [
   { value: '', label: 'Any diet' },
@@ -21,6 +21,15 @@ export function RecipesPage() {
     queryFn: ({ signal }) => searchRecipes(filters, signal),
   })
   const categories = useQuery({ queryKey: ['categories'], queryFn: ({ signal }) => fetchCategories(signal) })
+  const attributeClasses = useQuery({ queryKey: ['attribute-classes'], queryFn: ({ signal }) => fetchAttributeClasses(signal) })
+  const attributes = (attributeClasses.data ?? []).flatMap((attributeClass) => attributeClass.attributes)
+  const toggleValue = (optionId: string) =>
+    setFilters((current) => ({
+      ...current,
+      attributes: current.attributes.includes(optionId)
+        ? current.attributes.filter((id) => id !== optionId)
+        : [...current.attributes, optionId],
+    }))
   const change = <K extends keyof RecipeFilters>(key: K, value: RecipeFilters[K]) =>
     setFilters((current) => ({ ...current, [key]: value }))
 
@@ -75,6 +84,23 @@ export function RecipesPage() {
             </label>
             <input id="recipe-minutes" inputMode="numeric" className={`${inputClass} w-28`} value={filters.maxMinutes} onChange={(e) => change('maxMinutes', e.target.value)} />
           </div>
+          {attributes.length > 0 ? (
+            <div className="flex w-full flex-wrap gap-x-6 gap-y-3">
+              {attributes.map((attribute) => (
+                <fieldset key={attribute.id} className="space-y-1">
+                  <legend className="text-sm font-medium">{attribute.name}</legend>
+                  <div className="flex flex-wrap gap-x-3">
+                    {attribute.options.map((option) => (
+                      <label key={option.id} className="flex items-center gap-1 text-sm">
+                        <input type="checkbox" checked={filters.attributes.includes(option.id)} onChange={() => toggleValue(option.id)} />
+                        {option.label}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              ))}
+            </div>
+          ) : null}
         </form>
 
         {recipes.isPending ? (
