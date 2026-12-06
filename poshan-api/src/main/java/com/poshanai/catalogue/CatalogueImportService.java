@@ -2,6 +2,7 @@ package com.poshanai.catalogue;
 
 import com.poshanai.audit.AuditAction;
 import com.poshanai.audit.AuditService;
+import com.poshanai.catalogue.internal.AttributeImporter;
 import com.poshanai.catalogue.internal.CatalogueFileChecker;
 import com.poshanai.catalogue.internal.CategoryImporter;
 import com.poshanai.catalogue.internal.ImportCounts;
@@ -32,6 +33,7 @@ public class CatalogueImportService {
     private final IngredientImporter ingredientImporter;
     private final RecipeImporter recipeImporter;
     private final CategoryImporter categoryImporter;
+    private final AttributeImporter attributeImporter;
     private final AuditService auditService;
     private final Clock clock;
 
@@ -44,6 +46,8 @@ public class CatalogueImportService {
                 ingredientImporter.existingKeys(recipeImporter.referencedOutsideFile(file)),
                 categoryImporter.existingKeys(file)));
         problems.addAll(categoryImporter.conflicts(file.categories()));
+        AttributeImporter.Resolution attributes = attributeImporter.resolve(file);
+        problems.addAll(attributes.problems());
         problems.addAll(ingredientImporter.conflicts(file.ingredients()));
         problems.addAll(recipeImporter.conflicts(file.recipes()));
         if (!problems.isEmpty()) {
@@ -54,7 +58,7 @@ public class CatalogueImportService {
         var now = clock.instant();
         ImportCounts ingredients = ingredientImporter.apply(file, now);
         var categoryIds = categoryImporter.apply(file, now);
-        ImportCounts recipes = recipeImporter.apply(file.recipes(), categoryIds, now);
+        ImportCounts recipes = recipeImporter.apply(file.recipes(), categoryIds, attributes.optionIdsByRecipe(), now);
         auditService.record(
                 AuditAction.CATALOGUE_IMPORTED,
                 caller.id(),

@@ -1070,6 +1070,11 @@ export interface components {
             /** Format: date-time */
             expiresAt: string;
         };
+        AttributeValueEntry: {
+            attributeClass: string;
+            attribute: string;
+            values: string[];
+        };
         CatalogueFile: {
             /** Format: int32 */
             formatVersion: number;
@@ -1124,6 +1129,7 @@ export interface components {
             ingredients: components["schemas"]["RecipeIngredientEntry"][];
             steps: string[];
             categories: string[];
+            attributes: components["schemas"]["AttributeValueEntry"][];
         };
         RecipeIngredientEntry: {
             ingredientKey: string;

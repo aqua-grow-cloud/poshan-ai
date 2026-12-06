@@ -89,15 +89,26 @@ public record CatalogueFile(
             @Size(max = 300) String sourceVideoRef,
             @NotEmpty @Size(max = 60) List<@Valid @NotNull RecipeIngredientEntry> ingredients,
             @Size(max = 60) List<@NotBlank @Size(max = 2000) String> steps,
-            @Size(max = 20) List<@NotBlank @Pattern(regexp = KEY_PATTERN) String> categories) {
+            @Size(max = 20) List<@NotBlank @Pattern(regexp = KEY_PATTERN) String> categories,
+            @Size(max = 30) List<@Valid @NotNull AttributeValueEntry> attributes) {
 
         /** The kind defaults to a meal and the steps to none; a kind that needs steps is checked with the file. */
         public RecipeEntry {
             kind = kind == null ? RecipeKind.MEAL : kind;
             steps = steps == null ? List.of() : steps;
             categories = categories == null ? List.of() : categories;
+            attributes = attributes == null ? List.of() : attributes;
         }
     }
+
+    /**
+     * Values of one attribute of a recipe, named as the operator named them (ignoring case). The class, the attribute
+     * and every value must already exist, and the class must apply to the recipe's categories.
+     */
+    public record AttributeValueEntry(
+            @NotBlank @Size(max = 80) String attributeClass,
+            @NotBlank @Size(max = 80) String attribute,
+            @NotEmpty @Size(max = 30) List<@NotBlank @Size(max = 80) String> values) {}
 
     public record RecipeIngredientEntry(
             @NotBlank String ingredientKey,

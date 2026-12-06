@@ -57,7 +57,11 @@ public class RecipeImporter {
         return outside;
     }
 
-    public ImportCounts apply(List<CatalogueFile.RecipeEntry> entries, Map<String, UUID> categoryIds, Instant now) {
+    public ImportCounts apply(
+            List<CatalogueFile.RecipeEntry> entries,
+            Map<String, UUID> categoryIds,
+            Map<String, Set<UUID>> optionIdsByRecipe,
+            Instant now) {
         if (entries.isEmpty()) {
             return new ImportCounts(0, 0);
         }
@@ -75,20 +79,24 @@ public class RecipeImporter {
             Recipe recipe = existingByKey.get(entry.key());
             Set<UUID> categories = new HashSet<>();
             entry.categories().forEach(key -> categories.add(categoryIds.get(key)));
+            Set<UUID> options = optionIdsByRecipe.getOrDefault(entry.key(), Set.of());
             if (recipe != null && recipe.getStatus() != ReviewStatus.DRAFT) {
                 // Content is identical to what is stored (conflicts were ruled out before). Classifying is not
-                // reviewed content, so the categories are still applied.
+                // reviewed content, so the categories and attribute values are still applied.
                 recipe.classifyAs(categories, now);
+                recipe.describeAs(options, now);
                 continue;
             }
             if (recipe == null) {
                 recipe = Recipe.draft(data, now);
                 recipe.classifyAs(categories, now);
+                recipe.describeAs(options, now);
                 recipeRepository.save(recipe);
                 created++;
             } else {
                 recipe.rewriteDraft(data, now);
                 recipe.classifyAs(categories, now);
+                recipe.describeAs(options, now);
                 updated++;
             }
         }
