@@ -192,6 +192,7 @@ class CatalogueReviewIT extends CatalogueIntegrationTest {
     @Test
     void theOperatorMovesManyIngredientsOneStepAtOnce() throws Exception {
         String ids = idsOf("SELECT id FROM catalogue.ingredient");
+        int auditedBefore = count("SELECT count(*) FROM audit.audit_event WHERE action = 'INGREDIENT_STATUS_CHANGED'");
 
         HttpResponse<String> reviewed = bulk(ids, "REVIEWED");
         HttpResponse<String> published = bulk(ids, "PUBLISHED");
@@ -202,8 +203,9 @@ class CatalogueReviewIT extends CatalogueIntegrationTest {
         assertThat(published.statusCode()).isEqualTo(200);
         assertThat(count("SELECT count(*) FROM catalogue.ingredient WHERE status = 'PUBLISHED'"))
                 .isEqualTo(15);
+        // One audit event per ingredient per step; the table is not wiped between tests.
         assertThat(count("SELECT count(*) FROM audit.audit_event WHERE action = 'INGREDIENT_STATUS_CHANGED'"))
-                .isEqualTo(30);
+                .isEqualTo(auditedBefore + 30);
     }
 
     @Test
