@@ -14,8 +14,11 @@ import com.poshanai.identity.AccountView;
 import com.poshanai.identity.UserAccountService;
 import com.poshanai.identity.api.CurrentUserMapper;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -36,6 +39,11 @@ import org.springframework.web.bind.annotation.RestController;
 class OperatorCatalogueController {
 
     record StatusRequest(@NotNull ReviewStatus status) {}
+
+    /** At most as many ids as one import file can hold ingredients. */
+    record BulkStatusRequest(
+            @NotEmpty @Size(max = 500) Set<@NotNull UUID> ids,
+            @NotNull ReviewStatus status) {}
 
     private final CurrentUserMapper currentUserMapper;
     private final UserAccountService userAccountService;
@@ -85,6 +93,13 @@ class OperatorCatalogueController {
     IngredientDetailView changeIngredientStatus(
             Authentication authentication, @PathVariable UUID ingredientId, @Valid @RequestBody StatusRequest request) {
         return ingredientReviewService.changeStatus(caller(authentication), ingredientId, request.status());
+    }
+
+    /** All or none: 409 naming the ingredients that cannot make the move, and nothing is changed. */
+    @PostMapping("/ingredients/status")
+    List<IngredientSummaryView> changeIngredientStatuses(
+            Authentication authentication, @Valid @RequestBody BulkStatusRequest request) {
+        return ingredientReviewService.changeStatuses(caller(authentication), request.ids(), request.status());
     }
 
     private AccountView caller(Authentication authentication) {

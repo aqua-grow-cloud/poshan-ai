@@ -84,6 +84,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/operator/ingredients/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["changeIngredientStatuses"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/operator/families": {
         parameters: {
             query?: never;
@@ -796,6 +812,21 @@ export interface components {
             composition?: components["schemas"]["CompositionView"];
             warnings: string[];
         };
+        BulkStatusRequest: {
+            ids: string[];
+            /** @enum {string} */
+            status: "DRAFT" | "REVIEWED" | "PUBLISHED";
+        };
+        IngredientSummaryView: {
+            /** Format: uuid */
+            id: string;
+            key: string;
+            name: string;
+            /** @enum {string} */
+            status: "DRAFT" | "REVIEWED" | "PUBLISHED";
+            /** @enum {string} */
+            dietClass: "VEGAN" | "VEGETARIAN" | "ANIMAL";
+        };
         CreateFamilyRequest: {
             name: string;
             description?: string;
@@ -1017,16 +1048,6 @@ export interface components {
             /** Format: int32 */
             totalMinutes: number;
         };
-        IngredientSummaryView: {
-            /** Format: uuid */
-            id: string;
-            key: string;
-            name: string;
-            /** @enum {string} */
-            status: "DRAFT" | "REVIEWED" | "PUBLISHED";
-            /** @enum {string} */
-            dietClass: "VEGAN" | "VEGETARIAN" | "ANIMAL";
-        };
         FamilySummaryView: {
             /** Format: uuid */
             id: string;
@@ -1245,6 +1266,30 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["IngredientDetailView"];
+                };
+            };
+        };
+    };
+    changeIngredientStatuses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkStatusRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["IngredientSummaryView"][];
                 };
             };
         };
