@@ -20,6 +20,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/operator/recipes/{recipeId}/attributes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["describeRecipe"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/operator/categories/{categoryId}": {
         parameters: {
             query?: never;
@@ -31,6 +47,38 @@ export interface paths {
         put: operations["updateCategory"];
         post?: never;
         delete: operations["deleteCategory"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/attributes/{attributeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateAttribute"];
+        post?: never;
+        delete: operations["deleteAttribute"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/attribute-classes/{classId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateClass"];
+        post?: never;
+        delete: operations["deleteClass"];
         options?: never;
         head?: never;
         patch?: never;
@@ -206,6 +254,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["importCatalogue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/attribute-classes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["createClass"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/attribute-classes/{classId}/attributes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["createAttribute"];
         delete?: never;
         options?: never;
         head?: never;
@@ -644,6 +724,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/attribute-classes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["attributeClasses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/operator/families/{familyId}/members/{userId}": {
         parameters: {
             query?: never;
@@ -766,6 +862,7 @@ export interface components {
             sourceVideoRef?: string | null;
             dietTags: ("VEGETARIAN" | "VEGAN")[];
             categoryIds: string[];
+            attributeOptionIds: string[];
             ingredients: components["schemas"]["RecipeLineView"][];
             steps: string[];
             nutrition: components["schemas"]["NutritionResult"];
@@ -781,6 +878,9 @@ export interface components {
             quantityEstimated: boolean;
             note?: string | null;
         };
+        DescribeRequest: {
+            optionIds: string[];
+        };
         CategoryRequest: {
             name: string;
             /** Format: uuid */
@@ -794,6 +894,39 @@ export interface components {
             parentId?: string | null;
             /** Format: int32 */
             recipeCount: number;
+        };
+        AttributeRequest: {
+            name: string;
+            options: components["schemas"]["OptionRequest"][];
+        };
+        OptionRequest: {
+            /** Format: uuid */
+            id?: string;
+            label: string;
+        };
+        AttributeClassView: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            categoryIds: string[];
+            attributes: components["schemas"]["AttributeView"][];
+        };
+        AttributeView: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            kind: "SINGLE" | "MULTI" | "YES_NO";
+            options: components["schemas"]["OptionView"][];
+        };
+        OptionView: {
+            /** Format: uuid */
+            id: string;
+            label: string;
+        };
+        ClassRequest: {
+            name: string;
+            categoryIds: string[];
         };
         SaveRequest: {
             /** @enum {string} */
@@ -1015,6 +1148,12 @@ export interface components {
             recipesUpdated: number;
             problems: string[];
         };
+        NewAttributeRequest: {
+            name: string;
+            /** @enum {string} */
+            kind: "SINGLE" | "MULTI" | "YES_NO";
+            labels?: string[];
+        };
         GenerateRequest: {
             /** Format: date */
             week?: string;
@@ -1116,6 +1255,7 @@ export interface components {
             /** Format: int32 */
             servings: number;
             dietTags: ("VEGETARIAN" | "VEGAN")[];
+            attributeOptionIds: string[];
             ingredients: components["schemas"]["PublishedRecipeLineView"][];
             steps: string[];
             allergens: ("CELERY" | "CEREALS_CONTAINING_GLUTEN" | "CRUSTACEANS" | "EGGS" | "FISH" | "LUPIN" | "MILK" | "MOLLUSCS" | "MUSTARD" | "NUTS" | "PEANUTS" | "SESAME" | "SOYBEANS" | "SULPHITES")[];
@@ -1218,6 +1358,32 @@ export interface operations {
             };
         };
     };
+    describeRecipe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recipeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DescribeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RecipeDetailView"];
+                };
+            };
+        };
+    };
     updateCategory: {
         parameters: {
             query?: never;
@@ -1262,6 +1428,102 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["CategoryView"][];
+                };
+            };
+        };
+    };
+    updateAttribute: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attributeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttributeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AttributeClassView"][];
+                };
+            };
+        };
+    };
+    deleteAttribute: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attributeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AttributeClassView"][];
+                };
+            };
+        };
+    };
+    updateClass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClassRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AttributeClassView"][];
+                };
+            };
+        };
+    };
+    deleteClass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AttributeClassView"][];
                 };
             };
         };
@@ -1618,6 +1880,56 @@ export interface operations {
             };
         };
     };
+    createClass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClassRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AttributeClassView"][];
+                };
+            };
+        };
+    };
+    createAttribute: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                classId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewAttributeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AttributeClassView"][];
+                };
+            };
+        };
+    };
     generate: {
         parameters: {
             query?: never;
@@ -1960,6 +2272,7 @@ export interface operations {
                 diet?: "VEGETARIAN" | "VEGAN";
                 maxMinutes?: number;
                 category?: string;
+                attribute?: string[];
             };
             header?: never;
             path?: never;
@@ -2295,6 +2608,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["CategoryView"][];
+                };
+            };
+        };
+    };
+    attributeClasses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AttributeClassView"][];
                 };
             };
         };

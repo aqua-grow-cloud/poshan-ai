@@ -37,6 +37,7 @@ public class CategoryService {
     private final CategoryRepository categoryRepository;
     private final RecipeRepository recipeRepository;
     private final RecipeViews recipeViews;
+    private final AttributeService attributeService;
     private final AuditService auditService;
     private final Clock clock;
 
@@ -95,6 +96,10 @@ public class CategoryService {
         if (categoryRepository.existsByParentId(categoryId)) {
             throw new BusinessRuleViolationException("This category has subcategories. Move or delete them first.");
         }
+        if (attributeService.isAttachedToClass(categoryId)) {
+            throw new BusinessRuleViolationException(
+                    "An attribute class is attached to this category. Detach it first.");
+        }
         if (recipeRepository.existsInCategory(categoryId)) {
             throw new BusinessRuleViolationException("Recipes are still in this category. Move them out first.");
         }
@@ -114,6 +119,7 @@ public class CategoryService {
             throw new ResourceNotFoundException("Some of these categories do not exist.");
         }
         recipe.classifyAs(categoryIds, clock.instant());
+        attributeService.dropInapplicableValues(recipe);
         auditService.record(
                 AuditAction.RECIPE_CLASSIFIED,
                 caller.id(),

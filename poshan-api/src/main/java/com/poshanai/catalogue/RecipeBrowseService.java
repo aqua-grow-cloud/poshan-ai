@@ -1,5 +1,7 @@
 package com.poshanai.catalogue;
 
+import com.poshanai.catalogue.internal.AttributeOption;
+import com.poshanai.catalogue.internal.AttributeOptionRepository;
 import com.poshanai.catalogue.internal.CategoryRepository;
 import com.poshanai.catalogue.internal.CategoryTree;
 import com.poshanai.catalogue.internal.LikePatterns;
@@ -34,6 +36,7 @@ public class RecipeBrowseService {
     private final RecipeRepository recipeRepository;
     private final PublishedRecipeViews publishedRecipeViews;
     private final CategoryRepository categoryRepository;
+    private final AttributeOptionRepository attributeOptionRepository;
 
     @Transactional(readOnly = true)
     public List<RecipeCardView> search(RecipeFilter filter) {
@@ -46,14 +49,36 @@ public class RecipeBrowseService {
                 : matching.stream()
                         .filter(recipe -> recipe.getDietTags().contains(filter.diet()))
                         .toList();
-        if (filter.categoryId() == null) {
-            return publishedRecipeViews.cards(withDiet);
-        }
-        Set<UUID> wanted =
-                new CategoryTree(categoryRepository.findAllByOrderByNameAsc()).subtreeOf(filter.categoryId());
-        return publishedRecipeViews.cards(withDiet.stream()
+        List<Recipe> inCategory = filter.categoryId() == null ? withDiet : inCategory(withDiet, filter.categoryId());
+        return publishedRecipeViews.cards(withAttributes(inCategory, filter.attributeOptionIds()));
+    }
+
+    private List<Recipe> inCategory(List<Recipe> recipes, UUID categoryId) {
+        Set<UUID> wanted = new CategoryTree(categoryRepository.findAllByOrderByNameAsc()).subtreeOf(categoryId);
+        return recipes.stream()
                 .filter(recipe -> recipe.getCategoryIds().stream().anyMatch(wanted::contains))
-                .toList());
+                .toList();
+    }
+
+    /** Within one attribute any chosen value will do; across attributes every one must be met. An unknown value matches nothing. */
+    private List<Recipe> withAttributes(List<Recipe> recipes, Set<UUID> optionIds) {
+        if (optionIds.isEmpty()) {
+            return recipes;
+        }
+        List<AttributeOption> options = attributeOptionRepository.findAllByIdIn(optionIds);
+        if (options.size() != optionIds.size()) {
+            return List.of();
+        }
+        Collection<Set<UUID>> groups = options.stream()
+                .collect(Collectors.groupingBy(
+                        AttributeOption::getAttributeId,
+                        Collectors.mapping(AttributeOption::getId, Collectors.toSet())))
+                .values();
+        return recipes.stream()
+                .filter(recipe -> groups.stream()
+                        .allMatch(
+                                group -> recipe.getAttributeOptionIds().stream().anyMatch(group::contains)))
+                .toList();
     }
 
     /**

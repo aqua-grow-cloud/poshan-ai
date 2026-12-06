@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 import { SessionGate } from '@/features/authentication'
 import { AccountProfilePage } from '@/features/account/AccountProfilePage'
+import { OperatorAttributesPage } from '@/features/catalogue/OperatorAttributesPage'
 import { OperatorCategoriesPage } from '@/features/catalogue/OperatorCategoriesPage'
 import { CataloguePage } from '@/features/catalogue/CataloguePage'
 import { OperatorIngredientPage } from '@/features/catalogue/OperatorIngredientPage'
@@ -28,6 +29,7 @@ const routes: RouteObject[] = [
   { path: '/operator', element: signedIn(<OperatorPage />) },
   { path: '/operator/families/:familyId', element: signedIn(<OperatorFamilyPage />) },
   { path: '/operator/catalogue', element: signedIn(<CataloguePage />) },
+  { path: '/operator/catalogue/attributes', element: signedIn(<OperatorAttributesPage />) },
   { path: '/operator/catalogue/categories', element: signedIn(<OperatorCategoriesPage />) },
   { path: '/operator/recipes/:recipeId', element: signedIn(<OperatorRecipePage />) },
   { path: '/operator/ingredients/:ingredientId', element: signedIn(<OperatorIngredientPage />) },

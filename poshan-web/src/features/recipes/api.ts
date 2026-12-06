@@ -1,10 +1,10 @@
 import { z } from 'zod'
 import { apiCommand, apiRequest } from '@/services/api/client'
-import { categorySchema, type RecipeCard, recipeCardSchema, publishedRecipeSchema } from '@/services/api/catalogue'
+import { attributeClassSchema, categorySchema, type RecipeCard, recipeCardSchema, publishedRecipeSchema } from '@/services/api/catalogue'
 
-export type RecipeFilters = { q: string; cuisine: string; diet: '' | 'VEGETARIAN' | 'VEGAN'; maxMinutes: string; category: string }
+export type RecipeFilters = { q: string; cuisine: string; diet: '' | 'VEGETARIAN' | 'VEGAN'; maxMinutes: string; category: string; attributes: string[] }
 
-export const NO_FILTERS: RecipeFilters = { q: '', cuisine: '', diet: '', maxMinutes: '', category: '' }
+export const NO_FILTERS: RecipeFilters = { q: '', cuisine: '', diet: '', maxMinutes: '', category: '', attributes: [] }
 
 function queryString(filters: RecipeFilters): string {
   const params = new URLSearchParams()
@@ -12,6 +12,7 @@ function queryString(filters: RecipeFilters): string {
   if (filters.cuisine.trim()) params.set('cuisine', filters.cuisine.trim())
   if (filters.diet) params.set('diet', filters.diet)
   if (filters.category) params.set('category', filters.category)
+  filters.attributes.forEach((optionId) => params.append('attribute', optionId))
   const minutes = Number.parseInt(filters.maxMinutes, 10)
   if (Number.isFinite(minutes) && minutes > 0) params.set('maxMinutes', String(minutes))
   const text = params.toString()
@@ -31,3 +32,7 @@ export const deleteAdaptedRecipe = (recipeId: string) =>
 /** The category tree, counting published recipes. */
 export const fetchCategories = (signal?: AbortSignal) =>
   apiRequest('/api/v1/categories', z.array(categorySchema), { signal })
+
+/** The attribute classes with their values: what recipes can be filtered and described by. */
+export const fetchAttributeClasses = (signal?: AbortSignal) =>
+  apiRequest('/api/v1/attribute-classes', z.array(attributeClassSchema), { signal })

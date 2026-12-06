@@ -91,6 +91,11 @@ public interface RecipeRepository extends Repository<Recipe, UUID> {
             "select case when count(r) > 0 then true else false end from Recipe r join r.categoryIds c where c = :categoryId")
     boolean existsInCategory(@Param("categoryId") UUID categoryId);
 
+    /** True when some recipe carries the option. */
+    @Query(
+            "select case when count(r) > 0 then true else false end from Recipe r join r.attributeOptionIds o where o = :optionId")
+    boolean existsWithOption(@Param("optionId") UUID optionId);
+
     /** The cuisines of published recipes, each once, by name. */
     @Query("""
             select distinct r.cuisine from Recipe r

@@ -71,6 +71,7 @@ public class PublishedRecipeViews {
                 recipe.getDifficulty(),
                 recipe.getServings(),
                 recipe.getDietTags().stream().sorted().toList(),
+                recipe.getAttributeOptionIds().stream().sorted().toList(),
                 lines,
                 List.copyOf(recipe.getSteps()),
                 List.copyOf(allergens),

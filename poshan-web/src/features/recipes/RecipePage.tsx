@@ -5,7 +5,8 @@ import { SignedInShell } from '@/components/layout/SignedInShell'
 import { StatusMessage } from '@/components/ui/status-message'
 import { ApiError } from '@/services/api/client'
 import { Button } from '@/components/ui/button'
-import { deleteAdaptedRecipe, fetchRecipe } from './api'
+import { describedValues } from '@/components/recipes/attributeValues'
+import { deleteAdaptedRecipe, fetchAttributeClasses, fetchRecipe } from './api'
 
 const ALLERGEN_NAMES: Record<string, string> = {
   CELERY: 'celery',
@@ -28,6 +29,7 @@ export function RecipePage() {
   const { recipeId = '' } = useParams()
   const recipe = useQuery({ queryKey: ['recipe', recipeId], queryFn: ({ signal }) => fetchRecipe(recipeId, signal) })
   const queryClient = useQueryClient()
+  const attributeClasses = useQuery({ queryKey: ['attribute-classes'], queryFn: ({ signal }) => fetchAttributeClasses(signal) })
   const navigate = useNavigate()
   const remove = useMutation({
     mutationFn: () => deleteAdaptedRecipe(recipeId),
@@ -65,6 +67,16 @@ export function RecipePage() {
                 {recipe.data.dietTags.length > 0 ? ` · ${recipe.data.dietTags.map((tag) => tag.toLowerCase()).join(', ')}` : ''}
               </p>
               {recipe.data.description ? <p className="pt-2 text-sm">{recipe.data.description}</p> : null}
+              {describedValues(attributeClasses.data ?? [], recipe.data.attributeOptionIds).map((attributeClass) => (
+                <dl key={attributeClass.id} aria-label={attributeClass.name} className="flex flex-wrap gap-x-4 gap-y-1 pt-2 text-sm">
+                  {attributeClass.attributes.map((attribute) => (
+                    <div key={attribute.id} className="flex gap-1">
+                      <dt className="text-muted">{attribute.name}:</dt>
+                      <dd>{attribute.labels.join(', ')}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ))}
               {recipe.data.adaptedFrom ? (
                 <div className="space-y-2 pt-2">
                   <p className="text-sm font-medium">Adapted for you from {recipe.data.adaptedFrom}. Only you can see it.</p>

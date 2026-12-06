@@ -19,6 +19,7 @@ public record PublishedRecipeView(
         Difficulty difficulty,
         int servings,
         List<DietTag> dietTags,
+        List<UUID> attributeOptionIds,
         List<PublishedRecipeLineView> ingredients,
         List<String> steps,
         List<Allergen> allergens,

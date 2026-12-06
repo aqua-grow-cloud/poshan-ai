@@ -1,6 +1,8 @@
 import { z } from 'zod'
 import { apiRequest } from '@/services/api/client'
 import {
+  type AttributeKind,
+  attributeClassSchema,
   categorySchema,
   type ImportReport,
   type IngredientDetail,
@@ -60,3 +62,27 @@ export const deleteCategory = (categoryId: string) =>
 
 export const classifyRecipe = (recipeId: string, categoryIds: string[]): Promise<RecipeDetail> =>
   apiRequest(`${base}/recipes/${recipeId}/categories`, recipeDetailSchema, { method: 'PUT', body: { categoryIds } })
+
+const classes = z.array(attributeClassSchema)
+
+export const createAttributeClass = (name: string, categoryIds: string[]) =>
+  apiRequest(`${base}/attribute-classes`, classes, { method: 'POST', body: { name, categoryIds } })
+
+export const updateAttributeClass = (classId: string, name: string, categoryIds: string[]) =>
+  apiRequest(`${base}/attribute-classes/${classId}`, classes, { method: 'PUT', body: { name, categoryIds } })
+
+export const deleteAttributeClass = (classId: string) =>
+  apiRequest(`${base}/attribute-classes/${classId}`, classes, { method: 'DELETE' })
+
+export const createAttribute = (classId: string, name: string, kind: AttributeKind, labels: string[]) =>
+  apiRequest(`${base}/attribute-classes/${classId}/attributes`, classes, { method: 'POST', body: { name, kind, labels } })
+
+/** An option with an id keeps that value (renamed); one without is new; one left out is removed. */
+export const updateAttribute = (attributeId: string, name: string, options: { id?: string; label: string }[]) =>
+  apiRequest(`${base}/attributes/${attributeId}`, classes, { method: 'PUT', body: { name, options } })
+
+export const deleteAttribute = (attributeId: string) =>
+  apiRequest(`${base}/attributes/${attributeId}`, classes, { method: 'DELETE' })
+
+export const describeRecipe = (recipeId: string, optionIds: string[]): Promise<RecipeDetail> =>
+  apiRequest(`${base}/recipes/${recipeId}/attributes`, recipeDetailSchema, { method: 'PUT', body: { optionIds } })

@@ -1,5 +1,9 @@
 package com.poshanai.catalogue.api;
 
+import com.poshanai.catalogue.AttributeClassView;
+import com.poshanai.catalogue.AttributeKind;
+import com.poshanai.catalogue.AttributeOptionInput;
+import com.poshanai.catalogue.AttributeService;
 import com.poshanai.catalogue.CatalogueFile;
 import com.poshanai.catalogue.CatalogueImportService;
 import com.poshanai.catalogue.CategoryService;
@@ -54,7 +58,25 @@ class OperatorCatalogueController {
 
     record ClassifyRequest(@NotNull @Size(max = 50) Set<@NotNull UUID> categoryIds) {}
 
+    record ClassRequest(
+            @NotBlank @Size(max = 80) String name,
+            @NotNull @Size(max = 50) Set<@NotNull UUID> categoryIds) {}
+
+    record NewAttributeRequest(
+            @NotBlank @Size(max = 80) String name,
+            @NotNull AttributeKind kind,
+            @Size(max = 30) List<@NotBlank @Size(max = 80) String> labels) {}
+
+    record OptionRequest(UUID id, @NotBlank @Size(max = 80) String label) {}
+
+    record AttributeRequest(
+            @NotBlank @Size(max = 80) String name,
+            @NotNull @Size(max = 30) List<@Valid @NotNull OptionRequest> options) {}
+
+    record DescribeRequest(@NotNull @Size(max = 100) Set<@NotNull UUID> optionIds) {}
+
     private final CategoryService categoryService;
+    private final AttributeService attributeService;
     private final CurrentUserMapper currentUserMapper;
     private final UserAccountService userAccountService;
     private final CatalogueImportService catalogueImportService;
@@ -139,6 +161,57 @@ class OperatorCatalogueController {
     RecipeDetailView classifyRecipe(
             Authentication authentication, @PathVariable UUID recipeId, @Valid @RequestBody ClassifyRequest request) {
         return categoryService.classify(caller(authentication), recipeId, request.categoryIds());
+    }
+
+    @PostMapping("/attribute-classes")
+    List<AttributeClassView> createClass(Authentication authentication, @Valid @RequestBody ClassRequest request) {
+        return attributeService.createClass(caller(authentication), request.name(), request.categoryIds());
+    }
+
+    @PutMapping("/attribute-classes/{classId}")
+    List<AttributeClassView> updateClass(
+            Authentication authentication, @PathVariable UUID classId, @Valid @RequestBody ClassRequest request) {
+        return attributeService.updateClass(caller(authentication), classId, request.name(), request.categoryIds());
+    }
+
+    @DeleteMapping("/attribute-classes/{classId}")
+    List<AttributeClassView> deleteClass(Authentication authentication, @PathVariable UUID classId) {
+        return attributeService.deleteClass(caller(authentication), classId);
+    }
+
+    @PostMapping("/attribute-classes/{classId}/attributes")
+    List<AttributeClassView> createAttribute(
+            Authentication authentication,
+            @PathVariable UUID classId,
+            @Valid @RequestBody NewAttributeRequest request) {
+        return attributeService.createAttribute(
+                caller(authentication), classId, request.name(), request.kind(), request.labels());
+    }
+
+    @PutMapping("/attributes/{attributeId}")
+    List<AttributeClassView> updateAttribute(
+            Authentication authentication,
+            @PathVariable UUID attributeId,
+            @Valid @RequestBody AttributeRequest request) {
+        return attributeService.updateAttribute(
+                caller(authentication),
+                attributeId,
+                request.name(),
+                request.options().stream()
+                        .map(option -> new AttributeOptionInput(option.id(), option.label()))
+                        .toList());
+    }
+
+    @DeleteMapping("/attributes/{attributeId}")
+    List<AttributeClassView> deleteAttribute(Authentication authentication, @PathVariable UUID attributeId) {
+        return attributeService.deleteAttribute(caller(authentication), attributeId);
+    }
+
+    /** Replaces the attribute values of one recipe, in any review state. */
+    @PutMapping("/recipes/{recipeId}/attributes")
+    RecipeDetailView describeRecipe(
+            Authentication authentication, @PathVariable UUID recipeId, @Valid @RequestBody DescribeRequest request) {
+        return attributeService.describe(caller(authentication), recipeId, request.optionIds());
     }
 
     private AccountView caller(Authentication authentication) {

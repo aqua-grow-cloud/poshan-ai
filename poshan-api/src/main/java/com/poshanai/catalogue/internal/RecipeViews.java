@@ -60,6 +60,7 @@ public class RecipeViews {
                 recipe.getSourceVideoRef(),
                 recipe.getDietTags().stream().sorted().toList(),
                 recipe.getCategoryIds().stream().sorted().toList(),
+                recipe.getAttributeOptionIds().stream().sorted().toList(),
                 lines,
                 List.copyOf(recipe.getSteps()),
                 recipeNutrition.of(recipe, compositions),

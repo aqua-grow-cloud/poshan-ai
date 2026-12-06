@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HttpResponse, http } from 'msw'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { alice, problem, renderAt, signedInAs } from '@/test/render'
 import { server } from '@/test/server'
 
@@ -16,6 +16,7 @@ const recipe = (over: object = {}) => ({
   difficulty: 'EASY',
   servings: 2,
   dietTags: ['VEGETARIAN'],
+  attributeOptionIds: [],
   ingredients: [
     { ingredientName: 'Basmati rice', quantityG: 160, quantityEstimated: false, note: null },
     { ingredientName: 'Curry leaves', quantityG: 5, quantityEstimated: true, note: 'a few leaves' },
@@ -31,7 +32,30 @@ const recipe = (over: object = {}) => ({
   ...over,
 })
 
+beforeEach(() => server.use(http.get('*/api/v1/attribute-classes', () => HttpResponse.json([]))))
+
 describe('recipe page', () => {
+  it('shows the attribute values the recipe carries, grouped by class', async () => {
+    signedInAs(alice)
+    server.use(
+      http.get('*/api/v1/attribute-classes', () => HttpResponse.json([{
+    id: 'k1',
+    name: 'Gut health',
+    categoryIds: ['c1'],
+    attributes: [
+      { id: 'a1', name: 'Fibre', kind: 'SINGLE', options: [{ id: 'o1', label: 'Low' }, { id: 'o2', label: 'High' }] },
+      { id: 'a2', name: 'Fermented', kind: 'YES_NO', options: [{ id: 'o3', label: 'Yes' }, { id: 'o4', label: 'No' }] },
+    ],
+  }])),
+      http.get('*/api/v1/recipes/r1', () => HttpResponse.json(recipe({ attributeOptionIds: ['o2', 'o3'] }))),
+    )
+    renderAt('/recipes/r1')
+
+    const group = await screen.findByLabelText('Gut health')
+    expect(group).toHaveTextContent(/Fibre:\s*High/)
+    expect(group).toHaveTextContent(/Fermented:\s*Yes/)
+  })
+
   it('shows ingredients, method and per-serving nutrition', async () => {
     signedInAs(alice)
     server.use(http.get('*/api/v1/recipes/r1', () => HttpResponse.json(recipe())))

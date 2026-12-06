@@ -16,6 +16,7 @@ const jeera = {
   totalMinutes: 25,
   servings: 2,
   dietTags: ['VEGETARIAN'],
+  attributeOptionIds: [],
   kcalPerServing: 343.8,
   approximate: false,
 }
@@ -52,6 +53,7 @@ const jeeraRecipe = {
   difficulty: 'EASY',
   servings: 2,
   dietTags: ['VEGETARIAN'],
+  attributeOptionIds: [],
   ingredients: [
     { ingredientName: 'Basmati rice', quantityG: 200, quantityEstimated: false, note: null },
     { ingredientName: 'Cumin', quantityG: 1, quantityEstimated: true, note: 'As required: adjust to taste' },

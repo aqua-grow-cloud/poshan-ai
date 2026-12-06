@@ -21,6 +21,7 @@ public record RecipeDetailView(
         @Schema(nullable = true) String sourceVideoRef,
         List<DietTag> dietTags,
         List<UUID> categoryIds,
+        List<UUID> attributeOptionIds,
         List<RecipeLineView> ingredients,
         List<String> steps,
         NutritionResult nutrition,

@@ -30,6 +30,7 @@ const jeera = {
   totalMinutes: 25,
   servings: 2,
   dietTags: ['VEGETARIAN'],
+  attributeOptionIds: [],
   kcalPerServing: 343.8,
   approximate: false,
 }
