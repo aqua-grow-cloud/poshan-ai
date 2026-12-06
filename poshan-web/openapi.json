@@ -2504,6 +2504,32 @@
         },
         "required" : [ "expiresAt", "id", "role", "state" ]
       },
+      "AttributeValueEntry" : {
+        "type" : "object",
+        "properties" : {
+          "attributeClass" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "attribute" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "values" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 80,
+              "minLength" : 0
+            },
+            "maxItems" : 30,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "attribute", "attributeClass", "values" ]
+      },
       "CatalogueFile" : {
         "type" : "object",
         "properties" : {
@@ -2736,9 +2762,17 @@
             },
             "maxItems" : 20,
             "minItems" : 0
+          },
+          "attributes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AttributeValueEntry"
+            },
+            "maxItems" : 30,
+            "minItems" : 0
           }
         },
-        "required" : [ "categories", "cookMinutes", "cuisine", "description", "difficulty", "ingredients", "key", "kind", "name", "prepMinutes", "servings", "sourceVideoRef", "steps" ]
+        "required" : [ "attributes", "categories", "cookMinutes", "cuisine", "description", "difficulty", "ingredients", "key", "kind", "name", "prepMinutes", "servings", "sourceVideoRef", "steps" ]
       },
       "RecipeIngredientEntry" : {
         "type" : "object",
