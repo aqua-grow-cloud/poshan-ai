@@ -354,13 +354,311 @@
       "channel": "SUPERMARKET",
       "category": "nuts-seeds",
       "diet": "VEGAN"
+    },
+    "Carrot": {
+      "channel": "SUPERMARKET",
+      "category": "vegetables",
+      "diet": "VEGAN"
+    },
+    "Fish": {
+      "channel": "SUPERMARKET",
+      "category": "fish",
+      "diet": "ANIMAL",
+      "allergens": [
+        "FISH"
+      ]
+    },
+    "Dry fish": {
+      "channel": "INDIAN_STORE",
+      "category": "fish",
+      "diet": "ANIMAL",
+      "allergens": [
+        "FISH"
+      ]
+    },
+    "Moong dal": {
+      "channel": "INDIAN_STORE",
+      "category": "pulses",
+      "diet": "VEGAN"
+    },
+    "Green gram": {
+      "channel": "INDIAN_STORE",
+      "category": "pulses",
+      "diet": "VEGAN"
+    },
+    "Chana": {
+      "channel": "INDIAN_STORE",
+      "category": "pulses",
+      "diet": "VEGAN"
+    },
+    "Chana dal": {
+      "channel": "INDIAN_STORE",
+      "category": "pulses",
+      "diet": "VEGAN"
+    },
+    "Chickpea flour": {
+      "channel": "INDIAN_STORE",
+      "category": "pulses",
+      "diet": "VEGAN"
+    },
+    "Sattu powder": {
+      "channel": "INDIAN_STORE",
+      "category": "pulses",
+      "diet": "VEGAN"
+    },
+    "Chilli powder": {
+      "channel": "INDIAN_STORE",
+      "category": "herbs-spices",
+      "diet": "VEGAN"
+    },
+    "Coriander seeds": {
+      "channel": "INDIAN_STORE",
+      "category": "herbs-spices",
+      "diet": "VEGAN"
+    },
+    "Turmeric": {
+      "channel": "INDIAN_STORE",
+      "category": "herbs-spices",
+      "diet": "VEGAN"
+    },
+    "Fennel": {
+      "channel": "INDIAN_STORE",
+      "category": "herbs-spices",
+      "diet": "VEGAN"
+    },
+    "Cinnamon": {
+      "channel": "INDIAN_STORE",
+      "category": "herbs-spices",
+      "diet": "VEGAN"
+    },
+    "Garam masala": {
+      "channel": "INDIAN_STORE",
+      "category": "herbs-spices",
+      "diet": "VEGAN"
+    },
+    "Black cumin": {
+      "channel": "INDIAN_STORE",
+      "category": "herbs-spices",
+      "diet": "VEGAN"
+    },
+    "Star anise": {
+      "channel": "INDIAN_STORE",
+      "category": "herbs-spices",
+      "diet": "VEGAN"
+    },
+    "Cardamom": {
+      "channel": "INDIAN_STORE",
+      "category": "herbs-spices",
+      "diet": "VEGAN"
+    },
+    "Asafoetida": {
+      "channel": "INDIAN_STORE",
+      "category": "herbs-spices",
+      "diet": "VEGAN"
+    },
+    "Ajwain": {
+      "channel": "INDIAN_STORE",
+      "category": "herbs-spices",
+      "diet": "VEGAN"
+    },
+    "Rose petals": {
+      "channel": "INDIAN_STORE",
+      "category": "herbs-spices",
+      "diet": "VEGAN"
+    },
+    "Hibiscus petals": {
+      "channel": "INDIAN_STORE",
+      "category": "herbs-spices",
+      "diet": "VEGAN"
+    },
+    "Guava leaves": {
+      "channel": "INDIAN_STORE",
+      "category": "herbs-spices",
+      "diet": "VEGAN"
+    },
+    "Fenugreek leaves": {
+      "channel": "INDIAN_STORE",
+      "category": "vegetables",
+      "diet": "VEGAN"
+    },
+    "Gongura": {
+      "channel": "INDIAN_STORE",
+      "category": "vegetables",
+      "diet": "VEGAN"
+    },
+    "Flax seeds": {
+      "channel": "SUPERMARKET",
+      "category": "nuts-seeds",
+      "diet": "VEGAN"
+    },
+    "Sesame seeds": {
+      "channel": "SUPERMARKET",
+      "category": "nuts-seeds",
+      "diet": "VEGAN",
+      "allergens": [
+        "SESAME"
+      ]
+    },
+    "Halim seeds": {
+      "channel": "INDIAN_STORE",
+      "category": "nuts-seeds",
+      "diet": "VEGAN"
+    },
+    "Psyllium husk": {
+      "channel": "SUPERMARKET",
+      "category": "grains",
+      "diet": "VEGAN"
+    },
+    "Moringa powder": {
+      "channel": "INDIAN_STORE",
+      "category": "herbs-spices",
+      "diet": "VEGAN"
+    },
+    "Makhana": {
+      "channel": "INDIAN_STORE",
+      "category": "nuts-seeds",
+      "diet": "VEGAN"
+    },
+    "Avocado": {
+      "channel": "SUPERMARKET",
+      "category": "fruit",
+      "diet": "VEGAN"
+    },
+    "Guava": {
+      "channel": "SUPERMARKET",
+      "category": "fruit",
+      "diet": "VEGAN"
+    },
+    "Pomegranate": {
+      "channel": "SUPERMARKET",
+      "category": "fruit",
+      "diet": "VEGAN"
+    },
+    "Rice": {
+      "channel": "SUPERMARKET",
+      "category": "grains",
+      "diet": "VEGAN"
+    },
+    "Brown rice": {
+      "channel": "SUPERMARKET",
+      "category": "grains",
+      "diet": "VEGAN"
+    },
+    "Black rice": {
+      "channel": "INDIAN_STORE",
+      "category": "grains",
+      "diet": "VEGAN"
+    },
+    "Quinoa": {
+      "channel": "SUPERMARKET",
+      "category": "grains",
+      "diet": "VEGAN"
+    },
+    "Buttermilk": {
+      "channel": "SUPERMARKET",
+      "category": "dairy",
+      "diet": "VEGETARIAN",
+      "allergens": [
+        "MILK"
+      ]
+    },
+    "Lettuce": {
+      "channel": "SUPERMARKET",
+      "category": "vegetables",
+      "diet": "VEGAN"
+    },
+    "Spinach": {
+      "channel": "SUPERMARKET",
+      "category": "vegetables",
+      "diet": "VEGAN"
+    },
+    "Beetroot": {
+      "channel": "SUPERMARKET",
+      "category": "vegetables",
+      "diet": "VEGAN"
+    },
+    "Okra": {
+      "channel": "INDIAN_STORE",
+      "category": "vegetables",
+      "diet": "VEGAN"
+    },
+    "Ridge gourd": {
+      "channel": "INDIAN_STORE",
+      "category": "vegetables",
+      "diet": "VEGAN"
+    },
+    "Bottle gourd": {
+      "channel": "INDIAN_STORE",
+      "category": "vegetables",
+      "diet": "VEGAN"
+    },
+    "Ivy gourd": {
+      "channel": "INDIAN_STORE",
+      "category": "vegetables",
+      "diet": "VEGAN"
+    },
+    "Coriander": {
+      "channel": "INDIAN_STORE",
+      "category": "herbs-spices",
+      "diet": "VEGAN"
+    },
+    "Chilli": {
+      "channel": "INDIAN_STORE",
+      "category": "herbs-spices",
+      "diet": "VEGAN"
+    },
+    "Sprouts": {
+      "channel": "SUPERMARKET",
+      "category": "pulses",
+      "diet": "VEGAN"
     }
   },
   "aliases": {
     "Tomatoes": "Tomato",
     "Fresh ginger": "Ginger",
     "Cumin seeds": "Cumin",
-    "Cashew nuts": "Cashews"
+    "Cashew nuts": "Cashews",
+    "onions": "Onion",
+    "clove": "Cloves",
+    "peppercorns": "Black pepper",
+    "pepper": "Black pepper",
+    "roasted peanuts": "Peanuts",
+    "groundnut": "Peanuts",
+    "cashew-type nuts": "Cashews",
+    "mint": "Mint leaves",
+    "sesame": "Sesame seeds",
+    "sattu (roasted gram) powder": "Sattu powder",
+    "fresh coconut": "Coconut",
+    "roasted sunflower seeds": "Sunflower seeds",
+    "cinnamon powder": "Cinnamon",
+    "cinnamon bark": "Cinnamon",
+    "peas": "Green peas",
+    "grated carrot": "Carrot",
+    "fenugreek (methi) seeds": "Fenugreek seeds",
+    "fenugreek": "Fenugreek seeds",
+    "soaked fenugreek seeds": "Fenugreek seeds",
+    "kasuri methi": "Fenugreek leaves",
+    "husk (psyllium)": "Psyllium husk",
+    "basmati rice": "Rice",
+    "cumin powder": "Cumin",
+    "warm water": "Water",
+    "large cardamom": "Cardamom",
+    "asafoetida (hing)": "Asafoetida",
+    "dried hibiscus petals": "Hibiscus petals",
+    "grated beetroot": "Beetroot",
+    "fish pieces": "Fish",
+    "roasted moong dal": "Moong dal",
+    "cucumber pieces": "Cucumber",
+    "halim (garden cress) seeds": "Halim seeds",
+    "ivy gourd (dondakaya)": "Ivy gourd",
+    "puffed makhana": "Makhana",
+    "grated apple": "Apple",
+    "egg": "Whole egg",
+    "grated paneer": "Paneer",
+    "roasted oats": "Oats",
+    "tulsi (holy basil) leaves": "Tulsi leaves",
+    "fresh chana dal": "Chana dal",
+    "sattu powder": "Sattu powder"
   },
   "_about_aliases": "Other spellings of an ingredient already listed; they become the same ingredient."
 }

@@ -17,7 +17,9 @@
   "grams_per_unit": {
     "Ginger": {
       "inch": 5,
-      "as required": 5
+      "as required": 5,
+      "piece": 5,
+      "tsp": 2
     },
     "Cinnamon stick": {
       "stick": 3
@@ -26,11 +28,13 @@
       "pieces": 0.2
     },
     "Tulsi leaves": {
-      "a few": 2
+      "a few": 2,
+      "as required": 2
     },
     "Lemon": {
       "whole": 60,
-      "piece": 60
+      "piece": 60,
+      "as required": 15
     },
     "Chia seeds": {
       "tablespoon": 12,
@@ -38,20 +42,28 @@
       "tbsp": 12
     },
     "Black chana": {
-      "as required": 40
+      "as required": 40,
+      "piece": 1
     },
     "Oats": {
       "tablespoon": 6,
-      "tbsp": 6
+      "tbsp": 6,
+      "spoons": 6
     },
     "Curd": {
       "spoons": 15,
       "a little": 30,
-      "as required": 50
+      "as required": 50,
+      "cup": 245,
+      "tbsp": 15,
+      "little": 30
     },
     "Salt": {
       "as required": 2,
-      "to taste": 2
+      "to taste": 2,
+      "pinch": 0.4,
+      "pinches": 0.4,
+      "little": 1
     },
     "Cumin": {
       "as required": 1,
@@ -61,17 +73,26 @@
       "a little": 5
     },
     "Cheese": {
-      "a little": 15
+      "a little": 15,
+      "slice": 20,
+      "handful": 30,
+      "piece": 20
     },
     "Onion": {
       "as required": 40,
-      "large cup": 150
+      "large cup": 150,
+      "cup": 160,
+      "piece": 40
     },
     "Cucumber": {
-      "as required": 60
+      "as required": 60,
+      "piece": 60,
+      "cup": 120
     },
     "Tomato": {
-      "as required": 50
+      "as required": 50,
+      "piece": 60,
+      "cup": 150
     },
     "Chilli flakes": {
       "as required": 1
@@ -83,22 +104,28 @@
     },
     "Mint leaves": {
       "as required": 10,
-      "generous amount": 10
+      "generous amount": 10,
+      "handful": 10
     },
     "Coconut": {
-      "as required": 30
+      "as required": 30,
+      "piece": 20
     },
     "Green chilli": {
-      "as required": 5
+      "as required": 5,
+      "piece": 5
     },
     "Almonds": {
-      "pieces": 1.2
+      "pieces": 1.2,
+      "handful": 28
     },
     "Cashews": {
-      "pieces": 1.5
+      "pieces": 1.5,
+      "handful": 28
     },
     "Pistachios": {
-      "pieces": 0.8
+      "pieces": 0.8,
+      "as required": 10
     },
     "Walnuts": {
       "handful": 25
@@ -113,22 +140,31 @@
       "piece": 10
     },
     "Apple": {
-      "piece": 180
+      "piece": 180,
+      "spoons": 15
     },
     "Fenugreek seeds": {
-      "tsp": 3.5
+      "tsp": 3.5,
+      "as required": 3
     },
     "Wheatgrass powder": {
-      "tsp": 2.5
+      "tsp": 2.5,
+      "as required": 2.5
     },
     "Sweet potato": {
-      "small": 130
+      "small": 130,
+      "piece": 100,
+      "as required": 40,
+      "inches": 25
     },
     "Coriander leaves": {
-      "generous amount": 10
+      "generous amount": 10,
+      "as required": 5
     },
     "Curry leaves": {
-      "generous amount": 3
+      "generous amount": 3,
+      "as required": 3,
+      "handful": 8
     },
     "Mushrooms": {
       "as required": 30
@@ -143,32 +179,48 @@
       "piece": 50
     },
     "Egg whites": {
-      "pieces": 33
+      "pieces": 33,
+      "as required": 33
     },
     "Pumpkin seeds": {
       "tbsp": 9,
-      "as required": 10
+      "as required": 10,
+      "handful": 28,
+      "tsp": 3
     },
     "Black pepper": {
-      "to taste": 0.5
+      "to taste": 0.5,
+      "as required": 1,
+      "pinch": 0.4,
+      "piece": 0.1
     },
     "Paneer": {
-      "as required": 30
+      "as required": 30,
+      "piece": 25,
+      "grams": 1
     },
     "Beans": {
-      "tbsp": 8
+      "tbsp": 8,
+      "as required": 30
     },
     "Capsicum": {
-      "tbsp": 8
+      "tbsp": 8,
+      "as required": 30
     },
     "Green peas": {
-      "tbsp": 10
+      "tbsp": 10,
+      "as required": 30,
+      "cup": 145,
+      "handful": 40
     },
     "Sweet corn": {
-      "tbsp": 10
+      "tbsp": 10,
+      "as required": 20,
+      "cup": 150
     },
     "Cooked rice": {
-      "tbsp": 14
+      "tbsp": 14,
+      "spoons": 14
     },
     "Ginger garlic paste": {
       "as required": 10
@@ -186,28 +238,219 @@
       "piece": 20
     },
     "Oregano": {
-      "a little": 0.5
+      "a little": 0.5,
+      "as required": 0.5
     },
     "Banana": {
-      "piece": 120
+      "piece": 120,
+      "as required": 60
     },
     "Peanut butter": {
       "tsp": 5
     },
     "Greek yogurt": {
-      "small portions": 60
+      "small portions": 60,
+      "small": 60
     },
     "Peanuts": {
-      "small quantity": 15
+      "small quantity": 15,
+      "tsp": 3,
+      "handful": 28,
+      "as required": 15
     },
     "Ghee": {
       "for tempering": 5
     },
     "Sunflower seeds": {
-      "as required": 10
+      "as required": 10,
+      "handful": 28,
+      "tbsp": 9
     },
     "Watermelon seeds": {
+      "as required": 10,
+      "handful": 28
+    },
+    "Ajwain": {
+      "pinch": 0.3
+    },
+    "Asafoetida": {
+      "pinch": 0.2,
+      "pinches": 0.2
+    },
+    "Avocado": {
+      "piece": 100,
+      "as required": 40
+    },
+    "Beetroot": {
+      "piece": 30,
+      "spoons": 10
+    },
+    "Black cumin": {
+      "tsp": 2.5,
+      "pinch": 0.3
+    },
+    "Black rice": {
+      "as required": 60
+    },
+    "Bottle gourd": {
+      "as required": 80
+    },
+    "Brown rice": {
+      "as required": 60
+    },
+    "Buttermilk": {
+      "as required": 100,
+      "glass": 250
+    },
+    "Cardamom": {
+      "piece": 0.5
+    },
+    "Carrot": {
+      "as required": 30,
+      "piece": 40,
+      "spoons": 8,
+      "tbsp": 8,
+      "cup": 110
+    },
+    "Chana": {
+      "as required": 30
+    },
+    "Chana dal": {
+      "grams": 1,
+      "large bowl": 150
+    },
+    "Chickpea flour": {
+      "spoons": 8
+    },
+    "Chilli powder": {
+      "as required": 2,
+      "pinch": 0.4
+    },
+    "Cinnamon": {
+      "piece": 3,
+      "tsp": 2.6,
+      "inch": 2
+    },
+    "Coriander seeds": {
+      "tbsp": 5.5,
+      "spoons": 5.5,
+      "tsp": 1.8
+    },
+    "Dry fish": {
+      "as required": 20
+    },
+    "Fennel": {
+      "as required": 2,
+      "tbsp": 6,
+      "tsp": 2
+    },
+    "Fenugreek leaves": {
+      "as required": 5,
+      "piece": 5
+    },
+    "Fish": {
+      "as required": 100,
+      "piece": 120,
+      "portion": 120
+    },
+    "Flax seeds": {
+      "handful": 25,
+      "tsp": 3
+    },
+    "Garam masala": {
+      "as required": 1,
+      "pinch": 0.4
+    },
+    "Gongura": {
+      "as required": 10,
+      "piece": 5
+    },
+    "Green gram": {
+      "as required": 30
+    },
+    "Guava": {
+      "piece": 100
+    },
+    "Guava leaves": {
+      "piece": 1
+    },
+    "Halim seeds": {
+      "handful": 15
+    },
+    "Hibiscus petals": {
+      "as required": 2,
+      "piece": 1
+    },
+    "Ivy gourd": {
+      "cup": 100
+    },
+    "Lettuce": {
+      "as required": 20
+    },
+    "Makhana": {
       "as required": 10
+    },
+    "Moong dal": {
+      "bowl": 150,
+      "as required": 30,
+      "handful": 30
+    },
+    "Moringa powder": {
+      "tsp": 2,
+      "as required": 2
+    },
+    "Okra": {
+      "cup": 100
+    },
+    "Pomegranate": {
+      "as required": 30
+    },
+    "Psyllium husk": {
+      "tbsp": 8,
+      "spoons": 8
+    },
+    "Quinoa": {
+      "as required": 50
+    },
+    "Rice": {
+      "as required": 60,
+      "grams": 1
+    },
+    "Ridge gourd": {
+      "piece": 80
+    },
+    "Rose petals": {
+      "piece": 0.3
+    },
+    "Sattu powder": {
+      "spoons": 8,
+      "tbsp": 8
+    },
+    "Sesame seeds": {
+      "as required": 3,
+      "tsp": 3
+    },
+    "Spinach": {
+      "as required": 20
+    },
+    "Star anise": {
+      "piece": 0.3
+    },
+    "Turmeric": {
+      "pinch": 0.3,
+      "as required": 1
+    },
+    "Coriander": {
+      "pinch": 0.3,
+      "tsp": 1.8,
+      "as required": 1
+    },
+    "Chilli": {
+      "tsp": 2,
+      "as required": 2
+    },
+    "Sprouts": {
+      "as required": 30
     }
   }
 }
