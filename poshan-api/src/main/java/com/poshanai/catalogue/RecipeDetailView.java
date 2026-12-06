@@ -20,6 +20,7 @@ public record RecipeDetailView(
         ReviewStatus status,
         @Schema(nullable = true) String sourceVideoRef,
         List<DietTag> dietTags,
+        List<UUID> categoryIds,
         List<RecipeLineView> ingredients,
         List<String> steps,
         NutritionResult nutrition,

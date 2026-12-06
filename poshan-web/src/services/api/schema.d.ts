@@ -4,6 +4,38 @@
  */
 
 export interface paths {
+    "/api/v1/operator/recipes/{recipeId}/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["classifyRecipe"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/categories/{categoryId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateCategory"];
+        post?: never;
+        delete: operations["deleteCategory"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/profile": {
         parameters: {
             query?: never;
@@ -142,6 +174,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["renewInvitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["categories"];
+        put?: never;
+        post: operations["createCategory"];
         delete?: never;
         options?: never;
         head?: never;
@@ -580,6 +628,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["categories_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/operator/families/{familyId}/members/{userId}": {
         parameters: {
             query?: never;
@@ -664,6 +728,73 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ClassifyRequest: {
+            categoryIds: string[];
+        };
+        Nutrients: {
+            kcal?: number | null;
+            proteinG?: number | null;
+            carbsG?: number | null;
+            fatG?: number | null;
+            fibreG?: number | null;
+        };
+        NutritionResult: {
+            total: components["schemas"]["Nutrients"];
+            perServing: components["schemas"]["Nutrients"];
+            missing: ("KCAL" | "PROTEIN" | "CARBS" | "FAT" | "FIBRE")[];
+            approximate: boolean;
+        };
+        RecipeDetailView: {
+            /** Format: uuid */
+            id: string;
+            key: string;
+            /** @enum {string} */
+            kind: "MEAL" | "DRINK" | "SNACK_OPTION" | "SIDE_DISH";
+            name: string;
+            description: string;
+            cuisine: string;
+            /** Format: int32 */
+            prepMinutes: number;
+            /** Format: int32 */
+            cookMinutes: number;
+            /** @enum {string} */
+            difficulty: "EASY" | "MEDIUM" | "HARD";
+            /** Format: int32 */
+            servings: number;
+            /** @enum {string} */
+            status: "DRAFT" | "REVIEWED" | "PUBLISHED";
+            sourceVideoRef?: string | null;
+            dietTags: ("VEGETARIAN" | "VEGAN")[];
+            categoryIds: string[];
+            ingredients: components["schemas"]["RecipeLineView"][];
+            steps: string[];
+            nutrition: components["schemas"]["NutritionResult"];
+            warnings: string[];
+        };
+        RecipeLineView: {
+            /** Format: uuid */
+            ingredientId: string;
+            ingredientName: string;
+            /** @enum {string} */
+            ingredientStatus: "DRAFT" | "REVIEWED" | "PUBLISHED";
+            quantityG: number;
+            quantityEstimated: boolean;
+            note?: string | null;
+        };
+        CategoryRequest: {
+            name: string;
+            /** Format: uuid */
+            parentId?: string;
+        };
+        CategoryView: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: uuid */
+            parentId?: string | null;
+            /** Format: int32 */
+            recipeCount: number;
+        };
         SaveRequest: {
             /** @enum {string} */
             diet: "ANY" | "VEGETARIAN" | "VEGAN";
@@ -698,19 +829,6 @@ export interface components {
             weekStart: string;
             editable: boolean;
             days: components["schemas"]["PlanDayView"][];
-        };
-        Nutrients: {
-            kcal?: number | null;
-            proteinG?: number | null;
-            carbsG?: number | null;
-            fatG?: number | null;
-            fibreG?: number | null;
-        };
-        NutritionResult: {
-            total: components["schemas"]["Nutrients"];
-            perServing: components["schemas"]["Nutrients"];
-            missing: ("KCAL" | "PROTEIN" | "CARBS" | "FAT" | "FIBRE")[];
-            approximate: boolean;
         };
         PlanDayView: {
             /** Format: date */
@@ -749,42 +867,6 @@ export interface components {
         StatusRequest: {
             /** @enum {string} */
             status: "DRAFT" | "REVIEWED" | "PUBLISHED";
-        };
-        RecipeDetailView: {
-            /** Format: uuid */
-            id: string;
-            key: string;
-            /** @enum {string} */
-            kind: "MEAL" | "DRINK" | "SNACK_OPTION" | "SIDE_DISH";
-            name: string;
-            description: string;
-            cuisine: string;
-            /** Format: int32 */
-            prepMinutes: number;
-            /** Format: int32 */
-            cookMinutes: number;
-            /** @enum {string} */
-            difficulty: "EASY" | "MEDIUM" | "HARD";
-            /** Format: int32 */
-            servings: number;
-            /** @enum {string} */
-            status: "DRAFT" | "REVIEWED" | "PUBLISHED";
-            sourceVideoRef?: string | null;
-            dietTags: ("VEGETARIAN" | "VEGAN")[];
-            ingredients: components["schemas"]["RecipeLineView"][];
-            steps: string[];
-            nutrition: components["schemas"]["NutritionResult"];
-            warnings: string[];
-        };
-        RecipeLineView: {
-            /** Format: uuid */
-            ingredientId: string;
-            ingredientName: string;
-            /** @enum {string} */
-            ingredientStatus: "DRAFT" | "REVIEWED" | "PUBLISHED";
-            quantityG: number;
-            quantityEstimated: boolean;
-            note?: string | null;
         };
         CompositionView: {
             sourceName: string;
@@ -859,8 +941,14 @@ export interface components {
             /** Format: int32 */
             formatVersion: number;
             sources: components["schemas"]["SourceEntry"][];
+            categories: components["schemas"]["CategoryEntry"][];
             ingredients: components["schemas"]["IngredientEntry"][];
             recipes: components["schemas"]["RecipeEntry"][];
+        };
+        CategoryEntry: {
+            key: string;
+            name: string;
+            parentKey: string;
         };
         CompositionEntry: {
             sourceName: string;
@@ -902,6 +990,7 @@ export interface components {
             sourceVideoRef: string;
             ingredients: components["schemas"]["RecipeIngredientEntry"][];
             steps: string[];
+            categories: string[];
         };
         RecipeIngredientEntry: {
             ingredientKey: string;
@@ -1103,6 +1192,80 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    classifyRecipe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recipeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClassifyRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RecipeDetailView"];
+                };
+            };
+        };
+    };
+    updateCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                categoryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CategoryView"][];
+                };
+            };
+        };
+    };
+    deleteCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                categoryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CategoryView"][];
+                };
+            };
+        };
+    };
     profile: {
         parameters: {
             query?: never;
@@ -1383,6 +1546,50 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["InvitationLinkResponse"];
+                };
+            };
+        };
+    };
+    categories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CategoryView"][];
+                };
+            };
+        };
+    };
+    createCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CategoryView"][];
                 };
             };
         };
@@ -1752,6 +1959,7 @@ export interface operations {
                 cuisine?: string;
                 diet?: "VEGETARIAN" | "VEGAN";
                 maxMinutes?: number;
+                category?: string;
             };
             header?: never;
             path?: never;
@@ -2067,6 +2275,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": string[];
+                };
+            };
+        };
+    };
+    categories_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CategoryView"][];
                 };
             };
         };

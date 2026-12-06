@@ -2,9 +2,11 @@ package com.poshanai.catalogue.internal;
 
 import com.poshanai.catalogue.CatalogueFile;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import org.springframework.stereotype.Component;
 
@@ -17,9 +19,31 @@ public class CatalogueFileChecker {
 
     private static final int MAX_PROBLEMS = 100;
 
-    /** @param ingredientKeysAlreadyInCatalogue keys a recipe may use although the file does not define them */
-    public List<String> check(CatalogueFile file, Set<String> ingredientKeysAlreadyInCatalogue) {
+    /**
+     * @param ingredientKeysAlreadyInCatalogue keys a recipe may use although the file does not define them
+     * @param categoryKeysAlreadyInCatalogue keys of categories a recipe may sit in although the file does not define them
+     */
+    public List<String> check(
+            CatalogueFile file,
+            Set<String> ingredientKeysAlreadyInCatalogue,
+            Set<String> categoryKeysAlreadyInCatalogue) {
         List<String> problems = new ArrayList<>();
+
+        Map<String, String> parentOfCategory = new HashMap<>();
+        for (CatalogueFile.CategoryEntry category : file.categories()) {
+            if (parentOfCategory.containsKey(category.key())) {
+                problems.add("Category key '" + category.key() + "' appears twice.");
+            }
+            parentOfCategory.put(category.key(), category.parentKey());
+        }
+        for (CatalogueFile.CategoryEntry category : file.categories()) {
+            if (category.parentKey() != null && !parentOfCategory.containsKey(category.parentKey())) {
+                problems.add("Category '" + category.key() + "' has parent '" + category.parentKey()
+                        + "', which is not in the file.");
+            } else if (inCycle(category.key(), parentOfCategory)) {
+                problems.add("Category '" + category.key() + "' is its own ancestor.");
+            }
+        }
 
         Set<String> declaredSources = new HashSet<>();
         for (CatalogueFile.SourceEntry source : file.sources()) {
@@ -54,6 +78,13 @@ public class CatalogueFileChecker {
                 problems.add("Recipe '" + recipe.key() + "' is a " + recipe.kind()
                         + " and needs at least one step; only a SNACK_OPTION may have none.");
             }
+            for (String categoryKey : recipe.categories()) {
+                if (!parentOfCategory.containsKey(categoryKey)
+                        && !categoryKeysAlreadyInCatalogue.contains(categoryKey)) {
+                    problems.add("Recipe '" + recipe.key() + "' sits in category '" + categoryKey
+                            + "', which is neither in the file nor in the catalogue.");
+                }
+            }
             for (CatalogueFile.RecipeIngredientEntry line : recipe.ingredients()) {
                 String ingredientKey = line.ingredientKey();
                 if (!ingredientKeys.contains(ingredientKey)
@@ -64,6 +95,18 @@ public class CatalogueFileChecker {
             }
         }
         return problems.size() > MAX_PROBLEMS ? problems.subList(0, MAX_PROBLEMS) : problems;
+    }
+
+    /** True when walking up from the category comes back to it. A missing parent ends the walk. */
+    private static boolean inCycle(String key, Map<String, String> parentOf) {
+        String current = parentOf.get(key);
+        for (int steps = 0; current != null && steps <= parentOf.size(); steps++) {
+            if (current.equals(key)) {
+                return true;
+            }
+            current = parentOf.get(current);
+        }
+        return false;
     }
 
     public static String sourceId(String name, String version) {

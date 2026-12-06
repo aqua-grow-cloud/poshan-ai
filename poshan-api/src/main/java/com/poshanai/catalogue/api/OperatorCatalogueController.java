@@ -2,6 +2,8 @@ package com.poshanai.catalogue.api;
 
 import com.poshanai.catalogue.CatalogueFile;
 import com.poshanai.catalogue.CatalogueImportService;
+import com.poshanai.catalogue.CategoryService;
+import com.poshanai.catalogue.CategoryView;
 import com.poshanai.catalogue.ImportReport;
 import com.poshanai.catalogue.IngredientDetailView;
 import com.poshanai.catalogue.IngredientReviewService;
@@ -14,6 +16,7 @@ import com.poshanai.identity.AccountView;
 import com.poshanai.identity.UserAccountService;
 import com.poshanai.identity.api.CurrentUserMapper;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -24,9 +27,11 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -45,6 +50,11 @@ class OperatorCatalogueController {
             @NotEmpty @Size(max = 500) Set<@NotNull UUID> ids,
             @NotNull ReviewStatus status) {}
 
+    record CategoryRequest(@NotBlank @Size(max = 80) String name, UUID parentId) {}
+
+    record ClassifyRequest(@NotNull @Size(max = 50) Set<@NotNull UUID> categoryIds) {}
+
+    private final CategoryService categoryService;
     private final CurrentUserMapper currentUserMapper;
     private final UserAccountService userAccountService;
     private final CatalogueImportService catalogueImportService;
@@ -100,6 +110,35 @@ class OperatorCatalogueController {
     List<IngredientSummaryView> changeIngredientStatuses(
             Authentication authentication, @Valid @RequestBody BulkStatusRequest request) {
         return ingredientReviewService.changeStatuses(caller(authentication), request.ids(), request.status());
+    }
+
+    @GetMapping("/categories")
+    List<CategoryView> categories(Authentication authentication) {
+        return categoryService.manage(caller(authentication));
+    }
+
+    /** Each of these answers with the whole tree as it is afterwards. */
+    @PostMapping("/categories")
+    List<CategoryView> createCategory(Authentication authentication, @Valid @RequestBody CategoryRequest request) {
+        return categoryService.create(caller(authentication), request.name(), request.parentId());
+    }
+
+    @PutMapping("/categories/{categoryId}")
+    List<CategoryView> updateCategory(
+            Authentication authentication, @PathVariable UUID categoryId, @Valid @RequestBody CategoryRequest request) {
+        return categoryService.update(caller(authentication), categoryId, request.name(), request.parentId());
+    }
+
+    @DeleteMapping("/categories/{categoryId}")
+    List<CategoryView> deleteCategory(Authentication authentication, @PathVariable UUID categoryId) {
+        return categoryService.delete(caller(authentication), categoryId);
+    }
+
+    /** Replaces the categories of one recipe, in any review state. */
+    @PutMapping("/recipes/{recipeId}/categories")
+    RecipeDetailView classifyRecipe(
+            Authentication authentication, @PathVariable UUID recipeId, @Valid @RequestBody ClassifyRequest request) {
+        return categoryService.classify(caller(authentication), recipeId, request.categoryIds());
     }
 
     private AccountView caller(Authentication authentication) {

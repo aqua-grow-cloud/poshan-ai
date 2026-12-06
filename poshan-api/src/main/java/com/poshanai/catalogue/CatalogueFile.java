@@ -19,6 +19,7 @@ import java.util.List;
 public record CatalogueFile(
         @Min(1) @Max(1) int formatVersion,
         @Size(max = 20) List<@Valid @NotNull SourceEntry> sources,
+        @Size(max = 100) List<@Valid @NotNull CategoryEntry> categories,
         @Size(max = 500) List<@Valid @NotNull IngredientEntry> ingredients,
         @Size(max = 300) List<@Valid @NotNull RecipeEntry> recipes) {
 
@@ -26,6 +27,7 @@ public record CatalogueFile(
 
     public CatalogueFile {
         sources = sources == null ? List.of() : sources;
+        categories = categories == null ? List.of() : categories;
         ingredients = ingredients == null ? List.of() : ingredients;
         recipes = recipes == null ? List.of() : recipes;
     }
@@ -35,6 +37,15 @@ public record CatalogueFile(
             @NotBlank @Size(max = 100) String name,
             @NotBlank @Size(max = 50) String version,
             @Size(max = 200) String licence) {}
+
+    /**
+     * A node of the category tree. {@code parentKey} names another category of this file, or is null for a top
+     * level one. A category already in the catalogue keeps its place: the file never moves it.
+     */
+    public record CategoryEntry(
+            @NotBlank @Pattern(regexp = KEY_PATTERN) String key,
+            @NotBlank @Size(max = 80) String name,
+            @Pattern(regexp = KEY_PATTERN) String parentKey) {}
 
     public record IngredientEntry(
             @NotBlank @Pattern(regexp = KEY_PATTERN) String key,
@@ -77,12 +88,14 @@ public record CatalogueFile(
             @Min(1) @Max(50) int servings,
             @Size(max = 300) String sourceVideoRef,
             @NotEmpty @Size(max = 60) List<@Valid @NotNull RecipeIngredientEntry> ingredients,
-            @Size(max = 60) List<@NotBlank @Size(max = 2000) String> steps) {
+            @Size(max = 60) List<@NotBlank @Size(max = 2000) String> steps,
+            @Size(max = 20) List<@NotBlank @Pattern(regexp = KEY_PATTERN) String> categories) {
 
         /** The kind defaults to a meal and the steps to none; a kind that needs steps is checked with the file. */
         public RecipeEntry {
             kind = kind == null ? RecipeKind.MEAL : kind;
             steps = steps == null ? List.of() : steps;
+            categories = categories == null ? List.of() : categories;
         }
     }
 
