@@ -36,3 +36,10 @@ export const moveRecipe = (recipeId: string, status: ReviewStatus): Promise<Reci
 
 export const moveIngredient = (ingredientId: string, status: ReviewStatus): Promise<IngredientDetail> =>
   apiRequest(`${base}/ingredients/${ingredientId}/status`, ingredientDetailSchema, { method: 'POST', body: { status } })
+
+/** All or none: when any ingredient cannot make the move, the answer is a 409 naming it and nothing changes. */
+export const moveIngredients = (ingredientIds: string[], status: ReviewStatus) =>
+  apiRequest(`${base}/ingredients/status`, z.array(ingredientSummarySchema), {
+    method: 'POST',
+    body: { ids: ingredientIds, status },
+  })

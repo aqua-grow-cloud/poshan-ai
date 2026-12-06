@@ -125,3 +125,68 @@ describe('catalogue page', () => {
     expect((await screen.findAllByRole('alert'))[0]).toHaveTextContent('We could not load')
   })
 })
+
+describe('catalogue page: moving many ingredients at once', () => {
+  const dal = { id: 'i1', key: 'toor-dal', name: 'Toor dal', status: 'REVIEWED', dietClass: 'VEGAN' }
+  const ghee = { id: 'i2', key: 'ghee', name: 'Ghee', status: 'REVIEWED', dietClass: 'VEGETARIAN' }
+  const rice = { id: 'i3', key: 'rice', name: 'Rice', status: 'DRAFT', dietClass: 'VEGAN' }
+
+  function listOf(items: unknown[]) {
+    server.use(
+      http.get('*/api/v1/operator/recipes', () => HttpResponse.json([])),
+      http.get('*/api/v1/operator/ingredients', () => HttpResponse.json(items)),
+    )
+  }
+
+  it('publishes everything ticked in one request and says how many moved', async () => {
+    signedInAs(operator)
+    listOf([dal, ghee])
+    let sent: unknown
+    server.use(
+      http.post('*/api/v1/operator/ingredients/status', async ({ request }) => {
+        sent = await request.json()
+        return HttpResponse.json([
+          { ...dal, status: 'PUBLISHED' },
+          { ...ghee, status: 'PUBLISHED' },
+        ])
+      }),
+    )
+    renderAt('/operator/catalogue')
+
+    await userEvent.click(await screen.findByLabelText('Select all shown'))
+    await userEvent.click(screen.getByRole('button', { name: 'Publish (2)' }))
+
+    expect(await screen.findByText('Publish: 2 ingredients.')).toBeInTheDocument()
+    expect(sent).toEqual({ ids: ['i1', 'i2'], status: 'PUBLISHED' })
+    expect(screen.getByLabelText('Select Toor dal')).not.toBeChecked()
+  })
+
+  it('offers no move for a mix of states', async () => {
+    signedInAs(operator)
+    listOf([dal, rice])
+    renderAt('/operator/catalogue')
+
+    await userEvent.click(await screen.findByLabelText('Select Toor dal'))
+    await userEvent.click(screen.getByLabelText('Select Rice'))
+
+    expect(screen.getByText('Pick ingredients in the same state to move them together.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Publish|Mark reviewed/ })).toBeNull()
+  })
+
+  it('shows the refusal and keeps the selection when the server says no', async () => {
+    signedInAs(operator)
+    listOf([dal])
+    server.use(
+      http.post('*/api/v1/operator/ingredients/status', () =>
+        problem(409, "Nothing was changed. 'Toor dal': A published recipe uses this ingredient."),
+      ),
+    )
+    renderAt('/operator/catalogue')
+
+    await userEvent.click(await screen.findByLabelText('Select Toor dal'))
+    await userEvent.click(screen.getByRole('button', { name: 'Publish (1)' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Nothing was changed')
+    expect(screen.getByLabelText('Select Toor dal')).toBeChecked()
+  })
+})

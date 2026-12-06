@@ -10,8 +10,11 @@ import com.poshanai.identity.AccountView;
 import com.poshanai.platform.BusinessRuleViolationException;
 import com.poshanai.platform.ResourceNotFoundException;
 import java.time.Clock;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +27,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public class IngredientReviewService {
+
+    private static final int MAX_PROBLEMS_SHOWN = 5;
 
     private final CatalogueAccessService catalogueAccessService;
     private final IngredientRepository ingredientRepository;
@@ -49,13 +54,65 @@ public class IngredientReviewService {
     public IngredientDetailView changeStatus(AccountView caller, UUID ingredientId, ReviewStatus target) {
         catalogueAccessService.requireOperator(caller);
         Ingredient ingredient = find(ingredientId);
-        ReviewStatus before = ingredient.getStatus();
-        if (before == ReviewStatus.PUBLISHED
+        String blocker = blocker(ingredient, target);
+        if (blocker != null) {
+            throw new BusinessRuleViolationException(blocker);
+        }
+        move(caller, ingredient, target);
+        return ingredientViews.detail(ingredient);
+    }
+
+    /**
+     * Moves several ingredients one step, all or none: if any of them cannot make the move, nothing changes and the
+     * answer names the ones that cannot. The rules are those of {@link #changeStatus}.
+     */
+    @Transactional
+    public List<IngredientSummaryView> changeStatuses(
+            AccountView caller, Set<UUID> ingredientIds, ReviewStatus target) {
+        catalogueAccessService.requireOperator(caller);
+        List<Ingredient> ingredients = ingredientRepository.findAllByIdIn(ingredientIds);
+        if (ingredients.size() != ingredientIds.size()) {
+            throw new ResourceNotFoundException("Some of these ingredients do not exist.");
+        }
+        List<String> problems = ingredients.stream()
+                .map(ingredient -> Optional.ofNullable(blocker(ingredient, target))
+                        .map(reason -> "'" + ingredient.getName() + "': " + reason))
+                .flatMap(Optional::stream)
+                .toList();
+        if (!problems.isEmpty()) {
+            String shown = String.join(" ", problems.subList(0, Math.min(problems.size(), MAX_PROBLEMS_SHOWN)));
+            String more = problems.size() > MAX_PROBLEMS_SHOWN
+                    ? " And " + (problems.size() - MAX_PROBLEMS_SHOWN) + " more."
+                    : "";
+            throw new BusinessRuleViolationException("Nothing was changed. " + shown + more);
+        }
+        ingredients.forEach(ingredient -> move(caller, ingredient, target));
+        return ingredients.stream()
+                .sorted(Comparator.comparing(Ingredient::getName))
+                .map(ingredient -> new IngredientSummaryView(
+                        ingredient.getId(),
+                        ingredient.getImportKey(),
+                        ingredient.getName(),
+                        ingredient.getStatus(),
+                        ingredient.getDietClass()))
+                .toList();
+    }
+
+    /** Why this ingredient cannot go to the target state, or null when it can. */
+    private String blocker(Ingredient ingredient, ReviewStatus target) {
+        if (!ingredient.getStatus().canMoveTo(target)) {
+            return "An ingredient cannot go from " + ingredient.getStatus() + " to " + target + ".";
+        }
+        if (ingredient.getStatus() == ReviewStatus.PUBLISHED
                 && target == ReviewStatus.DRAFT
                 && recipeRepository.existsWithStatusUsingIngredient(ReviewStatus.PUBLISHED, ingredient.getId())) {
-            throw new BusinessRuleViolationException(
-                    "A published recipe uses this ingredient. Send that recipe back to draft first.");
+            return "A published recipe uses this ingredient. Send that recipe back to draft first.";
         }
+        return null;
+    }
+
+    private void move(AccountView caller, Ingredient ingredient, ReviewStatus target) {
+        ReviewStatus before = ingredient.getStatus();
         ingredient.moveTo(target, caller.id(), clock.instant());
         auditService.record(
                 AuditAction.INGREDIENT_STATUS_CHANGED,
@@ -65,7 +122,6 @@ public class IngredientReviewService {
                 ingredient.getId(),
                 Map.of("key", ingredient.getImportKey(), "from", before.name(), "to", target.name()));
         log.info("Ingredient {} moved from {} to {}", ingredient.getImportKey(), before, target);
-        return ingredientViews.detail(ingredient);
     }
 
     private Ingredient find(UUID ingredientId) {

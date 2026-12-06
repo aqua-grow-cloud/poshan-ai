@@ -188,4 +188,83 @@ class CatalogueReviewIT extends CatalogueIntegrationTest {
                         + " AND status = 'PUBLISHED' AND kind = 'SNACK_OPTION'"))
                 .isEqualTo(1);
     }
+
+    @Test
+    void theOperatorMovesManyIngredientsOneStepAtOnce() throws Exception {
+        String ids = idsOf("SELECT id FROM catalogue.ingredient");
+
+        HttpResponse<String> reviewed = bulk(ids, "REVIEWED");
+        HttpResponse<String> published = bulk(ids, "PUBLISHED");
+
+        assertThat(reviewed.statusCode()).as(reviewed.body()).isEqualTo(200);
+        assertThat(json(reviewed).size()).isEqualTo(15);
+        assertThat(json(reviewed).get(0).get("status").asText()).isEqualTo("REVIEWED");
+        assertThat(published.statusCode()).isEqualTo(200);
+        assertThat(count("SELECT count(*) FROM catalogue.ingredient WHERE status = 'PUBLISHED'"))
+                .isEqualTo(15);
+        assertThat(count("SELECT count(*) FROM audit.audit_event WHERE action = 'INGREDIENT_STATUS_CHANGED'"))
+                .isEqualTo(30);
+    }
+
+    @Test
+    void aBatchWithOneIngredientThatCannotMoveChangesNothingAndNamesIt() throws Exception {
+        assertThat(setStatus("ingredients", ingredientId("ghee"), "REVIEWED").statusCode())
+                .isEqualTo(200);
+        String ids = idsOf("SELECT id FROM catalogue.ingredient WHERE import_key IN ('ghee', 'toor-dal')");
+
+        HttpResponse<String> response = bulk(ids, "REVIEWED");
+
+        assertThat(response.statusCode()).isEqualTo(409);
+        assertThat(response.body()).contains("Nothing was changed").contains("from REVIEWED to REVIEWED");
+        assertThat(count("SELECT count(*) FROM catalogue.ingredient WHERE status = 'REVIEWED'"))
+                .isEqualTo(1);
+    }
+
+    @Test
+    void aBatchCannotSendBackAnIngredientThatAPublishedRecipeUses() throws Exception {
+        publishAllIngredientsAndRecipe("jeera-rice");
+        String ids = idsOf("SELECT id FROM catalogue.ingredient WHERE import_key = 'basmati-rice'");
+
+        HttpResponse<String> response = bulk(ids, "DRAFT");
+
+        assertThat(response.statusCode()).isEqualTo(409);
+        assertThat(response.body()).contains("published recipe uses this ingredient");
+    }
+
+    @Test
+    void aBatchWithAnUnknownIdOrNoIdsIsRefused() throws Exception {
+        String unknown = "[\"" + UUID.randomUUID() + "\"]";
+
+        assertThat(bulk(unknown, "REVIEWED").statusCode()).isEqualTo(404);
+        assertThat(bulk("[]", "REVIEWED").statusCode()).isEqualTo(400);
+        assertThat(call("POST", "/api/v1/operator/ingredients/status", "operator", "{\"ids\":[]}")
+                        .statusCode())
+                .isEqualTo(400);
+    }
+
+    @Test
+    void aBatchIsForOperatorsOnly() throws Exception {
+        String ids = idsOf("SELECT id FROM catalogue.ingredient");
+
+        HttpResponse<String> response =
+                call("POST", "/api/v1/operator/ingredients/status", "alice", body(ids, "REVIEWED"));
+
+        assertThat(response.statusCode()).isEqualTo(403);
+        assertThat(count("SELECT count(*) FROM catalogue.ingredient WHERE status = 'DRAFT'"))
+                .isEqualTo(15);
+    }
+
+    private HttpResponse<String> bulk(String idsJson, String status) throws Exception {
+        return call("POST", "/api/v1/operator/ingredients/status", "operator", body(idsJson, status));
+    }
+
+    private static String body(String idsJson, String status) {
+        return "{\"ids\":" + idsJson + ",\"status\":\"" + status + "\"}";
+    }
+
+    private String idsOf(String sql) {
+        return jdbcTemplate.queryForList(sql, UUID.class).stream()
+                .map(id -> "\"" + id + "\"")
+                .collect(java.util.stream.Collectors.joining(",", "[", "]"));
+    }
 }

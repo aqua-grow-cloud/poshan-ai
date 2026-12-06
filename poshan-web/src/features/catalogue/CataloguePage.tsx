@@ -6,6 +6,7 @@ import { SignedInShell } from '@/components/layout/SignedInShell'
 import { StatusMessage } from '@/components/ui/status-message'
 import type { ImportReport, ReviewStatus } from '@/services/api/catalogue'
 import { importCatalogue, listIngredients, listRecipes } from './api'
+import { OperatorIngredientList } from './OperatorIngredientList'
 
 const selectClass = 'h-10 rounded-md border border-border bg-surface px-3 text-sm'
 
@@ -121,19 +122,7 @@ export function CataloguePage() {
           ) : ingredients.data.length === 0 ? (
             <p className="text-sm text-muted">No ingredients here.</p>
           ) : (
-            <ul className="divide-y divide-border rounded-xl border border-border bg-surface">
-              {ingredients.data.map((ingredient) => (
-                <li key={ingredient.id}>
-                  <Link to={`/operator/ingredients/${ingredient.id}`} className="flex items-center justify-between gap-2 p-3 text-sm hover:bg-background">
-                    <span className="font-medium">{ingredient.name}</span>
-                    <span className="flex items-center gap-3 text-xs text-muted">
-                      {ingredient.dietClass.toLowerCase()}
-                      <StatusBadge status={ingredient.status} />
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <OperatorIngredientList ingredients={ingredients.data} />
           )}
         </section>
       </div>

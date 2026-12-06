@@ -214,6 +214,37 @@
         }
       }
     },
+    "/api/v1/operator/ingredients/status" : {
+      "post" : {
+        "tags" : [ "operator-catalogue-controller" ],
+        "operationId" : "changeIngredientStatuses",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BulkStatusRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/IngredientSummaryView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/operator/families" : {
       "get" : {
         "tags" : [ "operator-family-controller" ],
@@ -1690,6 +1721,50 @@
         },
         "required" : [ "allergens", "dietClass", "groceryCategory", "id", "key", "name", "purchaseChannel", "status", "warnings" ]
       },
+      "BulkStatusRequest" : {
+        "type" : "object",
+        "properties" : {
+          "ids" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 500,
+            "minItems" : 0,
+            "uniqueItems" : true
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "REVIEWED", "PUBLISHED" ]
+          }
+        },
+        "required" : [ "ids", "status" ]
+      },
+      "IngredientSummaryView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "REVIEWED", "PUBLISHED" ]
+          },
+          "dietClass" : {
+            "type" : "string",
+            "enum" : [ "VEGAN", "VEGETARIAN", "ANIMAL" ]
+          }
+        },
+        "required" : [ "dietClass", "id", "key", "name", "status" ]
+      },
       "CreateFamilyRequest" : {
         "type" : "object",
         "properties" : {
@@ -2412,30 +2487,6 @@
           }
         },
         "required" : [ "cuisine", "id", "key", "kind", "name", "servings", "status", "totalMinutes" ]
-      },
-      "IngredientSummaryView" : {
-        "type" : "object",
-        "properties" : {
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "key" : {
-            "type" : "string"
-          },
-          "name" : {
-            "type" : "string"
-          },
-          "status" : {
-            "type" : "string",
-            "enum" : [ "DRAFT", "REVIEWED", "PUBLISHED" ]
-          },
-          "dietClass" : {
-            "type" : "string",
-            "enum" : [ "VEGAN", "VEGETARIAN", "ANIMAL" ]
-          }
-        },
-        "required" : [ "dietClass", "id", "key", "name", "status" ]
       },
       "FamilySummaryView" : {
         "type" : "object",
