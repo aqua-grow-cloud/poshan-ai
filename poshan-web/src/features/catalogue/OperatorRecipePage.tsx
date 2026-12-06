@@ -4,6 +4,7 @@ import { NutritionPanel } from '@/components/recipes/NutritionPanel'
 import { StatusActions, StatusBadge } from '@/components/recipes/StatusActions'
 import { SignedInShell } from '@/components/layout/SignedInShell'
 import { StatusMessage } from '@/components/ui/status-message'
+import { CategoriesSection } from './CategoriesSection'
 import { fetchRecipeForReview, moveRecipe } from './api'
 
 /** Review one recipe: what it contains, what needs attention, and the moves the operator may make. */
@@ -62,6 +63,8 @@ export function OperatorRecipePage() {
                 </ul>
               </section>
             ) : null}
+
+            <CategoriesSection recipe={recipe.data} />
 
             <section aria-label="Ingredients" className="space-y-2">
               <h2 className="text-lg font-semibold">Ingredients</h2>

@@ -69,6 +69,31 @@ describe('recipes page', () => {
     expect(seen[0]).toBe('')
   })
 
+  it('filters by a category, including what is under it', async () => {
+    signedInAs(alice)
+    const seen: (string | null)[] = []
+    server.use(
+      http.get('*/api/v1/categories', () =>
+        HttpResponse.json([
+          { id: 'c1', name: 'Breakfast', parentId: null, recipeCount: 1 },
+          { id: 'c2', name: 'South Indian', parentId: 'c1', recipeCount: 1 },
+        ]),
+      ),
+      http.get('*/api/v1/recipes', ({ request }) => {
+        seen.push(new URL(request.url).searchParams.get('category'))
+        return HttpResponse.json([card()])
+      }),
+    )
+    renderAt('/recipes')
+    await screen.findByText('Jeera rice')
+
+    await userEvent.selectOptions(await screen.findByLabelText('Category'), 'c1')
+
+    await screen.findByText('Jeera rice')
+    expect(seen[0]).toBeNull()
+    expect(seen.at(-1)).toBe('c1')
+  })
+
   it('explains an empty list differently with and without filters', async () => {
     signedInAs(alice)
     server.use(http.get('*/api/v1/recipes', () => HttpResponse.json([])))

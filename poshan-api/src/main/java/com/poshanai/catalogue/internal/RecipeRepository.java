@@ -82,6 +82,15 @@ public interface RecipeRepository extends Repository<Recipe, UUID> {
             """)
     List<Recipe> findAllPublished();
 
+    /** Every catalogue recipe in any state, for counting what sits in each category. */
+    @Query("select r from Recipe r where r.origin = com.poshanai.catalogue.RecipeOrigin.KNOWLEDGE_BASE")
+    List<Recipe> findAllKnowledgeBase();
+
+    /** True when some recipe sits in the category. */
+    @Query(
+            "select case when count(r) > 0 then true else false end from Recipe r join r.categoryIds c where c = :categoryId")
+    boolean existsInCategory(@Param("categoryId") UUID categoryId);
+
     /** The cuisines of published recipes, each once, by name. */
     @Query("""
             select distinct r.cuisine from Recipe r

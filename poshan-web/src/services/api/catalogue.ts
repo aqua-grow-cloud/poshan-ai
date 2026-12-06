@@ -102,6 +102,7 @@ export const recipeDetailSchema = z.object({
   status,
   sourceVideoRef: z.string().nullish(),
   dietTags: z.array(dietTag),
+  categoryIds: z.array(z.string()),
   ingredients: z.array(
     z.object({
       ingredientId: z.string(),
@@ -151,6 +152,13 @@ export const ingredientDetailSchema = z.object({
   warnings: z.array(z.string()),
 }) satisfies z.ZodType<Schemas['IngredientDetailView']>
 
+export const categorySchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  parentId: z.string().nullish(),
+  recipeCount: z.number(),
+}) satisfies z.ZodType<Schemas['CategoryView']>
+
 export const importReportSchema = z.object({
   applied: z.boolean(),
   ingredientsCreated: z.number(),
@@ -170,4 +178,5 @@ export type RecipeSummary = z.infer<typeof recipeSummarySchema>
 export type RecipeDetail = z.infer<typeof recipeDetailSchema>
 export type IngredientSummary = z.infer<typeof ingredientSummarySchema>
 export type IngredientDetail = z.infer<typeof ingredientDetailSchema>
+export type Category = z.infer<typeof categorySchema>
 export type ImportReport = z.infer<typeof importReportSchema>

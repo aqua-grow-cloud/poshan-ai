@@ -43,7 +43,12 @@ export function CataloguePage() {
   return (
     <SignedInShell>
       <div className="space-y-8">
-        <h1 className="text-2xl font-semibold">Catalogue</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-semibold">Catalogue</h1>
+          <Link to="/operator/catalogue/categories" className="text-sm text-primary underline-offset-4 hover:underline">
+            Manage categories
+          </Link>
+        </div>
 
         <section aria-label="Import" className="space-y-3">
           <h2 className="text-lg font-semibold">Import a file</h2>

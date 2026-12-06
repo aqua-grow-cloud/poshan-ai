@@ -5,6 +5,111 @@
     "version" : "v0"
   },
   "paths" : {
+    "/api/v1/operator/recipes/{recipeId}/categories" : {
+      "put" : {
+        "tags" : [ "operator-catalogue-controller" ],
+        "operationId" : "classifyRecipe",
+        "parameters" : [ {
+          "name" : "recipeId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ClassifyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RecipeDetailView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/categories/{categoryId}" : {
+      "put" : {
+        "tags" : [ "operator-catalogue-controller" ],
+        "operationId" : "updateCategory",
+        "parameters" : [ {
+          "name" : "categoryId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CategoryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CategoryView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "operator-catalogue-controller" ],
+        "operationId" : "deleteCategory",
+        "parameters" : [ {
+          "name" : "categoryId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CategoryView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/profile" : {
       "get" : {
         "tags" : [ "food-profile-controller" ],
@@ -357,6 +462,56 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/InvitationLinkResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/categories" : {
+      "get" : {
+        "tags" : [ "operator-catalogue-controller" ],
+        "operationId" : "categories",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CategoryView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "operator-catalogue-controller" ],
+        "operationId" : "createCategory",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CategoryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CategoryView"
+                  }
                 }
               }
             }
@@ -779,6 +934,14 @@
             "type" : "integer",
             "format" : "int32"
           }
+        }, {
+          "name" : "category",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
         } ],
         "responses" : {
           "200" : {
@@ -1167,6 +1330,27 @@
         }
       }
     },
+    "/api/v1/categories" : {
+      "get" : {
+        "tags" : [ "category-controller" ],
+        "operationId" : "categories_1",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CategoryView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/operator/families/{familyId}/members/{userId}" : {
       "delete" : {
         "tags" : [ "operator-family-controller" ],
@@ -1286,6 +1470,210 @@
   },
   "components" : {
     "schemas" : {
+      "ClassifyRequest" : {
+        "type" : "object",
+        "properties" : {
+          "categoryIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 50,
+            "minItems" : 0,
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "categoryIds" ]
+      },
+      "Nutrients" : {
+        "type" : "object",
+        "properties" : {
+          "kcal" : {
+            "type" : [ "number", "null" ]
+          },
+          "proteinG" : {
+            "type" : [ "number", "null" ]
+          },
+          "carbsG" : {
+            "type" : [ "number", "null" ]
+          },
+          "fatG" : {
+            "type" : [ "number", "null" ]
+          },
+          "fibreG" : {
+            "type" : [ "number", "null" ]
+          }
+        }
+      },
+      "NutritionResult" : {
+        "type" : "object",
+        "properties" : {
+          "total" : {
+            "$ref" : "#/components/schemas/Nutrients"
+          },
+          "perServing" : {
+            "$ref" : "#/components/schemas/Nutrients"
+          },
+          "missing" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "KCAL", "PROTEIN", "CARBS", "FAT", "FIBRE" ]
+            }
+          },
+          "approximate" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "approximate", "missing", "perServing", "total" ]
+      },
+      "RecipeDetailView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "MEAL", "DRINK", "SNACK_OPTION", "SIDE_DISH" ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "cuisine" : {
+            "type" : "string"
+          },
+          "prepMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "cookMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "difficulty" : {
+            "type" : "string",
+            "enum" : [ "EASY", "MEDIUM", "HARD" ]
+          },
+          "servings" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "REVIEWED", "PUBLISHED" ]
+          },
+          "sourceVideoRef" : {
+            "type" : [ "string", "null" ]
+          },
+          "dietTags" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "VEGETARIAN", "VEGAN" ]
+            }
+          },
+          "categoryIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "ingredients" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RecipeLineView"
+            }
+          },
+          "steps" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "nutrition" : {
+            "$ref" : "#/components/schemas/NutritionResult"
+          },
+          "warnings" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "categoryIds", "cookMinutes", "cuisine", "description", "dietTags", "difficulty", "id", "ingredients", "key", "kind", "name", "nutrition", "prepMinutes", "servings", "status", "steps", "warnings" ]
+      },
+      "RecipeLineView" : {
+        "type" : "object",
+        "properties" : {
+          "ingredientId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "ingredientName" : {
+            "type" : "string"
+          },
+          "ingredientStatus" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "REVIEWED", "PUBLISHED" ]
+          },
+          "quantityG" : {
+            "type" : "number"
+          },
+          "quantityEstimated" : {
+            "type" : "boolean"
+          },
+          "note" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "ingredientId", "ingredientName", "ingredientStatus", "quantityEstimated", "quantityG" ]
+      },
+      "CategoryRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "parentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "name" ]
+      },
+      "CategoryView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "parentId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "recipeCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "id", "name", "recipeCount" ]
+      },
       "SaveRequest" : {
         "type" : "object",
         "properties" : {
@@ -1393,48 +1781,6 @@
         },
         "required" : [ "days", "editable", "weekStart" ]
       },
-      "Nutrients" : {
-        "type" : "object",
-        "properties" : {
-          "kcal" : {
-            "type" : [ "number", "null" ]
-          },
-          "proteinG" : {
-            "type" : [ "number", "null" ]
-          },
-          "carbsG" : {
-            "type" : [ "number", "null" ]
-          },
-          "fatG" : {
-            "type" : [ "number", "null" ]
-          },
-          "fibreG" : {
-            "type" : [ "number", "null" ]
-          }
-        }
-      },
-      "NutritionResult" : {
-        "type" : "object",
-        "properties" : {
-          "total" : {
-            "$ref" : "#/components/schemas/Nutrients"
-          },
-          "perServing" : {
-            "$ref" : "#/components/schemas/Nutrients"
-          },
-          "missing" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string",
-              "enum" : [ "KCAL", "PROTEIN", "CARBS", "FAT", "FIBRE" ]
-            }
-          },
-          "approximate" : {
-            "type" : "boolean"
-          }
-        },
-        "required" : [ "approximate", "missing", "perServing", "total" ]
-      },
       "PlanDayView" : {
         "type" : "object",
         "properties" : {
@@ -1539,109 +1885,6 @@
           }
         },
         "required" : [ "status" ]
-      },
-      "RecipeDetailView" : {
-        "type" : "object",
-        "properties" : {
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "key" : {
-            "type" : "string"
-          },
-          "kind" : {
-            "type" : "string",
-            "enum" : [ "MEAL", "DRINK", "SNACK_OPTION", "SIDE_DISH" ]
-          },
-          "name" : {
-            "type" : "string"
-          },
-          "description" : {
-            "type" : "string"
-          },
-          "cuisine" : {
-            "type" : "string"
-          },
-          "prepMinutes" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "cookMinutes" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "difficulty" : {
-            "type" : "string",
-            "enum" : [ "EASY", "MEDIUM", "HARD" ]
-          },
-          "servings" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "status" : {
-            "type" : "string",
-            "enum" : [ "DRAFT", "REVIEWED", "PUBLISHED" ]
-          },
-          "sourceVideoRef" : {
-            "type" : [ "string", "null" ]
-          },
-          "dietTags" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string",
-              "enum" : [ "VEGETARIAN", "VEGAN" ]
-            }
-          },
-          "ingredients" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/RecipeLineView"
-            }
-          },
-          "steps" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          },
-          "nutrition" : {
-            "$ref" : "#/components/schemas/NutritionResult"
-          },
-          "warnings" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        },
-        "required" : [ "cookMinutes", "cuisine", "description", "dietTags", "difficulty", "id", "ingredients", "key", "kind", "name", "nutrition", "prepMinutes", "servings", "status", "steps", "warnings" ]
-      },
-      "RecipeLineView" : {
-        "type" : "object",
-        "properties" : {
-          "ingredientId" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "ingredientName" : {
-            "type" : "string"
-          },
-          "ingredientStatus" : {
-            "type" : "string",
-            "enum" : [ "DRAFT", "REVIEWED", "PUBLISHED" ]
-          },
-          "quantityG" : {
-            "type" : "number"
-          },
-          "quantityEstimated" : {
-            "type" : "boolean"
-          },
-          "note" : {
-            "type" : [ "string", "null" ]
-          }
-        },
-        "required" : [ "ingredientId", "ingredientName", "ingredientStatus", "quantityEstimated", "quantityG" ]
       },
       "CompositionView" : {
         "type" : "object",
@@ -1861,6 +2104,14 @@
             "maxItems" : 20,
             "minItems" : 0
           },
+          "categories" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryEntry"
+            },
+            "maxItems" : 100,
+            "minItems" : 0
+          },
           "ingredients" : {
             "type" : "array",
             "items" : {
@@ -1878,7 +2129,27 @@
             "minItems" : 0
           }
         },
-        "required" : [ "formatVersion", "ingredients", "recipes", "sources" ]
+        "required" : [ "categories", "formatVersion", "ingredients", "recipes", "sources" ]
+      },
+      "CategoryEntry" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "[a-z0-9][a-z0-9_-]{0,79}"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "parentKey" : {
+            "type" : "string",
+            "pattern" : "[a-z0-9][a-z0-9_-]{0,79}"
+          }
+        },
+        "required" : [ "key", "name", "parentKey" ]
       },
       "CompositionEntry" : {
         "type" : "object",
@@ -2038,9 +2309,19 @@
             },
             "maxItems" : 60,
             "minItems" : 0
+          },
+          "categories" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "minLength" : 1,
+              "pattern" : "[a-z0-9][a-z0-9_-]{0,79}"
+            },
+            "maxItems" : 20,
+            "minItems" : 0
           }
         },
-        "required" : [ "cookMinutes", "cuisine", "description", "difficulty", "ingredients", "key", "kind", "name", "prepMinutes", "servings", "sourceVideoRef", "steps" ]
+        "required" : [ "categories", "cookMinutes", "cuisine", "description", "difficulty", "ingredients", "key", "kind", "name", "prepMinutes", "servings", "sourceVideoRef", "steps" ]
       },
       "RecipeIngredientEntry" : {
         "type" : "object",

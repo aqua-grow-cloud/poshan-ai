@@ -3,7 +3,8 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { SignedInShell } from '@/components/layout/SignedInShell'
 import { StatusMessage } from '@/components/ui/status-message'
-import { NO_FILTERS, type RecipeFilters, searchRecipes } from './api'
+import { categoryOptions } from '@/components/recipes/categoryTree'
+import { fetchCategories, NO_FILTERS, type RecipeFilters, searchRecipes } from './api'
 
 const DIETS: { value: RecipeFilters['diet']; label: string }[] = [
   { value: '', label: 'Any diet' },
@@ -19,6 +20,7 @@ export function RecipesPage() {
     queryKey: ['recipes', filters],
     queryFn: ({ signal }) => searchRecipes(filters, signal),
   })
+  const categories = useQuery({ queryKey: ['categories'], queryFn: ({ signal }) => fetchCategories(signal) })
   const change = <K extends keyof RecipeFilters>(key: K, value: RecipeFilters[K]) =>
     setFilters((current) => ({ ...current, [key]: value }))
 
@@ -39,6 +41,22 @@ export function RecipesPage() {
             </label>
             <input id="recipe-cuisine" className={`${inputClass} w-40`} value={filters.cuisine} onChange={(e) => change('cuisine', e.target.value)} />
           </div>
+          {categories.data && categories.data.length > 0 ? (
+            <div className="space-y-1">
+              <label htmlFor="recipe-category" className="text-sm font-medium">
+                Category
+              </label>
+              <select id="recipe-category" className={inputClass} value={filters.category} onChange={(e) => change('category', e.target.value)}>
+                <option value="">Any category</option>
+                {categoryOptions(categories.data).map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {'\u00a0\u00a0'.repeat(option.depth)}
+                    {option.name} ({option.recipeCount})
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
           <div className="space-y-1">
             <label htmlFor="recipe-diet" className="text-sm font-medium">
               Diet

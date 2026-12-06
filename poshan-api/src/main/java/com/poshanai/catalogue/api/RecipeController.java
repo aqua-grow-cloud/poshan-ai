@@ -32,8 +32,9 @@ class RecipeController {
             @RequestParam(required = false) String q,
             @RequestParam(required = false) String cuisine,
             @RequestParam(required = false) DietTag diet,
-            @RequestParam(required = false) Integer maxMinutes) {
-        return recipeBrowseService.search(new RecipeFilter(q, cuisine, diet, maxMinutes));
+            @RequestParam(required = false) Integer maxMinutes,
+            @RequestParam(required = false) UUID category) {
+        return recipeBrowseService.search(new RecipeFilter(q, cuisine, diet, maxMinutes, category));
     }
 
     @GetMapping("/{recipeId}")

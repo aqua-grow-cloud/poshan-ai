@@ -21,6 +21,7 @@ const detail = (over: object = {}) => ({
   status: 'DRAFT',
   sourceVideoRef: null,
   dietTags: [],
+  categoryIds: [],
   ingredients: [
     { ingredientId: 'i1', ingredientName: 'Basmati rice', ingredientStatus: 'DRAFT', quantityG: 160, quantityEstimated: false, note: null },
   ],
@@ -34,6 +35,7 @@ describe('operator recipe review', () => {
   it('shows what needs attention and offers only the moves allowed from the status', async () => {
     signedInAs(operator)
     server.use(http.get('*/api/v1/operator/recipes/r1', () => HttpResponse.json(detail())))
+    server.use(http.get('*/api/v1/operator/categories', () => HttpResponse.json([])))
     renderAt('/operator/recipes/r1')
 
     expect(await screen.findByRole('heading', { name: 'Jeera rice' })).toBeInTheDocument()
@@ -54,6 +56,7 @@ describe('operator recipe review', () => {
         return HttpResponse.json(detail({ status: 'REVIEWED', warnings: [] }))
       }),
     )
+    server.use(http.get('*/api/v1/operator/categories', () => HttpResponse.json([])))
     renderAt('/operator/recipes/r1')
 
     await userEvent.click(await screen.findByRole('button', { name: 'Mark as reviewed' }))
@@ -72,6 +75,7 @@ describe('operator recipe review', () => {
         problem(409, "Publish the ingredients first: 'Basmati rice' is DRAFT."),
       ),
     )
+    server.use(http.get('*/api/v1/operator/categories', () => HttpResponse.json([])))
     renderAt('/operator/recipes/r1')
 
     await userEvent.click(await screen.findByRole('button', { name: 'Publish' }))

@@ -21,6 +21,7 @@ import jakarta.persistence.Version;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -116,6 +117,13 @@ public class Recipe extends AssignedIdEntity {
     @Enumerated(EnumType.STRING)
     @BatchSize(size = 50)
     private Set<DietTag> dietTags = EnumSet.noneOf(DietTag.class);
+
+    /** The categories this recipe sits in. Classifying is not reviewed content: it can change in any state. */
+    @ElementCollection
+    @CollectionTable(schema = "catalogue", name = "recipe_category", joinColumns = @JoinColumn(name = "recipe_id"))
+    @Column(name = "category_id", nullable = false)
+    @BatchSize(size = 50)
+    private Set<UUID> categoryIds = new HashSet<>();
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -232,6 +240,16 @@ public class Recipe extends AssignedIdEntity {
                 this.dietTags.clear();
             }
         }
+    }
+
+    /** Replaces the categories of a catalogue recipe; the caller has checked that they exist. */
+    public void classifyAs(Set<UUID> categories, Instant now) {
+        if (isAdapted()) {
+            throw new BusinessRuleViolationException("Only a catalogue recipe can be put in categories.");
+        }
+        this.categoryIds.clear();
+        this.categoryIds.addAll(categories);
+        this.updatedAt = now;
     }
 
     public int totalMinutes() {

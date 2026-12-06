@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { apiRequest } from '@/services/api/client'
 import {
+  categorySchema,
   type ImportReport,
   type IngredientDetail,
   ingredientDetailSchema,
@@ -43,3 +44,19 @@ export const moveIngredients = (ingredientIds: string[], status: ReviewStatus) =
     method: 'POST',
     body: { ids: ingredientIds, status },
   })
+
+export const listCategories = (signal?: AbortSignal) =>
+  apiRequest(`${base}/categories`, z.array(categorySchema), { signal })
+
+/** Each of these answers with the whole tree as it is afterwards. */
+export const createCategory = (name: string, parentId: string | null) =>
+  apiRequest(`${base}/categories`, z.array(categorySchema), { method: 'POST', body: { name, parentId } })
+
+export const updateCategory = (categoryId: string, name: string, parentId: string | null) =>
+  apiRequest(`${base}/categories/${categoryId}`, z.array(categorySchema), { method: 'PUT', body: { name, parentId } })
+
+export const deleteCategory = (categoryId: string) =>
+  apiRequest(`${base}/categories/${categoryId}`, z.array(categorySchema), { method: 'DELETE' })
+
+export const classifyRecipe = (recipeId: string, categoryIds: string[]): Promise<RecipeDetail> =>
+  apiRequest(`${base}/recipes/${recipeId}/categories`, recipeDetailSchema, { method: 'PUT', body: { categoryIds } })

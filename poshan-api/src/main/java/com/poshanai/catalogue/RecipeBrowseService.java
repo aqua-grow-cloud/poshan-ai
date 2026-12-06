@@ -1,5 +1,7 @@
 package com.poshanai.catalogue;
 
+import com.poshanai.catalogue.internal.CategoryRepository;
+import com.poshanai.catalogue.internal.CategoryTree;
 import com.poshanai.catalogue.internal.LikePatterns;
 import com.poshanai.catalogue.internal.PublishedRecipeViews;
 import com.poshanai.catalogue.internal.Recipe;
@@ -31,6 +33,7 @@ public class RecipeBrowseService {
 
     private final RecipeRepository recipeRepository;
     private final PublishedRecipeViews publishedRecipeViews;
+    private final CategoryRepository categoryRepository;
 
     @Transactional(readOnly = true)
     public List<RecipeCardView> search(RecipeFilter filter) {
@@ -43,7 +46,14 @@ public class RecipeBrowseService {
                 : matching.stream()
                         .filter(recipe -> recipe.getDietTags().contains(filter.diet()))
                         .toList();
-        return publishedRecipeViews.cards(withDiet);
+        if (filter.categoryId() == null) {
+            return publishedRecipeViews.cards(withDiet);
+        }
+        Set<UUID> wanted =
+                new CategoryTree(categoryRepository.findAllByOrderByNameAsc()).subtreeOf(filter.categoryId());
+        return publishedRecipeViews.cards(withDiet.stream()
+                .filter(recipe -> recipe.getCategoryIds().stream().anyMatch(wanted::contains))
+                .toList());
     }
 
     /**
