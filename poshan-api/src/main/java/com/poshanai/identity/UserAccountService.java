@@ -11,6 +11,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import lombok.AccessLevel;
@@ -83,6 +84,18 @@ public class UserAccountService {
                 userAccountRepository.findByLoginId(caller.loginId()).orElseThrow(() -> missingAccount(caller));
         account.ensureActive();
         return toView(account);
+    }
+
+    /**
+     * The active account with this email, if any. It tells whether an email is registered, so only a caller that
+     * has already checked for the platform operator may use it.
+     */
+    @Transactional(readOnly = true)
+    public Optional<AccountView> findActiveByEmail(String email) {
+        return userAccountRepository
+                .findByEmail(email.strip())
+                .filter(UserAccount::isActive)
+                .map(UserAccountService::toView);
     }
 
     /** Stores a new display name after the identity provider accepted it. The audit event holds no name. */

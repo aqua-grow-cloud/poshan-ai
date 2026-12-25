@@ -17,6 +17,20 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  modulith:
+    events:
+      # An event is saved with the change that caused it and removed once its listener has finished.
+      completion-mode: delete
+      jdbc:
+        schema: platform
+        # Flyway owns the table (V14); without this line the library creates it by itself.
+        schema-initialization:
+          enabled: false
+      # Work cut off by a crash counts as failed after this long, and is then tried again (EventRetryJob).
+      staleness:
+        published: 5m
+        processing: 15m
+        resubmitted: 15m
   security:
     oauth2:
       client:
@@ -63,6 +77,9 @@ poshan:
     daily-limit: 5
     max-repeats: 2
     timeout-seconds: ${POSHAN_AI_TIMEOUT_SECONDS:60}
+  # The commercial service (ADR 0014). Off in the family pilot; on only in its own deployment.
+  commercial:
+    enabled: ${POSHAN_COMMERCIAL_ENABLED:false}
 
 server:
   port: 8080

@@ -6,6 +6,7 @@ import com.poshanai.support.IntegrationTest;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.context.TestPropertySource;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.SerializationFeature;
 import tools.jackson.databind.json.JsonMapper;
@@ -15,7 +16,11 @@ import tools.jackson.databind.node.ObjectNode;
  * Keeps {@code poshan-web/openapi.json} equal to what the running API publishes, so the web app's types
  * (generated from that file) can never describe an API that no longer exists. After changing an endpoint run
  * {@code ./gradlew test --tests '*OpenApiDocumentIT' -Dopenapi.update=true} and then {@code npm run api:types}.
+ *
+ * <p>The commercial service is switched on here, so the file describes every endpoint; in the family pilot those of
+ * the commercial service answer 404.
  */
+@TestPropertySource(properties = "poshan.commercial.enabled=true")
 class OpenApiDocumentIT extends IntegrationTest {
 
     private static final Path DOCUMENT = Path.of("..", "poshan-web", "openapi.json");

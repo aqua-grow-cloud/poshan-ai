@@ -78,7 +78,8 @@ class OllamaPlanSuggesterTest {
                         "unused",
                         5,
                         2,
-                        5));
+                        5),
+                new PoshanProperties.Commercial(false));
         return new OllamaPlanSuggester(properties, jsonMapper);
     }
 

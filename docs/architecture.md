@@ -95,6 +95,9 @@ access control.
 | POST, DELETE | `/api/v1/me/adaptations`, `/me/adaptations/{id}` | the signed-in person | Save an adapted version from swaps (checked against their preferences, whoever proposed them); delete one, which also takes it out of their plans |
 | POST | `/api/v1/join/preview` | none | What a join link is: state (valid, expired, used, revoked, not valid); for a valid link also the family name and the wording version to accept |
 | POST | `/api/v1/join` | none (the link secret in the body) | Creates the login, account, consent and membership; see ADR 0009 |
+| GET | `/api/v1/organisations[/{id}]` | the signed-in person; only organisations they work for (404 otherwise) | Commercial service only (ADR 0014; 404 where it is switched off): the partner organisations they work for; one with its members |
+| GET, POST | `/api/v1/operator/organisations[/{id}]` | platform operator | Commercial service only: list or create partner organisations (with an owner who already has an account); one with its members |
+| POST, DELETE | `/api/v1/operator/organisations/{id}/members[/{userId}]` | platform operator | Commercial service only: add or remove a member (never the last owner) |
 | GET | `/oauth2/authorization/keycloak` | none | Starts login |
 | POST | `/logout` | session + CSRF | Ends the session, returns the Keycloak logout URL |
 | GET | `/actuator/health`, `/liveness`, `/readiness` | none | Health, no details |
