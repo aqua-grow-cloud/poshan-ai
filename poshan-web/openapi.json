@@ -949,6 +949,68 @@
         }
       }
     },
+    "/api/v1/kitchens/{kitchenId}/setup" : {
+      "get" : {
+        "tags" : [ "kitchen-work-controller" ],
+        "operationId" : "kitchenSetup",
+        "parameters" : [ {
+          "name" : "kitchenId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/KitchenSetupView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "kitchen-work-controller" ],
+        "operationId" : "saveKitchenSetup",
+        "parameters" : [ {
+          "name" : "kitchenId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/KitchenSetupInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/KitchenSetupView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/family/members/{userId}/role" : {
       "put" : {
         "tags" : [ "my-family-controller" ],
@@ -2102,6 +2164,74 @@
         }
       }
     },
+    "/api/v1/operator/organisations/{organisationId}/rates" : {
+      "get" : {
+        "tags" : [ "partner-rate-controller" ],
+        "operationId" : "partnerRates",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PartnerRateView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "partner-rate-controller" ],
+        "operationId" : "setPartnerRate",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PartnerRateView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/operator/organisations/{organisationId}/members" : {
       "post" : {
         "tags" : [ "operator-organisation-controller" ],
@@ -2593,6 +2723,181 @@
         }
       }
     },
+    "/api/v1/operator/cases/{caseId}/take" : {
+      "post" : {
+        "tags" : [ "allocation-controller" ],
+        "operationId" : "takeCase",
+        "parameters" : [ {
+          "name" : "caseId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CaseDetailView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/cases/{caseId}/substitute-approval" : {
+      "post" : {
+        "tags" : [ "allocation-controller" ],
+        "operationId" : "approveSubstitute",
+        "parameters" : [ {
+          "name" : "caseId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CaseDetailView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/cases/{caseId}/reassignment" : {
+      "post" : {
+        "tags" : [ "allocation-controller" ],
+        "operationId" : "reassignCase",
+        "parameters" : [ {
+          "name" : "caseId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReassignRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CaseDetailView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/cases/{caseId}/go-on" : {
+      "post" : {
+        "tags" : [ "allocation-controller" ],
+        "operationId" : "letKitchenGoOn",
+        "parameters" : [ {
+          "name" : "caseId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CaseDetailView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/cases/{caseId}/give-up" : {
+      "post" : {
+        "tags" : [ "allocation-controller" ],
+        "operationId" : "giveUpCase",
+        "parameters" : [ {
+          "name" : "caseId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CaseDetailView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/cases/{caseId}/closing" : {
+      "post" : {
+        "tags" : [ "allocation-controller" ],
+        "operationId" : "closeCase",
+        "parameters" : [ {
+          "name" : "caseId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CloseRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
     "/api/v1/operator/cancellations/{cancellationId}/decision" : {
       "post" : {
         "tags" : [ "operator-order-controller" ],
@@ -2623,6 +2928,43 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/CancellationReceipt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/batches/{batchId}/move" : {
+      "post" : {
+        "tags" : [ "allocation-controller" ],
+        "operationId" : "moveWork",
+        "parameters" : [ {
+          "name" : "batchId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MoveRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AllocationView"
                 }
               }
             }
@@ -2795,6 +3137,41 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/AreaView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/areas/{areaId}/allocation/{week}/confirmation" : {
+      "post" : {
+        "tags" : [ "allocation-controller" ],
+        "operationId" : "confirmAllocation",
+        "parameters" : [ {
+          "name" : "areaId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "week",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AllocationView"
                 }
               }
             }
@@ -3247,6 +3624,463 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/AdaptationPreview"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/kitchens/{kitchenId}/boxes/{code}/removal-confirmed" : {
+      "post" : {
+        "tags" : [ "kitchen-work-controller" ],
+        "operationId" : "confirmRemoval",
+        "parameters" : [ {
+          "name" : "kitchenId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "code",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BoxView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/kitchens/{kitchenId}/boxes/{code}/meals" : {
+      "post" : {
+        "tags" : [ "kitchen-work-controller" ],
+        "operationId" : "packMeal",
+        "parameters" : [ {
+          "name" : "kitchenId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "code",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ScanRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BoxView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/kitchens/{kitchenId}/boxes/{code}/completion" : {
+      "post" : {
+        "tags" : [ "kitchen-work-controller" ],
+        "operationId" : "completeBox",
+        "parameters" : [ {
+          "name" : "kitchenId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "code",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CompleteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BoxView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/kitchens/{kitchenId}/batches/{batchId}/temperatures" : {
+      "post" : {
+        "tags" : [ "kitchen-work-controller" ],
+        "operationId" : "recordTemperatures",
+        "parameters" : [ {
+          "name" : "kitchenId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "batchId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MeasureRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/KitchenBatchView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/kitchens/{kitchenId}/batches/{batchId}/start" : {
+      "post" : {
+        "tags" : [ "kitchen-work-controller" ],
+        "operationId" : "startCooking",
+        "parameters" : [ {
+          "name" : "kitchenId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "batchId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/KitchenBatchView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/kitchens/{kitchenId}/batches/{batchId}/rejection" : {
+      "post" : {
+        "tags" : [ "kitchen-work-controller" ],
+        "operationId" : "rejectWork",
+        "parameters" : [ {
+          "name" : "kitchenId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "batchId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RejectRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/kitchens/{kitchenId}/batches/{batchId}/problem" : {
+      "post" : {
+        "tags" : [ "kitchen-work-controller" ],
+        "operationId" : "reportKitchenProblem",
+        "parameters" : [ {
+          "name" : "kitchenId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "batchId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "reason",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "INGREDIENT", "EQUIPMENT", "STAFF", "QUALITY", "OTHER" ]
+          }
+        }, {
+          "name" : "portions",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 1
+          }
+        }, {
+          "name" : "note",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          }
+        }, {
+          "name" : "replaceId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "substituteId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/KitchenBatchView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/kitchens/{kitchenId}/batches/{batchId}/lots" : {
+      "post" : {
+        "tags" : [ "kitchen-work-controller" ],
+        "operationId" : "recordLot",
+        "parameters" : [ {
+          "name" : "kitchenId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "batchId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LotRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/KitchenBatchView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/kitchens/{kitchenId}/batches/{batchId}/change-seen" : {
+      "post" : {
+        "tags" : [ "kitchen-work-controller" ],
+        "operationId" : "confirmChangeSeen",
+        "parameters" : [ {
+          "name" : "kitchenId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "batchId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/KitchenBatchView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/kitchens/{kitchenId}/batches/{batchId}/acceptance" : {
+      "post" : {
+        "tags" : [ "kitchen-work-controller" ],
+        "operationId" : "acceptWork",
+        "parameters" : [ {
+          "name" : "kitchenId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "batchId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AcceptRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/KitchenBatchView"
                 }
               }
             }
@@ -3899,6 +4733,36 @@
         }
       }
     },
+    "/api/v1/organisations/{organisationId}/rates" : {
+      "get" : {
+        "tags" : [ "partner-rate-controller" ],
+        "operationId" : "myRates",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PartnerRateView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/organisations/{organisationId}/plans/meals" : {
       "get" : {
         "tags" : [ "content-controller" ],
@@ -4353,6 +5217,82 @@
         }
       }
     },
+    "/api/v1/operator/cases" : {
+      "get" : {
+        "tags" : [ "allocation-controller" ],
+        "operationId" : "openCases",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CaseView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/cases/{caseId}" : {
+      "get" : {
+        "tags" : [ "allocation-controller" ],
+        "operationId" : "caseDetail",
+        "parameters" : [ {
+          "name" : "caseId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CaseDetailView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/cases/{caseId}/photo" : {
+      "get" : {
+        "tags" : [ "allocation-controller" ],
+        "operationId" : "casePhoto",
+        "parameters" : [ {
+          "name" : "caseId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/operator/cancellations" : {
       "get" : {
         "tags" : [ "operator-order-controller" ],
@@ -4366,6 +5306,36 @@
                   "type" : "array",
                   "items" : {
                     "$ref" : "#/components/schemas/OpenCancellation"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/batches/{batchId}/kitchens" : {
+      "get" : {
+        "tags" : [ "allocation-controller" ],
+        "operationId" : "kitchenOptions",
+        "parameters" : [ {
+          "name" : "batchId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/KitchenOption"
                   }
                 }
               }
@@ -4464,6 +5434,41 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/AreaReadinessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/areas/{areaId}/allocation/{week}" : {
+      "get" : {
+        "tags" : [ "allocation-controller" ],
+        "operationId" : "allocation",
+        "parameters" : [ {
+          "name" : "areaId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "week",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AllocationView"
                 }
               }
             }
@@ -4930,6 +5935,200 @@
                   "items" : {
                     "$ref" : "#/components/schemas/AdaptableRecipeView"
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/kitchens/{kitchenId}/shopping-list" : {
+      "get" : {
+        "tags" : [ "kitchen-work-controller" ],
+        "operationId" : "shoppingList",
+        "parameters" : [ {
+          "name" : "kitchenId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "from",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/NeedView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/kitchens/{kitchenId}/schedule" : {
+      "get" : {
+        "tags" : [ "kitchen-work-controller" ],
+        "operationId" : "kitchenSchedule",
+        "parameters" : [ {
+          "name" : "kitchenId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "from",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/KitchenBatchView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/kitchens/{kitchenId}/proposals" : {
+      "get" : {
+        "tags" : [ "kitchen-work-controller" ],
+        "operationId" : "proposals",
+        "parameters" : [ {
+          "name" : "kitchenId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/KitchenBatchView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/kitchens/{kitchenId}/boxes" : {
+      "get" : {
+        "tags" : [ "kitchen-work-controller" ],
+        "operationId" : "boxes",
+        "parameters" : [ {
+          "name" : "kitchenId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "productionDate",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/BoxView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/kitchens/{kitchenId}/boxes/{code}/label" : {
+      "get" : {
+        "tags" : [ "kitchen-work-controller" ],
+        "operationId" : "boxLabel",
+        "parameters" : [ {
+          "name" : "kitchenId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "code",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BoxLabel"
                 }
               }
             }
@@ -7087,6 +8286,165 @@
         },
         "required" : [ "city", "covered", "houseNumber", "instructions", "phone", "postcode", "recipientName", "street", "unattendedAllowed", "validFromWeek", "verified" ]
       },
+      "CategoryLimit" : {
+        "type" : "object",
+        "properties" : {
+          "category" : {
+            "type" : "string",
+            "enum" : [ "BREAKFAST", "MORNING_DRINK", "LUNCH", "AFTERNOON_SNACK", "DINNER" ]
+          },
+          "maxPortions" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 0
+          }
+        },
+        "required" : [ "category" ]
+      },
+      "DayCapacity" : {
+        "type" : "object",
+        "properties" : {
+          "day" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "portions" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 0
+          }
+        },
+        "required" : [ "day", "portions" ]
+      },
+      "KitchenSetupInput" : {
+        "type" : "object",
+        "properties" : {
+          "dailyPortions" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 0
+          },
+          "hours" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OpeningHours"
+            },
+            "maxItems" : 7,
+            "minItems" : 0
+          },
+          "categories" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryLimit"
+            },
+            "maxItems" : 5,
+            "minItems" : 0
+          },
+          "cuisines" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 60,
+              "minLength" : 0
+            },
+            "maxItems" : 50,
+            "minItems" : 0,
+            "uniqueItems" : true
+          },
+          "diets" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "VEGETARIAN", "VEGAN" ]
+            },
+            "uniqueItems" : true
+          },
+          "days" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DayCapacity"
+            },
+            "maxItems" : 400,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "categories", "cuisines", "dailyPortions", "days", "diets", "hours" ]
+      },
+      "OpeningHours" : {
+        "type" : "object",
+        "properties" : {
+          "weekday" : {
+            "type" : "string",
+            "enum" : [ "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY" ]
+          },
+          "opens" : {
+            "type" : "string",
+            "format" : "time-local"
+          },
+          "closes" : {
+            "type" : "string",
+            "format" : "time-local"
+          }
+        },
+        "required" : [ "closes", "opens", "weekday" ]
+      },
+      "KitchenSetupView" : {
+        "type" : "object",
+        "properties" : {
+          "kitchenId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "dailyPortions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "hours" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OpeningHours"
+            }
+          },
+          "categories" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryLimit"
+            }
+          },
+          "cuisines" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "uniqueItems" : true
+          },
+          "diets" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "VEGETARIAN", "VEGAN" ]
+            },
+            "uniqueItems" : true
+          },
+          "days" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DayCapacity"
+            }
+          },
+          "bookedPortions" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          }
+        },
+        "required" : [ "bookedPortions", "categories", "cuisines", "dailyPortions", "days", "diets", "hours", "kitchenId" ]
+      },
       "RoleRequest" : {
         "type" : "object",
         "properties" : {
@@ -7581,6 +8939,44 @@
           }
         },
         "required" : [ "name", "ownerEmail", "type" ]
+      },
+      "RateRequest" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "PORTION_COOKED", "BOX_DELIVERED", "PORTION_CONTENT" ]
+          },
+          "amountCents" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 0
+          },
+          "validFrom" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "kind", "validFrom" ]
+      },
+      "PartnerRateView" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "PORTION_COOKED", "BOX_DELIVERED", "PORTION_CONTENT" ]
+          },
+          "amountCents" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "validFrom" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "amountCents", "kind", "validFrom" ]
       },
       "AddOrganisationMemberRequest" : {
         "type" : "object",
@@ -8272,6 +9668,152 @@
         },
         "required" : [ "applied", "ingredientsCreated", "ingredientsUpdated", "problems", "recipesCreated", "recipesUpdated" ]
       },
+      "CaseDetailView" : {
+        "type" : "object",
+        "properties" : {
+          "summary" : {
+            "$ref" : "#/components/schemas/CaseView"
+          },
+          "photoPresent" : {
+            "type" : "boolean"
+          },
+          "suggestion" : {
+            "type" : "null",
+            "$ref" : "#/components/schemas/SubstituteView"
+          },
+          "meals" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CaseMealView"
+            }
+          }
+        },
+        "required" : [ "meals", "photoPresent", "summary" ]
+      },
+      "CaseMealView" : {
+        "type" : "object",
+        "properties" : {
+          "customerMealId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "customer" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "serviceDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "SCHEDULED", "SKIPPED", "ASSIGNED", "ACCEPTED", "IN_PREPARATION", "PACKED", "OUT_FOR_DELIVERY", "DELIVERED", "FAILED", "CANCELLED" ]
+          },
+          "settled" : {
+            "type" : "boolean"
+          },
+          "conflict" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "customer", "customerMealId", "name", "serviceDate", "settled", "status" ]
+      },
+      "CaseView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "NO_KITCHEN", "KITCHEN_PROBLEM", "KITCHEN_NOT_ALLOWED", "NO_COURIER", "PICKUP_LATE", "BOX_MISSING", "COURIER_BREAKDOWN", "DELIVERY_LATE" ]
+          },
+          "critical" : {
+            "type" : "boolean"
+          },
+          "cause" : {
+            "type" : "string"
+          },
+          "week" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "deadline" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "minutesLeft" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "meals" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "unsettledMeals" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "owner" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "cause", "critical", "deadline", "id", "kind", "meals", "minutesLeft", "unsettledMeals", "week" ]
+      },
+      "SubstituteView" : {
+        "type" : "object",
+        "properties" : {
+          "replaced" : {
+            "type" : "string"
+          },
+          "substitute" : {
+            "type" : "string"
+          },
+          "addedAllergens" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "CELERY", "CEREALS_CONTAINING_GLUTEN", "CRUSTACEANS", "EGGS", "FISH", "LUPIN", "MILK", "MOLLUSCS", "MUSTARD", "NUTS", "PEANUTS", "SESAME", "SOYBEANS", "SULPHITES" ]
+            },
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "addedAllergens", "replaced", "substitute" ]
+      },
+      "ReassignRequest" : {
+        "type" : "object",
+        "properties" : {
+          "kitchenId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "reason" ]
+      },
+      "CloseRequest" : {
+        "type" : "object",
+        "properties" : {
+          "outcome" : {
+            "type" : "string",
+            "maxLength" : 60,
+            "minLength" : 0
+          },
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "outcome", "reason" ]
+      },
       "CancellationDecisionRequest" : {
         "type" : "object",
         "properties" : {
@@ -8309,6 +9851,107 @@
           }
         },
         "required" : [ "contractNo", "id", "name", "receivedAt", "status" ]
+      },
+      "MoveRequest" : {
+        "type" : "object",
+        "properties" : {
+          "kitchenId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "portions" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "minimum" : 1
+          },
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "kitchenId", "reason" ]
+      },
+      "AllocationView" : {
+        "type" : "object",
+        "properties" : {
+          "confirmedPortions" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "allocatedPortions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "openPortions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "decideBy" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "batches" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OperatorBatchView"
+            }
+          }
+        },
+        "required" : [ "allocatedPortions", "batches", "confirmedPortions", "decideBy", "openPortions" ]
+      },
+      "OperatorBatchView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kitchenId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kitchen" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "category" : {
+            "type" : "string",
+            "enum" : [ "BREAKFAST", "MORNING_DRINK", "LUNCH", "AFTERNOON_SNACK", "DINNER" ]
+          },
+          "serviceDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "productionDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "portions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PLANNED", "PROPOSED", "ACCEPTED", "IN_PREPARATION", "PREPARED", "PACKED", "HANDED_OVER", "REJECTED", "EXPIRED", "CANCELLED", "FAILED" ]
+          },
+          "why" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "type" : [ "string", "null" ]
+          },
+          "respondBy" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "held" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "category", "held", "id", "kitchen", "kitchenId", "name", "portions", "productionDate", "serviceDate", "status", "why" ]
       },
       "NewAttributeRequest" : {
         "type" : "object",
@@ -8785,6 +10428,291 @@
           }
         },
         "required" : [ "ingredientId", "ingredientName" ]
+      },
+      "BoxMealView" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "category" : {
+            "type" : "string",
+            "enum" : [ "BREAKFAST", "MORNING_DRINK", "LUNCH", "AFTERNOON_SNACK", "DINNER" ]
+          },
+          "allergens" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "CELERY", "CEREALS_CONTAINING_GLUTEN", "CRUSTACEANS", "EGGS", "FISH", "LUPIN", "MILK", "MOLLUSCS", "MUSTARD", "NUTS", "PEANUTS", "SESAME", "SOYBEANS", "SULPHITES" ]
+            },
+            "uniqueItems" : true
+          },
+          "packed" : {
+            "type" : "boolean"
+          },
+          "held" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "allergens", "category", "code", "held", "name", "packed" ]
+      },
+      "BoxView" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "firstName" : {
+            "type" : "string"
+          },
+          "serviceDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "window" : {
+            "type" : "string",
+            "enum" : [ "EVENING_BEFORE", "MORNING", "MIDDAY" ]
+          },
+          "pickupAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "PACKED", "HANDED_OVER", "CANCELLED" ]
+          },
+          "needsCheck" : {
+            "type" : "boolean"
+          },
+          "meals" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BoxMealView"
+            }
+          }
+        },
+        "required" : [ "code", "firstName", "meals", "needsCheck", "pickupAt", "serviceDate", "status", "window" ]
+      },
+      "ScanRequest" : {
+        "type" : "object",
+        "properties" : {
+          "mealCode" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "mealCode" ]
+      },
+      "CompleteRequest" : {
+        "type" : "object",
+        "properties" : {
+          "celsius" : {
+            "type" : "number",
+            "minimum" : -50
+          },
+          "labelled" : {
+            "type" : "boolean"
+          },
+          "sealed" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "celsius" ]
+      },
+      "MeasureRequest" : {
+        "type" : "object",
+        "properties" : {
+          "coreCelsius" : {
+            "type" : "number",
+            "minimum" : -50
+          },
+          "chilledCelsius" : {
+            "type" : "number",
+            "minimum" : -50
+          }
+        },
+        "required" : [ "chilledCelsius", "coreCelsius" ]
+      },
+      "KitchenBatchView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "category" : {
+            "type" : "string",
+            "enum" : [ "BREAKFAST", "MORNING_DRINK", "LUNCH", "AFTERNOON_SNACK", "DINNER" ]
+          },
+          "serviceDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "productionDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "readyBy" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "portions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PLANNED", "PROPOSED", "ACCEPTED", "IN_PREPARATION", "PREPARED", "PACKED", "HANDED_OVER", "REJECTED", "EXPIRED", "CANCELLED", "FAILED" ]
+          },
+          "respondBy" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "payCents" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "held" : {
+            "type" : "boolean"
+          },
+          "changeNote" : {
+            "type" : [ "string", "null" ]
+          },
+          "allergens" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "CELERY", "CEREALS_CONTAINING_GLUTEN", "CRUSTACEANS", "EGGS", "FISH", "LUPIN", "MILK", "MOLLUSCS", "MUSTARD", "NUTS", "PEANUTS", "SESAME", "SOYBEANS", "SULPHITES" ]
+            },
+            "uniqueItems" : true
+          },
+          "portionG" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "packaging" : {
+            "type" : "string"
+          },
+          "steps" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "minCoreCelsius" : {
+            "type" : [ "number", "null" ]
+          },
+          "maxStorageCelsius" : {
+            "type" : [ "number", "null" ]
+          },
+          "needs" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/NeedView"
+            }
+          },
+          "lots" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LotView"
+            }
+          },
+          "coreCelsius" : {
+            "type" : [ "number", "null" ]
+          },
+          "chilledCelsius" : {
+            "type" : [ "number", "null" ]
+          },
+          "temperatureProblem" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "allergens", "category", "held", "id", "lots", "name", "needs", "packaging", "portionG", "portions", "productionDate", "readyBy", "serviceDate", "status", "steps" ]
+      },
+      "LotView" : {
+        "type" : "object",
+        "properties" : {
+          "ingredientId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "supplier" : {
+            "type" : "string"
+          },
+          "lotNo" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "ingredientId", "lotNo", "supplier" ]
+      },
+      "NeedView" : {
+        "type" : "object",
+        "properties" : {
+          "ingredientId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "grams" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "gramsWithWaste" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "grams", "gramsWithWaste", "ingredientId", "name" ]
+      },
+      "RejectRequest" : {
+        "type" : "object",
+        "properties" : {
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "reason" ]
+      },
+      "LotRequest" : {
+        "type" : "object",
+        "properties" : {
+          "ingredientId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "supplier" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "lotNo" : {
+            "type" : "string",
+            "maxLength" : 60,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "ingredientId", "lotNo", "supplier" ]
+      },
+      "AcceptRequest" : {
+        "type" : "object",
+        "properties" : {
+          "portions" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "minimum" : 1
+          }
+        }
       },
       "JoinRequest" : {
         "type" : "object",
@@ -9392,6 +11320,29 @@
         },
         "required" : [ "contractNo", "email", "id", "name", "receivedAt" ]
       },
+      "KitchenOption" : {
+        "type" : "object",
+        "properties" : {
+          "kitchenId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "freePortions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "brokenRules" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "brokenRules", "freePortions", "kitchenId", "name" ]
+      },
       "AuditEntryView" : {
         "type" : "object",
         "properties" : {
@@ -9665,6 +11616,85 @@
           }
         },
         "required" : [ "conflictingIngredients", "recipe" ]
+      },
+      "BoxLabel" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "firstName" : {
+            "type" : "string"
+          },
+          "kitchen" : {
+            "type" : "string"
+          },
+          "kitchenAddress" : {
+            "type" : "string"
+          },
+          "handledInKitchen" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "uniqueItems" : true
+          },
+          "packedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "serviceDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "meals" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LabelMeal"
+            }
+          }
+        },
+        "required" : [ "code", "firstName", "handledInKitchen", "kitchen", "kitchenAddress", "meals", "packedOn", "serviceDate" ]
+      },
+      "LabelMeal" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "portionG" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "ingredients" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "allergens" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "CELERY", "CEREALS_CONTAINING_GLUTEN", "CRUSTACEANS", "EGGS", "FISH", "LUPIN", "MILK", "MOLLUSCS", "MUSTARD", "NUTS", "PEANUTS", "SESAME", "SOYBEANS", "SULPHITES" ]
+            },
+            "uniqueItems" : true
+          },
+          "useBy" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "storage" : {
+            "type" : [ "string", "null" ]
+          },
+          "reheating" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "allergens", "code", "ingredients", "name", "portionG", "useBy" ]
       },
       "CoverageView" : {
         "type" : "object",

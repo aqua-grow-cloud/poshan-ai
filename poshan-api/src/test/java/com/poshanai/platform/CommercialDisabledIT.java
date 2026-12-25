@@ -36,7 +36,11 @@ class CommercialDisabledIT extends IntegrationTest {
                 "/api/v1/me/subscriptions",
                 "/api/v1/me/weeks/2027-01-04",
                 "/api/v1/operator/cancellations",
-                "/api/v1/operator/refunds"
+                "/api/v1/operator/refunds",
+                "/api/v1/kitchens/00000000-0000-0000-0000-000000000001/setup",
+                "/api/v1/kitchens/00000000-0000-0000-0000-000000000001/proposals",
+                "/api/v1/operator/cases",
+                "/api/v1/operator/areas/00000000-0000-0000-0000-000000000001/allocation/2027-01-04"
             })
     void itsAddressesDoNotExist(String path) throws Exception {
         String operator = accessToken(REALM, "operator", "operator-test-only");
