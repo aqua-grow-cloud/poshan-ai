@@ -60,6 +60,8 @@ public abstract class OrderingIntegrationTest extends CommercialIntegrationTest 
         nutritionist = approvedOrganisation("alice", "NUTRITIONIST", "Alice Nutrition");
         kitchenOrganisation = organisation("bob", "KITCHEN", "Bob Kitchens");
         kitchen = approvedKitchen("bob", kitchenOrganisation, "Bob Kitchen", "70173");
+        kitchenCanCook("bob", kitchen, 100, "VEGAN", "VEGETARIAN");
+        payRate(kitchenOrganisation, "PORTION_COOKED", 400);
         lentils = ingredient("Test lentils", "VEGAN");
         ghee = ingredient("Test ghee", "VEGETARIAN", "MILK");
         lunch = meal("alice", nutritionist, "Dal", "LUNCH", 900, kitchen, lentils);
@@ -75,6 +77,40 @@ public abstract class OrderingIntegrationTest extends CommercialIntegrationTest 
         JsonNode plan = plan("alice", nutritionist, body);
         release("alice", "PLAN", uuid(plan, "id"), first);
         planId = uuid(plan, "planId");
+    }
+
+    /** Open every day, every category. The usual buffer of 10 % stays free. */
+    protected Map<String, Object> kitchenSetup(int portions, String... diets) {
+        List<Object> hours = new ArrayList<>();
+        for (DayOfWeek day : DayOfWeek.values()) {
+            hours.add(Map.of("weekday", day.name(), "opens", "07:00", "closes", "18:00"));
+        }
+        return new HashMap<>(Map.of(
+                "dailyPortions", portions,
+                "hours", hours,
+                "categories",
+                        List.of(
+                                Map.of("category", "BREAKFAST"),
+                                Map.of("category", "MORNING_DRINK"),
+                                Map.of("category", "LUNCH"),
+                                Map.of("category", "AFTERNOON_SNACK"),
+                                Map.of("category", "DINNER")),
+                "cuisines", List.of(),
+                "diets", List.of(diets),
+                "days", List.of()));
+    }
+
+    protected void kitchenCanCook(String owner, UUID kitchenId, int portions, String... diets) throws Exception {
+        ok("PUT", "/api/v1/kitchens/" + kitchenId + "/setup", owner, kitchenSetup(portions, diets));
+    }
+
+    protected void payRate(UUID organisationId, String kind, int cents) throws Exception {
+        permit("operator", "FINANCE");
+        ok(
+                "POST",
+                "/api/v1/operator/organisations/" + organisationId + "/rates",
+                "operator",
+                Map.of("kind", kind, "amountCents", cents, "validFrom", "2026-01-01"));
     }
 
     protected static Instant at(LocalDate day, String time) {
