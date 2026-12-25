@@ -48,7 +48,7 @@ class SecurityConfig {
 
     /** Join links and sign-up are used by people who have no login yet; the link secret in the body is their credential. */
     private static final String[] NO_SESSION_PATHS = {
-        "/api/v1/join", "/api/v1/join/**", "/api/v1/registration", "/api/v1/registration/**"
+        "/api/v1/join", "/api/v1/join/**", "/api/v1/registration", "/api/v1/registration/**", "/api/v1/cancellations"
     };
 
     private static final String[] PUBLIC_PATHS = {
@@ -61,7 +61,9 @@ class SecurityConfig {
         "/api/v1/registration",
         "/api/v1/registration/**",
         "/api/v1/coverage",
-        "/api/v1/menu/**"
+        "/api/v1/menu/**",
+        "/api/v1/cancellations",
+        "/api/v1/cancellations/*"
     };
 
     @Bean
@@ -93,7 +95,7 @@ class SecurityConfig {
                 .logout(logout -> logout.logoutUrl("/logout").logoutSuccessHandler(logoutSuccessHandler))
                 .csrf(csrf -> {
                     csrf.spa();
-                    // No session or cookie is involved in joining or signing up, so there is nothing
+                    // No session or cookie is involved in joining, signing up or cancelling here, so there is nothing
                     // for CSRF to
                     // protect.
                     csrf.ignoringRequestMatchers(NO_SESSION_PATHS);

@@ -1,0 +1,21 @@
+package com.poshanai.payment;
+
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * @param reference what the money is for; a second order for the same reference is the same charge
+ * @param recipient name and address for the invoice
+ */
+public record ChargeOrder(UUID reference, UUID userId, String paymentMethod, String recipient, List<MoneyLine> lines) {
+
+    public int amountCents() {
+        return lines.stream().mapToInt(MoneyLine::amountCents).sum();
+    }
+
+    /** Leaves out what must not get into a log. */
+    @Override
+    public String toString() {
+        return "ChargeOrder[reference=" + reference + "]";
+    }
+}
