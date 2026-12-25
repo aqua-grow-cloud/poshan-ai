@@ -101,9 +101,11 @@ access control.
 | | **Commercial service only** (ADR 0014; 404 where it is switched off). All fields: [`openapi.json`](../poshan-web/openapi.json) | | |
 | POST, GET | `/api/v1/registration[/terms, /verify]`, `/api/v1/coverage` | none | Create an account and confirm the email; does a postcode get deliveries? |
 | POST | `/api/v1/coverage/requests` | signed in | Ask to be told when a postcode opens |
-| * | `/api/v1/me/addresses` | the signed-in person, own data | Address |
+| GET | `/api/v1/menu/**` | none | Published plans, meals and references |
+| * | `/api/v1/me/addresses`, `/dietary-profile`, `/allergy-report` | the signed-in person, own data | Address, diet |
 | * | `/api/v1/organisations/{id}/**`, `/api/v1/verifications/**` | members of that organisation (404 otherwise) | Staff, documents, kitchens, availability |
-| * | `/api/v1/operator/**` (areas, parameters, permissions, verifications, audit) | platform operator with the matching staff permission | Run the service |
+| * | `/api/v1/organisations/{id}/recipes`, `/plans`, `/references`, `/api/v1/recipe-versions/**`, `/plan-versions/**`, `/content/**` | members of the nutritionist | Write recipes and plans, submit, publish |
+| * | `/api/v1/operator/**` (areas, parameters, permissions, verifications, content, meals, audit) | platform operator with the matching staff permission | Run the service |
 | GET | `/oauth2/authorization/keycloak` | none | Starts login |
 | POST | `/logout` | session + CSRF | Ends the session, returns the Keycloak logout URL |
 | GET | `/actuator/health`, `/liveness`, `/readiness` | none | Health, no details |

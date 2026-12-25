@@ -42,6 +42,167 @@
         }
       }
     },
+    "/api/v1/references/{referenceId}" : {
+      "put" : {
+        "tags" : [ "content-controller" ],
+        "operationId" : "editReference",
+        "parameters" : [ {
+          "name" : "referenceId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReferenceInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReferenceView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/recipe-versions/{versionId}" : {
+      "get" : {
+        "tags" : [ "content-controller" ],
+        "operationId" : "recipeVersion",
+        "parameters" : [ {
+          "name" : "versionId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RecipeVersionView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "content-controller" ],
+        "operationId" : "editRecipeVersion",
+        "parameters" : [ {
+          "name" : "versionId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EditRecipeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RecipeVersionView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/plan-versions/{versionId}" : {
+      "get" : {
+        "tags" : [ "content-controller" ],
+        "operationId" : "planVersion",
+        "parameters" : [ {
+          "name" : "versionId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlanVersionView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "content-controller" ],
+        "operationId" : "editPlanVersion",
+        "parameters" : [ {
+          "name" : "versionId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EditPlanRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlanVersionView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/organisations/{organisationId}/members/{userId}/access" : {
       "put" : {
         "tags" : [ "organisation-staff-controller" ],
@@ -218,6 +379,73 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/meals/{mealId}" : {
+      "put" : {
+        "tags" : [ "operator-content-controller" ],
+        "operationId" : "changeMeal",
+        "parameters" : [ {
+          "name" : "mealId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MealInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MealOffer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/ingredients/{ingredientId}/weights" : {
+      "put" : {
+        "tags" : [ "operator-content-controller" ],
+        "operationId" : "setIngredientWeight",
+        "parameters" : [ {
+          "name" : "ingredientId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WeightRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
           }
         }
       }
@@ -568,6 +796,50 @@
         }
       }
     },
+    "/api/v1/me/dietary-profile" : {
+      "get" : {
+        "tags" : [ "dietary-profile-controller" ],
+        "operationId" : "myDietaryProfile",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DietaryProfile"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "dietary-profile-controller" ],
+        "operationId" : "saveDietaryProfile",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DietaryProfileRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DietaryProfile"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/addresses" : {
       "get" : {
         "tags" : [ "address-controller" ],
@@ -791,6 +1063,133 @@
         }
       }
     },
+    "/api/v1/recipe-versions/{versionId}/next" : {
+      "post" : {
+        "tags" : [ "content-controller" ],
+        "operationId" : "nextRecipeVersion",
+        "parameters" : [ {
+          "name" : "versionId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RecipeVersionView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/recipe-versions/{versionId}/licence" : {
+      "post" : {
+        "tags" : [ "content-controller" ],
+        "operationId" : "attachLicence",
+        "parameters" : [ {
+          "name" : "versionId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "file" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RecipeVersionView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/plans/{planId}/retirement" : {
+      "post" : {
+        "tags" : [ "content-controller" ],
+        "operationId" : "retirePlan",
+        "parameters" : [ {
+          "name" : "planId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RetireRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/plan-versions/{versionId}/next" : {
+      "post" : {
+        "tags" : [ "content-controller" ],
+        "operationId" : "nextPlanVersion",
+        "parameters" : [ {
+          "name" : "versionId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlanVersionView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/organisations" : {
       "get" : {
         "tags" : [ "organisation-controller" ],
@@ -831,6 +1230,201 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/OrganisationView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{organisationId}/references" : {
+      "get" : {
+        "tags" : [ "content-controller" ],
+        "operationId" : "myReferences",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ReferenceView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "content-controller" ],
+        "operationId" : "createReference",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReferenceInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReferenceView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{organisationId}/recipes" : {
+      "get" : {
+        "tags" : [ "content-controller" ],
+        "operationId" : "myRecipes",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/RecipeVersionView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "content-controller" ],
+        "operationId" : "createOfferedRecipe",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecipeInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RecipeVersionView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{organisationId}/plans" : {
+      "get" : {
+        "tags" : [ "content-controller" ],
+        "operationId" : "myPlans",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PlanVersionView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "content-controller" ],
+        "operationId" : "createPlan",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PlanInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlanVersionView"
                 }
               }
             }
@@ -961,6 +1555,71 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/OrganisationInvitationView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{organisationId}/ingredient-requests" : {
+      "get" : {
+        "tags" : [ "content-controller" ],
+        "operationId" : "myIngredientRequests",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/IngredientRequestView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "content-controller" ],
+        "operationId" : "requestIngredient",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/IngredientRequestRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IngredientRequestView"
                 }
               }
             }
@@ -1124,6 +1783,36 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/recipe-versions/{versionId}/safety-block" : {
+      "post" : {
+        "tags" : [ "operator-content-controller" ],
+        "operationId" : "blockForSafety",
+        "parameters" : [ {
+          "name" : "versionId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BlockRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
           }
         }
       }
@@ -1331,6 +2020,90 @@
         }
       }
     },
+    "/api/v1/operator/meals" : {
+      "get" : {
+        "tags" : [ "operator-content-controller" ],
+        "operationId" : "allMeals",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MealOffer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "operator-content-controller" ],
+        "operationId" : "createMeal",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateMealRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MealOffer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/meals/{mealId}/activation" : {
+      "post" : {
+        "tags" : [ "operator-content-controller" ],
+        "operationId" : "activateMeal",
+        "parameters" : [ {
+          "name" : "mealId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ActivateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MealOffer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/operator/ingredients/{ingredientId}/status" : {
       "post" : {
         "tags" : [ "operator-catalogue-controller" ],
@@ -1392,6 +2165,43 @@
                   "items" : {
                     "$ref" : "#/components/schemas/IngredientSummaryView"
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/ingredient-requests/{requestId}/answer" : {
+      "post" : {
+        "tags" : [ "operator-content-controller" ],
+        "operationId" : "answerIngredientRequest",
+        "parameters" : [ {
+          "name" : "requestId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AnswerRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IngredientRequestView"
                 }
               }
             }
@@ -1514,6 +2324,44 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/content/{kind}/{id}/review" : {
+      "post" : {
+        "tags" : [ "operator-content-controller" ],
+        "operationId" : "reviewContent",
+        "parameters" : [ {
+          "name" : "kind",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "RECIPE", "PLAN", "REFERENCE" ]
+          }
+        }, {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReviewRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
           }
         }
       }
@@ -1828,6 +2676,17 @@
         }
       }
     },
+    "/api/v1/me/allergy-report" : {
+      "post" : {
+        "tags" : [ "dietary-profile-controller" ],
+        "operationId" : "reportAllergy",
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
     "/api/v1/me/adaptations" : {
       "get" : {
         "tags" : [ "adaptation-controller" ],
@@ -2035,6 +2894,136 @@
             "application/json" : {
               "schema" : {
                 "$ref" : "#/components/schemas/OpeningRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/content/{kind}/{id}/withdrawal" : {
+      "post" : {
+        "tags" : [ "content-controller" ],
+        "operationId" : "withdrawContent",
+        "parameters" : [ {
+          "name" : "kind",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "RECIPE", "PLAN", "REFERENCE" ]
+          }
+        }, {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WithdrawRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/content/{kind}/{id}/submission" : {
+      "post" : {
+        "tags" : [ "content-controller" ],
+        "operationId" : "submitContent",
+        "parameters" : [ {
+          "name" : "kind",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "RECIPE", "PLAN", "REFERENCE" ]
+          }
+        }, {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "content-controller" ],
+        "operationId" : "takeContentBack",
+        "parameters" : [ {
+          "name" : "kind",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "RECIPE", "PLAN", "REFERENCE" ]
+          }
+        }, {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/content/{kind}/{id}/publication" : {
+      "post" : {
+        "tags" : [ "content-controller" ],
+        "operationId" : "publishContent",
+        "parameters" : [ {
+          "name" : "kind",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "RECIPE", "PLAN", "REFERENCE" ]
+          }
+        }, {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PublishRequest"
               }
             }
           },
@@ -2306,6 +3295,33 @@
         }
       }
     },
+    "/api/v1/recipe-versions/{versionId}/impact" : {
+      "get" : {
+        "tags" : [ "content-controller" ],
+        "operationId" : "withdrawalImpact",
+        "parameters" : [ {
+          "name" : "versionId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WithdrawalImpact"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/organisations/{organisationId}" : {
       "get" : {
         "tags" : [ "organisation-controller" ],
@@ -2355,6 +3371,36 @@
                   "type" : "array",
                   "items" : {
                     "$ref" : "#/components/schemas/VerificationView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{organisationId}/plans/meals" : {
+      "get" : {
+        "tags" : [ "content-controller" ],
+        "operationId" : "mealsForPlans",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MealOffer"
                   }
                 }
               }
@@ -2606,6 +3652,27 @@
         }
       }
     },
+    "/api/v1/operator/ingredient-requests" : {
+      "get" : {
+        "tags" : [ "operator-content-controller" ],
+        "operationId" : "openIngredientRequests",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/IngredientRequestView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/operator/families/{familyId}" : {
       "get" : {
         "tags" : [ "operator-family-controller" ],
@@ -2626,6 +3693,48 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/FamilyDetailView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/content/queue" : {
+      "get" : {
+        "tags" : [ "operator-content-controller" ],
+        "operationId" : "reviewQueue",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ReviewItemView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/content/changed-since-review" : {
+      "get" : {
+        "tags" : [ "operator-content-controller" ],
+        "operationId" : "changedSinceReview",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ReviewItemView"
+                  }
                 }
               }
             }
@@ -2744,6 +3853,195 @@
                   "items" : {
                     "$ref" : "#/components/schemas/PostcodeDemandView"
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/menu/references" : {
+      "get" : {
+        "tags" : [ "menu-controller" ],
+        "operationId" : "menuReferences",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ReferenceView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/menu/plans" : {
+      "get" : {
+        "tags" : [ "menu-controller" ],
+        "operationId" : "menuPlans",
+        "parameters" : [ {
+          "name" : "postcode",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MenuPlanView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/menu/plans/{planId}" : {
+      "get" : {
+        "tags" : [ "menu-controller" ],
+        "operationId" : "menuPlan",
+        "parameters" : [ {
+          "name" : "planId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MenuPlanView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/menu/meals" : {
+      "get" : {
+        "tags" : [ "menu-controller" ],
+        "operationId" : "menuMeals",
+        "parameters" : [ {
+          "name" : "text",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "category",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "BREAKFAST", "MORNING_DRINK", "LUNCH", "AFTERNOON_SNACK", "DINNER" ]
+          }
+        }, {
+          "name" : "diet",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "VEGETARIAN", "VEGAN" ]
+          }
+        }, {
+          "name" : "cuisine",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "without",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "CELERY", "CEREALS_CONTAINING_GLUTEN", "CRUSTACEANS", "EGGS", "FISH", "LUPIN", "MILK", "MOLLUSCS", "MUSTARD", "NUTS", "PEANUTS", "SESAME", "SOYBEANS", "SULPHITES" ]
+            },
+            "uniqueItems" : true
+          }
+        }, {
+          "name" : "maxKcal",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "maxMinutes",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "nutritionistId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MenuMealsView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/menu/meals/{mealId}" : {
+      "get" : {
+        "tags" : [ "menu-controller" ],
+        "operationId" : "menuMeal",
+        "parameters" : [ {
+          "name" : "mealId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MealOffer"
                 }
               }
             }
@@ -3401,6 +4699,557 @@
         },
         "required" : [ "documents", "id", "insulatedTransport", "missingDocuments", "organisationId", "organisationName", "status", "type" ]
       },
+      "ReferenceInput" : {
+        "type" : "object",
+        "properties" : {
+          "title" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "creator" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "link" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "description" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "creator", "description", "link", "title" ]
+      },
+      "NutritionistView" : {
+        "type" : "object",
+        "properties" : {
+          "organisationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "name", "organisationId" ]
+      },
+      "ReferenceView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "SUBMITTED", "CHANGES_REQUESTED", "APPROVED", "PUBLISHED", "SUPERSEDED", "WITHDRAWN" ]
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "creator" : {
+            "type" : "string"
+          },
+          "link" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "educationalOnly" : {
+            "type" : "boolean"
+          },
+          "sharedBy" : {
+            "$ref" : "#/components/schemas/NutritionistView"
+          }
+        },
+        "required" : [ "creator", "description", "educationalOnly", "id", "link", "sharedBy", "status", "title" ]
+      },
+      "EditRecipeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "editVersion" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "content" : {
+            "$ref" : "#/components/schemas/RecipeInput"
+          }
+        },
+        "required" : [ "content" ]
+      },
+      "RecipeInput" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 150,
+            "minLength" : 0
+          },
+          "description" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "category" : {
+            "type" : "string",
+            "enum" : [ "BREAKFAST", "MORNING_DRINK", "LUNCH", "AFTERNOON_SNACK", "DINNER" ]
+          },
+          "cuisine" : {
+            "type" : "string",
+            "maxLength" : 60,
+            "minLength" : 0
+          },
+          "prepMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 1440,
+            "minimum" : 0
+          },
+          "cookMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 1440,
+            "minimum" : 0
+          },
+          "servings" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 200,
+            "minimum" : 1
+          },
+          "servingSizeG" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 3000,
+            "minimum" : 1
+          },
+          "forSale" : {
+            "type" : "boolean"
+          },
+          "lines" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RecipeLineInput"
+            },
+            "maxItems" : 60,
+            "minItems" : 0
+          },
+          "steps" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 1000,
+              "minLength" : 0
+            },
+            "maxItems" : 60,
+            "minItems" : 0
+          },
+          "extraAllergens" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "CELERY", "CEREALS_CONTAINING_GLUTEN", "CRUSTACEANS", "EGGS", "FISH", "LUPIN", "MILK", "MOLLUSCS", "MUSTARD", "NUTS", "PEANUTS", "SESAME", "SOYBEANS", "SULPHITES" ]
+            },
+            "uniqueItems" : true
+          },
+          "storage" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "maxStorageCelsius" : {
+            "type" : [ "number", "null" ]
+          },
+          "minCoreCelsius" : {
+            "type" : [ "number", "null" ]
+          },
+          "shelfLifeDays" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "maximum" : 60,
+            "minimum" : 1
+          },
+          "reheating" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "mediaUrl" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "shared" : {
+            "type" : "boolean"
+          },
+          "source" : {
+            "$ref" : "#/components/schemas/SourceInput"
+          }
+        },
+        "required" : [ "category", "cookMinutes", "cuisine", "description", "extraAllergens", "forSale", "lines", "name", "prepMinutes", "servingSizeG", "servings", "shared", "source", "steps" ]
+      },
+      "RecipeLineInput" : {
+        "type" : "object",
+        "properties" : {
+          "ingredientId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "quantity" : {
+            "type" : "number",
+            "exclusiveMinimum" : 0
+          },
+          "unit" : {
+            "type" : "string",
+            "enum" : [ "GRAM", "MILLILITRE", "PIECE", "CUP", "TABLESPOON", "TEASPOON" ]
+          },
+          "lossPercent" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 99,
+            "minimum" : 0
+          },
+          "note" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "ingredientId", "lossPercent", "quantity", "unit" ]
+      },
+      "SourceInput" : {
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "enum" : [ "ORIGINAL_WORK", "OWN_REGISTERED", "LICENSED" ]
+          },
+          "title" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "author" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "link" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "licence" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "licenceUntil" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "licenceUnlimited" : {
+            "type" : "boolean"
+          },
+          "commercialRights" : {
+            "type" : "boolean"
+          },
+          "declared" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "commercialRights", "declared", "licenceUnlimited", "type" ]
+      },
+      "Nutrients" : {
+        "type" : "object",
+        "properties" : {
+          "kcal" : {
+            "type" : [ "number", "null" ]
+          },
+          "proteinG" : {
+            "type" : [ "number", "null" ]
+          },
+          "carbsG" : {
+            "type" : [ "number", "null" ]
+          },
+          "fatG" : {
+            "type" : [ "number", "null" ]
+          },
+          "fibreG" : {
+            "type" : [ "number", "null" ]
+          }
+        }
+      },
+      "RecipeVersionView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "recipeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "organisationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "versionNo" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "editVersion" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "SUBMITTED", "CHANGES_REQUESTED", "APPROVED", "PUBLISHED", "SUPERSEDED", "WITHDRAWN" ]
+          },
+          "reason" : {
+            "type" : [ "string", "null" ]
+          },
+          "content" : {
+            "$ref" : "#/components/schemas/RecipeInput"
+          },
+          "licenceFilePresent" : {
+            "type" : "boolean"
+          },
+          "nutritionPerServing" : {
+            "$ref" : "#/components/schemas/Nutrients"
+          },
+          "missingNutrients" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "KCAL", "PROTEIN", "CARBS", "FAT", "FIBRE" ]
+            }
+          },
+          "nutritionSources" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "uniqueItems" : true
+          },
+          "allergens" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "CELERY", "CEREALS_CONTAINING_GLUTEN", "CRUSTACEANS", "EGGS", "FISH", "LUPIN", "MILK", "MOLLUSCS", "MUSTARD", "NUTS", "PEANUTS", "SESAME", "SOYBEANS", "SULPHITES" ]
+            },
+            "uniqueItems" : true
+          },
+          "diets" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "VEGETARIAN", "VEGAN" ]
+            },
+            "uniqueItems" : true
+          },
+          "problems" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "claims" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "allergens", "claims", "content", "diets", "editVersion", "id", "licenceFilePresent", "missingNutrients", "nutritionPerServing", "nutritionSources", "organisationId", "problems", "recipeId", "status", "versionNo" ]
+      },
+      "EditPlanRequest" : {
+        "type" : "object",
+        "properties" : {
+          "editVersion" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "content" : {
+            "$ref" : "#/components/schemas/PlanInput"
+          }
+        },
+        "required" : [ "content" ]
+      },
+      "PlanInput" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 150,
+            "minLength" : 0
+          },
+          "goal" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "description" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "diet" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "VEGETARIAN", "VEGAN" ]
+          },
+          "weeks" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 4,
+            "minimum" : 1
+          },
+          "categories" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "BREAKFAST", "MORNING_DRINK", "LUNCH", "AFTERNOON_SNACK", "DINNER" ]
+            },
+            "minItems" : 1,
+            "uniqueItems" : true
+          },
+          "slots" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PlanSlotInput"
+            },
+            "maxItems" : 420,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "categories", "description", "goal", "name", "slots", "weeks" ]
+      },
+      "PlanSlotInput" : {
+        "type" : "object",
+        "properties" : {
+          "week" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 4,
+            "minimum" : 1
+          },
+          "weekday" : {
+            "type" : "string",
+            "enum" : [ "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY" ]
+          },
+          "category" : {
+            "type" : "string",
+            "enum" : [ "BREAKFAST", "MORNING_DRINK", "LUNCH", "AFTERNOON_SNACK", "DINNER" ]
+          },
+          "option" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 2,
+            "minimum" : 0
+          },
+          "mealId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "category", "mealId", "option", "week", "weekday" ]
+      },
+      "DayNutrition" : {
+        "type" : "object",
+        "properties" : {
+          "week" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "weekday" : {
+            "type" : "string",
+            "enum" : [ "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY" ]
+          },
+          "total" : {
+            "$ref" : "#/components/schemas/Nutrients"
+          },
+          "missing" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "KCAL", "PROTEIN", "CARBS", "FAT", "FIBRE" ]
+            }
+          }
+        },
+        "required" : [ "missing", "total", "week", "weekday" ]
+      },
+      "PlanVersionView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "planId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "organisationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "versionNo" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "editVersion" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "SUBMITTED", "CHANGES_REQUESTED", "APPROVED", "PUBLISHED", "SUPERSEDED", "WITHDRAWN" ]
+          },
+          "reason" : {
+            "type" : [ "string", "null" ]
+          },
+          "firstWeek" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "retiredFrom" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "content" : {
+            "$ref" : "#/components/schemas/PlanInput"
+          },
+          "dailyNutrition" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DayNutrition"
+            }
+          },
+          "problems" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "claims" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "claims", "content", "dailyNutrition", "editVersion", "id", "organisationId", "planId", "problems", "status", "versionNo" ]
+      },
       "MemberAccessRequest" : {
         "type" : "object",
         "properties" : {
@@ -3484,26 +5333,6 @@
           }
         },
         "required" : [ "categoryIds" ]
-      },
-      "Nutrients" : {
-        "type" : "object",
-        "properties" : {
-          "kcal" : {
-            "type" : [ "number", "null" ]
-          },
-          "proteinG" : {
-            "type" : [ "number", "null" ]
-          },
-          "carbsG" : {
-            "type" : [ "number", "null" ]
-          },
-          "fatG" : {
-            "type" : [ "number", "null" ]
-          },
-          "fibreG" : {
-            "type" : [ "number", "null" ]
-          }
-        }
       },
       "NutritionResult" : {
         "type" : "object",
@@ -3659,6 +5488,193 @@
           }
         },
         "required" : [ "optionIds" ]
+      },
+      "MealInput" : {
+        "type" : "object",
+        "properties" : {
+          "category" : {
+            "type" : "string",
+            "enum" : [ "BREAKFAST", "MORNING_DRINK", "LUNCH", "AFTERNOON_SNACK", "DINNER" ]
+          },
+          "portionG" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 3000,
+            "minimum" : 1
+          },
+          "packaging" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "useByDays" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 60,
+            "minimum" : 1
+          },
+          "priceCents" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 1
+          },
+          "taxPercent" : {
+            "type" : "number",
+            "minimum" : 0
+          },
+          "kitchenIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "category", "kitchenIds", "packaging", "portionG", "priceCents", "taxPercent", "useByDays" ]
+      },
+      "MealOffer" : {
+        "type" : "object",
+        "properties" : {
+          "mealId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "recipeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "recipeVersionId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "category" : {
+            "type" : "string",
+            "enum" : [ "BREAKFAST", "MORNING_DRINK", "LUNCH", "AFTERNOON_SNACK", "DINNER" ]
+          },
+          "cuisine" : {
+            "type" : "string"
+          },
+          "portionG" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "packaging" : {
+            "type" : "string"
+          },
+          "useByDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "priceCents" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taxPercent" : {
+            "type" : "number"
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "kitchenIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "uniqueItems" : true
+          },
+          "prepMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "cookMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "nutrition" : {
+            "type" : "null",
+            "$ref" : "#/components/schemas/Nutrients"
+          },
+          "missingNutrients" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "KCAL", "PROTEIN", "CARBS", "FAT", "FIBRE" ]
+            }
+          },
+          "nutritionSources" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "uniqueItems" : true
+          },
+          "allergens" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "CELERY", "CEREALS_CONTAINING_GLUTEN", "CRUSTACEANS", "EGGS", "FISH", "LUPIN", "MILK", "MOLLUSCS", "MUSTARD", "NUTS", "PEANUTS", "SESAME", "SOYBEANS", "SULPHITES" ]
+            },
+            "uniqueItems" : true
+          },
+          "diets" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "VEGETARIAN", "VEGAN" ]
+            },
+            "uniqueItems" : true
+          },
+          "ingredientIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "uniqueItems" : true
+          },
+          "ingredients" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "sourceAuthor" : {
+            "type" : [ "string", "null" ]
+          },
+          "nutritionist" : {
+            "$ref" : "#/components/schemas/NutritionistView"
+          },
+          "problems" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "active", "allergens", "category", "cookMinutes", "cuisine", "description", "diets", "ingredientIds", "ingredients", "kitchenIds", "mealId", "missingNutrients", "name", "nutritionSources", "nutritionist", "packaging", "portionG", "prepMinutes", "priceCents", "problems", "recipeId", "taxPercent", "useByDays" ]
+      },
+      "WeightRequest" : {
+        "type" : "object",
+        "properties" : {
+          "unit" : {
+            "type" : "string",
+            "enum" : [ "GRAM", "MILLILITRE", "PIECE", "CUP", "TABLESPOON", "TEASPOON" ]
+          },
+          "grams" : {
+            "type" : "number",
+            "exclusiveMinimum" : 0
+          }
+        },
+        "required" : [ "grams", "unit" ]
       },
       "CategoryRequest" : {
         "type" : "object",
@@ -4046,6 +6062,79 @@
         },
         "required" : [ "approximate", "cuisine", "dietTags", "difficulty", "id", "kind", "name", "servings", "totalMinutes" ]
       },
+      "DietaryProfileRequest" : {
+        "type" : "object",
+        "properties" : {
+          "diet" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "VEGETARIAN", "VEGAN" ]
+          },
+          "excludedIngredientIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 200,
+            "minItems" : 0,
+            "uniqueItems" : true
+          },
+          "cuisines" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 60,
+              "minLength" : 0
+            },
+            "maxItems" : 30,
+            "minItems" : 0,
+            "uniqueItems" : true
+          },
+          "goals" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "HIGH_PROTEIN", "HIGH_FIBRE", "LOWER_CALORIE", "LOWER_CARB" ]
+            },
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "cuisines", "excludedIngredientIds", "goals" ]
+      },
+      "DietaryProfile" : {
+        "type" : "object",
+        "properties" : {
+          "diet" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "VEGETARIAN", "VEGAN" ]
+          },
+          "excludedIngredients" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IngredientOptionView"
+            }
+          },
+          "cuisines" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "uniqueItems" : true
+          },
+          "goals" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "HIGH_PROTEIN", "HIGH_FIBRE", "LOWER_CALORIE", "LOWER_CARB" ]
+            },
+            "uniqueItems" : true
+          },
+          "noAllergyConfirmed" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "cuisines", "excludedIngredients", "goals", "noAllergyConfirmed" ]
+      },
       "AddressRequest" : {
         "type" : "object",
         "properties" : {
@@ -4197,6 +6286,16 @@
           }
         },
         "required" : [ "token" ]
+      },
+      "RetireRequest" : {
+        "type" : "object",
+        "properties" : {
+          "from" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "from" ]
       },
       "ApplyRequest" : {
         "type" : "object",
@@ -4388,6 +6487,49 @@
         },
         "required" : [ "email", "expiresAt", "id", "kitchenIds", "mayAcceptWork", "role" ]
       },
+      "IngredientRequestRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 150,
+            "minLength" : 0
+          },
+          "note" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 500,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "name" ]
+      },
+      "IngredientRequestView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "ADDED", "REFUSED" ]
+          },
+          "ingredientId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "answer" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "id", "name", "note", "status" ]
+      },
       "AcceptOrganisationInvitationRequest" : {
         "type" : "object",
         "properties" : {
@@ -4437,6 +6579,17 @@
           }
         },
         "required" : [ "status" ]
+      },
+      "BlockRequest" : {
+        "type" : "object",
+        "properties" : {
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "reason" ]
       },
       "StaffPermissionRequest" : {
         "type" : "object",
@@ -4567,6 +6720,28 @@
         },
         "required" : [ "email", "role" ]
       },
+      "CreateMealRequest" : {
+        "type" : "object",
+        "properties" : {
+          "recipeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "meal" : {
+            "$ref" : "#/components/schemas/MealInput"
+          }
+        },
+        "required" : [ "meal", "recipeId" ]
+      },
+      "ActivateRequest" : {
+        "type" : "object",
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "active" ]
+      },
       "CompositionView" : {
         "type" : "object",
         "properties" : {
@@ -4689,6 +6864,21 @@
         },
         "required" : [ "dietClass", "id", "key", "name", "status" ]
       },
+      "AnswerRequest" : {
+        "type" : "object",
+        "properties" : {
+          "ingredientId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "answer" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "answer" ]
+      },
       "CreateFamilyRequest" : {
         "type" : "object",
         "properties" : {
@@ -4767,6 +6957,44 @@
           }
         },
         "required" : [ "expiresAt", "id", "role", "state" ]
+      },
+      "ReviewChecklist" : {
+        "type" : "object",
+        "properties" : {
+          "rights" : {
+            "type" : "boolean"
+          },
+          "allergens" : {
+            "type" : "boolean"
+          },
+          "nutrition" : {
+            "type" : "boolean"
+          },
+          "foodSafety" : {
+            "type" : "boolean"
+          },
+          "claims" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "allergens", "claims", "foodSafety", "nutrition", "rights" ]
+      },
+      "ReviewRequest" : {
+        "type" : "object",
+        "properties" : {
+          "checklist" : {
+            "$ref" : "#/components/schemas/ReviewChecklist"
+          },
+          "approve" : {
+            "type" : "boolean"
+          },
+          "reason" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 2000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "approve", "checklist" ]
       },
       "AttributeValueEntry" : {
         "type" : "object",
@@ -5331,6 +7559,26 @@
         },
         "required" : [ "postcode" ]
       },
+      "WithdrawRequest" : {
+        "type" : "object",
+        "properties" : {
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "reason" ]
+      },
+      "PublishRequest" : {
+        "type" : "object",
+        "properties" : {
+          "firstWeek" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          }
+        }
+      },
       "NameRequest" : {
         "type" : "object",
         "properties" : {
@@ -5529,6 +7777,18 @@
         },
         "required" : [ "allergens", "attributeOptionIds", "cookMinutes", "cuisine", "description", "dietTags", "difficulty", "id", "ingredients", "name", "nutrition", "prepMinutes", "servings", "steps" ]
       },
+      "WithdrawalImpact" : {
+        "type" : "object",
+        "properties" : {
+          "plans" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "plans" ]
+      },
       "MyOrganisationView" : {
         "type" : "object",
         "properties" : {
@@ -5704,6 +7964,33 @@
         },
         "required" : [ "displayName", "joinedAt", "role", "userId" ]
       },
+      "ReviewItemView" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "RECIPE", "PLAN", "REFERENCE" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "author" : {
+            "$ref" : "#/components/schemas/NutritionistView"
+          },
+          "submittedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "overdue" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "author", "id", "kind", "overdue", "submittedAt", "title" ]
+      },
       "AuditEntryView" : {
         "type" : "object",
         "properties" : {
@@ -5769,6 +8056,89 @@
           }
         },
         "required" : [ "postcode", "requests" ]
+      },
+      "MenuPlanView" : {
+        "type" : "object",
+        "properties" : {
+          "planId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "planVersionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "goal" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "diet" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "VEGETARIAN", "VEGAN" ]
+          },
+          "categories" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "BREAKFAST", "MORNING_DRINK", "LUNCH", "AFTERNOON_SNACK", "DINNER" ]
+            },
+            "uniqueItems" : true
+          },
+          "firstWeek" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "retiredFrom" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "nutritionist" : {
+            "$ref" : "#/components/schemas/NutritionistView"
+          },
+          "weeklyPriceCents" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "slots" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PlanSlotInput"
+            }
+          },
+          "meals" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MealOffer"
+            }
+          },
+          "dailyNutrition" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DayNutrition"
+            }
+          }
+        },
+        "required" : [ "categories", "dailyNutrition", "description", "firstWeek", "goal", "meals", "name", "nutritionist", "planId", "planVersionId", "slots", "weeklyPriceCents" ]
+      },
+      "MenuMealsView" : {
+        "type" : "object",
+        "properties" : {
+          "meals" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MealOffer"
+            }
+          },
+          "removedMost" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "meals" ]
       },
       "MealRecommendationView" : {
         "type" : "object",

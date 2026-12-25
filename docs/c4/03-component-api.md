@@ -29,7 +29,8 @@ flowchart TB
 
         subgraph commercial["Commercial service, off by default (ADR 0014)"]
             notification["<b>notification</b><br/>Messages to people<br/><i>stage 1</i>"]:::built
-            customer["<b>customer</b><br/>Addresses<br/><i>stage 1</i>"]:::built
+            offering["<b>offering</b><br/>Recipe versions, meals, plans<br/><i>stage 2</i>"]:::built
+            customer["<b>customer</b><br/>Addresses, dietary profile<br/><i>stage 1, 2</i>"]:::built
             partner["<b>partner</b><br/>Partner organisations, members, documents<br/><i>stage 0, 1</i>"]:::built
             servicearea["<b>servicearea</b><br/>Areas, postcodes, weekly clock<br/><i>stage 1</i>"]:::built
             settings["<b>settings</b><br/>Business parameters<br/><i>stage 1</i>"]:::built
@@ -64,8 +65,9 @@ flowchart TB
     mealplanning -->|owner's family| family
     mealplanning -->|caller| identity
     family -->|resolves users| identity
-    notification --> partner & servicearea & identity
-    customer --> servicearea & identity
+    notification --> offering & partner & servicearea & identity
+    offering --> customer & partner & catalogue & nutrition & servicearea & settings & identity
+    customer --> catalogue & servicearea & identity
     partner --> servicearea & settings & identity
     servicearea --> settings & identity
     settings --> identity
@@ -75,7 +77,7 @@ flowchart TB
     sharing -.->|records| audit
     profile -.->|records| audit
     family -.->|records| audit
-    partner & administration & settings & servicearea & customer -.->|records| audit
+    partner & administration & settings & servicearea & customer & offering -.->|records| audit
     catalogue -.->|records| audit
     mealplanning -.->|records| audit
 
