@@ -83,9 +83,9 @@ See [ADR 0014](adr/0014-commercial-service.md). Built in migrations `V14` (schem
 | `partner.organisation` | `type` (`NUTRITIONIST`,`KITCHEN`,`DELIVERY`), `name`, `created_by` | |
 | `partner.organisation_membership` | `organisation_id`, `user_id`, `role` (`OWNER`,`STAFF`), `status` (`ACTIVE`,`REMOVED`), `joined_at` | partial unique (`organisation_id`,`user_id`) where `ACTIVE`; a person may work for several organisations; the last owner cannot be removed |
 
-## Commercial service, stages 1 to 4
+## Commercial service, stages 1 to 5
 
-Built in migrations `V16` to `V22`. The tables exist in every database and stay empty in the family pilot.
+Built in migrations `V16` to `V23`. The tables exist in every database and stay empty in the family pilot.
 
 **Stage 1: people and areas (`V16`, `V17`, `V18`)**
 
@@ -132,6 +132,16 @@ Built in migrations `V16` to `V22`. The tables exist in every database and stay 
 | `fulfilment.batch`, `batch_meal`, `batch_lot` | portions of one meal for one kitchen and day; which lot went in | pay is fixed when the kitchen accepts |
 | `fulfilment.box`, `box_meal` | what is in which customer's box | |
 | `fulfilment.work_case`, `work_case_meal` | everything that needs an operator | one open case per cause |
+
+**Stage 5: delivery (`V23`)**
+
+| Table | What it holds | Constraints worth knowing |
+|---|---|---|
+| `fulfilment.delivery_run` | boxes one driver takes, and who handed over what to whom | one active run per driver, day and window |
+| `fulfilment.delivery` | one box on its way, its proof or why it failed | one per box |
+| `fulfilment.delivery_offer` | who was asked and what they said | |
+| `fulfilment.recall` | lots that must not be used | |
+| `payment.earning`, `statement` | what a partner earned per piece of work; one statement per month | the same work is paid once |
 
 ## Cross-cutting rules
 

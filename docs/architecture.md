@@ -104,10 +104,11 @@ access control.
 | POST | `/api/v1/coverage/requests` | signed in | Ask to be told when a postcode opens |
 | GET | `/api/v1/menu/**` | none | Published plans, meals and references |
 | * | `/api/v1/me/addresses`, `/dietary-profile`, `/subscriptions/**`, `/weeks/{monday}`, `/meals/**`, `/invoices`, `/meal-problems`, `/allergy-report` | the signed-in person, own data | Address, diet, subscriptions, the week with skip and swap, invoices, complaints |
-| * | `/api/v1/organisations/{id}/**`, `/api/v1/verifications/**` | members of that organisation (404 otherwise) | Staff, documents, kitchens, availability, rates |
+| * | `/api/v1/organisations/{id}/**`, `/api/v1/verifications/**` | members of that organisation (404 otherwise) | Staff, documents, kitchens, availability, rates, earnings, statements |
 | * | `/api/v1/organisations/{id}/recipes`, `/plans`, `/references`, `/api/v1/recipe-versions/**`, `/plan-versions/**`, `/content/**` | members of the nutritionist | Write recipes and plans, submit, publish |
-| * | `/api/v1/kitchens/{id}/**` | members of that kitchen | Setup, proposals, cooking, packing |
-| * | `/api/v1/operator/**` (areas, parameters, permissions, verifications, content, meals, refunds, allocation, cases, audit) | platform operator with the matching staff permission | Run the service |
+| * | `/api/v1/organisations/{id}/delivery-offers/**`, `/runs/**` | members of the courier; a stop's address only for its driver | Answer offers, collect, drive, deliver |
+| * | `/api/v1/kitchens/{id}/**` | members of that kitchen | Setup, proposals, cooking, packing, handover |
+| * | `/api/v1/operator/**` (areas, parameters, permissions, verifications, content, meals, refunds, allocation, cases, runs, trace, recalls, statements, audit) | platform operator with the matching staff permission | Run the service |
 | GET | `/oauth2/authorization/keycloak` | none | Starts login |
 | POST | `/logout` | session + CSRF | Ends the session, returns the Keycloak logout URL |
 | GET | `/actuator/health`, `/liveness`, `/readiness` | none | Health, no details |

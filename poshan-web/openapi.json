@@ -203,6 +203,96 @@
         }
       }
     },
+    "/api/v1/organisations/{organisationId}/runs/{runId}/order" : {
+      "put" : {
+        "tags" : [ "delivery-controller" ],
+        "operationId" : "reorderStops",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "runId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OrderRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RunView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{organisationId}/runs/{runId}/driver" : {
+      "put" : {
+        "tags" : [ "delivery-controller" ],
+        "operationId" : "changeDriver",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "runId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DriverRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RunView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/organisations/{organisationId}/members/{userId}/access" : {
       "put" : {
         "tags" : [ "organisation-staff-controller" ],
@@ -1361,6 +1451,424 @@
         }
       }
     },
+    "/api/v1/organisations/{organisationId}/runs/{runId}/withdrawal" : {
+      "post" : {
+        "tags" : [ "delivery-controller" ],
+        "operationId" : "giveRunBack",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "runId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReasonRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{organisationId}/runs/{runId}/stops/{stopId}/failure" : {
+      "post" : {
+        "tags" : [ "delivery-controller" ],
+        "operationId" : "recordFailedDelivery",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "runId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "stopId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "reason",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "CUSTOMER_ABSENT", "DAMAGED", "ADDRESS_NOT_FOUND", "OTHER" ]
+          }
+        }, {
+          "name" : "note",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          }
+        }, {
+          "name" : "at",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RunView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{organisationId}/runs/{runId}/stops/{stopId}/delivery" : {
+      "post" : {
+        "tags" : [ "delivery-controller" ],
+        "operationId" : "recordDelivery",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "runId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "stopId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "boxCode",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 0
+          }
+        }, {
+          "name" : "handoverCode",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 10,
+            "minLength" : 0
+          }
+        }, {
+          "name" : "at",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RunView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{organisationId}/runs/{runId}/stops/{stopId}/contact" : {
+      "post" : {
+        "tags" : [ "delivery-controller" ],
+        "operationId" : "recordContact",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "runId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "stopId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RunView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{organisationId}/runs/{runId}/start" : {
+      "post" : {
+        "tags" : [ "delivery-controller" ],
+        "operationId" : "startRun",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "runId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RunView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{organisationId}/runs/{runId}/receipt" : {
+      "post" : {
+        "tags" : [ "delivery-controller" ],
+        "operationId" : "confirmReceipt",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "runId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReceiptRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RunView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{organisationId}/runs/{runId}/breakdown" : {
+      "post" : {
+        "tags" : [ "delivery-controller" ],
+        "operationId" : "reportBreakdown",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "runId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReasonRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RunView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{organisationId}/runs/{runId}/boxes" : {
+      "post" : {
+        "tags" : [ "delivery-controller" ],
+        "operationId" : "collectBox",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "runId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BoxRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RunView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/organisations/{organisationId}/references" : {
       "get" : {
         "tags" : [ "content-controller" ],
@@ -1771,6 +2279,134 @@
         }
       }
     },
+    "/api/v1/organisations/{organisationId}/earnings/{earningId}/dispute" : {
+      "post" : {
+        "tags" : [ "earning-controller" ],
+        "operationId" : "disputeEarning",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "earningId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DisputeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EarningView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{organisationId}/delivery-offers/{offerId}/rejection" : {
+      "post" : {
+        "tags" : [ "delivery-controller" ],
+        "operationId" : "rejectRun",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "offerId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RejectOfferRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{organisationId}/delivery-offers/{offerId}/acceptance" : {
+      "post" : {
+        "tags" : [ "delivery-controller" ],
+        "operationId" : "acceptRun",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "offerId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AcceptOfferRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RunView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/organisations/invitations/accept" : {
       "post" : {
         "tags" : [ "organisation-staff-controller" ],
@@ -1894,6 +2530,208 @@
         }
       }
     },
+    "/api/v1/operator/statements/{statementId}/payment" : {
+      "post" : {
+        "tags" : [ "earning-controller" ],
+        "operationId" : "recordStatementPayment",
+        "parameters" : [ {
+          "name" : "statementId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PaymentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StatementView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/statements/{statementId}/approval" : {
+      "post" : {
+        "tags" : [ "earning-controller" ],
+        "operationId" : "approveStatement",
+        "parameters" : [ {
+          "name" : "statementId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StatementView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/runs/{runId}/take-back" : {
+      "post" : {
+        "tags" : [ "run-controller" ],
+        "operationId" : "takeRunBack",
+        "parameters" : [ {
+          "name" : "runId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TakeBackRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OperatorRunView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/runs/{runId}/offers" : {
+      "post" : {
+        "tags" : [ "run-controller" ],
+        "operationId" : "offerRun",
+        "parameters" : [ {
+          "name" : "runId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OfferRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OperatorRunView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/runs/{runId}/confirmation" : {
+      "post" : {
+        "tags" : [ "run-controller" ],
+        "operationId" : "confirmRun",
+        "parameters" : [ {
+          "name" : "runId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OperatorRunView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/runs/{runId}/assignment" : {
+      "post" : {
+        "tags" : [ "run-controller" ],
+        "operationId" : "assignRun",
+        "parameters" : [ {
+          "name" : "runId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AssignRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OperatorRunView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/operator/refunds/{refundId}/decision" : {
       "post" : {
         "tags" : [ "payment-controller" ],
@@ -1987,6 +2825,34 @@
         "responses" : {
           "204" : {
             "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/operator/recalls" : {
+      "post" : {
+        "tags" : [ "run-controller" ],
+        "operationId" : "recallLot",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecallRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LotTrace"
+                }
+              }
+            }
           }
         }
       }
@@ -2258,6 +3124,43 @@
         "responses" : {
           "204" : {
             "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/operator/organisations/{organisationId}/deductions" : {
+      "post" : {
+        "tags" : [ "earning-controller" ],
+        "operationId" : "deductFromPartner",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DeductionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EarningView"
+                }
+              }
+            }
           }
         }
       }
@@ -2607,6 +3510,43 @@
         }
       }
     },
+    "/api/v1/operator/disputed-earnings/{earningId}/decision" : {
+      "post" : {
+        "tags" : [ "earning-controller" ],
+        "operationId" : "decideDispute",
+        "parameters" : [ {
+          "name" : "earningId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DecisionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EarningView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/operator/content/{kind}/{id}/review" : {
       "post" : {
         "tags" : [ "operator-content-controller" ],
@@ -2928,6 +3868,42 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/CancellationReceipt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/boxes/{code}/move" : {
+      "post" : {
+        "tags" : [ "run-controller" ],
+        "operationId" : "moveBox",
+        "parameters" : [ {
+          "name" : "code",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MoveBoxRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OperatorRunView"
                 }
               }
             }
@@ -3624,6 +4600,94 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/AdaptationPreview"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/kitchens/{kitchenId}/handovers/{runCode}/confirmation" : {
+      "post" : {
+        "tags" : [ "handover-controller" ],
+        "operationId" : "confirmHandover",
+        "parameters" : [ {
+          "name" : "kitchenId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "runCode",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ConfirmRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HandoverView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/kitchens/{kitchenId}/handovers/{runCode}/boxes" : {
+      "post" : {
+        "tags" : [ "handover-controller" ],
+        "operationId" : "giveOutBox",
+        "parameters" : [ {
+          "name" : "kitchenId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "runCode",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GiveOutRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HandoverView"
                 }
               }
             }
@@ -4733,6 +5797,66 @@
         }
       }
     },
+    "/api/v1/organisations/{organisationId}/statements" : {
+      "get" : {
+        "tags" : [ "earning-controller" ],
+        "operationId" : "myStatements",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/StatementView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{organisationId}/runs" : {
+      "get" : {
+        "tags" : [ "delivery-controller" ],
+        "operationId" : "runs",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/RunView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/organisations/{organisationId}/rates" : {
       "get" : {
         "tags" : [ "partner-rate-controller" ],
@@ -4785,6 +5909,73 @@
                   "type" : "array",
                   "items" : {
                     "$ref" : "#/components/schemas/MealOffer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{organisationId}/earnings" : {
+      "get" : {
+        "tags" : [ "earning-controller" ],
+        "operationId" : "myEarnings",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "month",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/EarningView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{organisationId}/delivery-offers" : {
+      "get" : {
+        "tags" : [ "delivery-controller" ],
+        "operationId" : "deliveryOffers",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/OfferView"
                   }
                 }
               }
@@ -4857,6 +6048,121 @@
                   "type" : "array",
                   "items" : {
                     "$ref" : "#/components/schemas/OpenPaymentView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/trace/lots" : {
+      "get" : {
+        "tags" : [ "run-controller" ],
+        "operationId" : "traceLot",
+        "parameters" : [ {
+          "name" : "ingredientId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "lotNo",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LotTrace"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/trace/boxes/{code}" : {
+      "get" : {
+        "tags" : [ "run-controller" ],
+        "operationId" : "traceBox",
+        "parameters" : [ {
+          "name" : "code",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TracedMeal"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/statements" : {
+      "get" : {
+        "tags" : [ "earning-controller" ],
+        "operationId" : "unpaidStatements",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/StatementView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/runs/{runId}/couriers" : {
+      "get" : {
+        "tags" : [ "run-controller" ],
+        "operationId" : "courierOptions",
+        "parameters" : [ {
+          "name" : "runId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CourierOption"
                   }
                 }
               }
@@ -5021,6 +6327,43 @@
         }
       }
     },
+    "/api/v1/operator/organisations/{organisationId}/earnings" : {
+      "get" : {
+        "tags" : [ "earning-controller" ],
+        "operationId" : "partnerEarnings",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "month",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/EarningView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/operator/meal-problems" : {
       "get" : {
         "tags" : [ "operator-order-controller" ],
@@ -5168,6 +6511,55 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/FamilyDetailView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/disputed-earnings" : {
+      "get" : {
+        "tags" : [ "earning-controller" ],
+        "operationId" : "disputedEarnings",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/EarningView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/deliveries/{deliveryId}/photo" : {
+      "get" : {
+        "tags" : [ "run-controller" ],
+        "operationId" : "deliveryPhoto",
+        "parameters" : [ {
+          "name" : "deliveryId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
                 }
               }
             }
@@ -5406,6 +6798,44 @@
                   "type" : "array",
                   "items" : {
                     "$ref" : "#/components/schemas/AuditEntryView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/areas/{areaId}/runs/{week}" : {
+      "get" : {
+        "tags" : [ "run-controller" ],
+        "operationId" : "deliveryRuns",
+        "parameters" : [ {
+          "name" : "areaId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "week",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/OperatorRunView"
                   }
                 }
               }
@@ -6057,6 +7487,40 @@
                   "items" : {
                     "$ref" : "#/components/schemas/KitchenBatchView"
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/kitchens/{kitchenId}/handovers/{runCode}" : {
+      "get" : {
+        "tags" : [ "handover-controller" ],
+        "operationId" : "handover",
+        "parameters" : [ {
+          "name" : "kitchenId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "runCode",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HandoverView"
                 }
               }
             }
@@ -7209,6 +8673,186 @@
           }
         },
         "required" : [ "claims", "content", "dailyNutrition", "editVersion", "id", "organisationId", "planId", "problems", "status", "versionNo" ]
+      },
+      "OrderRequest" : {
+        "type" : "object",
+        "properties" : {
+          "stopIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 200,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "stopIds" ]
+      },
+      "DeliveryAddress" : {
+        "type" : "object",
+        "properties" : {
+          "recipientName" : {
+            "type" : "string"
+          },
+          "street" : {
+            "type" : "string"
+          },
+          "houseNumber" : {
+            "type" : "string"
+          },
+          "postcode" : {
+            "type" : "string"
+          },
+          "city" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "instructions" : {
+            "type" : "string"
+          },
+          "unattendedAllowed" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "city", "houseNumber", "instructions", "phone", "postcode", "recipientName", "street", "unattendedAllowed" ]
+      },
+      "RunView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "SUGGESTED", "SEARCHING", "ACCEPTED", "COLLECTED", "EN_ROUTE", "FINISHED", "CANCELLED" ]
+          },
+          "kitchen" : {
+            "type" : "string"
+          },
+          "kitchenAddress" : {
+            "type" : "string"
+          },
+          "kitchenPhone" : {
+            "type" : "string"
+          },
+          "takenOver" : {
+            "type" : "boolean"
+          },
+          "serviceDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "pickupAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "windowFrom" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "windowTo" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "driverId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "driver" : {
+            "type" : "string"
+          },
+          "payCents" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "kitchenConfirmed" : {
+            "type" : "boolean"
+          },
+          "driverConfirmed" : {
+            "type" : "boolean"
+          },
+          "stops" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StopView"
+            }
+          }
+        },
+        "required" : [ "code", "driver", "driverConfirmed", "driverId", "id", "kitchen", "kitchenAddress", "kitchenConfirmed", "kitchenPhone", "payCents", "pickupAt", "serviceDate", "status", "stops", "takenOver", "windowFrom", "windowTo" ]
+      },
+      "StopView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "stopNo" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "boxCode" : {
+            "type" : "string"
+          },
+          "postcode" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "WAITING", "COLLECTED", "EN_ROUTE", "DELIVERED", "FAILED", "CANCELLED" ]
+          },
+          "scannedByKitchen" : {
+            "type" : "boolean"
+          },
+          "scannedByDriver" : {
+            "type" : "boolean"
+          },
+          "expectedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "contactedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "finishedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "proof" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "CODE", "PHOTO" ]
+          },
+          "failure" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "CUSTOMER_ABSENT", "DAMAGED", "ADDRESS_NOT_FOUND", "OTHER" ]
+          },
+          "note" : {
+            "type" : [ "string", "null" ]
+          },
+          "address" : {
+            "type" : "null",
+            "$ref" : "#/components/schemas/DeliveryAddress"
+          }
+        },
+        "required" : [ "boxCode", "id", "postcode", "scannedByDriver", "scannedByKitchen", "status", "stopNo" ]
+      },
+      "DriverRequest" : {
+        "type" : "object",
+        "properties" : {
+          "driverId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "driverId" ]
       },
       "MemberAccessRequest" : {
         "type" : "object",
@@ -8559,6 +10203,41 @@
         },
         "required" : [ "createdAt", "id", "name", "type" ]
       },
+      "ReasonRequest" : {
+        "type" : "object",
+        "properties" : {
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "reason" ]
+      },
+      "ReceiptRequest" : {
+        "type" : "object",
+        "properties" : {
+          "boxes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 1
+          },
+          "goodCondition" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "BoxRequest" : {
+        "type" : "object",
+        "properties" : {
+          "boxCode" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "boxCode" ]
+      },
       "KitchenRequest" : {
         "type" : "object",
         "properties" : {
@@ -8756,6 +10435,75 @@
         },
         "required" : [ "id", "name", "note", "status" ]
       },
+      "DisputeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "note" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "note" ]
+      },
+      "EarningView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "PORTION_COOKED", "BOX_DELIVERED", "PORTION_CONTENT", "DEDUCTION" ]
+          },
+          "day" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "amountCents" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "DISPUTED" ]
+          },
+          "dispute" : {
+            "type" : [ "string", "null" ]
+          },
+          "answer" : {
+            "type" : [ "string", "null" ]
+          },
+          "statementId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "amountCents", "day", "description", "id", "kind", "status" ]
+      },
+      "RejectOfferRequest" : {
+        "type" : "object",
+        "properties" : {
+          "reason" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 500,
+            "minLength" : 0
+          }
+        }
+      },
+      "AcceptOfferRequest" : {
+        "type" : "object",
+        "properties" : {
+          "driverId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        }
+      },
       "AcceptOrganisationInvitationRequest" : {
         "type" : "object",
         "properties" : {
@@ -8796,6 +10544,224 @@
         },
         "required" : [ "decision", "reason" ]
       },
+      "PaymentRequest" : {
+        "type" : "object",
+        "properties" : {
+          "paidOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "bankReference" : {
+            "type" : "string",
+            "maxLength" : 140,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "bankReference", "paidOn" ]
+      },
+      "StatementLine" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "PORTION_COOKED", "BOX_DELIVERED", "PORTION_CONTENT", "DEDUCTION" ]
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "quantity" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "unitCents" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalCents" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "description", "kind", "quantity", "totalCents", "unitCents" ]
+      },
+      "StatementView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "organisationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "organisation" : {
+            "type" : "string"
+          },
+          "month" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "APPROVED", "PAID" ]
+          },
+          "totalCents" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "lines" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StatementLine"
+            }
+          },
+          "payable" : {
+            "type" : "boolean"
+          },
+          "paidOn" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "bankReference" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "id", "lines", "month", "organisation", "organisationId", "payable", "status", "totalCents" ]
+      },
+      "TakeBackRequest" : {
+        "type" : "object",
+        "properties" : {
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "reason" ]
+      },
+      "OperatorRunView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "SUGGESTED", "SEARCHING", "ACCEPTED", "COLLECTED", "EN_ROUTE", "FINISHED", "CANCELLED" ]
+          },
+          "kitchen" : {
+            "type" : "string"
+          },
+          "serviceDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "window" : {
+            "type" : "string",
+            "enum" : [ "EVENING_BEFORE", "MORNING", "MIDDAY" ]
+          },
+          "pickupAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "minutes" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "tooLong" : {
+            "type" : "boolean"
+          },
+          "courier" : {
+            "type" : [ "string", "null" ]
+          },
+          "driver" : {
+            "type" : [ "string", "null" ]
+          },
+          "assignNote" : {
+            "type" : [ "string", "null" ]
+          },
+          "note" : {
+            "type" : [ "string", "null" ]
+          },
+          "stops" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StopView"
+            }
+          },
+          "offers" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RunOfferView"
+            }
+          }
+        },
+        "required" : [ "code", "id", "kitchen", "minutes", "offers", "pickupAt", "serviceDate", "status", "stops", "tooLong", "window" ]
+      },
+      "RunOfferView" : {
+        "type" : "object",
+        "properties" : {
+          "courier" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "ACCEPTED", "REJECTED", "EXPIRED", "WITHDRAWN" ]
+          },
+          "sentAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "respondBy" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "answer" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "courier", "respondBy", "sentAt", "status" ]
+      },
+      "OfferRequest" : {
+        "type" : "object",
+        "properties" : {
+          "courierIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 50,
+            "minItems" : 0,
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "courierIds" ]
+      },
+      "AssignRequest" : {
+        "type" : "object",
+        "properties" : {
+          "courierId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "driverId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "note" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "courierId", "note" ]
+      },
       "RefundDecisionRequest" : {
         "type" : "object",
         "properties" : {
@@ -8825,6 +10791,110 @@
           }
         },
         "required" : [ "reason" ]
+      },
+      "RecallRequest" : {
+        "type" : "object",
+        "properties" : {
+          "ingredientId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lotNo" : {
+            "type" : "string",
+            "maxLength" : 60,
+            "minLength" : 0
+          },
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "ingredientId", "lotNo", "reason" ]
+      },
+      "LotTrace" : {
+        "type" : "object",
+        "properties" : {
+          "recalled" : {
+            "type" : "boolean"
+          },
+          "meals" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TracedMeal"
+            }
+          },
+          "gaps" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "gaps", "meals", "recalled" ]
+      },
+      "TracedLot" : {
+        "type" : "object",
+        "properties" : {
+          "ingredientId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "ingredient" : {
+            "type" : "string"
+          },
+          "supplier" : {
+            "type" : "string"
+          },
+          "lotNo" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "ingredient", "ingredientId", "lotNo", "supplier" ]
+      },
+      "TracedMeal" : {
+        "type" : "object",
+        "properties" : {
+          "boxCode" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "serviceDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "kitchen" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "SCHEDULED", "SKIPPED", "ASSIGNED", "ACCEPTED", "IN_PREPARATION", "PACKED", "OUT_FOR_DELIVERY", "DELIVERED", "FAILED", "CANCELLED" ]
+          },
+          "customer" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : [ "string", "null" ]
+          },
+          "lots" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TracedLot"
+            }
+          },
+          "lotsNotRecorded" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "boxCode", "customer", "email", "kitchen", "lots", "lotsNotRecorded", "name", "serviceDate", "status" ]
       },
       "StaffPermissionRequest" : {
         "type" : "object",
@@ -8992,6 +11062,27 @@
           }
         },
         "required" : [ "email", "role" ]
+      },
+      "DeductionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "amountCents" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 10000000,
+            "minimum" : 1
+          },
+          "day" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "day", "reason" ]
       },
       "CreateMealRequest" : {
         "type" : "object",
@@ -9852,6 +11943,15 @@
         },
         "required" : [ "contractNo", "id", "name", "receivedAt", "status" ]
       },
+      "MoveBoxRequest" : {
+        "type" : "object",
+        "properties" : {
+          "runId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        }
+      },
       "MoveRequest" : {
         "type" : "object",
         "properties" : {
@@ -10428,6 +12528,105 @@
           }
         },
         "required" : [ "ingredientId", "ingredientName" ]
+      },
+      "ConfirmRequest" : {
+        "type" : "object",
+        "properties" : {
+          "boxes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 1
+          },
+          "celsius" : {
+            "type" : "number",
+            "minimum" : -50
+          }
+        },
+        "required" : [ "celsius" ]
+      },
+      "HandoverBox" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "PACKED", "HANDED_OVER", "CANCELLED" ]
+          },
+          "scannedByKitchen" : {
+            "type" : "boolean"
+          },
+          "scannedByDriver" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "code", "scannedByDriver", "scannedByKitchen", "status" ]
+      },
+      "HandoverView" : {
+        "type" : "object",
+        "properties" : {
+          "runCode" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "SUGGESTED", "SEARCHING", "ACCEPTED", "COLLECTED", "EN_ROUTE", "FINISHED", "CANCELLED" ]
+          },
+          "courier" : {
+            "type" : "string"
+          },
+          "driver" : {
+            "type" : "string"
+          },
+          "pickupAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "expectedBoxes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "boxes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/HandoverBox"
+            }
+          },
+          "confirmedByKitchen" : {
+            "type" : [ "string", "null" ]
+          },
+          "kitchenConfirmedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "confirmedByDriver" : {
+            "type" : [ "string", "null" ]
+          },
+          "driverConfirmedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "boxesHandedOver" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "celsius" : {
+            "type" : [ "number", "null" ]
+          }
+        },
+        "required" : [ "boxes", "courier", "driver", "expectedBoxes", "pickupAt", "runCode", "status" ]
+      },
+      "GiveOutRequest" : {
+        "type" : "object",
+        "properties" : {
+          "boxCode" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "boxCode" ]
       },
       "BoxMealView" : {
         "type" : "object",
@@ -11101,6 +13300,56 @@
         },
         "required" : [ "displayName", "joinedAt", "role", "userId" ]
       },
+      "OfferView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kitchen" : {
+            "type" : "string"
+          },
+          "kitchenAddress" : {
+            "type" : "string"
+          },
+          "postcodes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "boxes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "pickupAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "windowFrom" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "windowTo" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "payPerBoxCents" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "payTotalCents" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "respondBy" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "boxes", "id", "kitchen", "kitchenAddress", "payPerBoxCents", "payTotalCents", "pickupAt", "postcodes", "respondBy", "windowFrom", "windowTo" ]
+      },
       "OpenPaymentView" : {
         "type" : "object",
         "properties" : {
@@ -11122,6 +13371,28 @@
           }
         },
         "required" : [ "amountCents", "retriesEndAt", "serviceWeekId", "week" ]
+      },
+      "CourierOption" : {
+        "type" : "object",
+        "properties" : {
+          "organisationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "worksThen" : {
+            "type" : "boolean"
+          },
+          "obstacles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "name", "obstacles", "organisationId", "worksThen" ]
       },
       "RefundView" : {
         "type" : "object",

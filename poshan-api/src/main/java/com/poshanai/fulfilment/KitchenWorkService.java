@@ -20,6 +20,7 @@ import com.poshanai.fulfilment.internal.KitchenLoad;
 import com.poshanai.fulfilment.internal.KitchenLoads;
 import com.poshanai.fulfilment.internal.KitchenSetupRepository;
 import com.poshanai.fulfilment.internal.NewCase;
+import com.poshanai.fulfilment.internal.RecallRepository;
 import com.poshanai.fulfilment.internal.Withdrawals;
 import com.poshanai.fulfilment.internal.WorkCase;
 import com.poshanai.identity.AccountView;
@@ -61,6 +62,7 @@ public class KitchenWorkService {
     private final BatchRepository batchRepository;
     private final BatchMealRepository batchMealRepository;
     private final BatchLotRepository batchLotRepository;
+    private final RecallRepository recallRepository;
     private final BoxMealRepository boxMealRepository;
     private final Boxes boxes;
     private final BatchViews batchViews;
@@ -188,6 +190,9 @@ public class KitchenWorkService {
         if (batchSheets.of(batch).needs().stream()
                 .noneMatch(need -> need.ingredientId().equals(ingredientId))) {
             throw new BusinessRuleViolationException("This ingredient is not part of the recipe.");
+        }
+        if (recallRepository.existsByIngredientIdAndLotNoIgnoreCase(ingredientId, lotNo.strip())) {
+            throw new BusinessRuleViolationException("Stop: this lot has been recalled. Do not use it.");
         }
         batchLotRepository.save(
                 new BatchLot(batchId, ingredientId, supplier.strip(), lotNo.strip(), caller.id(), clock.instant()));

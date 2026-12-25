@@ -2,11 +2,16 @@ package com.poshanai.notification;
 
 import com.poshanai.fulfilment.CaseAlert;
 import com.poshanai.fulfilment.IngredientReplaced;
+import com.poshanai.fulfilment.RecallIssued;
+import com.poshanai.fulfilment.RunOffered;
+import com.poshanai.fulfilment.RunTakenBack;
 import com.poshanai.fulfilment.WorkProposed;
 import com.poshanai.identity.StaffAccessService;
 import com.poshanai.identity.StaffPermission;
 import com.poshanai.ordering.KitchenChanged;
+import com.poshanai.ordering.MealsOnTheWay;
 import com.poshanai.partner.OrganisationStaffService;
+import com.poshanai.payment.StatementReady;
 import com.poshanai.platform.ConditionalOnCommercial;
 import com.poshanai.platform.PoshanProperties;
 import java.time.ZoneId;
@@ -83,6 +88,85 @@ class FulfilmentMessages {
                 In %s for %s, %s is replaced by %s. The label on the box shows it.
                 """.formatted(
                         event.meal(), event.serviceDate(), event.replaced(), event.substitute()));
+    }
+
+    @Async
+    @TransactionalEventListener
+    void on(RunOffered event) {
+        organisationStaffService
+                .ownersOf(event.organisationId())
+                .forEach(owner -> send(event.eventId(), "RUN_OFFERED", owner, "A delivery run for you", """
+                        %d boxes from %s, pickup on %s.
+
+                        Please answer by %s. You may say no without any consequence.
+                        """.formatted(
+                                event.boxes(),
+                                event.kitchen(),
+                                MOMENT.format(event.pickupAt()),
+                                MOMENT.format(event.respondBy()))));
+    }
+
+    @Async
+    @TransactionalEventListener
+    void on(RunTakenBack event) {
+        organisationStaffService
+                .ownersOf(event.organisationId())
+                .forEach(owner -> send(
+                        event.eventId(),
+                        "RUN_TAKEN_BACK",
+                        owner,
+                        "Run " + event.code() + " is no longer yours",
+                        """
+                        Please do not come to the pickup on %s.
+
+                        %s
+                        """.formatted(MOMENT.format(event.pickupAt()), event.reason())));
+    }
+
+    @Async
+    @TransactionalEventListener
+    void on(MealsOnTheWay event) {
+        send(event.eventId(), "MEALS_ON_THE_WAY", event.userId(), "Your meals are on their way", """
+                %s brings your box, probably on %s.
+
+                Your account shows a code. Please tell it at the door.
+                """.formatted(
+                        event.driver(), MOMENT.format(event.expectedAt())));
+    }
+
+    @Async
+    @TransactionalEventListener
+    void on(RecallIssued event) {
+        send(event.eventId(), "RECALL", event.userId(), "Important: please do not eat these meals", """
+                Please do not eat:
+
+                %s
+
+                Reason: %s
+
+                Throw the food away. If you have eaten it and feel unwell, contact a doctor.
+                """.formatted(
+                        String.join("\n", event.meals()), event.reason()));
+    }
+
+    @Async
+    @TransactionalEventListener
+    void on(StatementReady event) {
+        organisationStaffService
+                .ownersOf(event.organisationId())
+                .forEach(
+                        owner -> send(
+                                event.statementId(),
+                                "STATEMENT_READY",
+                                owner,
+                                "Your statement for " + event.month(),
+                                """
+                        Your statement is ready. Please check it, and tell us in your account if a line is wrong.
+                        %s
+                        """.formatted(
+                                                event.payable()
+                                                        ? ""
+                                                        : "\nWe have no approved bank details from you, so we cannot pay you yet.")));
     }
 
     private void send(UUID eventId, String template, UUID recipient, String subject, String text) {

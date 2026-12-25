@@ -68,6 +68,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organisations/{organisationId}/runs/{runId}/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["reorderStops"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisations/{organisationId}/runs/{runId}/driver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["changeDriver"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organisations/{organisationId}/members/{userId}/access": {
         parameters: {
             query?: never;
@@ -484,6 +516,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organisations/{organisationId}/runs/{runId}/withdrawal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["giveRunBack"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisations/{organisationId}/runs/{runId}/stops/{stopId}/failure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["recordFailedDelivery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisations/{organisationId}/runs/{runId}/stops/{stopId}/delivery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["recordDelivery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisations/{organisationId}/runs/{runId}/stops/{stopId}/contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["recordContact"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisations/{organisationId}/runs/{runId}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["startRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisations/{organisationId}/runs/{runId}/receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["confirmReceipt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisations/{organisationId}/runs/{runId}/breakdown": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reportBreakdown"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisations/{organisationId}/runs/{runId}/boxes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["collectBox"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organisations/{organisationId}/references": {
         parameters: {
             query?: never;
@@ -596,6 +756,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organisations/{organisationId}/earnings/{earningId}/dispute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["disputeEarning"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisations/{organisationId}/delivery-offers/{offerId}/rejection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["rejectRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisations/{organisationId}/delivery-offers/{offerId}/acceptance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["acceptRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organisations/invitations/accept": {
         parameters: {
             query?: never;
@@ -660,6 +868,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/operator/statements/{statementId}/payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["recordStatementPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/statements/{statementId}/approval": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["approveStatement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/runs/{runId}/take-back": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["takeRunBack"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/runs/{runId}/offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["offerRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/runs/{runId}/confirmation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["confirmRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/runs/{runId}/assignment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["assignRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/operator/refunds/{refundId}/decision": {
         parameters: {
             query?: never;
@@ -702,6 +1006,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["blockForSafety"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/recalls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["recallLot"];
         delete?: never;
         options?: never;
         head?: never;
@@ -814,6 +1134,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["addOrganisationMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/organisations/{organisationId}/deductions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["deductFromPartner"];
         delete?: never;
         options?: never;
         head?: never;
@@ -958,6 +1294,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["renewInvitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/disputed-earnings/{earningId}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["decideDispute"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1118,6 +1470,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["decideCancellation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/boxes/{code}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["moveBox"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1454,6 +1822,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["propose"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/kitchens/{kitchenId}/handovers/{runCode}/confirmation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["confirmHandover"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/kitchens/{kitchenId}/handovers/{runCode}/boxes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["giveOutBox"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1924,6 +2324,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organisations/{organisationId}/statements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["myStatements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisations/{organisationId}/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["runs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organisations/{organisationId}/rates": {
         parameters: {
             query?: never;
@@ -1948,6 +2380,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["mealsForPlans"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisations/{organisationId}/earnings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["myEarnings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisations/{organisationId}/delivery-offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["deliveryOffers"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1996,6 +2460,70 @@ export interface paths {
             cookie?: never;
         };
         get: operations["undecidedPayments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/trace/lots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["traceLot"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/trace/boxes/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["traceBox"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/statements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["unpaidStatements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/runs/{runId}/couriers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["courierOptions"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2100,6 +2628,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/operator/organisations/{organisationId}/earnings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["partnerEarnings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/operator/meal-problems": {
         parameters: {
             query?: never;
@@ -2188,6 +2732,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/disputed-earnings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["disputedEarnings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/deliveries/{deliveryId}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["deliveryPhoto"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2316,6 +2892,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["searchAuditLog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/areas/{areaId}/runs/{week}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["deliveryRuns"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2652,6 +3244,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["proposals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/kitchens/{kitchenId}/handovers/{runCode}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["handover"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3160,6 +3768,74 @@ export interface components {
             problems: string[];
             claims: string[];
         };
+        OrderRequest: {
+            stopIds: string[];
+        };
+        DeliveryAddress: {
+            recipientName: string;
+            street: string;
+            houseNumber: string;
+            postcode: string;
+            city: string;
+            phone: string;
+            instructions: string;
+            unattendedAllowed: boolean;
+        };
+        RunView: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            /** @enum {string} */
+            status: "SUGGESTED" | "SEARCHING" | "ACCEPTED" | "COLLECTED" | "EN_ROUTE" | "FINISHED" | "CANCELLED";
+            kitchen: string;
+            kitchenAddress: string;
+            kitchenPhone: string;
+            takenOver: boolean;
+            /** Format: date */
+            serviceDate: string;
+            /** Format: date-time */
+            pickupAt: string;
+            /** Format: date-time */
+            windowFrom: string;
+            /** Format: date-time */
+            windowTo: string;
+            /** Format: uuid */
+            driverId: string;
+            driver: string;
+            /** Format: int32 */
+            payCents: number;
+            kitchenConfirmed: boolean;
+            driverConfirmed: boolean;
+            stops: components["schemas"]["StopView"][];
+        };
+        StopView: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            stopNo: number;
+            boxCode: string;
+            postcode: string;
+            /** @enum {string} */
+            status: "WAITING" | "COLLECTED" | "EN_ROUTE" | "DELIVERED" | "FAILED" | "CANCELLED";
+            scannedByKitchen: boolean;
+            scannedByDriver: boolean;
+            /** Format: date-time */
+            expectedAt?: string | null;
+            /** Format: date-time */
+            contactedAt?: string | null;
+            /** Format: date-time */
+            finishedAt?: string | null;
+            /** @enum {string|null} */
+            proof?: "CODE" | "PHOTO" | null;
+            /** @enum {string|null} */
+            failure?: "CUSTOMER_ABSENT" | "DAMAGED" | "ADDRESS_NOT_FOUND" | "OTHER" | null;
+            note?: string | null;
+            address?: components["schemas"]["DeliveryAddress"];
+        };
+        DriverRequest: {
+            /** Format: uuid */
+            driverId: string;
+        };
         MemberAccessRequest: {
             mayAcceptWork?: boolean;
             kitchenIds: string[];
@@ -3571,6 +4247,17 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        ReasonRequest: {
+            reason: string;
+        };
+        ReceiptRequest: {
+            /** Format: int32 */
+            boxes?: number;
+            goodCondition?: boolean;
+        };
+        BoxRequest: {
+            boxCode: string;
+        };
         KitchenRequest: {
             name: string;
             street: string;
@@ -3631,6 +4318,33 @@ export interface components {
             ingredientId?: string | null;
             answer?: string | null;
         };
+        DisputeRequest: {
+            note: string;
+        };
+        EarningView: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "PORTION_COOKED" | "BOX_DELIVERED" | "PORTION_CONTENT" | "DEDUCTION";
+            /** Format: date */
+            day: string;
+            description: string;
+            /** Format: int32 */
+            amountCents: number;
+            /** @enum {string} */
+            status: "OPEN" | "DISPUTED";
+            dispute?: string | null;
+            answer?: string | null;
+            /** Format: uuid */
+            statementId?: string | null;
+        };
+        RejectOfferRequest: {
+            reason?: string | null;
+        };
+        AcceptOfferRequest: {
+            /** Format: uuid */
+            driverId?: string | null;
+        };
         AcceptOrganisationInvitationRequest: {
             token: string;
         };
@@ -3645,6 +4359,86 @@ export interface components {
             decision: "DRAFT" | "SUBMITTED" | "MORE_NEEDED" | "APPROVED" | "REJECTED" | "SUSPENDED";
             reason: string;
         };
+        PaymentRequest: {
+            /** Format: date */
+            paidOn: string;
+            bankReference: string;
+        };
+        StatementLine: {
+            /** @enum {string} */
+            kind: "PORTION_COOKED" | "BOX_DELIVERED" | "PORTION_CONTENT" | "DEDUCTION";
+            description: string;
+            /** Format: int32 */
+            quantity: number;
+            /** Format: int32 */
+            unitCents: number;
+            /** Format: int32 */
+            totalCents: number;
+        };
+        StatementView: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            organisationId: string;
+            organisation: string;
+            /** Format: date */
+            month: string;
+            /** @enum {string} */
+            status: "DRAFT" | "APPROVED" | "PAID";
+            /** Format: int32 */
+            totalCents: number;
+            lines: components["schemas"]["StatementLine"][];
+            payable: boolean;
+            /** Format: date */
+            paidOn?: string | null;
+            bankReference?: string | null;
+        };
+        TakeBackRequest: {
+            reason: string;
+        };
+        OperatorRunView: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            /** @enum {string} */
+            status: "SUGGESTED" | "SEARCHING" | "ACCEPTED" | "COLLECTED" | "EN_ROUTE" | "FINISHED" | "CANCELLED";
+            kitchen: string;
+            /** Format: date */
+            serviceDate: string;
+            /** @enum {string} */
+            window: "EVENING_BEFORE" | "MORNING" | "MIDDAY";
+            /** Format: date-time */
+            pickupAt: string;
+            /** Format: int64 */
+            minutes: number;
+            tooLong: boolean;
+            courier?: string | null;
+            driver?: string | null;
+            assignNote?: string | null;
+            note?: string | null;
+            stops: components["schemas"]["StopView"][];
+            offers: components["schemas"]["RunOfferView"][];
+        };
+        RunOfferView: {
+            courier: string;
+            /** @enum {string} */
+            status: "OPEN" | "ACCEPTED" | "REJECTED" | "EXPIRED" | "WITHDRAWN";
+            /** Format: date-time */
+            sentAt: string;
+            /** Format: date-time */
+            respondBy: string;
+            answer?: string | null;
+        };
+        OfferRequest: {
+            courierIds: string[];
+        };
+        AssignRequest: {
+            /** Format: uuid */
+            courierId: string;
+            /** Format: uuid */
+            driverId?: string | null;
+            note: string;
+        };
         RefundDecisionRequest: {
             approve: boolean;
         };
@@ -3654,6 +4448,38 @@ export interface components {
         };
         BlockRequest: {
             reason: string;
+        };
+        RecallRequest: {
+            /** Format: uuid */
+            ingredientId: string;
+            lotNo: string;
+            reason: string;
+        };
+        LotTrace: {
+            recalled: boolean;
+            meals: components["schemas"]["TracedMeal"][];
+            gaps: string[];
+        };
+        TracedLot: {
+            /** Format: uuid */
+            ingredientId: string;
+            ingredient: string;
+            supplier: string;
+            lotNo: string;
+        };
+        TracedMeal: {
+            boxCode: string;
+            name: string;
+            /** Format: date */
+            serviceDate: string;
+            kitchen: string;
+            /** @enum {string} */
+            status: "SCHEDULED" | "SKIPPED" | "ASSIGNED" | "ACCEPTED" | "IN_PREPARATION" | "PACKED" | "OUT_FOR_DELIVERY" | "DELIVERED" | "FAILED" | "CANCELLED";
+            customer: string;
+            email: string;
+            phone?: string | null;
+            lots: components["schemas"]["TracedLot"][];
+            lotsNotRecorded: string[];
         };
         StaffPermissionRequest: {
             /** Format: email */
@@ -3719,6 +4545,13 @@ export interface components {
             email: string;
             /** @enum {string} */
             role: "OWNER" | "STAFF";
+        };
+        DeductionRequest: {
+            /** Format: int32 */
+            amountCents?: number;
+            /** Format: date */
+            day: string;
+            reason: string;
         };
         CreateMealRequest: {
             /** Format: uuid */
@@ -3985,6 +4818,10 @@ export interface components {
             /** Format: date */
             endWeek?: string | null;
         };
+        MoveBoxRequest: {
+            /** Format: uuid */
+            runId?: string | null;
+        };
         MoveRequest: {
             /** Format: uuid */
             kitchenId: string;
@@ -4186,6 +5023,42 @@ export interface components {
             /** Format: uuid */
             replacementIngredientId?: string | null;
             replacementName?: string | null;
+        };
+        ConfirmRequest: {
+            /** Format: int32 */
+            boxes?: number;
+            celsius: number;
+        };
+        HandoverBox: {
+            code: string;
+            /** @enum {string} */
+            status: "OPEN" | "PACKED" | "HANDED_OVER" | "CANCELLED";
+            scannedByKitchen: boolean;
+            scannedByDriver: boolean;
+        };
+        HandoverView: {
+            runCode: string;
+            /** @enum {string} */
+            status: "SUGGESTED" | "SEARCHING" | "ACCEPTED" | "COLLECTED" | "EN_ROUTE" | "FINISHED" | "CANCELLED";
+            courier: string;
+            driver: string;
+            /** Format: date-time */
+            pickupAt: string;
+            /** Format: int32 */
+            expectedBoxes: number;
+            boxes: components["schemas"]["HandoverBox"][];
+            confirmedByKitchen?: string | null;
+            /** Format: date-time */
+            kitchenConfirmedAt?: string | null;
+            confirmedByDriver?: string | null;
+            /** Format: date-time */
+            driverConfirmedAt?: string | null;
+            /** Format: int32 */
+            boxesHandedOver?: number | null;
+            celsius?: number | null;
+        };
+        GiveOutRequest: {
+            boxCode: string;
         };
         BoxMealView: {
             code: string;
@@ -4409,6 +5282,27 @@ export interface components {
             /** Format: date-time */
             joinedAt: string;
         };
+        OfferView: {
+            /** Format: uuid */
+            id: string;
+            kitchen: string;
+            kitchenAddress: string;
+            postcodes: string[];
+            /** Format: int32 */
+            boxes: number;
+            /** Format: date-time */
+            pickupAt: string;
+            /** Format: date-time */
+            windowFrom: string;
+            /** Format: date-time */
+            windowTo: string;
+            /** Format: int32 */
+            payPerBoxCents: number;
+            /** Format: int32 */
+            payTotalCents: number;
+            /** Format: date-time */
+            respondBy: string;
+        };
         OpenPaymentView: {
             /** Format: uuid */
             serviceWeekId: string;
@@ -4418,6 +5312,13 @@ export interface components {
             amountCents: number;
             /** Format: date-time */
             retriesEndAt: string;
+        };
+        CourierOption: {
+            /** Format: uuid */
+            organisationId: string;
+            name: string;
+            worksThen: boolean;
+            obstacles: string[];
         };
         RefundView: {
             /** Format: uuid */
@@ -4783,6 +5684,60 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PlanVersionView"];
+                };
+            };
+        };
+    };
+    reorderStops: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RunView"];
+                };
+            };
+        };
+    };
+    changeDriver: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DriverRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RunView"];
                 };
             };
         };
@@ -5675,6 +6630,229 @@ export interface operations {
             };
         };
     };
+    giveRunBack: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    recordFailedDelivery: {
+        parameters: {
+            query: {
+                reason: "CUSTOMER_ABSENT" | "DAMAGED" | "ADDRESS_NOT_FOUND" | "OTHER";
+                note: string;
+                at?: string;
+            };
+            header?: never;
+            path: {
+                organisationId: string;
+                runId: string;
+                stopId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RunView"];
+                };
+            };
+        };
+    };
+    recordDelivery: {
+        parameters: {
+            query: {
+                boxCode: string;
+                handoverCode?: string;
+                at?: string;
+            };
+            header?: never;
+            path: {
+                organisationId: string;
+                runId: string;
+                stopId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RunView"];
+                };
+            };
+        };
+    };
+    recordContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+                runId: string;
+                stopId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RunView"];
+                };
+            };
+        };
+    };
+    startRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RunView"];
+                };
+            };
+        };
+    };
+    confirmReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiptRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RunView"];
+                };
+            };
+        };
+    };
+    reportBreakdown: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RunView"];
+                };
+            };
+        };
+    };
+    collectBox: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BoxRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RunView"];
+                };
+            };
+        };
+    };
     myReferences: {
         parameters: {
             query?: never;
@@ -5983,6 +7161,85 @@ export interface operations {
             };
         };
     };
+    disputeEarning: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+                earningId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DisputeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EarningView"];
+                };
+            };
+        };
+    };
+    rejectRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+                offerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectOfferRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    acceptRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+                offerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptOfferRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RunView"];
+                };
+            };
+        };
+    };
     acceptOrganisationInvitation: {
         parameters: {
             query?: never;
@@ -6078,6 +7335,154 @@ export interface operations {
             };
         };
     };
+    recordStatementPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                statementId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StatementView"];
+                };
+            };
+        };
+    };
+    approveStatement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                statementId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StatementView"];
+                };
+            };
+        };
+    };
+    takeRunBack: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TakeBackRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OperatorRunView"];
+                };
+            };
+        };
+    };
+    offerRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfferRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OperatorRunView"];
+                };
+            };
+        };
+    };
+    confirmRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OperatorRunView"];
+                };
+            };
+        };
+    };
+    assignRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OperatorRunView"];
+                };
+            };
+        };
+    };
     decideRefund: {
         parameters: {
             query?: never;
@@ -6149,6 +7554,30 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    recallLot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecallRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LotTrace"];
+                };
             };
         };
     };
@@ -6379,6 +7808,32 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    deductFromPartner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeductionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EarningView"];
+                };
             };
         };
     };
@@ -6647,6 +8102,32 @@ export interface operations {
             };
         };
     };
+    decideDispute: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                earningId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EarningView"];
+                };
+            };
+        };
+    };
     reviewContent: {
         parameters: {
             query?: never;
@@ -6900,6 +8381,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["CancellationReceipt"];
+                };
+            };
+        };
+    };
+    moveBox: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveBoxRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OperatorRunView"];
                 };
             };
         };
@@ -7476,6 +8983,60 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AdaptationPreview"];
+                };
+            };
+        };
+    };
+    confirmHandover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kitchenId: string;
+                runCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["HandoverView"];
+                };
+            };
+        };
+    };
+    giveOutBox: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kitchenId: string;
+                runCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GiveOutRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["HandoverView"];
                 };
             };
         };
@@ -8261,6 +9822,50 @@ export interface operations {
             };
         };
     };
+    myStatements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StatementView"][];
+                };
+            };
+        };
+    };
+    runs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RunView"][];
+                };
+            };
+        };
+    };
     myRates: {
         parameters: {
             query?: never;
@@ -8301,6 +9906,52 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MealOffer"][];
+                };
+            };
+        };
+    };
+    myEarnings: {
+        parameters: {
+            query: {
+                month: string;
+            };
+            header?: never;
+            path: {
+                organisationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EarningView"][];
+                };
+            };
+        };
+    };
+    deliveryOffers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OfferView"][];
                 };
             };
         };
@@ -8363,6 +10014,93 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["OpenPaymentView"][];
+                };
+            };
+        };
+    };
+    traceLot: {
+        parameters: {
+            query: {
+                ingredientId: string;
+                lotNo: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LotTrace"];
+                };
+            };
+        };
+    };
+    traceBox: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TracedMeal"][];
+                };
+            };
+        };
+    };
+    unpaidStatements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StatementView"][];
+                };
+            };
+        };
+    };
+    courierOptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CourierOption"][];
                 };
             };
         };
@@ -8495,6 +10233,30 @@ export interface operations {
             };
         };
     };
+    partnerEarnings: {
+        parameters: {
+            query: {
+                month: string;
+            };
+            header?: never;
+            path: {
+                organisationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EarningView"][];
+                };
+            };
+        };
+    };
     openMealProblems: {
         parameters: {
             query?: never;
@@ -8619,6 +10381,48 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["FamilyDetailView"];
+                };
+            };
+        };
+    };
+    disputedEarnings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EarningView"][];
+                };
+            };
+        };
+    };
+    deliveryPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deliveryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
                 };
             };
         };
@@ -8792,6 +10596,29 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AuditEntryView"][];
+                };
+            };
+        };
+    };
+    deliveryRuns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                areaId: string;
+                week: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OperatorRunView"][];
                 };
             };
         };
@@ -9255,6 +11082,29 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["KitchenBatchView"][];
+                };
+            };
+        };
+    };
+    handover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kitchenId: string;
+                runCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["HandoverView"];
                 };
             };
         };
