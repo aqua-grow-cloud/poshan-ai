@@ -29,10 +29,10 @@ flowchart TB
 
         subgraph commercial["Commercial service, off by default (ADR 0014)"]
             notification["<b>notification</b><br/>Messages to people<br/><i>stage 1</i>"]:::built
-            fulfilment["<b>fulfilment</b><br/>Kitchens, packing<br/><i>stage 4</i>"]:::built
+            fulfilment["<b>fulfilment</b><br/>Kitchens, packing, delivery, recall<br/><i>stage 4, 5</i>"]:::built
             ordering["<b>ordering</b><br/>Subscriptions, weeks, meals<br/><i>stage 3</i>"]:::built
             offering["<b>offering</b><br/>Recipe versions, meals, plans<br/><i>stage 2</i>"]:::built
-            payment["<b>payment</b><br/>Charges, refunds<br/><i>stage 3</i>"]:::built
+            payment["<b>payment</b><br/>Charges, refunds, partner pay<br/><i>stage 3, 5</i>"]:::built
             customer["<b>customer</b><br/>Addresses, dietary profile<br/><i>stage 1, 2</i>"]:::built
             partner["<b>partner</b><br/>Partner organisations, members, documents<br/><i>stage 0, 1</i>"]:::built
             servicearea["<b>servicearea</b><br/>Areas, postcodes, weekly clock<br/><i>stage 1</i>"]:::built
@@ -101,7 +101,7 @@ Each component is one top-level package and one Postgres schema. Only the arrows
 - The commercial modules exist in every build, but their endpoints and timed jobs only where `poshan.commercial.enabled` is on ([ADR 0014](../adr/0014-commercial-service.md)). No pilot module may depend on them.
 - `notification` listens to events; nothing depends on it. `payment` knows nothing about meals: whoever owes or gets money is named by a reference.
 - `fulfilment` changes orders only through `ordering.MealProgressService`.
-- Kitchens never get a customer's address or phone.
+- Kitchens never get a customer's address or phone. Only the driver of a run gets them, from acceptance until some hours after the delivery.
 - Modules reference each other's data by ID through published interfaces, never through JPA entities.
 
 This diagram is a Mermaid flowchart rather than a Mermaid C4 diagram because the C4 renderer cannot route this many relationships legibly.

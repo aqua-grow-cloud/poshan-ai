@@ -22,6 +22,7 @@ public class Boxes {
     private final BoxRepository boxRepository;
     private final BoxMealRepository boxMealRepository;
     private final AddressStore addressStore;
+    private final Deliveries deliveries;
 
     public void place(Batch batch, List<BatchMeal> meals) {
         for (BatchMeal meal : meals) {
@@ -66,12 +67,14 @@ public class Boxes {
             }
         }
         boxMealRepository.flush();
-        boxes.values().stream()
+        List<Box> empty = boxes.values().stream()
                 .filter(box -> boxMealRepository
                         .findByBoxIdInAndRemovedFalseOrderByCode(List.of(box.getId()))
                         .isEmpty())
                 .filter(box -> box.getStatus() != BoxStatus.HANDED_OVER)
-                .forEach(Box::cancel);
+                .toList();
+        empty.forEach(Box::cancel);
+        deliveries.boxesCancelled(empty.stream().map(Box::getId).toList());
     }
 
     /** Kitchens see only the first name (BR-40). */

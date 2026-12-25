@@ -193,7 +193,9 @@ class CookingAndPackingIT extends FulfilmentIntegrationTest {
         workAt(first, "10:00");
         assertThat(meals("CANCELLED")).isEqualTo(1);
         assertThat(refundedCents()).isEqualTo(900);
-        assertThat(cases()).isEmpty();
+        // The other meal still needs a driver, which is a case of its own.
+        assertThat(cases()).hasSize(1);
+        assertThat(cases().at("/0/kind").asText()).isEqualTo("NO_COURIER");
     }
 
     @Test

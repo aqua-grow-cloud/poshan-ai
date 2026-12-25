@@ -74,7 +74,7 @@ public abstract class CommercialIntegrationTest extends IntegrationTest {
         jdbcTemplate.execute("TRUNCATE partner.organisation, servicearea.area, servicearea.postcode_demand,"
                 + " servicearea.opening_request, settings.parameter_change, customer.delivery_address,"
                 + " identity.staff_permission, identity.email_verification, notification.message,"
-                + " offering.ingredient_unit, customer.dietary_profile, payment.charge,"
+                + " offering.ingredient_unit, customer.dietary_profile, payment.charge, fulfilment.recall,"
                 + " identity.consent_record,"
                 + " platform.job_run, platform.event_publication CASCADE");
         String mine = "(SELECT id FROM catalogue.ingredient WHERE import_key LIKE 'commercial-test-%')";

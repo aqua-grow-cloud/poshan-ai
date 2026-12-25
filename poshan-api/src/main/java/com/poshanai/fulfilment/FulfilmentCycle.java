@@ -3,13 +3,19 @@ package com.poshanai.fulfilment;
 import com.poshanai.fulfilment.internal.Allocator;
 import com.poshanai.fulfilment.internal.Batch;
 import com.poshanai.fulfilment.internal.BatchRepository;
+import com.poshanai.fulfilment.internal.BoxRepository;
 import com.poshanai.fulfilment.internal.Cases;
+import com.poshanai.fulfilment.internal.DeliveryOfferRepository;
+import com.poshanai.fulfilment.internal.DeliveryRunRepository;
+import com.poshanai.fulfilment.internal.DeliverySteps;
 import com.poshanai.fulfilment.internal.FulfilmentClock;
 import com.poshanai.fulfilment.internal.FulfilmentSteps;
+import com.poshanai.fulfilment.internal.RunPlanner;
 import com.poshanai.fulfilment.internal.WorkCaseRepository;
 import com.poshanai.servicearea.AreaView;
 import com.poshanai.servicearea.CoverageService;
 import com.poshanai.servicearea.WeekClock;
+import com.poshanai.settings.BusinessParameter;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.EnumSet;
@@ -24,7 +30,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The timed work of kitchens. Like the weekly cycle of orders, every step looks at what is due now, so a late, broken
+ * The timed work of kitchens and delivery. Like the weekly cycle of orders, every step looks at what is due now, so a late, broken
  * or repeated run does no harm, and one failure does not stop the rest.
  */
 @Slf4j
@@ -48,6 +54,11 @@ public class FulfilmentCycle {
     private final FulfilmentSteps fulfilmentSteps;
     private final Allocator allocator;
     private final Cases cases;
+    private final RunPlanner runPlanner;
+    private final DeliverySteps deliverySteps;
+    private final DeliveryRunRepository deliveryRunRepository;
+    private final DeliveryOfferRepository deliveryOfferRepository;
+    private final BoxRepository boxRepository;
     private final Clock clock;
 
     @Transactional(propagation = Propagation.NEVER)
@@ -68,11 +79,29 @@ public class FulfilmentCycle {
                     attempt(area.id(), () -> fulfilmentSteps.giveUpLate(area.id(), week));
                     attempt(area.id(), () -> allocator.allocate(area.id(), week));
                 }
+                // Kitchens are settled by then, so boxes hardly change any more.
+                if (!clock.instant().isBefore(weekClock.deadline(BusinessParameter.FINAL_DECISION, area.id(), week))) {
+                    attempt(area.id(), () -> runPlanner.plan(area.id(), week));
+                }
             }
         }
+        deliver();
         workCaseRepository
                 .findByClosedAtIsNullOrderByDeadline()
                 .forEach(open -> attempt(open.getId(), () -> cases.tidy(open.getId())));
+    }
+
+    private void deliver() {
+        boxRepository
+                .findByServiceDateLessThanEqualAndStatusIn(
+                        LocalDate.now(clock).plusDays(1), EnumSet.of(BoxStatus.OPEN, BoxStatus.PACKED))
+                .forEach(box -> attempt(box.getId(), () -> deliverySteps.giveUpBox(box.getId())));
+        deliveryOfferRepository
+                .findRunsWithExpired(clock.instant())
+                .forEach(runId -> attempt(runId, () -> deliverySteps.expireOffers(runId)));
+        deliveryRunRepository
+                .findByStatusIn(RunStatus.OPEN)
+                .forEach(run -> attempt(run.getId(), () -> deliverySteps.check(run.getId())));
     }
 
     private static void attempt(UUID about, Runnable step) {
