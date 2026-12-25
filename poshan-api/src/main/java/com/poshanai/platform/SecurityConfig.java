@@ -60,7 +60,8 @@ class SecurityConfig {
         // Commercial service (ADR 0014); these answer 404 where it is switched off.
         "/api/v1/registration",
         "/api/v1/registration/**",
-        "/api/v1/coverage"
+        "/api/v1/coverage",
+        "/api/v1/menu/**"
     };
 
     @Bean

@@ -20,6 +20,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/references/{referenceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["editReference"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recipe-versions/{versionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["recipeVersion"];
+        put: operations["editRecipeVersion"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plan-versions/{versionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["planVersion"];
+        put: operations["editPlanVersion"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organisations/{organisationId}/members/{userId}/access": {
         parameters: {
             query?: never;
@@ -77,6 +125,38 @@ export interface paths {
         };
         get?: never;
         put: operations["describeRecipe"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/meals/{mealId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["changeMeal"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/ingredients/{ingredientId}/weights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["setIngredientWeight"];
         post?: never;
         delete?: never;
         options?: never;
@@ -180,6 +260,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/dietary-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["myDietaryProfile"];
+        put: operations["saveDietaryProfile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/addresses": {
         parameters: {
             query?: never;
@@ -276,6 +372,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/recipe-versions/{versionId}/next": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["nextRecipeVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recipe-versions/{versionId}/licence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["attachLicence"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plans/{planId}/retirement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["retirePlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plan-versions/{versionId}/next": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["nextPlanVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organisations": {
         parameters: {
             query?: never;
@@ -286,6 +446,54 @@ export interface paths {
         get: operations["myOrganisations"];
         put?: never;
         post: operations["applyAsPartner"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisations/{organisationId}/references": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["myReferences"];
+        put?: never;
+        post: operations["createReference"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisations/{organisationId}/recipes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["myRecipes"];
+        put?: never;
+        post: operations["createOfferedRecipe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisations/{organisationId}/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["myPlans"];
+        put?: never;
+        post: operations["createPlan"];
         delete?: never;
         options?: never;
         head?: never;
@@ -318,6 +526,22 @@ export interface paths {
         get: operations["openOrganisationInvitations"];
         put?: never;
         post: operations["inviteColleague"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisations/{organisationId}/ingredient-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["myIngredientRequests"];
+        put?: never;
+        post: operations["requestIngredient"];
         delete?: never;
         options?: never;
         head?: never;
@@ -398,6 +622,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["changeRecipeStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/recipe-versions/{versionId}/safety-block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["blockForSafety"];
         delete?: never;
         options?: never;
         head?: never;
@@ -500,6 +740,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/operator/meals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["allMeals"];
+        put?: never;
+        post: operations["createMeal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/meals/{mealId}/activation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["activateMeal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/operator/ingredients/{ingredientId}/status": {
         parameters: {
             query?: never;
@@ -526,6 +798,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["changeIngredientStatuses"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/ingredient-requests/{requestId}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["answerIngredientRequest"];
         delete?: never;
         options?: never;
         head?: never;
@@ -574,6 +862,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["renewInvitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/content/{kind}/{id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reviewContent"];
         delete?: never;
         options?: never;
         head?: never;
@@ -740,6 +1044,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/allergy-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reportAllergy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/adaptations": {
         parameters: {
             query?: never;
@@ -846,6 +1166,54 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["tellMeWhenOpen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/content/{kind}/{id}/withdrawal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["withdrawContent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/content/{kind}/{id}/submission": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["submitContent"];
+        delete: operations["takeContentBack"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/content/{kind}/{id}/publication": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["publishContent"];
         delete?: never;
         options?: never;
         head?: never;
@@ -964,6 +1332,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/recipe-versions/{versionId}/impact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["withdrawalImpact"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organisations/{organisationId}": {
         parameters: {
             query?: never;
@@ -988,6 +1372,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["myVerifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisations/{organisationId}/plans/meals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["mealsForPlans"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1140,6 +1540,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/operator/ingredient-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["openIngredientRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/operator/families/{familyId}": {
         parameters: {
             query?: never;
@@ -1148,6 +1564,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/content/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reviewQueue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/content/changed-since-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["changedSinceReview"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1196,6 +1644,86 @@ export interface paths {
             cookie?: never;
         };
         get: operations["postcodeDemand"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/menu/references": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["menuReferences"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/menu/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["menuPlans"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/menu/plans/{planId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["menuPlan"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/menu/meals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["menuMeals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/menu/meals/{mealId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["menuMeal"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1582,6 +2110,176 @@ export interface components {
             documents: components["schemas"]["DocumentView"][];
             missingDocuments: ("QUALIFICATION" | "FOOD_BUSINESS_REGISTRATION" | "HYGIENE_PLAN" | "INSURANCE" | "STAFF_INSTRUCTION" | "IDENTITY" | "DRIVING_LICENCE" | "COOLING_EQUIPMENT" | "OTHER")[];
         };
+        ReferenceInput: {
+            title: string;
+            creator: string;
+            link: string;
+            description: string;
+        };
+        NutritionistView: {
+            /** Format: uuid */
+            organisationId: string;
+            name: string;
+            title?: string | null;
+        };
+        ReferenceView: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "DRAFT" | "SUBMITTED" | "CHANGES_REQUESTED" | "APPROVED" | "PUBLISHED" | "SUPERSEDED" | "WITHDRAWN";
+            title: string;
+            creator: string;
+            link: string;
+            description: string;
+            educationalOnly: boolean;
+            sharedBy: components["schemas"]["NutritionistView"];
+        };
+        EditRecipeRequest: {
+            /** Format: int64 */
+            editVersion?: number;
+            content: components["schemas"]["RecipeInput"];
+        };
+        RecipeInput: {
+            name: string;
+            description: string;
+            /** @enum {string} */
+            category: "BREAKFAST" | "MORNING_DRINK" | "LUNCH" | "AFTERNOON_SNACK" | "DINNER";
+            cuisine: string;
+            /** Format: int32 */
+            prepMinutes: number;
+            /** Format: int32 */
+            cookMinutes: number;
+            /** Format: int32 */
+            servings: number;
+            /** Format: int32 */
+            servingSizeG: number;
+            forSale: boolean;
+            lines: components["schemas"]["RecipeLineInput"][];
+            steps: string[];
+            extraAllergens: ("CELERY" | "CEREALS_CONTAINING_GLUTEN" | "CRUSTACEANS" | "EGGS" | "FISH" | "LUPIN" | "MILK" | "MOLLUSCS" | "MUSTARD" | "NUTS" | "PEANUTS" | "SESAME" | "SOYBEANS" | "SULPHITES")[];
+            storage?: string | null;
+            maxStorageCelsius?: number | null;
+            minCoreCelsius?: number | null;
+            /** Format: int32 */
+            shelfLifeDays?: number | null;
+            reheating?: string | null;
+            mediaUrl?: string | null;
+            shared: boolean;
+            source: components["schemas"]["SourceInput"];
+        };
+        RecipeLineInput: {
+            /** Format: uuid */
+            ingredientId: string;
+            quantity: number;
+            /** @enum {string} */
+            unit: "GRAM" | "MILLILITRE" | "PIECE" | "CUP" | "TABLESPOON" | "TEASPOON";
+            /** Format: int32 */
+            lossPercent: number;
+            note?: string | null;
+        };
+        SourceInput: {
+            /** @enum {string} */
+            type: "ORIGINAL_WORK" | "OWN_REGISTERED" | "LICENSED";
+            title?: string | null;
+            author?: string | null;
+            link?: string | null;
+            licence?: string | null;
+            /** Format: date */
+            licenceUntil?: string | null;
+            licenceUnlimited: boolean;
+            commercialRights: boolean;
+            declared: boolean;
+        };
+        Nutrients: {
+            kcal?: number | null;
+            proteinG?: number | null;
+            carbsG?: number | null;
+            fatG?: number | null;
+            fibreG?: number | null;
+        };
+        RecipeVersionView: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            recipeId: string;
+            /** Format: uuid */
+            organisationId: string;
+            /** Format: int32 */
+            versionNo: number;
+            /** Format: int64 */
+            editVersion: number;
+            /** @enum {string} */
+            status: "DRAFT" | "SUBMITTED" | "CHANGES_REQUESTED" | "APPROVED" | "PUBLISHED" | "SUPERSEDED" | "WITHDRAWN";
+            reason?: string | null;
+            content: components["schemas"]["RecipeInput"];
+            licenceFilePresent: boolean;
+            nutritionPerServing: components["schemas"]["Nutrients"];
+            missingNutrients: ("KCAL" | "PROTEIN" | "CARBS" | "FAT" | "FIBRE")[];
+            nutritionSources: string[];
+            allergens: ("CELERY" | "CEREALS_CONTAINING_GLUTEN" | "CRUSTACEANS" | "EGGS" | "FISH" | "LUPIN" | "MILK" | "MOLLUSCS" | "MUSTARD" | "NUTS" | "PEANUTS" | "SESAME" | "SOYBEANS" | "SULPHITES")[];
+            diets: ("VEGETARIAN" | "VEGAN")[];
+            problems: string[];
+            claims: string[];
+        };
+        EditPlanRequest: {
+            /** Format: int64 */
+            editVersion?: number;
+            content: components["schemas"]["PlanInput"];
+        };
+        PlanInput: {
+            name: string;
+            goal: string;
+            description: string;
+            /** @enum {string|null} */
+            diet?: "VEGETARIAN" | "VEGAN" | null;
+            /** Format: int32 */
+            weeks: number;
+            categories: ("BREAKFAST" | "MORNING_DRINK" | "LUNCH" | "AFTERNOON_SNACK" | "DINNER")[];
+            slots: components["schemas"]["PlanSlotInput"][];
+        };
+        PlanSlotInput: {
+            /** Format: int32 */
+            week: number;
+            /** @enum {string} */
+            weekday: "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
+            /** @enum {string} */
+            category: "BREAKFAST" | "MORNING_DRINK" | "LUNCH" | "AFTERNOON_SNACK" | "DINNER";
+            /** Format: int32 */
+            option: number;
+            /** Format: uuid */
+            mealId: string;
+        };
+        DayNutrition: {
+            /** Format: int32 */
+            week: number;
+            /** @enum {string} */
+            weekday: "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
+            total: components["schemas"]["Nutrients"];
+            missing: ("KCAL" | "PROTEIN" | "CARBS" | "FAT" | "FIBRE")[];
+        };
+        PlanVersionView: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            planId: string;
+            /** Format: uuid */
+            organisationId: string;
+            /** Format: int32 */
+            versionNo: number;
+            /** Format: int64 */
+            editVersion: number;
+            /** @enum {string} */
+            status: "DRAFT" | "SUBMITTED" | "CHANGES_REQUESTED" | "APPROVED" | "PUBLISHED" | "SUPERSEDED" | "WITHDRAWN";
+            reason?: string | null;
+            /** Format: date */
+            firstWeek?: string | null;
+            /** Format: date */
+            retiredFrom?: string | null;
+            content: components["schemas"]["PlanInput"];
+            dailyNutrition: components["schemas"]["DayNutrition"][];
+            problems: string[];
+            claims: string[];
+        };
         MemberAccessRequest: {
             mayAcceptWork?: boolean;
             kitchenIds: string[];
@@ -1607,13 +2305,6 @@ export interface components {
         };
         ClassifyRequest: {
             categoryIds: string[];
-        };
-        Nutrients: {
-            kcal?: number | null;
-            proteinG?: number | null;
-            carbsG?: number | null;
-            fatG?: number | null;
-            fibreG?: number | null;
         };
         NutritionResult: {
             total: components["schemas"]["Nutrients"];
@@ -1661,6 +2352,61 @@ export interface components {
         };
         DescribeRequest: {
             optionIds: string[];
+        };
+        MealInput: {
+            /** @enum {string} */
+            category: "BREAKFAST" | "MORNING_DRINK" | "LUNCH" | "AFTERNOON_SNACK" | "DINNER";
+            /** Format: int32 */
+            portionG: number;
+            packaging: string;
+            /** Format: int32 */
+            useByDays: number;
+            /** Format: int32 */
+            priceCents: number;
+            taxPercent: number;
+            kitchenIds: string[];
+        };
+        MealOffer: {
+            /** Format: uuid */
+            mealId: string;
+            /** Format: uuid */
+            recipeId: string;
+            /** Format: uuid */
+            recipeVersionId?: string | null;
+            name: string;
+            description: string;
+            /** @enum {string} */
+            category: "BREAKFAST" | "MORNING_DRINK" | "LUNCH" | "AFTERNOON_SNACK" | "DINNER";
+            cuisine: string;
+            /** Format: int32 */
+            portionG: number;
+            packaging: string;
+            /** Format: int32 */
+            useByDays: number;
+            /** Format: int32 */
+            priceCents: number;
+            taxPercent: number;
+            active: boolean;
+            kitchenIds: string[];
+            /** Format: int32 */
+            prepMinutes: number;
+            /** Format: int32 */
+            cookMinutes: number;
+            nutrition?: components["schemas"]["Nutrients"];
+            missingNutrients: ("KCAL" | "PROTEIN" | "CARBS" | "FAT" | "FIBRE")[];
+            nutritionSources: string[];
+            allergens: ("CELERY" | "CEREALS_CONTAINING_GLUTEN" | "CRUSTACEANS" | "EGGS" | "FISH" | "LUPIN" | "MILK" | "MOLLUSCS" | "MUSTARD" | "NUTS" | "PEANUTS" | "SESAME" | "SOYBEANS" | "SULPHITES")[];
+            diets: ("VEGETARIAN" | "VEGAN")[];
+            ingredientIds: string[];
+            ingredients: string[];
+            sourceAuthor?: string | null;
+            nutritionist: components["schemas"]["NutritionistView"];
+            problems: string[];
+        };
+        WeightRequest: {
+            /** @enum {string} */
+            unit: "GRAM" | "MILLILITRE" | "PIECE" | "CUP" | "TABLESPOON" | "TEASPOON";
+            grams: number;
         };
         CategoryRequest: {
             name: string;
@@ -1786,6 +2532,21 @@ export interface components {
             approximate: boolean;
             adaptedFrom?: string | null;
         };
+        DietaryProfileRequest: {
+            /** @enum {string|null} */
+            diet?: "VEGETARIAN" | "VEGAN" | null;
+            excludedIngredientIds: string[];
+            cuisines: string[];
+            goals: ("HIGH_PROTEIN" | "HIGH_FIBRE" | "LOWER_CALORIE" | "LOWER_CARB")[];
+        };
+        DietaryProfile: {
+            /** @enum {string|null} */
+            diet?: "VEGETARIAN" | "VEGAN" | null;
+            excludedIngredients: components["schemas"]["IngredientOptionView"][];
+            cuisines: string[];
+            goals: ("HIGH_PROTEIN" | "HIGH_FIBRE" | "LOWER_CALORIE" | "LOWER_CARB")[];
+            noAllergyConfirmed: boolean;
+        };
         AddressRequest: {
             recipientName: string;
             street: string;
@@ -1829,6 +2590,10 @@ export interface components {
         };
         VerifyRequest: {
             token: string;
+        };
+        RetireRequest: {
+            /** Format: date */
+            from: string;
         };
         ApplyRequest: {
             /** @enum {string} */
@@ -1889,6 +2654,21 @@ export interface components {
             /** Format: date-time */
             expiresAt: string;
         };
+        IngredientRequestRequest: {
+            name: string;
+            note?: string | null;
+        };
+        IngredientRequestView: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            note: string;
+            /** @enum {string} */
+            status: "OPEN" | "ADDED" | "REFUSED";
+            /** Format: uuid */
+            ingredientId?: string | null;
+            answer?: string | null;
+        };
         AcceptOrganisationInvitationRequest: {
             token: string;
         };
@@ -1906,6 +2686,9 @@ export interface components {
         StatusRequest: {
             /** @enum {string} */
             status: "DRAFT" | "REVIEWED" | "PUBLISHED";
+        };
+        BlockRequest: {
+            reason: string;
         };
         StaffPermissionRequest: {
             /** Format: email */
@@ -1956,6 +2739,14 @@ export interface components {
             /** @enum {string} */
             role: "OWNER" | "STAFF";
         };
+        CreateMealRequest: {
+            /** Format: uuid */
+            recipeId: string;
+            meal: components["schemas"]["MealInput"];
+        };
+        ActivateRequest: {
+            active: boolean;
+        };
         CompositionView: {
             sourceName: string;
             sourceVersion: string;
@@ -1997,6 +2788,11 @@ export interface components {
             /** @enum {string} */
             dietClass: "VEGAN" | "VEGETARIAN" | "ANIMAL";
         };
+        AnswerRequest: {
+            /** Format: uuid */
+            ingredientId?: string | null;
+            answer: string;
+        };
         CreateFamilyRequest: {
             name: string;
             description?: string;
@@ -2024,6 +2820,18 @@ export interface components {
             state: "PENDING" | "EXPIRED" | "ACCEPTED" | "REVOKED";
             /** Format: date-time */
             expiresAt: string;
+        };
+        ReviewChecklist: {
+            rights: boolean;
+            allergens: boolean;
+            nutrition: boolean;
+            foodSafety: boolean;
+            claims: boolean;
+        };
+        ReviewRequest: {
+            checklist: components["schemas"]["ReviewChecklist"];
+            approve: boolean;
+            reason?: string | null;
         };
         AttributeValueEntry: {
             attributeClass: string;
@@ -2172,6 +2980,13 @@ export interface components {
         OpeningRequest: {
             postcode: string;
         };
+        WithdrawRequest: {
+            reason: string;
+        };
+        PublishRequest: {
+            /** Format: date */
+            firstWeek?: string | null;
+        };
         NameRequest: {
             firstName: string;
             lastName: string;
@@ -2234,6 +3049,9 @@ export interface components {
             allergens: ("CELERY" | "CEREALS_CONTAINING_GLUTEN" | "CRUSTACEANS" | "EGGS" | "FISH" | "LUPIN" | "MILK" | "MOLLUSCS" | "MUSTARD" | "NUTS" | "PEANUTS" | "SESAME" | "SOYBEANS" | "SULPHITES")[];
             nutrition: components["schemas"]["NutritionResult"];
             adaptedFrom?: string | null;
+        };
+        WithdrawalImpact: {
+            plans: string[];
         };
         MyOrganisationView: {
             /** Format: uuid */
@@ -2303,6 +3121,17 @@ export interface components {
             /** Format: date-time */
             joinedAt: string;
         };
+        ReviewItemView: {
+            /** @enum {string} */
+            kind: "RECIPE" | "PLAN" | "REFERENCE";
+            /** Format: uuid */
+            id: string;
+            title: string;
+            author: components["schemas"]["NutritionistView"];
+            /** Format: date-time */
+            submittedAt: string;
+            overdue: boolean;
+        };
         AuditEntryView: {
             /** Format: uuid */
             id: string;
@@ -2328,6 +3157,32 @@ export interface components {
             postcode: string;
             /** Format: int64 */
             requests: number;
+        };
+        MenuPlanView: {
+            /** Format: uuid */
+            planId: string;
+            /** Format: uuid */
+            planVersionId: string;
+            name: string;
+            goal: string;
+            description: string;
+            /** @enum {string|null} */
+            diet?: "VEGETARIAN" | "VEGAN" | null;
+            categories: ("BREAKFAST" | "MORNING_DRINK" | "LUNCH" | "AFTERNOON_SNACK" | "DINNER")[];
+            /** Format: date */
+            firstWeek: string;
+            /** Format: date */
+            retiredFrom?: string | null;
+            nutritionist: components["schemas"]["NutritionistView"];
+            /** Format: int32 */
+            weeklyPriceCents: number;
+            slots: components["schemas"]["PlanSlotInput"][];
+            meals: components["schemas"]["MealOffer"][];
+            dailyNutrition: components["schemas"]["DayNutrition"][];
+        };
+        MenuMealsView: {
+            meals: components["schemas"]["MealOffer"][];
+            removedMost?: string | null;
         };
         MealRecommendationView: {
             /** Format: date */
@@ -2387,6 +3242,128 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["VerificationView"];
+                };
+            };
+        };
+    };
+    editReference: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                referenceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReferenceInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ReferenceView"];
+                };
+            };
+        };
+    };
+    recipeVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RecipeVersionView"];
+                };
+            };
+        };
+    };
+    editRecipeVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EditRecipeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RecipeVersionView"];
+                };
+            };
+        };
+    };
+    planVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlanVersionView"];
+                };
+            };
+        };
+    };
+    editPlanVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EditPlanRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlanVersionView"];
                 };
             };
         };
@@ -2513,6 +3490,56 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["RecipeDetailView"];
                 };
+            };
+        };
+    };
+    changeMeal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mealId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MealInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MealOffer"];
+                };
+            };
+        };
+    };
+    setIngredientWeight: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ingredientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WeightRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -2777,6 +3804,50 @@ export interface operations {
             };
         };
     };
+    myDietaryProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DietaryProfile"];
+                };
+            };
+        };
+    };
+    saveDietaryProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DietaryProfileRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DietaryProfile"];
+                };
+            };
+        };
+    };
     myAddresses: {
         parameters: {
             query?: never;
@@ -2948,6 +4019,103 @@ export interface operations {
             };
         };
     };
+    nextRecipeVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RecipeVersionView"];
+                };
+            };
+        };
+    };
+    attachLicence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RecipeVersionView"];
+                };
+            };
+        };
+    };
+    retirePlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RetireRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    nextPlanVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlanVersionView"];
+                };
+            };
+        };
+    };
     myOrganisations: {
         parameters: {
             query?: never;
@@ -2988,6 +4156,150 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["OrganisationView"];
+                };
+            };
+        };
+    };
+    myReferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ReferenceView"][];
+                };
+            };
+        };
+    };
+    createReference: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReferenceInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ReferenceView"];
+                };
+            };
+        };
+    };
+    myRecipes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RecipeVersionView"][];
+                };
+            };
+        };
+    };
+    createOfferedRecipe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecipeInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RecipeVersionView"];
+                };
+            };
+        };
+    };
+    myPlans: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlanVersionView"][];
+                };
+            };
+        };
+    };
+    createPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PlanVersionView"];
                 };
             };
         };
@@ -3084,6 +4396,54 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["OrganisationInvitationView"];
+                };
+            };
+        };
+    };
+    myIngredientRequests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["IngredientRequestView"][];
+                };
+            };
+        };
+    };
+    requestIngredient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IngredientRequestRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["IngredientRequestView"];
                 };
             };
         };
@@ -3206,6 +4566,30 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["RecipeDetailView"];
                 };
+            };
+        };
+    };
+    blockForSafety: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlockRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -3391,6 +4775,76 @@ export interface operations {
             };
         };
     };
+    allMeals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MealOffer"][];
+                };
+            };
+        };
+    };
+    createMeal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateMealRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MealOffer"];
+                };
+            };
+        };
+    };
+    activateMeal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mealId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActivateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MealOffer"];
+                };
+            };
+        };
+    };
     changeIngredientStatus: {
         parameters: {
             query?: never;
@@ -3437,6 +4891,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["IngredientSummaryView"][];
+                };
+            };
+        };
+    };
+    answerIngredientRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["IngredientRequestView"];
                 };
             };
         };
@@ -3531,6 +5011,31 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["InvitationLinkResponse"];
                 };
+            };
+        };
+    };
+    reviewContent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "RECIPE" | "PLAN" | "REFERENCE";
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -3804,6 +5309,24 @@ export interface operations {
             };
         };
     };
+    reportAllergy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     mine: {
         parameters: {
             query?: never;
@@ -3994,6 +5517,98 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["OpeningRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    withdrawContent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "RECIPE" | "PLAN" | "REFERENCE";
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WithdrawRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    submitContent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "RECIPE" | "PLAN" | "REFERENCE";
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    takeContentBack: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "RECIPE" | "PLAN" | "REFERENCE";
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    publishContent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "RECIPE" | "PLAN" | "REFERENCE";
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishRequest"];
             };
         };
         responses: {
@@ -4206,6 +5821,28 @@ export interface operations {
             };
         };
     };
+    withdrawalImpact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WithdrawalImpact"];
+                };
+            };
+        };
+    };
     myOrganisation: {
         parameters: {
             query?: never;
@@ -4246,6 +5883,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["VerificationView"][];
+                };
+            };
+        };
+    };
+    mealsForPlans: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MealOffer"][];
                 };
             };
         };
@@ -4444,6 +6103,26 @@ export interface operations {
             };
         };
     };
+    openIngredientRequests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["IngredientRequestView"][];
+                };
+            };
+        };
+    };
     detail: {
         parameters: {
             query?: never;
@@ -4462,6 +6141,46 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["FamilyDetailView"];
+                };
+            };
+        };
+    };
+    reviewQueue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ReviewItemView"][];
+                };
+            };
+        };
+    };
+    changedSinceReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ReviewItemView"][];
                 };
             };
         };
@@ -4531,6 +6250,121 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PostcodeDemandView"][];
+                };
+            };
+        };
+    };
+    menuReferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ReferenceView"][];
+                };
+            };
+        };
+    };
+    menuPlans: {
+        parameters: {
+            query?: {
+                postcode?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MenuPlanView"][];
+                };
+            };
+        };
+    };
+    menuPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MenuPlanView"];
+                };
+            };
+        };
+    };
+    menuMeals: {
+        parameters: {
+            query?: {
+                text?: string;
+                category?: "BREAKFAST" | "MORNING_DRINK" | "LUNCH" | "AFTERNOON_SNACK" | "DINNER";
+                diet?: "VEGETARIAN" | "VEGAN";
+                cuisine?: string;
+                without?: ("CELERY" | "CEREALS_CONTAINING_GLUTEN" | "CRUSTACEANS" | "EGGS" | "FISH" | "LUPIN" | "MILK" | "MOLLUSCS" | "MUSTARD" | "NUTS" | "PEANUTS" | "SESAME" | "SOYBEANS" | "SULPHITES")[];
+                maxKcal?: number;
+                maxMinutes?: number;
+                nutritionistId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MenuMealsView"];
+                };
+            };
+        };
+    };
+    menuMeal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mealId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MealOffer"];
                 };
             };
         };
