@@ -102,6 +102,17 @@ public abstract class IntegrationTest {
         return http.send(request.build(), HttpResponse.BodyHandlers.ofString());
     }
 
+    /** Like a browser that nobody has signed in on. */
+    protected HttpResponse<String> postWithoutSignIn(String path, String json)
+            throws IOException, InterruptedException {
+        return http.send(
+                HttpRequest.newBuilder(api(path))
+                        .header("Content-Type", "application/json")
+                        .POST(HttpRequest.BodyPublishers.ofString(json))
+                        .build(),
+                HttpResponse.BodyHandlers.ofString());
+    }
+
     protected HttpResponse<String> postWithBearer(String path, String token, String json)
             throws IOException, InterruptedException {
         return http.send(

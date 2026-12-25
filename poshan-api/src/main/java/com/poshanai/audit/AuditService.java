@@ -47,4 +47,36 @@ public class AuditService {
                 clock.instant(),
                 jsonMapper.writeValueAsString(metadata == null ? Map.of() : metadata)));
     }
+
+    /** The same for an action that belongs to a partner organisation. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void recordForOrganisation(
+            AuditAction action,
+            UUID actorUserId,
+            UUID organisationId,
+            String targetType,
+            UUID targetId,
+            Map<String, String> metadata) {
+        auditEventRepository.save(
+                event(action, actorUserId, targetType, targetId, metadata).inOrganisation(organisationId));
+    }
+
+    /** Notes an attempt that is being refused, in a transaction of its own, because the caller's is rolled back. */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void recordRefusal(UUID actorUserId, String targetType, UUID targetId) {
+        auditEventRepository.save(event(AuditAction.ACCESS_REFUSED, actorUserId, targetType, targetId, Map.of()));
+    }
+
+    private AuditEvent event(
+            AuditAction action, UUID actorUserId, String targetType, UUID targetId, Map<String, String> metadata) {
+        return AuditEvent.occurred(
+                Ids.newId(),
+                action.name(),
+                actorUserId,
+                null,
+                targetType,
+                targetId,
+                clock.instant(),
+                jsonMapper.writeValueAsString(metadata));
+    }
 }

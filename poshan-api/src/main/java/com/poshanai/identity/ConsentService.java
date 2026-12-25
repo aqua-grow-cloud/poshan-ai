@@ -15,7 +15,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Records the consents a user has given. Records are only added; nothing is edited or deleted here. */
+/** Records the consents a user has given. Records are added and at most marked as withdrawn, never deleted. */
 @Service
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public class ConsentService {
@@ -37,6 +37,36 @@ public class ConsentService {
                 .findFirstByUserIdAndTypeAndTextVersionAndWithdrawnAtIsNullOrderByGrantedAtDesc(
                         userId, ConsentType.NO_ALLERGY_DECLARATION, ConsentTexts.NO_ALLERGY_DECLARATION_VERSION)
                 .map(ConsentRecord::getGrantedAt);
+    }
+
+    /** The person can no longer say that nobody has an allergy. Nothing is stored about the allergy itself. */
+    @Transactional
+    public void withdrawNoAllergyDeclaration(UUID userId) {
+        for (ConsentRecord record : consentRecordRepository.findByUserIdAndTypeAndWithdrawnAtIsNull(
+                userId, ConsentType.NO_ALLERGY_DECLARATION)) {
+            record.withdraw(clock.instant());
+            auditService.record(
+                    AuditAction.CONSENT_WITHDRAWN,
+                    userId,
+                    null,
+                    "consent_record",
+                    record.getId(),
+                    Map.of("type", record.getType().name()));
+        }
+    }
+
+    /** Records a consent given on a form. Each call adds a record, so it is called once per form. */
+    @Transactional
+    public void grant(UUID userId, ConsentType type, String textVersion) {
+        ConsentRecord record =
+                consentRecordRepository.save(ConsentRecord.granted(userId, type, textVersion, clock.instant()));
+        auditService.record(
+                AuditAction.CONSENT_GRANTED,
+                userId,
+                null,
+                "consent_record",
+                record.getId(),
+                Map.of("type", type.name(), "textVersion", textVersion));
     }
 
     /** Idempotent: declaring again for the same text version adds nothing. */

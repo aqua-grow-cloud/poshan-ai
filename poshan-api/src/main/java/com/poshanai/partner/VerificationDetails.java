@@ -1,0 +1,18 @@
+package com.poshanai.partner;
+
+/** What a partner states about themselves. Fields that do not fit the kind of partner stay null. */
+public record VerificationDetails(
+        String legalName,
+        String taxNumber,
+        String iban,
+        String publicTitle,
+        String qualification,
+        String issuer,
+        Vehicle vehicle,
+        boolean insulatedTransport) {
+
+    @Override
+    public String toString() {
+        return "VerificationDetails[hidden]";
+    }
+}

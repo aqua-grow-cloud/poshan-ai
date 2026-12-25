@@ -29,6 +29,11 @@ public abstract class AssignedIdEntity implements Persistable<UUID> {
         this.id = id;
     }
 
+    /** For a copy that is made through the empty constructor. */
+    protected final void assignId(UUID id) {
+        this.id = id;
+    }
+
     @Override
     public boolean isNew() {
         return fresh;

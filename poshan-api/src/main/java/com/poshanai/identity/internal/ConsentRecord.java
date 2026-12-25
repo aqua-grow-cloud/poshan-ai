@@ -44,6 +44,10 @@ public class ConsentRecord extends AssignedIdEntity {
         this.grantedAt = grantedAt;
     }
 
+    public void withdraw(Instant now) {
+        this.withdrawnAt = now;
+    }
+
     public static ConsentRecord granted(UUID userId, ConsentType type, String textVersion, Instant now) {
         return new ConsentRecord(userId, type, textVersion, now);
     }

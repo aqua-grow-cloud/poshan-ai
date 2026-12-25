@@ -46,11 +46,21 @@ class SecurityConfig {
     /** Claim that carries realm roles in ID tokens and access tokens (see keycloak/realm). */
     static final String ROLES_CLAIM = "roles";
 
-    /** Join links are used by people who have no login yet; the link secret in the body is their credential. */
-    private static final String[] JOIN_PATHS = {"/api/v1/join", "/api/v1/join/**"};
+    /** Join links and sign-up are used by people who have no login yet; the link secret in the body is their credential. */
+    private static final String[] NO_SESSION_PATHS = {
+        "/api/v1/join", "/api/v1/join/**", "/api/v1/registration", "/api/v1/registration/**"
+    };
 
     private static final String[] PUBLIC_PATHS = {
-        "/actuator/health", "/actuator/health/**", "/api/v1/version", "/api/v1/join", "/api/v1/join/**"
+        "/actuator/health",
+        "/actuator/health/**",
+        "/api/v1/version",
+        "/api/v1/join",
+        "/api/v1/join/**",
+        // Commercial service (ADR 0014); these answer 404 where it is switched off.
+        "/api/v1/registration",
+        "/api/v1/registration/**",
+        "/api/v1/coverage"
     };
 
     @Bean
@@ -82,8 +92,10 @@ class SecurityConfig {
                 .logout(logout -> logout.logoutUrl("/logout").logoutSuccessHandler(logoutSuccessHandler))
                 .csrf(csrf -> {
                     csrf.spa();
-                    // No session or cookie is involved in joining, so there is nothing for CSRF to protect.
-                    csrf.ignoringRequestMatchers(JOIN_PATHS);
+                    // No session or cookie is involved in joining or signing up, so there is nothing
+                    // for CSRF to
+                    // protect.
+                    csrf.ignoringRequestMatchers(NO_SESSION_PATHS);
                 })
                 // Unauthenticated API calls get 401; there is no page to return to, so do not create a
                 // session just to remember the request.

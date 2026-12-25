@@ -17,6 +17,23 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  # Partner documents: 10 MB each, checked again in the code.
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+  # Only the commercial service sends mail.
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
+      mail.smtp.auth: ${SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${SMTP_STARTTLS:false}
   modulith:
     events:
       # An event is saved with the change that caused it and removed once its listener has finished.
@@ -80,6 +97,15 @@ poshan:
   # The commercial service (ADR 0014). Off in the family pilot; on only in its own deployment.
   commercial:
     enabled: ${POSHAN_COMMERCIAL_ENABLED:false}
+    mail-from: ${POSHAN_MAIL_FROM:no-reply@poshan.localhost}
+    # No address service has been chosen yet: "fake" accepts every well-formed address and is for development only.
+    address-lookup: ${POSHAN_ADDRESS_LOOKUP:disabled}
+    # No payment provider has been chosen yet: "fake" takes no money but says it did, and is for development only.
+    payment-provider: ${POSHAN_PAYMENT_PROVIDER:disabled}
+    # Who sells, as it stands on invoices: company name, address and tax number, in one line.
+    seller: ${POSHAN_SELLER:Seller details are not set}
+    # How long the timed jobs of orders and kitchens rest between two runs.
+    job-delay: PT1M
 
 server:
   port: 8080
@@ -94,6 +120,10 @@ server:
         secure: ${SESSION_COOKIE_SECURE:false}
 
 management:
+  # A mail system that is down must not take the API out of service.
+  health:
+    mail:
+      enabled: false
   endpoints:
     web:
       exposure:

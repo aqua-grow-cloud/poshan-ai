@@ -98,6 +98,40 @@ public class UserAccountService {
                 .map(UserAccountService::toView);
     }
 
+    /**
+     * The same, but only when the person has proved that the email is theirs. For handing out rights: otherwise
+     * somebody could sign up with another person's address and receive what was meant for them.
+     */
+    @Transactional(readOnly = true)
+    public Optional<AccountView> findVerifiedByEmail(String email) {
+        return findActiveByEmail(email).filter(account -> isEmailVerified(account.id()));
+    }
+
+    /** Refuses a caller who has not proved that the email is theirs. */
+    @Transactional(readOnly = true)
+    public void requireVerifiedEmail(UUID accountId) {
+        if (!isEmailVerified(accountId)) {
+            throw new OperationNotAllowedException("Confirm your email address first.");
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isEmailVerified(UUID accountId) {
+        return userAccountRepository
+                .findById(accountId)
+                .map(account -> account.getEmailVerifiedAt() != null)
+                .orElse(false);
+    }
+
+    /** For sending a message to an active account; empty when there is nobody to write to. */
+    @Transactional(readOnly = true)
+    public Optional<AccountView> findActive(UUID accountId) {
+        return userAccountRepository
+                .findById(accountId)
+                .filter(UserAccount::isActive)
+                .map(UserAccountService::toView);
+    }
+
     /** Stores a new display name after the identity provider accepted it. The audit event holds no name. */
     @Transactional
     public AccountView changeDisplayName(UUID accountId, String displayName) {

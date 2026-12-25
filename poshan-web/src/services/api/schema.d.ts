@@ -4,6 +4,54 @@
  */
 
 export interface paths {
+    "/api/v1/verifications/{verificationId}/details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["describePartner"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisations/{organisationId}/members/{userId}/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["changeColleagueAccess"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisations/{organisationId}/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["myDeliveryTimes"];
+        put: operations["replaceDeliveryTimes"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/operator/recipes/{recipeId}/categories": {
         parameters: {
             query?: never;
@@ -84,6 +132,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/operator/areas/{areaId}/postcodes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["changePostcodes"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/profile": {
         parameters: {
             query?: never;
@@ -116,6 +180,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/addresses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["myAddresses"];
+        put: operations["saveAddress"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/family/members/{userId}/role": {
         parameters: {
             query?: never;
@@ -132,6 +212,182 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/verifications/{verificationId}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["submitVerification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/verifications/{verificationId}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["addPartnerDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/registration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["register"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/registration/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["verifyEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["myOrganisations"];
+        put?: never;
+        post: operations["applyAsPartner"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisations/{organisationId}/kitchens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["myKitchens"];
+        put?: never;
+        post: operations["createKitchen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisations/{organisationId}/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["openOrganisationInvitations"];
+        put?: never;
+        post: operations["inviteColleague"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisations/{organisationId}/hygiene-confirmation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["confirmHygieneInstruction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisations/invitations/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["acceptOrganisationInvitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/verifications/{verificationId}/documents/{documentId}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["checkPartnerDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/verifications/{verificationId}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["decideOnPartner"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/operator/recipes/{recipeId}/status": {
         parameters: {
             query?: never;
@@ -142,6 +398,70 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["changeRecipeStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["grantPermission"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/permissions/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["revokePermission"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/parameters/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["undecidedParameterChanges"];
+        put?: never;
+        post: operations["proposeParameterChange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/parameters/changes/{changeId}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["decideParameterChange"];
         delete?: never;
         options?: never;
         head?: never;
@@ -324,6 +644,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/operator/areas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listAreas"];
+        put?: never;
+        post: operations["createArea"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/areas/{areaId}/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["openArea"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/areas/{areaId}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["closeArea"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/meal-plan/generate": {
         parameters: {
             query?: never;
@@ -334,6 +702,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["generate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/email-verification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["sendVerificationAgain"];
         delete?: never;
         options?: never;
         head?: never;
@@ -452,6 +836,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/coverage/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["tellMeWhenOpen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -500,6 +900,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/verifications/{verificationId}/documents/{documentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["openPartnerDocument"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/registration/terms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["terms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/recipes": {
         parameters: {
             query?: never;
@@ -532,22 +964,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/organisations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["myOrganisations"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/organisations/{organisationId}": {
         parameters: {
             query?: never;
@@ -556,6 +972,54 @@ export interface paths {
             cookie?: never;
         };
         get: operations["myOrganisation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisations/{organisationId}/verifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["myVerifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisations/areas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["areasForPartners"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/verifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["verificationsWithStatus"];
         put?: never;
         post?: never;
         delete?: never;
@@ -588,6 +1052,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["recipe_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/parameters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listParameters"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/parameters/{parameter}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["parameterHistory"];
         put?: never;
         post?: never;
         delete?: never;
@@ -652,6 +1148,70 @@ export interface paths {
             cookie?: never;
         };
         get: operations["detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["searchAuditLog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/areas/{areaId}/readiness": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["areaReadiness"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/areas/demand": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["postcodeDemand"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["myPermissions"];
         put?: never;
         post?: never;
         delete?: never;
@@ -788,6 +1348,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/coverage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["checkCoverage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/categories": {
         parameters: {
             query?: never;
@@ -815,6 +1391,38 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisations/{organisationId}/members/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["removeColleague"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisations/{organisationId}/invitations/{invitationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["revokeOrganisationInvitation"];
         options?: never;
         head?: never;
         patch?: never;
@@ -920,6 +1528,83 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        DetailsRequest: {
+            legalName: string;
+            taxNumber: string;
+            iban: string;
+            publicTitle?: string | null;
+            qualification?: string | null;
+            issuer?: string | null;
+            /** @enum {string|null} */
+            vehicle?: "BICYCLE" | "MOTORCYCLE" | "CAR" | "VAN" | null;
+            insulatedTransport?: boolean;
+        };
+        DocumentView: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            type: "QUALIFICATION" | "FOOD_BUSINESS_REGISTRATION" | "HYGIENE_PLAN" | "INSURANCE" | "STAFF_INSTRUCTION" | "IDENTITY" | "DRIVING_LICENCE" | "COOLING_EQUIPMENT" | "OTHER";
+            fileName: string;
+            /** Format: date */
+            issuedOn: string;
+            /** Format: date */
+            expiresOn?: string | null;
+            /** @enum {string|null} */
+            result?: "PASSED" | "FAILED" | null;
+            /** Format: date */
+            validUntil?: string | null;
+        };
+        VerificationView: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            organisationId: string;
+            organisationName: string;
+            /** @enum {string} */
+            type: "NUTRITIONIST" | "KITCHEN" | "DELIVERY";
+            /** Format: uuid */
+            kitchenId?: string | null;
+            kitchenName?: string | null;
+            /** @enum {string} */
+            status: "DRAFT" | "SUBMITTED" | "MORE_NEEDED" | "APPROVED" | "REJECTED" | "SUSPENDED";
+            reason?: string | null;
+            /** Format: date-time */
+            decidedAt?: string | null;
+            legalName?: string | null;
+            taxNumber?: string | null;
+            ibanEnding?: string | null;
+            publicTitle?: string | null;
+            qualification?: string | null;
+            issuer?: string | null;
+            /** @enum {string|null} */
+            vehicle?: "BICYCLE" | "MOTORCYCLE" | "CAR" | "VAN" | null;
+            insulatedTransport: boolean;
+            documents: components["schemas"]["DocumentView"][];
+            missingDocuments: ("QUALIFICATION" | "FOOD_BUSINESS_REGISTRATION" | "HYGIENE_PLAN" | "INSURANCE" | "STAFF_INSTRUCTION" | "IDENTITY" | "DRIVING_LICENCE" | "COOLING_EQUIPMENT" | "OTHER")[];
+        };
+        MemberAccessRequest: {
+            mayAcceptWork?: boolean;
+            kitchenIds: string[];
+        };
+        AvailabilityRequest: {
+            slots: components["schemas"]["SlotRequest"][];
+        };
+        SlotRequest: {
+            /** Format: uuid */
+            areaId: string;
+            /** @enum {string} */
+            window: "EVENING_BEFORE" | "MORNING" | "MIDDAY";
+            /** @enum {string} */
+            weekday: "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
+        };
+        CourierSlot: {
+            /** Format: uuid */
+            areaId: string;
+            /** @enum {string} */
+            window: "EVENING_BEFORE" | "MORNING" | "MIDDAY";
+            /** @enum {string} */
+            weekday: "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
+        };
         ClassifyRequest: {
             categoryIds: string[];
         };
@@ -1024,6 +1709,18 @@ export interface components {
             name: string;
             categoryIds: string[];
         };
+        PostcodesRequest: {
+            postcodes: string[];
+        };
+        AreaView: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            timeZone: string;
+            /** @enum {string} */
+            status: "PREPARING" | "OPEN" | "CLOSED";
+            postcodes: string[];
+        };
         SaveRequest: {
             /** @enum {string} */
             diet: "ANY" | "VEGETARIAN" | "VEGAN";
@@ -1089,19 +1786,54 @@ export interface components {
             approximate: boolean;
             adaptedFrom?: string | null;
         };
+        AddressRequest: {
+            recipientName: string;
+            street: string;
+            houseNumber: string;
+            postcode: string;
+            city: string;
+            phone: string;
+            instructions?: string | null;
+            unattendedAllowed?: boolean;
+        };
+        AddressView: {
+            recipientName: string;
+            street: string;
+            houseNumber: string;
+            postcode: string;
+            city: string;
+            phone: string;
+            instructions: string;
+            unattendedAllowed: boolean;
+            verified: boolean;
+            covered: boolean;
+            /** Format: date */
+            validFromWeek: string;
+        };
         RoleRequest: {
             /** @enum {string} */
             role: "FAMILY_ADMIN" | "FAMILY_MEMBER";
         };
-        StatusRequest: {
-            /** @enum {string} */
-            status: "DRAFT" | "REVIEWED" | "PUBLISHED";
+        SubmitRequest: {
+            termsVersion: string;
         };
-        CreateOrganisationRequest: {
+        RegisterRequest: {
+            firstName: string;
+            lastName: string;
+            /** Format: email */
+            email: string;
+            password: string;
+            adult?: boolean;
+            termsVersion: string;
+            marketing?: boolean;
+        };
+        VerifyRequest: {
+            token: string;
+        };
+        ApplyRequest: {
             /** @enum {string} */
             type: "NUTRITIONIST" | "KITCHEN" | "DELIVERY";
             name: string;
-            ownerEmail: string;
         };
         OrganisationView: {
             /** Format: uuid */
@@ -1111,6 +1843,113 @@ export interface components {
             name: string;
             /** Format: date-time */
             createdAt: string;
+        };
+        KitchenRequest: {
+            name: string;
+            street: string;
+            houseNumber: string;
+            postcode: string;
+            city: string;
+            phone: string;
+            facilities?: string | null;
+            allergens: ("CELERY" | "CEREALS_CONTAINING_GLUTEN" | "CRUSTACEANS" | "EGGS" | "FISH" | "LUPIN" | "MILK" | "MOLLUSCS" | "MUSTARD" | "NUTS" | "PEANUTS" | "SESAME" | "SOYBEANS" | "SULPHITES")[];
+        };
+        KitchenView: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            organisationId: string;
+            name: string;
+            street: string;
+            houseNumber: string;
+            postcode: string;
+            city: string;
+            phone: string;
+            facilities: string;
+            /** Format: uuid */
+            areaId: string;
+            allergens: string[];
+        };
+        InviteRequest: {
+            /** Format: email */
+            email: string;
+            /** @enum {string} */
+            role: "OWNER" | "STAFF";
+            mayAcceptWork?: boolean;
+            kitchenIds: string[];
+        };
+        OrganisationInvitationView: {
+            /** Format: uuid */
+            id: string;
+            email: string;
+            /** @enum {string} */
+            role: "OWNER" | "STAFF";
+            mayAcceptWork: boolean;
+            kitchenIds: string[];
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        AcceptOrganisationInvitationRequest: {
+            token: string;
+        };
+        CheckDocumentRequest: {
+            /** @enum {string} */
+            result: "PASSED" | "FAILED";
+            /** Format: date */
+            validUntil?: string | null;
+        };
+        DecisionRequest: {
+            /** @enum {string} */
+            decision: "DRAFT" | "SUBMITTED" | "MORE_NEEDED" | "APPROVED" | "REJECTED" | "SUSPENDED";
+            reason: string;
+        };
+        StatusRequest: {
+            /** @enum {string} */
+            status: "DRAFT" | "REVIEWED" | "PUBLISHED";
+        };
+        StaffPermissionRequest: {
+            /** Format: email */
+            email: string;
+            /** @enum {string} */
+            permission: "OPERATIONS" | "CONTENT_REVIEW" | "FINANCE" | "SUPPORT" | "CONFIGURATION" | "RECALL" | "AUDIT";
+        };
+        ProposeParameterRequest: {
+            /** @enum {string} */
+            parameter: "WEEKLY_LOCK" | "PAYMENT_RETRY_END" | "KITCHEN_RESPONSE" | "SECOND_ROUND_END" | "FINAL_DECISION" | "PAYMENT_RETRIES" | "SCHEDULE_AHEAD_WEEKS" | "KITCHEN_REASSIGNMENT_HOURS" | "COURIER_RESPONSE_MINUTES" | "WINDOW_EVENING_BEFORE" | "WINDOW_MORNING" | "WINDOW_MIDDAY" | "DOOR_WAIT_MINUTES" | "LONGEST_PAUSE_WEEKS" | "CAPACITY_BUFFER_PERCENT" | "ADDRESS_VISIBLE_HOURS" | "WASTE_PERCENT" | "PROBLEM_REPORT_HOURS" | "MEAL_TIME_BREAKFAST" | "MEAL_TIME_MORNING_DRINK" | "MEAL_TIME_LUNCH" | "MEAL_TIME_AFTERNOON_SNACK" | "MEAL_TIME_DINNER" | "KITCHENS_TO_OPEN_AREA" | "COURIERS_PER_WINDOW_TO_OPEN_AREA" | "DELIVERY_FEE_CENTS" | "PICKUP_LEAD_MINUTES" | "RUN_MINUTES_PER_STOP" | "MAX_BOXES_PER_RUN" | "REFUND_SECOND_APPROVAL_CENTS";
+            /** Format: uuid */
+            areaId?: string | null;
+            value: string;
+            /** Format: date */
+            effectiveFrom: string;
+        };
+        ParameterChangeView: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            parameter: "WEEKLY_LOCK" | "PAYMENT_RETRY_END" | "KITCHEN_RESPONSE" | "SECOND_ROUND_END" | "FINAL_DECISION" | "PAYMENT_RETRIES" | "SCHEDULE_AHEAD_WEEKS" | "KITCHEN_REASSIGNMENT_HOURS" | "COURIER_RESPONSE_MINUTES" | "WINDOW_EVENING_BEFORE" | "WINDOW_MORNING" | "WINDOW_MIDDAY" | "DOOR_WAIT_MINUTES" | "LONGEST_PAUSE_WEEKS" | "CAPACITY_BUFFER_PERCENT" | "ADDRESS_VISIBLE_HOURS" | "WASTE_PERCENT" | "PROBLEM_REPORT_HOURS" | "MEAL_TIME_BREAKFAST" | "MEAL_TIME_MORNING_DRINK" | "MEAL_TIME_LUNCH" | "MEAL_TIME_AFTERNOON_SNACK" | "MEAL_TIME_DINNER" | "KITCHENS_TO_OPEN_AREA" | "COURIERS_PER_WINDOW_TO_OPEN_AREA" | "DELIVERY_FEE_CENTS" | "PICKUP_LEAD_MINUTES" | "RUN_MINUTES_PER_STOP" | "MAX_BOXES_PER_RUN" | "REFUND_SECOND_APPROVAL_CENTS";
+            /** Format: uuid */
+            areaId?: string | null;
+            previousValue: string;
+            value: string;
+            /** Format: date */
+            effectiveFrom: string;
+            /** @enum {string} */
+            status: "PROPOSED" | "APPROVED" | "REJECTED";
+            proposedBy: string;
+            /** Format: date-time */
+            proposedAt: string;
+            decidedBy?: string | null;
+            /** Format: date-time */
+            decidedAt?: string | null;
+        };
+        DecideParameterRequest: {
+            approve: boolean;
+        };
+        CreateOrganisationRequest: {
+            /** @enum {string} */
+            type: "NUTRITIONIST" | "KITCHEN" | "DELIVERY";
+            name: string;
+            ownerEmail: string;
         };
         AddOrganisationMemberRequest: {
             email: string;
@@ -1276,6 +2115,11 @@ export interface components {
             kind: "SINGLE" | "MULTI" | "YES_NO";
             labels?: string[];
         };
+        CreateAreaRequest: {
+            name: string;
+            timeZone: string;
+            postcodes: string[];
+        };
         GenerateRequest: {
             /** Format: date */
             week?: string;
@@ -1325,6 +2169,9 @@ export interface components {
             role?: "FAMILY_ADMIN" | "FAMILY_MEMBER" | null;
             declarationVersion?: string | null;
         };
+        OpeningRequest: {
+            postcode: string;
+        };
         NameRequest: {
             firstName: string;
             lastName: string;
@@ -1355,6 +2202,10 @@ export interface components {
         VersionResponse: {
             version: string;
             commit: string;
+        };
+        TermsResponse: {
+            customerTermsVersion: string;
+            partnerTermsVersion: string;
         };
         PublishedRecipeLineView: {
             ingredientName: string;
@@ -1421,6 +2272,12 @@ export interface components {
             /** Format: int32 */
             totalMinutes: number;
         };
+        ParameterView: {
+            /** @enum {string} */
+            parameter: "WEEKLY_LOCK" | "PAYMENT_RETRY_END" | "KITCHEN_RESPONSE" | "SECOND_ROUND_END" | "FINAL_DECISION" | "PAYMENT_RETRIES" | "SCHEDULE_AHEAD_WEEKS" | "KITCHEN_REASSIGNMENT_HOURS" | "COURIER_RESPONSE_MINUTES" | "WINDOW_EVENING_BEFORE" | "WINDOW_MORNING" | "WINDOW_MIDDAY" | "DOOR_WAIT_MINUTES" | "LONGEST_PAUSE_WEEKS" | "CAPACITY_BUFFER_PERCENT" | "ADDRESS_VISIBLE_HOURS" | "WASTE_PERCENT" | "PROBLEM_REPORT_HOURS" | "MEAL_TIME_BREAKFAST" | "MEAL_TIME_MORNING_DRINK" | "MEAL_TIME_LUNCH" | "MEAL_TIME_AFTERNOON_SNACK" | "MEAL_TIME_DINNER" | "KITCHENS_TO_OPEN_AREA" | "COURIERS_PER_WINDOW_TO_OPEN_AREA" | "DELIVERY_FEE_CENTS" | "PICKUP_LEAD_MINUTES" | "RUN_MINUTES_PER_STOP" | "MAX_BOXES_PER_RUN" | "REFUND_SECOND_APPROVAL_CENTS";
+            defaultValue: string;
+            currentValue: string;
+        };
         FamilySummaryView: {
             /** Format: uuid */
             id: string;
@@ -1446,6 +2303,32 @@ export interface components {
             /** Format: date-time */
             joinedAt: string;
         };
+        AuditEntryView: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            occurredAt: string;
+            action: string;
+            /** Format: uuid */
+            actorUserId?: string | null;
+            /** Format: uuid */
+            organisationId?: string | null;
+            targetType: string;
+            /** Format: uuid */
+            targetId?: string | null;
+            details: {
+                [key: string]: string;
+            };
+        };
+        AreaReadinessResponse: {
+            ready: boolean;
+            missing: string[];
+        };
+        PostcodeDemandView: {
+            postcode: string;
+            /** Format: int64 */
+            requests: number;
+        };
         MealRecommendationView: {
             /** Format: date */
             date: string;
@@ -1467,6 +2350,12 @@ export interface components {
             recipe: components["schemas"]["RecipeCardView"];
             conflictingIngredients: string[];
         };
+        CoverageView: {
+            postcode: string;
+            covered: boolean;
+            /** Format: uuid */
+            areaId?: string | null;
+        };
     };
     responses: never;
     parameters: never;
@@ -1476,6 +2365,105 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    describePartner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                verificationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DetailsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VerificationView"];
+                };
+            };
+        };
+    };
+    changeColleagueAccess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberAccessRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    myDeliveryTimes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CourierSlot"][];
+                };
+            };
+        };
+    };
+    replaceDeliveryTimes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AvailabilityRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CourierSlot"][];
+                };
+            };
+        };
+    };
     classifyRecipe: {
         parameters: {
             query?: never;
@@ -1672,6 +2660,32 @@ export interface operations {
             };
         };
     };
+    changePostcodes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                areaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PostcodesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AreaView"];
+                };
+            };
+        };
+    };
     profile: {
         parameters: {
             query?: never;
@@ -1763,6 +2777,50 @@ export interface operations {
             };
         };
     };
+    myAddresses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AddressView"][];
+                };
+            };
+        };
+    };
+    saveAddress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddressRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AddressView"];
+                };
+            };
+        };
+    };
     changeMemberRole: {
         parameters: {
             query?: never;
@@ -1784,6 +2842,344 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    submitVerification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                verificationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VerificationView"];
+                };
+            };
+        };
+    };
+    addPartnerDocument: {
+        parameters: {
+            query: {
+                type: "QUALIFICATION" | "FOOD_BUSINESS_REGISTRATION" | "HYGIENE_PLAN" | "INSURANCE" | "STAFF_INSTRUCTION" | "IDENTITY" | "DRIVING_LICENCE" | "COOLING_EQUIPMENT" | "OTHER";
+                issuedOn: string;
+                expiresOn?: string;
+            };
+            header?: never;
+            path: {
+                verificationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DocumentView"];
+                };
+            };
+        };
+    };
+    register: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterRequest"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    verifyEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    myOrganisations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MyOrganisationView"][];
+                };
+            };
+        };
+    };
+    applyAsPartner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplyRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrganisationView"];
+                };
+            };
+        };
+    };
+    myKitchens: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["KitchenView"][];
+                };
+            };
+        };
+    };
+    createKitchen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KitchenRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["KitchenView"];
+                };
+            };
+        };
+    };
+    openOrganisationInvitations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrganisationInvitationView"][];
+                };
+            };
+        };
+    };
+    inviteColleague: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InviteRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrganisationInvitationView"];
+                };
+            };
+        };
+    };
+    confirmHygieneInstruction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    acceptOrganisationInvitation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptOrganisationInvitationRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    checkPartnerDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                verificationId: string;
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckDocumentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DocumentView"];
+                };
+            };
+        };
+    };
+    decideOnPartner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                verificationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VerificationView"];
+                };
             };
         };
     };
@@ -1809,6 +3205,120 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["RecipeDetailView"];
+                };
+            };
+        };
+    };
+    grantPermission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffPermissionRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    revokePermission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffPermissionRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    undecidedParameterChanges: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ParameterChangeView"][];
+                };
+            };
+        };
+    };
+    proposeParameterChange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposeParameterRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ParameterChangeView"];
+                };
+            };
+        };
+    };
+    decideParameterChange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                changeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecideParameterRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ParameterChangeView"];
                 };
             };
         };
@@ -2142,6 +3652,94 @@ export interface operations {
             };
         };
     };
+    listAreas: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AreaView"][];
+                };
+            };
+        };
+    };
+    createArea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAreaRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AreaView"];
+                };
+            };
+        };
+    };
+    openArea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                areaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AreaView"];
+                };
+            };
+        };
+    };
+    closeArea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                areaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AreaView"];
+                };
+            };
+        };
+    };
     generate: {
         parameters: {
             query?: never;
@@ -2163,6 +3761,24 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["MealPlanView"];
                 };
+            };
+        };
+    };
+    sendVerificationAgain: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -2368,6 +3984,28 @@ export interface operations {
             };
         };
     };
+    tellMeWhenOpen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpeningRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     me: {
         parameters: {
             query?: never;
@@ -2476,6 +4114,49 @@ export interface operations {
             };
         };
     };
+    openPartnerDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                verificationId: string;
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+        };
+    };
+    terms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TermsResponse"];
+                };
+            };
+        };
+    };
     search: {
         parameters: {
             query?: {
@@ -2525,26 +4206,6 @@ export interface operations {
             };
         };
     };
-    myOrganisations: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["MyOrganisationView"][];
-                };
-            };
-        };
-    };
     myOrganisation: {
         parameters: {
             query?: never;
@@ -2563,6 +4224,70 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["OrganisationDetailView"];
+                };
+            };
+        };
+    };
+    myVerifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VerificationView"][];
+                };
+            };
+        };
+    };
+    areasForPartners: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AreaView"][];
+                };
+            };
+        };
+    };
+    verificationsWithStatus: {
+        parameters: {
+            query: {
+                status: "DRAFT" | "SUBMITTED" | "MORE_NEEDED" | "APPROVED" | "REJECTED" | "SUSPENDED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VerificationView"][];
                 };
             };
         };
@@ -2607,6 +4332,48 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["RecipeDetailView"];
+                };
+            };
+        };
+    };
+    listParameters: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ParameterView"][];
+                };
+            };
+        };
+    };
+    parameterHistory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                parameter: "WEEKLY_LOCK" | "PAYMENT_RETRY_END" | "KITCHEN_RESPONSE" | "SECOND_ROUND_END" | "FINAL_DECISION" | "PAYMENT_RETRIES" | "SCHEDULE_AHEAD_WEEKS" | "KITCHEN_REASSIGNMENT_HOURS" | "COURIER_RESPONSE_MINUTES" | "WINDOW_EVENING_BEFORE" | "WINDOW_MORNING" | "WINDOW_MIDDAY" | "DOOR_WAIT_MINUTES" | "LONGEST_PAUSE_WEEKS" | "CAPACITY_BUFFER_PERCENT" | "ADDRESS_VISIBLE_HOURS" | "WASTE_PERCENT" | "PROBLEM_REPORT_HOURS" | "MEAL_TIME_BREAKFAST" | "MEAL_TIME_MORNING_DRINK" | "MEAL_TIME_LUNCH" | "MEAL_TIME_AFTERNOON_SNACK" | "MEAL_TIME_DINNER" | "KITCHENS_TO_OPEN_AREA" | "COURIERS_PER_WINDOW_TO_OPEN_AREA" | "DELIVERY_FEE_CENTS" | "PICKUP_LEAD_MINUTES" | "RUN_MINUTES_PER_STOP" | "MAX_BOXES_PER_RUN" | "REFUND_SECOND_APPROVAL_CENTS";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ParameterChangeView"][];
                 };
             };
         };
@@ -2695,6 +4462,95 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["FamilyDetailView"];
+                };
+            };
+        };
+    };
+    searchAuditLog: {
+        parameters: {
+            query?: {
+                targetId?: string;
+                actorUserId?: string;
+                action?: string;
+                from?: string;
+                to?: string;
+                purpose?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AuditEntryView"][];
+                };
+            };
+        };
+    };
+    areaReadiness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                areaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AreaReadinessResponse"];
+                };
+            };
+        };
+    };
+    postcodeDemand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PostcodeDemandView"][];
+                };
+            };
+        };
+    };
+    myPermissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": ("OPERATIONS" | "CONTENT_REVIEW" | "FINANCE" | "SUPPORT" | "CONFIGURATION" | "RECALL" | "AUDIT")[];
                 };
             };
         };
@@ -2868,6 +4724,28 @@ export interface operations {
             };
         };
     };
+    checkCoverage: {
+        parameters: {
+            query: {
+                postcode: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CoverageView"];
+                };
+            };
+        };
+    };
     categories_1: {
         parameters: {
             query?: never;
@@ -2905,6 +4783,48 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["AttributeClassView"][];
                 };
+            };
+        };
+    };
+    removeColleague: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    revokeOrganisationInvitation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+                invitationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

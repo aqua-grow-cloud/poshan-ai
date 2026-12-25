@@ -5,6 +5,149 @@
     "version" : "v0"
   },
   "paths" : {
+    "/api/v1/verifications/{verificationId}/details" : {
+      "put" : {
+        "tags" : [ "verification-controller" ],
+        "operationId" : "describePartner",
+        "parameters" : [ {
+          "name" : "verificationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DetailsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VerificationView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{organisationId}/members/{userId}/access" : {
+      "put" : {
+        "tags" : [ "organisation-staff-controller" ],
+        "operationId" : "changeColleagueAccess",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "userId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MemberAccessRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{organisationId}/availability" : {
+      "get" : {
+        "tags" : [ "partner-setup-controller" ],
+        "operationId" : "myDeliveryTimes",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CourierSlot"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "partner-setup-controller" ],
+        "operationId" : "replaceDeliveryTimes",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AvailabilityRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CourierSlot"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/operator/recipes/{recipeId}/categories" : {
       "put" : {
         "tags" : [ "operator-catalogue-controller" ],
@@ -283,6 +426,43 @@
         }
       }
     },
+    "/api/v1/operator/areas/{areaId}/postcodes" : {
+      "put" : {
+        "tags" : [ "operator-area-controller" ],
+        "operationId" : "changePostcodes",
+        "parameters" : [ {
+          "name" : "areaId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PostcodesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AreaView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/profile" : {
       "get" : {
         "tags" : [ "food-profile-controller" ],
@@ -388,6 +568,53 @@
         }
       }
     },
+    "/api/v1/me/addresses" : {
+      "get" : {
+        "tags" : [ "address-controller" ],
+        "operationId" : "myAddresses",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AddressView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "address-controller" ],
+        "operationId" : "saveAddress",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AddressRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AddressView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/family/members/{userId}/role" : {
       "put" : {
         "tags" : [ "my-family-controller" ],
@@ -414,6 +641,452 @@
         "responses" : {
           "204" : {
             "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/verifications/{verificationId}/submit" : {
+      "post" : {
+        "tags" : [ "verification-controller" ],
+        "operationId" : "submitVerification",
+        "parameters" : [ {
+          "name" : "verificationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SubmitRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VerificationView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/verifications/{verificationId}/documents" : {
+      "post" : {
+        "tags" : [ "verification-controller" ],
+        "operationId" : "addPartnerDocument",
+        "parameters" : [ {
+          "name" : "verificationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "type",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "QUALIFICATION", "FOOD_BUSINESS_REGISTRATION", "HYGIENE_PLAN", "INSURANCE", "STAFF_INSTRUCTION", "IDENTITY", "DRIVING_LICENCE", "COOLING_EQUIPMENT", "OTHER" ]
+          }
+        }, {
+          "name" : "issuedOn",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "expiresOn",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "file" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DocumentView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/registration" : {
+      "post" : {
+        "tags" : [ "registration-controller" ],
+        "operationId" : "register",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RegisterRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "description" : "Accepted"
+          }
+        }
+      }
+    },
+    "/api/v1/registration/verify" : {
+      "post" : {
+        "tags" : [ "registration-controller" ],
+        "operationId" : "verifyEmail",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VerifyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/organisations" : {
+      "get" : {
+        "tags" : [ "organisation-controller" ],
+        "operationId" : "myOrganisations",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MyOrganisationView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "partner-setup-controller" ],
+        "operationId" : "applyAsPartner",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ApplyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrganisationView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{organisationId}/kitchens" : {
+      "get" : {
+        "tags" : [ "partner-setup-controller" ],
+        "operationId" : "myKitchens",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/KitchenView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "partner-setup-controller" ],
+        "operationId" : "createKitchen",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/KitchenRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/KitchenView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{organisationId}/invitations" : {
+      "get" : {
+        "tags" : [ "organisation-staff-controller" ],
+        "operationId" : "openOrganisationInvitations",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/OrganisationInvitationView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "organisation-staff-controller" ],
+        "operationId" : "inviteColleague",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/InviteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrganisationInvitationView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{organisationId}/hygiene-confirmation" : {
+      "post" : {
+        "tags" : [ "organisation-staff-controller" ],
+        "operationId" : "confirmHygieneInstruction",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/invitations/accept" : {
+      "post" : {
+        "tags" : [ "organisation-staff-controller" ],
+        "operationId" : "acceptOrganisationInvitation",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AcceptOrganisationInvitationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/operator/verifications/{verificationId}/documents/{documentId}/check" : {
+      "post" : {
+        "tags" : [ "operator-verification-controller" ],
+        "operationId" : "checkPartnerDocument",
+        "parameters" : [ {
+          "name" : "verificationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "documentId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CheckDocumentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DocumentView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/verifications/{verificationId}/decision" : {
+      "post" : {
+        "tags" : [ "operator-verification-controller" ],
+        "operationId" : "decideOnPartner",
+        "parameters" : [ {
+          "name" : "verificationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DecisionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VerificationView"
+                }
+              }
+            }
           }
         }
       }
@@ -448,6 +1121,132 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/RecipeDetailView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/permissions" : {
+      "post" : {
+        "tags" : [ "administration-controller" ],
+        "operationId" : "grantPermission",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StaffPermissionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/operator/permissions/revoke" : {
+      "post" : {
+        "tags" : [ "administration-controller" ],
+        "operationId" : "revokePermission",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StaffPermissionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/operator/parameters/changes" : {
+      "get" : {
+        "tags" : [ "parameter-controller" ],
+        "operationId" : "undecidedParameterChanges",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ParameterChangeView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "parameter-controller" ],
+        "operationId" : "proposeParameterChange",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProposeParameterRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ParameterChangeView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/parameters/changes/{changeId}/decision" : {
+      "post" : {
+        "tags" : [ "parameter-controller" ],
+        "operationId" : "decideParameterChange",
+        "parameters" : [ {
+          "name" : "changeId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DecideParameterRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ParameterChangeView"
                 }
               }
             }
@@ -868,6 +1667,107 @@
         }
       }
     },
+    "/api/v1/operator/areas" : {
+      "get" : {
+        "tags" : [ "operator-area-controller" ],
+        "operationId" : "listAreas",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AreaView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "operator-area-controller" ],
+        "operationId" : "createArea",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateAreaRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AreaView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/areas/{areaId}/open" : {
+      "post" : {
+        "tags" : [ "operator-area-controller" ],
+        "operationId" : "openArea",
+        "parameters" : [ {
+          "name" : "areaId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AreaView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/areas/{areaId}/close" : {
+      "post" : {
+        "tags" : [ "operator-area-controller" ],
+        "operationId" : "closeArea",
+        "parameters" : [ {
+          "name" : "areaId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AreaView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/meal-plan/generate" : {
       "post" : {
         "tags" : [ "meal-plan-controller" ],
@@ -892,6 +1792,17 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/me/email-verification" : {
+      "post" : {
+        "tags" : [ "registration-controller" ],
+        "operationId" : "sendVerificationAgain",
+        "responses" : {
+          "202" : {
+            "description" : "Accepted"
           }
         }
       }
@@ -1115,6 +2026,27 @@
         }
       }
     },
+    "/api/v1/coverage/requests" : {
+      "post" : {
+        "tags" : [ "coverage-controller" ],
+        "operationId" : "tellMeWhenOpen",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OpeningRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
     "/api/v1/me" : {
       "get" : {
         "tags" : [ "me-controller" ],
@@ -1221,6 +2153,60 @@
         }
       }
     },
+    "/api/v1/verifications/{verificationId}/documents/{documentId}" : {
+      "get" : {
+        "tags" : [ "verification-controller" ],
+        "operationId" : "openPartnerDocument",
+        "parameters" : [ {
+          "name" : "verificationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "documentId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/registration/terms" : {
+      "get" : {
+        "tags" : [ "registration-controller" ],
+        "operationId" : "terms",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TermsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/recipes" : {
       "get" : {
         "tags" : [ "recipe-controller" ],
@@ -1320,27 +2306,6 @@
         }
       }
     },
-    "/api/v1/organisations" : {
-      "get" : {
-        "tags" : [ "organisation-controller" ],
-        "operationId" : "myOrganisations",
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "type" : "array",
-                  "items" : {
-                    "$ref" : "#/components/schemas/MyOrganisationView"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/organisations/{organisationId}" : {
       "get" : {
         "tags" : [ "organisation-controller" ],
@@ -1361,6 +2326,87 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/OrganisationDetailView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{organisationId}/verifications" : {
+      "get" : {
+        "tags" : [ "verification-controller" ],
+        "operationId" : "myVerifications",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/VerificationView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/areas" : {
+      "get" : {
+        "tags" : [ "partner-setup-controller" ],
+        "operationId" : "areasForPartners",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AreaView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/verifications" : {
+      "get" : {
+        "tags" : [ "operator-verification-controller" ],
+        "operationId" : "verificationsWithStatus",
+        "parameters" : [ {
+          "name" : "status",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "SUBMITTED", "MORE_NEEDED", "APPROVED", "REJECTED", "SUSPENDED" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/VerificationView"
+                  }
                 }
               }
             }
@@ -1418,6 +2464,57 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/RecipeDetailView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/parameters" : {
+      "get" : {
+        "tags" : [ "parameter-controller" ],
+        "operationId" : "listParameters",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ParameterView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/parameters/{parameter}/history" : {
+      "get" : {
+        "tags" : [ "parameter-controller" ],
+        "operationId" : "parameterHistory",
+        "parameters" : [ {
+          "name" : "parameter",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "WEEKLY_LOCK", "PAYMENT_RETRY_END", "KITCHEN_RESPONSE", "SECOND_ROUND_END", "FINAL_DECISION", "PAYMENT_RETRIES", "SCHEDULE_AHEAD_WEEKS", "KITCHEN_REASSIGNMENT_HOURS", "COURIER_RESPONSE_MINUTES", "WINDOW_EVENING_BEFORE", "WINDOW_MORNING", "WINDOW_MIDDAY", "DOOR_WAIT_MINUTES", "LONGEST_PAUSE_WEEKS", "CAPACITY_BUFFER_PERCENT", "ADDRESS_VISIBLE_HOURS", "WASTE_PERCENT", "PROBLEM_REPORT_HOURS", "MEAL_TIME_BREAKFAST", "MEAL_TIME_MORNING_DRINK", "MEAL_TIME_LUNCH", "MEAL_TIME_AFTERNOON_SNACK", "MEAL_TIME_DINNER", "KITCHENS_TO_OPEN_AREA", "COURIERS_PER_WINDOW_TO_OPEN_AREA", "DELIVERY_FEE_CENTS", "PICKUP_LEAD_MINUTES", "RUN_MINUTES_PER_STOP", "MAX_BOXES_PER_RUN", "REFUND_SECOND_APPROVAL_CENTS" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ParameterChangeView"
+                  }
                 }
               }
             }
@@ -1529,6 +2626,147 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/FamilyDetailView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/audit" : {
+      "get" : {
+        "tags" : [ "administration-controller" ],
+        "operationId" : "searchAuditLog",
+        "parameters" : [ {
+          "name" : "targetId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "actorUserId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "action",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "from",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }, {
+          "name" : "purpose",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AuditEntryView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/areas/{areaId}/readiness" : {
+      "get" : {
+        "tags" : [ "operator-area-controller" ],
+        "operationId" : "areaReadiness",
+        "parameters" : [ {
+          "name" : "areaId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AreaReadinessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/areas/demand" : {
+      "get" : {
+        "tags" : [ "operator-area-controller" ],
+        "operationId" : "postcodeDemand",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PostcodeDemandView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/permissions" : {
+      "get" : {
+        "tags" : [ "administration-controller" ],
+        "operationId" : "myPermissions",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "type" : "string",
+                    "enum" : [ "OPERATIONS", "CONTENT_REVIEW", "FINANCE", "SUPPORT", "CONFIGURATION", "RECALL", "AUDIT" ]
+                  },
+                  "uniqueItems" : true
                 }
               }
             }
@@ -1738,6 +2976,32 @@
         }
       }
     },
+    "/api/v1/coverage" : {
+      "get" : {
+        "tags" : [ "coverage-controller" ],
+        "operationId" : "checkCoverage",
+        "parameters" : [ {
+          "name" : "postcode",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CoverageView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/categories" : {
       "get" : {
         "tags" : [ "category-controller" ],
@@ -1776,6 +3040,62 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{organisationId}/members/{userId}" : {
+      "delete" : {
+        "tags" : [ "organisation-staff-controller" ],
+        "operationId" : "removeColleague",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "userId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{organisationId}/invitations/{invitationId}" : {
+      "delete" : {
+        "tags" : [ "organisation-staff-controller" ],
+        "operationId" : "revokeOrganisationInvitation",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "invitationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
           }
         }
       }
@@ -1927,6 +3247,228 @@
   },
   "components" : {
     "schemas" : {
+      "DetailsRequest" : {
+        "type" : "object",
+        "properties" : {
+          "legalName" : {
+            "type" : "string",
+            "maxLength" : 150,
+            "minLength" : 0
+          },
+          "taxNumber" : {
+            "type" : "string",
+            "maxLength" : 40,
+            "minLength" : 0
+          },
+          "iban" : {
+            "type" : "string",
+            "maxLength" : 42,
+            "minLength" : 0
+          },
+          "publicTitle" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "qualification" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 150,
+            "minLength" : 0
+          },
+          "issuer" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 150,
+            "minLength" : 0
+          },
+          "vehicle" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "BICYCLE", "MOTORCYCLE", "CAR", "VAN" ]
+          },
+          "insulatedTransport" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "iban", "legalName", "taxNumber" ]
+      },
+      "DocumentView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "QUALIFICATION", "FOOD_BUSINESS_REGISTRATION", "HYGIENE_PLAN", "INSURANCE", "STAFF_INSTRUCTION", "IDENTITY", "DRIVING_LICENCE", "COOLING_EQUIPMENT", "OTHER" ]
+          },
+          "fileName" : {
+            "type" : "string"
+          },
+          "issuedOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "expiresOn" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "result" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "PASSED", "FAILED" ]
+          },
+          "validUntil" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          }
+        },
+        "required" : [ "fileName", "id", "issuedOn", "type" ]
+      },
+      "VerificationView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "organisationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "organisationName" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "NUTRITIONIST", "KITCHEN", "DELIVERY" ]
+          },
+          "kitchenId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "kitchenName" : {
+            "type" : [ "string", "null" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "SUBMITTED", "MORE_NEEDED", "APPROVED", "REJECTED", "SUSPENDED" ]
+          },
+          "reason" : {
+            "type" : [ "string", "null" ]
+          },
+          "decidedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "legalName" : {
+            "type" : [ "string", "null" ]
+          },
+          "taxNumber" : {
+            "type" : [ "string", "null" ]
+          },
+          "ibanEnding" : {
+            "type" : [ "string", "null" ]
+          },
+          "publicTitle" : {
+            "type" : [ "string", "null" ]
+          },
+          "qualification" : {
+            "type" : [ "string", "null" ]
+          },
+          "issuer" : {
+            "type" : [ "string", "null" ]
+          },
+          "vehicle" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "BICYCLE", "MOTORCYCLE", "CAR", "VAN" ]
+          },
+          "insulatedTransport" : {
+            "type" : "boolean"
+          },
+          "documents" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DocumentView"
+            }
+          },
+          "missingDocuments" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "QUALIFICATION", "FOOD_BUSINESS_REGISTRATION", "HYGIENE_PLAN", "INSURANCE", "STAFF_INSTRUCTION", "IDENTITY", "DRIVING_LICENCE", "COOLING_EQUIPMENT", "OTHER" ]
+            },
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "documents", "id", "insulatedTransport", "missingDocuments", "organisationId", "organisationName", "status", "type" ]
+      },
+      "MemberAccessRequest" : {
+        "type" : "object",
+        "properties" : {
+          "mayAcceptWork" : {
+            "type" : "boolean"
+          },
+          "kitchenIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "kitchenIds" ]
+      },
+      "AvailabilityRequest" : {
+        "type" : "object",
+        "properties" : {
+          "slots" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SlotRequest"
+            },
+            "maxItems" : 2000,
+            "minItems" : 0,
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "slots" ]
+      },
+      "SlotRequest" : {
+        "type" : "object",
+        "properties" : {
+          "areaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "window" : {
+            "type" : "string",
+            "enum" : [ "EVENING_BEFORE", "MORNING", "MIDDAY" ]
+          },
+          "weekday" : {
+            "type" : "string",
+            "enum" : [ "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY" ]
+          }
+        },
+        "required" : [ "areaId", "weekday", "window" ]
+      },
+      "CourierSlot" : {
+        "type" : "object",
+        "properties" : {
+          "areaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "window" : {
+            "type" : "string",
+            "enum" : [ "EVENING_BEFORE", "MORNING", "MIDDAY" ]
+          },
+          "weekday" : {
+            "type" : "string",
+            "enum" : [ "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY" ]
+          }
+        },
+        "required" : [ "areaId", "weekday", "window" ]
+      },
       "ClassifyRequest" : {
         "type" : "object",
         "properties" : {
@@ -2271,6 +3813,47 @@
         },
         "required" : [ "categoryIds", "name" ]
       },
+      "PostcodesRequest" : {
+        "type" : "object",
+        "properties" : {
+          "postcodes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "maxItems" : 2000,
+            "minItems" : 0,
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "postcodes" ]
+      },
+      "AreaView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "timeZone" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PREPARING", "OPEN", "CLOSED" ]
+          },
+          "postcodes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "id", "name", "postcodes", "status", "timeZone" ]
+      },
       "SaveRequest" : {
         "type" : "object",
         "properties" : {
@@ -2463,6 +4046,90 @@
         },
         "required" : [ "approximate", "cuisine", "dietTags", "difficulty", "id", "kind", "name", "servings", "totalMinutes" ]
       },
+      "AddressRequest" : {
+        "type" : "object",
+        "properties" : {
+          "recipientName" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "street" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "houseNumber" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 0
+          },
+          "postcode" : {
+            "type" : "string",
+            "maxLength" : 10,
+            "minLength" : 0
+          },
+          "city" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "phone" : {
+            "type" : "string",
+            "maxLength" : 30,
+            "minLength" : 0
+          },
+          "instructions" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 300,
+            "minLength" : 0
+          },
+          "unattendedAllowed" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "city", "houseNumber", "phone", "postcode", "recipientName", "street" ]
+      },
+      "AddressView" : {
+        "type" : "object",
+        "properties" : {
+          "recipientName" : {
+            "type" : "string"
+          },
+          "street" : {
+            "type" : "string"
+          },
+          "houseNumber" : {
+            "type" : "string"
+          },
+          "postcode" : {
+            "type" : "string"
+          },
+          "city" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "instructions" : {
+            "type" : "string"
+          },
+          "unattendedAllowed" : {
+            "type" : "boolean"
+          },
+          "verified" : {
+            "type" : "boolean"
+          },
+          "covered" : {
+            "type" : "boolean"
+          },
+          "validFromWeek" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "city", "covered", "houseNumber", "instructions", "phone", "postcode", "recipientName", "street", "unattendedAllowed", "validFromWeek", "verified" ]
+      },
       "RoleRequest" : {
         "type" : "object",
         "properties" : {
@@ -2473,17 +4140,65 @@
         },
         "required" : [ "role" ]
       },
-      "StatusRequest" : {
+      "SubmitRequest" : {
         "type" : "object",
         "properties" : {
-          "status" : {
+          "termsVersion" : {
             "type" : "string",
-            "enum" : [ "DRAFT", "REVIEWED", "PUBLISHED" ]
+            "minLength" : 1
           }
         },
-        "required" : [ "status" ]
+        "required" : [ "termsVersion" ]
       },
-      "CreateOrganisationRequest" : {
+      "RegisterRequest" : {
+        "type" : "object",
+        "properties" : {
+          "firstName" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "lastName" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0
+          },
+          "password" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 8
+          },
+          "adult" : {
+            "type" : "boolean"
+          },
+          "termsVersion" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "marketing" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "email", "firstName", "lastName", "password", "termsVersion" ]
+      },
+      "VerifyRequest" : {
+        "type" : "object",
+        "properties" : {
+          "token" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "token" ]
+      },
+      "ApplyRequest" : {
         "type" : "object",
         "properties" : {
           "type" : {
@@ -2494,14 +4209,9 @@
             "type" : "string",
             "maxLength" : 100,
             "minLength" : 0
-          },
-          "ownerEmail" : {
-            "type" : "string",
-            "maxLength" : 254,
-            "minLength" : 0
           }
         },
-        "required" : [ "name", "ownerEmail", "type" ]
+        "required" : [ "name", "type" ]
       },
       "OrganisationView" : {
         "type" : "object",
@@ -2523,6 +4233,324 @@
           }
         },
         "required" : [ "createdAt", "id", "name", "type" ]
+      },
+      "KitchenRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "street" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "houseNumber" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 0
+          },
+          "postcode" : {
+            "type" : "string",
+            "maxLength" : 10,
+            "minLength" : 0
+          },
+          "city" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "phone" : {
+            "type" : "string",
+            "maxLength" : 30,
+            "minLength" : 0
+          },
+          "facilities" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 1000,
+            "minLength" : 0
+          },
+          "allergens" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "CELERY", "CEREALS_CONTAINING_GLUTEN", "CRUSTACEANS", "EGGS", "FISH", "LUPIN", "MILK", "MOLLUSCS", "MUSTARD", "NUTS", "PEANUTS", "SESAME", "SOYBEANS", "SULPHITES" ]
+            },
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "allergens", "city", "houseNumber", "name", "phone", "postcode", "street" ]
+      },
+      "KitchenView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "organisationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "street" : {
+            "type" : "string"
+          },
+          "houseNumber" : {
+            "type" : "string"
+          },
+          "postcode" : {
+            "type" : "string"
+          },
+          "city" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "facilities" : {
+            "type" : "string"
+          },
+          "areaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "allergens" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "allergens", "areaId", "city", "facilities", "houseNumber", "id", "name", "organisationId", "phone", "postcode", "street" ]
+      },
+      "InviteRequest" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "OWNER", "STAFF" ]
+          },
+          "mayAcceptWork" : {
+            "type" : "boolean"
+          },
+          "kitchenIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "email", "kitchenIds", "role" ]
+      },
+      "OrganisationInvitationView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "OWNER", "STAFF" ]
+          },
+          "mayAcceptWork" : {
+            "type" : "boolean"
+          },
+          "kitchenIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "uniqueItems" : true
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "email", "expiresAt", "id", "kitchenIds", "mayAcceptWork", "role" ]
+      },
+      "AcceptOrganisationInvitationRequest" : {
+        "type" : "object",
+        "properties" : {
+          "token" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "token" ]
+      },
+      "CheckDocumentRequest" : {
+        "type" : "object",
+        "properties" : {
+          "result" : {
+            "type" : "string",
+            "enum" : [ "PASSED", "FAILED" ]
+          },
+          "validUntil" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          }
+        },
+        "required" : [ "result" ]
+      },
+      "DecisionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "decision" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "SUBMITTED", "MORE_NEEDED", "APPROVED", "REJECTED", "SUSPENDED" ]
+          },
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "decision", "reason" ]
+      },
+      "StatusRequest" : {
+        "type" : "object",
+        "properties" : {
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "REVIEWED", "PUBLISHED" ]
+          }
+        },
+        "required" : [ "status" ]
+      },
+      "StaffPermissionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0
+          },
+          "permission" : {
+            "type" : "string",
+            "enum" : [ "OPERATIONS", "CONTENT_REVIEW", "FINANCE", "SUPPORT", "CONFIGURATION", "RECALL", "AUDIT" ]
+          }
+        },
+        "required" : [ "email", "permission" ]
+      },
+      "ProposeParameterRequest" : {
+        "type" : "object",
+        "properties" : {
+          "parameter" : {
+            "type" : "string",
+            "enum" : [ "WEEKLY_LOCK", "PAYMENT_RETRY_END", "KITCHEN_RESPONSE", "SECOND_ROUND_END", "FINAL_DECISION", "PAYMENT_RETRIES", "SCHEDULE_AHEAD_WEEKS", "KITCHEN_REASSIGNMENT_HOURS", "COURIER_RESPONSE_MINUTES", "WINDOW_EVENING_BEFORE", "WINDOW_MORNING", "WINDOW_MIDDAY", "DOOR_WAIT_MINUTES", "LONGEST_PAUSE_WEEKS", "CAPACITY_BUFFER_PERCENT", "ADDRESS_VISIBLE_HOURS", "WASTE_PERCENT", "PROBLEM_REPORT_HOURS", "MEAL_TIME_BREAKFAST", "MEAL_TIME_MORNING_DRINK", "MEAL_TIME_LUNCH", "MEAL_TIME_AFTERNOON_SNACK", "MEAL_TIME_DINNER", "KITCHENS_TO_OPEN_AREA", "COURIERS_PER_WINDOW_TO_OPEN_AREA", "DELIVERY_FEE_CENTS", "PICKUP_LEAD_MINUTES", "RUN_MINUTES_PER_STOP", "MAX_BOXES_PER_RUN", "REFUND_SECOND_APPROVAL_CENTS" ]
+          },
+          "areaId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "value" : {
+            "type" : "string",
+            "maxLength" : 50,
+            "minLength" : 0
+          },
+          "effectiveFrom" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "effectiveFrom", "parameter", "value" ]
+      },
+      "ParameterChangeView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "parameter" : {
+            "type" : "string",
+            "enum" : [ "WEEKLY_LOCK", "PAYMENT_RETRY_END", "KITCHEN_RESPONSE", "SECOND_ROUND_END", "FINAL_DECISION", "PAYMENT_RETRIES", "SCHEDULE_AHEAD_WEEKS", "KITCHEN_REASSIGNMENT_HOURS", "COURIER_RESPONSE_MINUTES", "WINDOW_EVENING_BEFORE", "WINDOW_MORNING", "WINDOW_MIDDAY", "DOOR_WAIT_MINUTES", "LONGEST_PAUSE_WEEKS", "CAPACITY_BUFFER_PERCENT", "ADDRESS_VISIBLE_HOURS", "WASTE_PERCENT", "PROBLEM_REPORT_HOURS", "MEAL_TIME_BREAKFAST", "MEAL_TIME_MORNING_DRINK", "MEAL_TIME_LUNCH", "MEAL_TIME_AFTERNOON_SNACK", "MEAL_TIME_DINNER", "KITCHENS_TO_OPEN_AREA", "COURIERS_PER_WINDOW_TO_OPEN_AREA", "DELIVERY_FEE_CENTS", "PICKUP_LEAD_MINUTES", "RUN_MINUTES_PER_STOP", "MAX_BOXES_PER_RUN", "REFUND_SECOND_APPROVAL_CENTS" ]
+          },
+          "areaId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "previousValue" : {
+            "type" : "string"
+          },
+          "value" : {
+            "type" : "string"
+          },
+          "effectiveFrom" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PROPOSED", "APPROVED", "REJECTED" ]
+          },
+          "proposedBy" : {
+            "type" : "string"
+          },
+          "proposedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "decidedBy" : {
+            "type" : [ "string", "null" ]
+          },
+          "decidedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "effectiveFrom", "id", "parameter", "previousValue", "proposedAt", "proposedBy", "status", "value" ]
+      },
+      "DecideParameterRequest" : {
+        "type" : "object",
+        "properties" : {
+          "approve" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "approve" ]
+      },
+      "CreateOrganisationRequest" : {
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "enum" : [ "NUTRITIONIST", "KITCHEN", "DELIVERY" ]
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "ownerEmail" : {
+            "type" : "string",
+            "maxLength" : 254,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "name", "ownerEmail", "type" ]
       },
       "AddOrganisationMemberRequest" : {
         "type" : "object",
@@ -3109,6 +5137,31 @@
         },
         "required" : [ "kind", "name" ]
       },
+      "CreateAreaRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "timeZone" : {
+            "type" : "string",
+            "maxLength" : 60,
+            "minLength" : 0
+          },
+          "postcodes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "maxItems" : 2000,
+            "minItems" : 0,
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "name", "postcodes", "timeZone" ]
+      },
       "GenerateRequest" : {
         "type" : "object",
         "properties" : {
@@ -3267,6 +5320,17 @@
         },
         "required" : [ "status" ]
       },
+      "OpeningRequest" : {
+        "type" : "object",
+        "properties" : {
+          "postcode" : {
+            "type" : "string",
+            "maxLength" : 10,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "postcode" ]
+      },
       "NameRequest" : {
         "type" : "object",
         "properties" : {
@@ -3360,6 +5424,18 @@
           }
         },
         "required" : [ "commit", "version" ]
+      },
+      "TermsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "customerTermsVersion" : {
+            "type" : "string"
+          },
+          "partnerTermsVersion" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "customerTermsVersion", "partnerTermsVersion" ]
       },
       "PublishedRecipeLineView" : {
         "type" : "object",
@@ -3545,6 +5621,22 @@
         },
         "required" : [ "cuisine", "id", "key", "kind", "name", "servings", "status", "totalMinutes" ]
       },
+      "ParameterView" : {
+        "type" : "object",
+        "properties" : {
+          "parameter" : {
+            "type" : "string",
+            "enum" : [ "WEEKLY_LOCK", "PAYMENT_RETRY_END", "KITCHEN_RESPONSE", "SECOND_ROUND_END", "FINAL_DECISION", "PAYMENT_RETRIES", "SCHEDULE_AHEAD_WEEKS", "KITCHEN_REASSIGNMENT_HOURS", "COURIER_RESPONSE_MINUTES", "WINDOW_EVENING_BEFORE", "WINDOW_MORNING", "WINDOW_MIDDAY", "DOOR_WAIT_MINUTES", "LONGEST_PAUSE_WEEKS", "CAPACITY_BUFFER_PERCENT", "ADDRESS_VISIBLE_HOURS", "WASTE_PERCENT", "PROBLEM_REPORT_HOURS", "MEAL_TIME_BREAKFAST", "MEAL_TIME_MORNING_DRINK", "MEAL_TIME_LUNCH", "MEAL_TIME_AFTERNOON_SNACK", "MEAL_TIME_DINNER", "KITCHENS_TO_OPEN_AREA", "COURIERS_PER_WINDOW_TO_OPEN_AREA", "DELIVERY_FEE_CENTS", "PICKUP_LEAD_MINUTES", "RUN_MINUTES_PER_STOP", "MAX_BOXES_PER_RUN", "REFUND_SECOND_APPROVAL_CENTS" ]
+          },
+          "defaultValue" : {
+            "type" : "string"
+          },
+          "currentValue" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "currentValue", "defaultValue", "parameter" ]
+      },
       "FamilySummaryView" : {
         "type" : "object",
         "properties" : {
@@ -3612,6 +5704,72 @@
         },
         "required" : [ "displayName", "joinedAt", "role", "userId" ]
       },
+      "AuditEntryView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "occurredAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "action" : {
+            "type" : "string"
+          },
+          "actorUserId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "organisationId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "targetType" : {
+            "type" : "string"
+          },
+          "targetId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "details" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "action", "details", "id", "occurredAt", "targetType" ]
+      },
+      "AreaReadinessResponse" : {
+        "type" : "object",
+        "properties" : {
+          "ready" : {
+            "type" : "boolean"
+          },
+          "missing" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "missing", "ready" ]
+      },
+      "PostcodeDemandView" : {
+        "type" : "object",
+        "properties" : {
+          "postcode" : {
+            "type" : "string"
+          },
+          "requests" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "postcode", "requests" ]
+      },
       "MealRecommendationView" : {
         "type" : "object",
         "properties" : {
@@ -3677,6 +5835,22 @@
           }
         },
         "required" : [ "conflictingIngredients", "recipe" ]
+      },
+      "CoverageView" : {
+        "type" : "object",
+        "properties" : {
+          "postcode" : {
+            "type" : "string"
+          },
+          "covered" : {
+            "type" : "boolean"
+          },
+          "areaId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "covered", "postcode" ]
       }
     }
   }

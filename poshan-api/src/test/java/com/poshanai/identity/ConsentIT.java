@@ -4,6 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.poshanai.support.IntegrationTest;
 import java.net.http.HttpResponse;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -42,16 +45,28 @@ class ConsentIT extends IntegrationTest {
     @Test
     void grantingWritesOneAuditEventWithoutTextOrTokens() throws Exception {
         String token = accessToken(REALM, "alice", "alice-test-only");
+        // The audit log is never emptied, so other tests may have left entries for alice, also with a later time.
+        Map<UUID, String> before = grantsOfAlice();
         postWithBearer(DECLARE, token, "{\"textVersion\":\"" + VERSION + "\"}");
 
-        var metadata = jdbcTemplate.queryForList("""
-                SELECT e.metadata::text AS metadata FROM audit.audit_event e
+        Map<UUID, String> added = grantsOfAlice();
+        added.keySet().removeAll(before.keySet());
+        assertThat(added).hasSize(1);
+        assertThat(added.values().iterator().next())
+                .contains("NO_ALLERGY_DECLARATION")
+                .doesNotContain(token);
+    }
+
+    private Map<UUID, String> grantsOfAlice() {
+        Map<UUID, String> grants = new HashMap<>();
+        jdbcTemplate.query("""
+                SELECT e.id, e.metadata::text AS metadata FROM audit.audit_event e
                 JOIN identity.user_account u ON u.id = e.actor_user_id
                 WHERE e.action = 'CONSENT_GRANTED' AND lower(u.email) = 'alice@poshan.test'
-                """, String.class);
-
-        assertThat(metadata).hasSize(1);
-        assertThat(metadata.get(0)).contains("NO_ALLERGY_DECLARATION").doesNotContain(token);
+                """, row -> {
+            grants.put(row.getObject("id", UUID.class), row.getString("metadata"));
+        });
+        return grants;
     }
 
     @Test
