@@ -691,6 +691,68 @@
         }
       }
     },
+    "/api/v1/me/subscriptions/{subscriptionId}/pause" : {
+      "put" : {
+        "tags" : [ "subscription-controller" ],
+        "operationId" : "pauseSubscription",
+        "parameters" : [ {
+          "name" : "subscriptionId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PauseRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SubscriptionView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "subscription-controller" ],
+        "operationId" : "resumeSubscription",
+        "parameters" : [ {
+          "name" : "subscriptionId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SubscriptionView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/profile" : {
       "get" : {
         "tags" : [ "food-profile-controller" ],
@@ -1750,6 +1812,56 @@
         }
       }
     },
+    "/api/v1/operator/undecided-payments/{serviceWeekId}/give-up" : {
+      "post" : {
+        "tags" : [ "operator-order-controller" ],
+        "operationId" : "giveUpPayment",
+        "parameters" : [ {
+          "name" : "serviceWeekId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/operator/refunds/{refundId}/decision" : {
+      "post" : {
+        "tags" : [ "payment-controller" ],
+        "operationId" : "decideRefund",
+        "parameters" : [ {
+          "name" : "refundId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RefundDecisionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
     "/api/v1/operator/recipes/{recipeId}/status" : {
       "post" : {
         "tags" : [ "operator-catalogue-controller" ],
@@ -2104,6 +2216,43 @@
         }
       }
     },
+    "/api/v1/operator/meal-problems/{problemId}/decision" : {
+      "post" : {
+        "tags" : [ "operator-order-controller" ],
+        "operationId" : "decideMealProblem",
+        "parameters" : [ {
+          "name" : "problemId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProblemDecisionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MealProblemView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/operator/ingredients/{ingredientId}/status" : {
       "post" : {
         "tags" : [ "operator-catalogue-controller" ],
@@ -2444,6 +2593,43 @@
         }
       }
     },
+    "/api/v1/operator/cancellations/{cancellationId}/decision" : {
+      "post" : {
+        "tags" : [ "operator-order-controller" ],
+        "operationId" : "decideCancellation",
+        "parameters" : [ {
+          "name" : "cancellationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CancellationDecisionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CancellationReceipt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/operator/attribute-classes" : {
       "post" : {
         "tags" : [ "operator-catalogue-controller" ],
@@ -2609,6 +2795,312 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/AreaView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/subscriptions" : {
+      "get" : {
+        "tags" : [ "subscription-controller" ],
+        "operationId" : "mySubscriptions",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SubscriptionView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "subscription-controller" ],
+        "operationId" : "subscribe",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SubscribeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SubscriptionView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/subscriptions/{subscriptionId}/payment" : {
+      "post" : {
+        "tags" : [ "subscription-controller" ],
+        "operationId" : "pay",
+        "parameters" : [ {
+          "name" : "subscriptionId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PayRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SubscriptionView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/subscriptions/{subscriptionId}/cancellation" : {
+      "post" : {
+        "tags" : [ "subscription-controller" ],
+        "operationId" : "cancelSubscription",
+        "parameters" : [ {
+          "name" : "subscriptionId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SubscriptionView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/subscriptions/preview" : {
+      "post" : {
+        "tags" : [ "subscription-controller" ],
+        "operationId" : "previewSubscription",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CheckoutRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CheckoutPreview"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/meals/{customerMealId}/swap" : {
+      "post" : {
+        "tags" : [ "week-controller" ],
+        "operationId" : "swapMeal",
+        "parameters" : [ {
+          "name" : "customerMealId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SwapRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WeekView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/meals/{customerMealId}/skip" : {
+      "post" : {
+        "tags" : [ "week-controller" ],
+        "operationId" : "skipMeal",
+        "parameters" : [ {
+          "name" : "customerMealId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WeekView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "week-controller" ],
+        "operationId" : "undoSkip",
+        "parameters" : [ {
+          "name" : "customerMealId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WeekView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/meals/{customerMealId}/skip-day" : {
+      "post" : {
+        "tags" : [ "week-controller" ],
+        "operationId" : "skipDay",
+        "parameters" : [ {
+          "name" : "customerMealId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WeekView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/meals/{customerMealId}/problem" : {
+      "post" : {
+        "tags" : [ "week-controller" ],
+        "operationId" : "reportMealProblem",
+        "parameters" : [ {
+          "name" : "customerMealId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "description",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MealProblemView"
                 }
               }
             }
@@ -3032,6 +3524,34 @@
         "responses" : {
           "204" : {
             "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/cancellations" : {
+      "post" : {
+        "tags" : [ "cancellation-controller" ],
+        "operationId" : "cancelContract",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CancellationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CancellationReceipt"
+                }
+              }
+            }
           }
         }
       }
@@ -3460,6 +3980,48 @@
         }
       }
     },
+    "/api/v1/operator/undecided-payments" : {
+      "get" : {
+        "tags" : [ "operator-order-controller" ],
+        "operationId" : "undecidedPayments",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/OpenPaymentView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/refunds" : {
+      "get" : {
+        "tags" : [ "payment-controller" ],
+        "operationId" : "refundsAwaitingApproval",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/RefundView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/operator/recipes" : {
       "get" : {
         "tags" : [ "operator-catalogue-controller" ],
@@ -3588,6 +4150,55 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/OrganisationDetailView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/meal-problems" : {
+      "get" : {
+        "tags" : [ "operator-order-controller" ],
+        "operationId" : "openMealProblems",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MealProblemView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/meal-problems/{problemId}/photo" : {
+      "get" : {
+        "tags" : [ "operator-order-controller" ],
+        "operationId" : "mealProblemPhoto",
+        "parameters" : [ {
+          "name" : "problemId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
                 }
               }
             }
@@ -3734,6 +4345,27 @@
                   "type" : "array",
                   "items" : {
                     "$ref" : "#/components/schemas/ReviewItemView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/cancellations" : {
+      "get" : {
+        "tags" : [ "operator-order-controller" ],
+        "operationId" : "openCancellations",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/OpenCancellation"
                   }
                 }
               }
@@ -4049,6 +4681,36 @@
         }
       }
     },
+    "/api/v1/me/weeks/{monday}" : {
+      "get" : {
+        "tags" : [ "week-controller" ],
+        "operationId" : "myWeek",
+        "parameters" : [ {
+          "name" : "monday",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/WeekView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/permissions" : {
       "get" : {
         "tags" : [ "administration-controller" ],
@@ -4065,6 +4727,57 @@
                     "enum" : [ "OPERATIONS", "CONTENT_REVIEW", "FINANCE", "SUPPORT", "CONFIGURATION", "RECALL", "AUDIT" ]
                   },
                   "uniqueItems" : true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/meals/{customerMealId}/swaps" : {
+      "get" : {
+        "tags" : [ "week-controller" ],
+        "operationId" : "swapOptions",
+        "parameters" : [ {
+          "name" : "customerMealId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MealOffer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/meal-problems" : {
+      "get" : {
+        "tags" : [ "week-controller" ],
+        "operationId" : "myMealProblems",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MealProblemView"
+                  }
                 }
               }
             }
@@ -4175,6 +4888,27 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/AiPlanningStatusView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/invoices" : {
+      "get" : {
+        "tags" : [ "payment-controller" ],
+        "operationId" : "myInvoices",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/InvoiceView"
+                  }
                 }
               }
             }
@@ -4314,6 +5048,33 @@
                   "items" : {
                     "$ref" : "#/components/schemas/CategoryView"
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cancellations/{cancellationId}" : {
+      "get" : {
+        "tags" : [ "cancellation-controller" ],
+        "operationId" : "cancellationReceipt",
+        "parameters" : [ {
+          "name" : "cancellationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CancellationReceipt"
                 }
               }
             }
@@ -5870,6 +6631,113 @@
         },
         "required" : [ "id", "name", "postcodes", "status", "timeZone" ]
       },
+      "PauseRequest" : {
+        "type" : "object",
+        "properties" : {
+          "from" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "until" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "from", "until" ]
+      },
+      "PaymentView" : {
+        "type" : "object",
+        "properties" : {
+          "status" : {
+            "type" : "string",
+            "enum" : [ "NEW", "IN_PROGRESS", "ACTION_REQUIRED", "DECLINED", "CLOSING", "SUCCEEDED", "CLOSED" ]
+          },
+          "actionUrl" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "status" ]
+      },
+      "SubscriptionView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "contractNo" : {
+            "type" : "string"
+          },
+          "planId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "planName" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING_PAYMENT", "ACTIVE", "PAUSED", "PAST_DUE", "CANCELLING", "ENDED" ]
+          },
+          "categories" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "BREAKFAST", "MORNING_DRINK", "LUNCH", "AFTERNOON_SNACK", "DINNER" ]
+            },
+            "uniqueItems" : true
+          },
+          "days" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY" ]
+            },
+            "uniqueItems" : true
+          },
+          "windows" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "EVENING_BEFORE", "MORNING", "MIDDAY" ]
+            },
+            "uniqueItems" : true
+          },
+          "portions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "startWeek" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "endWeek" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "pauseFrom" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "pauseUntil" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "nextChargedWeek" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "nextChargeAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "payment" : {
+            "type" : "null",
+            "$ref" : "#/components/schemas/PaymentView"
+          }
+        },
+        "required" : [ "categories", "contractNo", "days", "id", "planId", "planName", "portions", "startWeek", "status", "windows" ]
+      },
       "SaveRequest" : {
         "type" : "object",
         "properties" : {
@@ -6570,6 +7438,15 @@
         },
         "required" : [ "decision", "reason" ]
       },
+      "RefundDecisionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "approve" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "approve" ]
+      },
       "StatusRequest" : {
         "type" : "object",
         "properties" : {
@@ -6741,6 +7618,61 @@
           }
         },
         "required" : [ "active" ]
+      },
+      "ProblemDecisionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "refundPercent" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "answer" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "answer", "refundPercent" ]
+      },
+      "MealProblemView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "customerMealId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "meal" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "photoPresent" : {
+            "type" : "boolean"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "DECIDED" ]
+          },
+          "refundPercent" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "answer" : {
+            "type" : [ "string", "null" ]
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "createdAt", "customerMealId", "description", "id", "meal", "photoPresent", "status" ]
       },
       "CompositionView" : {
         "type" : "object",
@@ -7340,6 +8272,44 @@
         },
         "required" : [ "applied", "ingredientsCreated", "ingredientsUpdated", "problems", "recipesCreated", "recipesUpdated" ]
       },
+      "CancellationDecisionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "contractNo" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 40,
+            "minLength" : 0
+          }
+        }
+      },
+      "CancellationReceipt" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "contractNo" : {
+            "type" : "string"
+          },
+          "receivedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "APPLIED", "IN_CHECK", "REFUSED" ]
+          },
+          "endWeek" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          }
+        },
+        "required" : [ "contractNo", "id", "name", "receivedAt", "status" ]
+      },
       "NewAttributeRequest" : {
         "type" : "object",
         "properties" : {
@@ -7389,6 +8359,341 @@
           }
         },
         "required" : [ "name", "postcodes", "timeZone" ]
+      },
+      "CellChoice" : {
+        "type" : "object",
+        "properties" : {
+          "weekday" : {
+            "type" : "string",
+            "enum" : [ "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY" ]
+          },
+          "category" : {
+            "type" : "string",
+            "enum" : [ "BREAKFAST", "MORNING_DRINK", "LUNCH", "AFTERNOON_SNACK", "DINNER" ]
+          },
+          "mealId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "category", "weekday" ]
+      },
+      "CheckoutRequest" : {
+        "type" : "object",
+        "properties" : {
+          "planId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "categories" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "BREAKFAST", "MORNING_DRINK", "LUNCH", "AFTERNOON_SNACK", "DINNER" ]
+            },
+            "minItems" : 1,
+            "uniqueItems" : true
+          },
+          "days" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY" ]
+            },
+            "minItems" : 1,
+            "uniqueItems" : true
+          },
+          "windows" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "EVENING_BEFORE", "MORNING", "MIDDAY" ]
+            },
+            "minItems" : 1,
+            "uniqueItems" : true
+          },
+          "portions" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 10,
+            "minimum" : 1
+          },
+          "startWeek" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "choices" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CellChoice"
+            },
+            "maxItems" : 35,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "categories", "choices", "days", "planId", "startWeek", "windows" ]
+      },
+      "SubscribeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "order" : {
+            "$ref" : "#/components/schemas/CheckoutRequest"
+          },
+          "shownTotalCents" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 1
+          },
+          "paymentMethod" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "order", "paymentMethod" ]
+      },
+      "PayRequest" : {
+        "type" : "object",
+        "properties" : {
+          "paymentMethod" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 200,
+            "minLength" : 1
+          }
+        }
+      },
+      "CheckoutCell" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "category" : {
+            "type" : "string",
+            "enum" : [ "BREAKFAST", "MORNING_DRINK", "LUNCH", "AFTERNOON_SNACK", "DINNER" ]
+          },
+          "window" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "EVENING_BEFORE", "MORNING", "MIDDAY" ]
+          },
+          "meal" : {
+            "type" : "null",
+            "$ref" : "#/components/schemas/MealOffer"
+          },
+          "leftOut" : {
+            "type" : "boolean"
+          },
+          "problem" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "CUSTOMER", "WISHES", "NOT_AVAILABLE", "NO_WINDOW", "NO_ADDRESS", "NOT_PAID", "ENDED", "SAFETY", "NO_KITCHEN", "KITCHEN_FAILED", "NO_COURIER", "DELIVERY_FAILED", "CUSTOMER_ABSENT" ]
+          },
+          "swaps" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MealOffer"
+            }
+          }
+        },
+        "required" : [ "category", "date", "leftOut", "swaps" ]
+      },
+      "CheckoutPreview" : {
+        "type" : "object",
+        "properties" : {
+          "planName" : {
+            "type" : "string"
+          },
+          "startWeek" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "cells" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CheckoutCell"
+            }
+          },
+          "mealsCents" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "deliveries" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "deliveryFeeCents" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalCents" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taxes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TaxPart"
+            }
+          },
+          "renewsWeekly" : {
+            "type" : "boolean"
+          },
+          "cancelBy" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "blockers" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "payable" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "blockers", "cancelBy", "cells", "deliveries", "deliveryFeeCents", "mealsCents", "payable", "planName", "renewsWeekly", "startWeek", "taxes", "totalCents" ]
+      },
+      "TaxPart" : {
+        "type" : "object",
+        "properties" : {
+          "taxPercent" : {
+            "type" : "number"
+          },
+          "grossCents" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taxCents" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "grossCents", "taxCents", "taxPercent" ]
+      },
+      "SwapRequest" : {
+        "type" : "object",
+        "properties" : {
+          "mealId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "mealId" ]
+      },
+      "WeekMealView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "category" : {
+            "type" : "string",
+            "enum" : [ "BREAKFAST", "MORNING_DRINK", "LUNCH", "AFTERNOON_SNACK", "DINNER" ]
+          },
+          "portionNo" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "SCHEDULED", "SKIPPED", "ASSIGNED", "ACCEPTED", "IN_PREPARATION", "PACKED", "OUT_FOR_DELIVERY", "DELIVERED", "FAILED", "CANCELLED" ]
+          },
+          "reason" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "CUSTOMER", "WISHES", "NOT_AVAILABLE", "NO_WINDOW", "NO_ADDRESS", "NOT_PAID", "ENDED", "SAFETY", "NO_KITCHEN", "KITCHEN_FAILED", "NO_COURIER", "DELIVERY_FAILED", "CUSTOMER_ABSENT" ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "priceCents" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "window" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "EVENING_BEFORE", "MORNING", "MIDDAY" ]
+          },
+          "expectedFrom" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "expectedUntil" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "deliveredAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "kitchen" : {
+            "type" : [ "string", "null" ]
+          },
+          "courier" : {
+            "type" : [ "string", "null" ]
+          },
+          "driver" : {
+            "type" : [ "string", "null" ]
+          },
+          "expectedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "handoverCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "changed" : {
+            "type" : "boolean"
+          },
+          "details" : {
+            "type" : "null",
+            "$ref" : "#/components/schemas/MealOffer"
+          }
+        },
+        "required" : [ "category", "changed", "date", "id", "name", "portionNo", "priceCents", "status" ]
+      },
+      "WeekView" : {
+        "type" : "object",
+        "properties" : {
+          "week" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "LOCKED", "PAID", "UNPAID", "CANCELLED" ]
+          },
+          "paid" : {
+            "type" : "boolean"
+          },
+          "changeable" : {
+            "type" : "boolean"
+          },
+          "lockAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "deliveryFeeCents" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalCents" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "meals" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/WeekMealView"
+            }
+          }
+        },
+        "required" : [ "changeable", "deliveryFeeCents", "lockAt", "meals", "paid", "status", "totalCents", "week" ]
       },
       "GenerateRequest" : {
         "type" : "object",
@@ -7578,6 +8883,28 @@
             "format" : "date"
           }
         }
+      },
+      "CancellationRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0
+          },
+          "contractNo" : {
+            "type" : "string",
+            "maxLength" : 40,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "contractNo", "email", "name" ]
       },
       "NameRequest" : {
         "type" : "object",
@@ -7846,6 +9173,57 @@
         },
         "required" : [ "displayName", "joinedAt", "role", "userId" ]
       },
+      "OpenPaymentView" : {
+        "type" : "object",
+        "properties" : {
+          "serviceWeekId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "week" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "amountCents" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "retriesEndAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "amountCents", "retriesEndAt", "serviceWeekId", "week" ]
+      },
+      "RefundView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "AWAITING_APPROVAL", "PENDING", "DONE", "REFUSED" ]
+          },
+          "amountCents" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reason" : {
+            "type" : "string"
+          },
+          "requestedBy" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "amountCents", "createdAt", "id", "reason", "status" ]
+      },
       "RecipeSummaryView" : {
         "type" : "object",
         "properties" : {
@@ -7990,6 +9368,29 @@
           }
         },
         "required" : [ "author", "id", "kind", "overdue", "submittedAt", "title" ]
+      },
+      "OpenCancellation" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "contractNo" : {
+            "type" : "string"
+          },
+          "receivedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "contractNo", "email", "id", "name", "receivedAt" ]
       },
       "AuditEntryView" : {
         "type" : "object",
@@ -8190,6 +9591,65 @@
           }
         },
         "required" : [ "available", "remainingToday" ]
+      },
+      "InvoiceView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "number" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "INVOICE", "CREDIT_NOTE" ]
+          },
+          "issuedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "seller" : {
+            "type" : "string"
+          },
+          "recipient" : {
+            "type" : "string"
+          },
+          "lines" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MoneyLine"
+            }
+          },
+          "taxes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TaxPart"
+            }
+          },
+          "totalCents" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "id", "issuedAt", "kind", "lines", "number", "recipient", "seller", "taxes", "totalCents" ]
+      },
+      "MoneyLine" : {
+        "type" : "object",
+        "properties" : {
+          "description" : {
+            "type" : "string"
+          },
+          "amountCents" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "taxPercent" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "amountCents", "description", "taxPercent" ]
       },
       "AdaptableRecipeView" : {
         "type" : "object",

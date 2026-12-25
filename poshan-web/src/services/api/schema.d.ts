@@ -228,6 +228,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/subscriptions/{subscriptionId}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["pauseSubscription"];
+        post?: never;
+        delete: operations["resumeSubscription"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/profile": {
         parameters: {
             query?: never;
@@ -612,6 +628,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/operator/undecided-payments/{serviceWeekId}/give-up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["giveUpPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/refunds/{refundId}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["decideRefund"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/operator/recipes/{recipeId}/status": {
         parameters: {
             query?: never;
@@ -772,6 +820,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/operator/meal-problems/{problemId}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["decideMealProblem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/operator/ingredients/{ingredientId}/status": {
         parameters: {
             query?: never;
@@ -916,6 +980,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/operator/cancellations/{cancellationId}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["decideCancellation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/operator/attribute-classes": {
         parameters: {
             query?: never;
@@ -990,6 +1070,134 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["closeArea"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["mySubscriptions"];
+        put?: never;
+        post: operations["subscribe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/subscriptions/{subscriptionId}/payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["pay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/subscriptions/{subscriptionId}/cancellation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancelSubscription"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/subscriptions/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["previewSubscription"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/meals/{customerMealId}/swap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["swapMeal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/meals/{customerMealId}/skip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["skipMeal"];
+        delete: operations["undoSkip"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/meals/{customerMealId}/skip-day": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["skipDay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/meals/{customerMealId}/problem": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reportMealProblem"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1220,6 +1428,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cancellations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancelContract"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -1428,6 +1652,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/operator/undecided-payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["undecidedPayments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["refundsAwaitingApproval"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/operator/recipes": {
         parameters: {
             query?: never;
@@ -1500,6 +1756,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["organisationDetail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/meal-problems": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["openMealProblems"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/meal-problems/{problemId}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["mealProblemPhoto"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1596,6 +1884,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["changedSinceReview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/cancellations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["openCancellations"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1732,6 +2036,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/weeks/{monday}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["myWeek"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/permissions": {
         parameters: {
             query?: never;
@@ -1740,6 +2060,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["myPermissions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/meals/{customerMealId}/swaps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["swapOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/meal-problems": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["myMealProblems"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1804,6 +2156,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["aiStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["myInvoices"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1900,6 +2268,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["categories_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cancellations/{cancellationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["cancellationReceipt"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2467,6 +2851,45 @@ export interface components {
             status: "PREPARING" | "OPEN" | "CLOSED";
             postcodes: string[];
         };
+        PauseRequest: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            until: string;
+        };
+        PaymentView: {
+            /** @enum {string} */
+            status: "NEW" | "IN_PROGRESS" | "ACTION_REQUIRED" | "DECLINED" | "CLOSING" | "SUCCEEDED" | "CLOSED";
+            actionUrl?: string | null;
+        };
+        SubscriptionView: {
+            /** Format: uuid */
+            id: string;
+            contractNo: string;
+            /** Format: uuid */
+            planId: string;
+            planName: string;
+            /** @enum {string} */
+            status: "PENDING_PAYMENT" | "ACTIVE" | "PAUSED" | "PAST_DUE" | "CANCELLING" | "ENDED";
+            categories: ("BREAKFAST" | "MORNING_DRINK" | "LUNCH" | "AFTERNOON_SNACK" | "DINNER")[];
+            days: ("MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY")[];
+            windows: ("EVENING_BEFORE" | "MORNING" | "MIDDAY")[];
+            /** Format: int32 */
+            portions: number;
+            /** Format: date */
+            startWeek: string;
+            /** Format: date */
+            endWeek?: string | null;
+            /** Format: date */
+            pauseFrom?: string | null;
+            /** Format: date */
+            pauseUntil?: string | null;
+            /** Format: date */
+            nextChargedWeek?: string | null;
+            /** Format: date-time */
+            nextChargeAt?: string | null;
+            payment?: components["schemas"]["PaymentView"];
+        };
         SaveRequest: {
             /** @enum {string} */
             diet: "ANY" | "VEGETARIAN" | "VEGAN";
@@ -2683,6 +3106,9 @@ export interface components {
             decision: "DRAFT" | "SUBMITTED" | "MORE_NEEDED" | "APPROVED" | "REJECTED" | "SUSPENDED";
             reason: string;
         };
+        RefundDecisionRequest: {
+            approve: boolean;
+        };
         StatusRequest: {
             /** @enum {string} */
             status: "DRAFT" | "REVIEWED" | "PUBLISHED";
@@ -2746,6 +3172,27 @@ export interface components {
         };
         ActivateRequest: {
             active: boolean;
+        };
+        ProblemDecisionRequest: {
+            /** Format: int32 */
+            refundPercent: number;
+            answer: string;
+        };
+        MealProblemView: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            customerMealId: string;
+            meal: string;
+            description: string;
+            photoPresent: boolean;
+            /** @enum {string} */
+            status: "OPEN" | "DECIDED";
+            /** Format: int32 */
+            refundPercent?: number | null;
+            answer?: string | null;
+            /** Format: date-time */
+            createdAt: string;
         };
         CompositionView: {
             sourceName: string;
@@ -2917,6 +3364,21 @@ export interface components {
             recipesUpdated: number;
             problems: string[];
         };
+        CancellationDecisionRequest: {
+            contractNo?: string | null;
+        };
+        CancellationReceipt: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            contractNo: string;
+            /** Format: date-time */
+            receivedAt: string;
+            /** @enum {string} */
+            status: "APPLIED" | "IN_CHECK" | "REFUSED";
+            /** Format: date */
+            endWeek?: string | null;
+        };
         NewAttributeRequest: {
             name: string;
             /** @enum {string} */
@@ -2927,6 +3389,127 @@ export interface components {
             name: string;
             timeZone: string;
             postcodes: string[];
+        };
+        CellChoice: {
+            /** @enum {string} */
+            weekday: "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
+            /** @enum {string} */
+            category: "BREAKFAST" | "MORNING_DRINK" | "LUNCH" | "AFTERNOON_SNACK" | "DINNER";
+            /** Format: uuid */
+            mealId?: string | null;
+        };
+        CheckoutRequest: {
+            /** Format: uuid */
+            planId: string;
+            categories: ("BREAKFAST" | "MORNING_DRINK" | "LUNCH" | "AFTERNOON_SNACK" | "DINNER")[];
+            days: ("MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY")[];
+            windows: ("EVENING_BEFORE" | "MORNING" | "MIDDAY")[];
+            /** Format: int32 */
+            portions?: number;
+            /** Format: date */
+            startWeek: string;
+            choices: components["schemas"]["CellChoice"][];
+        };
+        SubscribeRequest: {
+            order: components["schemas"]["CheckoutRequest"];
+            /** Format: int32 */
+            shownTotalCents?: number;
+            paymentMethod: string;
+        };
+        PayRequest: {
+            paymentMethod?: string | null;
+        };
+        CheckoutCell: {
+            /** Format: date */
+            date: string;
+            /** @enum {string} */
+            category: "BREAKFAST" | "MORNING_DRINK" | "LUNCH" | "AFTERNOON_SNACK" | "DINNER";
+            /** @enum {string|null} */
+            window?: "EVENING_BEFORE" | "MORNING" | "MIDDAY" | null;
+            meal?: components["schemas"]["MealOffer"];
+            leftOut: boolean;
+            /** @enum {string|null} */
+            problem?: "CUSTOMER" | "WISHES" | "NOT_AVAILABLE" | "NO_WINDOW" | "NO_ADDRESS" | "NOT_PAID" | "ENDED" | "SAFETY" | "NO_KITCHEN" | "KITCHEN_FAILED" | "NO_COURIER" | "DELIVERY_FAILED" | "CUSTOMER_ABSENT" | null;
+            swaps: components["schemas"]["MealOffer"][];
+        };
+        CheckoutPreview: {
+            planName: string;
+            /** Format: date */
+            startWeek: string;
+            cells: components["schemas"]["CheckoutCell"][];
+            /** Format: int32 */
+            mealsCents: number;
+            /** Format: int32 */
+            deliveries: number;
+            /** Format: int32 */
+            deliveryFeeCents: number;
+            /** Format: int32 */
+            totalCents: number;
+            taxes: components["schemas"]["TaxPart"][];
+            renewsWeekly: boolean;
+            /** Format: date-time */
+            cancelBy: string;
+            blockers: string[];
+            payable: boolean;
+        };
+        TaxPart: {
+            taxPercent: number;
+            /** Format: int32 */
+            grossCents: number;
+            /** Format: int32 */
+            taxCents: number;
+        };
+        SwapRequest: {
+            /** Format: uuid */
+            mealId: string;
+        };
+        WeekMealView: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            date: string;
+            /** @enum {string} */
+            category: "BREAKFAST" | "MORNING_DRINK" | "LUNCH" | "AFTERNOON_SNACK" | "DINNER";
+            /** Format: int32 */
+            portionNo: number;
+            /** @enum {string} */
+            status: "SCHEDULED" | "SKIPPED" | "ASSIGNED" | "ACCEPTED" | "IN_PREPARATION" | "PACKED" | "OUT_FOR_DELIVERY" | "DELIVERED" | "FAILED" | "CANCELLED";
+            /** @enum {string|null} */
+            reason?: "CUSTOMER" | "WISHES" | "NOT_AVAILABLE" | "NO_WINDOW" | "NO_ADDRESS" | "NOT_PAID" | "ENDED" | "SAFETY" | "NO_KITCHEN" | "KITCHEN_FAILED" | "NO_COURIER" | "DELIVERY_FAILED" | "CUSTOMER_ABSENT" | null;
+            name: string;
+            /** Format: int32 */
+            priceCents: number;
+            /** @enum {string|null} */
+            window?: "EVENING_BEFORE" | "MORNING" | "MIDDAY" | null;
+            /** Format: date-time */
+            expectedFrom?: string | null;
+            /** Format: date-time */
+            expectedUntil?: string | null;
+            /** Format: date-time */
+            deliveredAt?: string | null;
+            kitchen?: string | null;
+            courier?: string | null;
+            driver?: string | null;
+            /** Format: date-time */
+            expectedAt?: string | null;
+            handoverCode?: string | null;
+            changed: boolean;
+            details?: components["schemas"]["MealOffer"];
+        };
+        WeekView: {
+            /** Format: date */
+            week: string;
+            /** @enum {string} */
+            status: "OPEN" | "LOCKED" | "PAID" | "UNPAID" | "CANCELLED";
+            paid: boolean;
+            changeable: boolean;
+            /** Format: date-time */
+            lockAt: string;
+            /** Format: int32 */
+            deliveryFeeCents: number;
+            /** Format: int32 */
+            totalCents: number;
+            meals: components["schemas"]["WeekMealView"][];
         };
         GenerateRequest: {
             /** Format: date */
@@ -2986,6 +3569,12 @@ export interface components {
         PublishRequest: {
             /** Format: date */
             firstWeek?: string | null;
+        };
+        CancellationRequest: {
+            name: string;
+            /** Format: email */
+            email: string;
+            contractNo: string;
         };
         NameRequest: {
             firstName: string;
@@ -3075,6 +3664,29 @@ export interface components {
             /** Format: date-time */
             joinedAt: string;
         };
+        OpenPaymentView: {
+            /** Format: uuid */
+            serviceWeekId: string;
+            /** Format: date */
+            week: string;
+            /** Format: int32 */
+            amountCents: number;
+            /** Format: date-time */
+            retriesEndAt: string;
+        };
+        RefundView: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "AWAITING_APPROVAL" | "PENDING" | "DONE" | "REFUSED";
+            /** Format: int32 */
+            amountCents: number;
+            reason: string;
+            /** Format: uuid */
+            requestedBy?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
         RecipeSummaryView: {
             /** Format: uuid */
             id: string;
@@ -3131,6 +3743,15 @@ export interface components {
             /** Format: date-time */
             submittedAt: string;
             overdue: boolean;
+        };
+        OpenCancellation: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            email: string;
+            contractNo: string;
+            /** Format: date-time */
+            receivedAt: string;
         };
         AuditEntryView: {
             /** Format: uuid */
@@ -3200,6 +3821,27 @@ export interface components {
             available: boolean;
             /** Format: int32 */
             remainingToday: number;
+        };
+        InvoiceView: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            /** @enum {string} */
+            kind: "INVOICE" | "CREDIT_NOTE";
+            /** Format: date-time */
+            issuedAt: string;
+            seller: string;
+            recipient: string;
+            lines: components["schemas"]["MoneyLine"][];
+            taxes: components["schemas"]["TaxPart"][];
+            /** Format: int32 */
+            totalCents: number;
+        };
+        MoneyLine: {
+            description: string;
+            /** Format: int32 */
+            amountCents: number;
+            taxPercent: number;
         };
         AdaptableRecipeView: {
             recipe: components["schemas"]["RecipeCardView"];
@@ -3709,6 +4351,54 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AreaView"];
+                };
+            };
+        };
+    };
+    pauseSubscription: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subscriptionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PauseRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SubscriptionView"];
+                };
+            };
+        };
+    };
+    resumeSubscription: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subscriptionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SubscriptionView"];
                 };
             };
         };
@@ -4543,6 +5233,50 @@ export interface operations {
             };
         };
     };
+    giveUpPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                serviceWeekId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    decideRefund: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                refundId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefundDecisionRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     changeRecipeStatus: {
         parameters: {
             query?: never;
@@ -4845,6 +5579,32 @@ export interface operations {
             };
         };
     };
+    decideMealProblem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                problemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProblemDecisionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MealProblemView"];
+                };
+            };
+        };
+    };
     changeIngredientStatus: {
         parameters: {
             query?: never;
@@ -5107,6 +5867,32 @@ export interface operations {
             };
         };
     };
+    decideCancellation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cancellationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancellationDecisionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CancellationReceipt"];
+                };
+            };
+        };
+    };
     createClass: {
         parameters: {
             query?: never;
@@ -5241,6 +6027,245 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AreaView"];
+                };
+            };
+        };
+    };
+    mySubscriptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SubscriptionView"][];
+                };
+            };
+        };
+    };
+    subscribe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubscribeRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SubscriptionView"];
+                };
+            };
+        };
+    };
+    pay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subscriptionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SubscriptionView"];
+                };
+            };
+        };
+    };
+    cancelSubscription: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subscriptionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SubscriptionView"];
+                };
+            };
+        };
+    };
+    previewSubscription: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckoutRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CheckoutPreview"];
+                };
+            };
+        };
+    };
+    swapMeal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customerMealId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SwapRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WeekView"];
+                };
+            };
+        };
+    };
+    skipMeal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customerMealId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WeekView"];
+                };
+            };
+        };
+    };
+    undoSkip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customerMealId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WeekView"];
+                };
+            };
+        };
+    };
+    skipDay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customerMealId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WeekView"];
+                };
+            };
+        };
+    };
+    reportMealProblem: {
+        parameters: {
+            query: {
+                description: string;
+            };
+            header?: never;
+            path: {
+                customerMealId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MealProblemView"];
                 };
             };
         };
@@ -5621,6 +6646,30 @@ export interface operations {
             };
         };
     };
+    cancelContract: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancellationRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CancellationReceipt"];
+                };
+            };
+        };
+    };
     me: {
         parameters: {
             query?: never;
@@ -5951,6 +7000,46 @@ export interface operations {
             };
         };
     };
+    undecidedPayments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OpenPaymentView"][];
+                };
+            };
+        };
+    };
+    refundsAwaitingApproval: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RefundView"][];
+                };
+            };
+        };
+    };
     recipes: {
         parameters: {
             query?: {
@@ -6055,6 +7144,48 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["OrganisationDetailView"];
+                };
+            };
+        };
+    };
+    openMealProblems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MealProblemView"][];
+                };
+            };
+        };
+    };
+    mealProblemPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                problemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
                 };
             };
         };
@@ -6181,6 +7312,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ReviewItemView"][];
+                };
+            };
+        };
+    };
+    openCancellations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OpenCancellation"][];
                 };
             };
         };
@@ -6369,6 +7520,28 @@ export interface operations {
             };
         };
     };
+    myWeek: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                monday: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WeekView"][];
+                };
+            };
+        };
+    };
     myPermissions: {
         parameters: {
             query?: never;
@@ -6385,6 +7558,48 @@ export interface operations {
                 };
                 content: {
                     "*/*": ("OPERATIONS" | "CONTENT_REVIEW" | "FINANCE" | "SUPPORT" | "CONFIGURATION" | "RECALL" | "AUDIT")[];
+                };
+            };
+        };
+    };
+    swapOptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customerMealId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MealOffer"][];
+                };
+            };
+        };
+    };
+    myMealProblems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MealProblemView"][];
                 };
             };
         };
@@ -6472,6 +7687,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AiPlanningStatusView"];
+                };
+            };
+        };
+    };
+    myInvoices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["InvoiceView"][];
                 };
             };
         };
@@ -6596,6 +7831,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["CategoryView"][];
+                };
+            };
+        };
+    };
+    cancellationReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cancellationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CancellationReceipt"];
                 };
             };
         };
