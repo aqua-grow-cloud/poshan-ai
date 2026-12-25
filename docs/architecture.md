@@ -98,6 +98,12 @@ access control.
 | GET | `/api/v1/organisations[/{id}]` | the signed-in person; only organisations they work for (404 otherwise) | Commercial service only (ADR 0014; 404 where it is switched off): the partner organisations they work for; one with its members |
 | GET, POST | `/api/v1/operator/organisations[/{id}]` | platform operator | Commercial service only: list or create partner organisations (with an owner who already has an account); one with its members |
 | POST, DELETE | `/api/v1/operator/organisations/{id}/members[/{userId}]` | platform operator | Commercial service only: add or remove a member (never the last owner) |
+| | **Commercial service only** (ADR 0014; 404 where it is switched off). All fields: [`openapi.json`](../poshan-web/openapi.json) | | |
+| POST, GET | `/api/v1/registration[/terms, /verify]`, `/api/v1/coverage` | none | Create an account and confirm the email; does a postcode get deliveries? |
+| POST | `/api/v1/coverage/requests` | signed in | Ask to be told when a postcode opens |
+| * | `/api/v1/me/addresses` | the signed-in person, own data | Address |
+| * | `/api/v1/organisations/{id}/**`, `/api/v1/verifications/**` | members of that organisation (404 otherwise) | Staff, documents, kitchens, availability |
+| * | `/api/v1/operator/**` (areas, parameters, permissions, verifications, audit) | platform operator with the matching staff permission | Run the service |
 | GET | `/oauth2/authorization/keycloak` | none | Starts login |
 | POST | `/logout` | session + CSRF | Ends the session, returns the Keycloak logout URL |
 | GET | `/actuator/health`, `/liveness`, `/readiness` | none | Health, no details |

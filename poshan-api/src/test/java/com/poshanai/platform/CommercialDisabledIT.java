@@ -19,7 +19,19 @@ class CommercialDisabledIT extends IntegrationTest {
     private ApplicationContext applicationContext;
 
     @ParameterizedTest
-    @ValueSource(strings = {"/api/v1/organisations", "/api/v1/operator/organisations"})
+    @ValueSource(
+            strings = {
+                "/api/v1/organisations",
+                "/api/v1/operator/organisations",
+                "/api/v1/registration/terms",
+                "/api/v1/coverage?postcode=70173",
+                "/api/v1/me/addresses",
+                "/api/v1/me/permissions",
+                "/api/v1/operator/areas",
+                "/api/v1/operator/audit",
+                "/api/v1/operator/parameters",
+                "/api/v1/operator/verifications?status=SUBMITTED"
+            })
     void itsAddressesDoNotExist(String path) throws Exception {
         String operator = accessToken(REALM, "operator", "operator-test-only");
 

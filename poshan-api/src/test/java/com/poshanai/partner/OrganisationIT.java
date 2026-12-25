@@ -2,7 +2,7 @@ package com.poshanai.partner;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.poshanai.support.IntegrationTest;
+import com.poshanai.support.CommercialIntegrationTest;
 import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.UUID;
@@ -14,32 +14,19 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.TestPropertySource;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
 
 /** Partner organisations as tenants: the operator sets them up, and members of one never see another. */
-@TestPropertySource(properties = "poshan.commercial.enabled=true")
-class OrganisationIT extends IntegrationTest {
+class OrganisationIT extends CommercialIntegrationTest {
 
     private static final String MINE = "/api/v1/organisations";
     private static final String OPERATOR = "/api/v1/operator/organisations";
-
-    @Autowired
-    private JdbcTemplate jdbcTemplate;
-
-    @Autowired
-    private JsonMapper jsonMapper;
 
     private UUID alice;
     private UUID bob;
 
     @BeforeEach
     void startWithoutOrganisations() throws Exception {
-        jdbcTemplate.update("DELETE FROM partner.organisation_membership");
-        jdbcTemplate.update("DELETE FROM partner.organisation");
         alice = userId("alice");
         bob = userId("bob");
         userId("operator");
@@ -224,26 +211,5 @@ class OrganisationIT extends IntegrationTest {
 
     private static String member(String email, String role) {
         return "{\"email\":\"%s\",\"role\":\"%s\"}".formatted(email, role);
-    }
-
-    private int audited(String action, UUID targetId) {
-        return jdbcTemplate.queryForObject(
-                "SELECT count(*) FROM audit.audit_event WHERE action = ? AND target_id = ?",
-                Integer.class,
-                action,
-                targetId);
-    }
-
-    private UUID userId(String user) throws Exception {
-        return UUID.fromString(
-                json(call("GET", "/api/v1/me", user, null)).get("userId").asText());
-    }
-
-    private HttpResponse<String> call(String method, String path, String user, String body) throws Exception {
-        return sendWithBearer(method, path, accessToken(REALM, user, user + "-test-only"), body);
-    }
-
-    private JsonNode json(HttpResponse<String> response) {
-        return jsonMapper.readTree(response.body());
     }
 }

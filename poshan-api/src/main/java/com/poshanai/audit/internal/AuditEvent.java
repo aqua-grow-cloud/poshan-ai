@@ -23,6 +23,10 @@ public class AuditEvent extends AssignedIdEntity {
     @Column(name = "family_group_id", updatable = false)
     private UUID familyGroupId;
 
+    /** The partner organisation the action belongs to, in the commercial service. */
+    @Column(name = "organisation_id", updatable = false)
+    private UUID organisationId;
+
     @Column(nullable = false, updatable = false)
     private String action;
 
@@ -56,6 +60,11 @@ public class AuditEvent extends AssignedIdEntity {
         this.targetId = targetId;
         this.occurredAt = occurredAt;
         this.metadata = metadata;
+    }
+
+    public AuditEvent inOrganisation(UUID organisationId) {
+        this.organisationId = organisationId;
+        return this;
     }
 
     public static AuditEvent occurred(

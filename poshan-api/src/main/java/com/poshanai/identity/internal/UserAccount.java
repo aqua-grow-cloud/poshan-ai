@@ -44,6 +44,10 @@ public class UserAccount {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    /** When this person proved they control the email address; null in the pilot, which sends no mail. */
+    @Column(name = "email_verified_at")
+    private Instant emailVerifiedAt;
+
     @Version
     private Long version;
 
@@ -54,6 +58,9 @@ public class UserAccount {
         if (unchanged) {
             return;
         }
+        if (!this.email.equalsIgnoreCase(email)) {
+            this.emailVerifiedAt = null;
+        }
         this.email = email;
         this.displayName = displayName;
         this.platformOperator = operator;
@@ -63,6 +70,13 @@ public class UserAccount {
     public void changeDisplayName(String newDisplayName, Instant now) {
         this.displayName = newDisplayName;
         this.updatedAt = now;
+    }
+
+    public void verifyEmail(Instant now) {
+        if (emailVerifiedAt == null) {
+            this.emailVerifiedAt = now;
+            this.updatedAt = now;
+        }
     }
 
     public boolean isActive() {

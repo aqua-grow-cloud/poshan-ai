@@ -3,13 +3,18 @@ package com.poshanai.partner.internal;
 import com.poshanai.partner.OrganisationRole;
 import com.poshanai.platform.AssignedIdEntity;
 import com.poshanai.platform.Ids;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -41,6 +46,18 @@ public class OrganisationMembership extends AssignedIdEntity {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    @Column(name = "may_accept_work", nullable = false)
+    private boolean mayAcceptWork;
+
+    @Column(name = "hygiene_confirmed_at")
+    private Instant hygieneConfirmedAt;
+
+    /** The kitchens a member of staff works in. An owner reaches all of them without being listed here. */
+    @ElementCollection
+    @CollectionTable(schema = "partner", name = "membership_kitchen", joinColumns = @JoinColumn(name = "membership_id"))
+    @Column(name = "kitchen_id", nullable = false)
+    private Set<UUID> kitchenIds = new HashSet<>();
+
     @Version
     private Long version;
 
@@ -61,6 +78,18 @@ public class OrganisationMembership extends AssignedIdEntity {
 
     public boolean isOwner() {
         return role == OrganisationRole.OWNER;
+    }
+
+    public void limitTo(boolean mayAcceptWork, Set<UUID> kitchenIds, Instant now) {
+        this.mayAcceptWork = mayAcceptWork;
+        this.kitchenIds.clear();
+        this.kitchenIds.addAll(kitchenIds);
+        this.updatedAt = now;
+    }
+
+    public void confirmHygiene(Instant now) {
+        this.hygieneConfirmedAt = now;
+        this.updatedAt = now;
     }
 
     public void remove(Instant now) {

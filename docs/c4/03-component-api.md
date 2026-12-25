@@ -28,7 +28,12 @@ flowchart TB
         end
 
         subgraph commercial["Commercial service, off by default (ADR 0014)"]
-            partner["<b>partner</b><br/>Partner organisations, members<br/><i>stage 0</i>"]:::built
+            notification["<b>notification</b><br/>Messages to people<br/><i>stage 1</i>"]:::built
+            customer["<b>customer</b><br/>Addresses<br/><i>stage 1</i>"]:::built
+            partner["<b>partner</b><br/>Partner organisations, members, documents<br/><i>stage 0, 1</i>"]:::built
+            servicearea["<b>servicearea</b><br/>Areas, postcodes, weekly clock<br/><i>stage 1</i>"]:::built
+            settings["<b>settings</b><br/>Business parameters<br/><i>stage 1</i>"]:::built
+            administration["<b>administration</b><br/>Staff permissions, audit search<br/><i>stage 1</i>"]:::built
         end
 
         subgraph foundation["Foundation"]
@@ -59,13 +64,18 @@ flowchart TB
     mealplanning -->|owner's family| family
     mealplanning -->|caller| identity
     family -->|resolves users| identity
-    partner -->|resolves users| identity
+    notification --> partner & servicearea & identity
+    customer --> servicearea & identity
+    partner --> servicearea & settings & identity
+    servicearea --> settings & identity
+    settings --> identity
+    administration --> identity
     identity -.->|records| audit
 
     sharing -.->|records| audit
     profile -.->|records| audit
     family -.->|records| audit
-    partner -.->|records| audit
+    partner & administration & settings & servicearea & customer -.->|records| audit
     catalogue -.->|records| audit
     mealplanning -.->|records| audit
 
@@ -81,6 +91,7 @@ Each component is one top-level package and one Postgres schema. Only the arrows
 - Only `mealplanning` and `sharing` may read from `profile`. `ai` never sees a profile; it receives derived constraints from `mealplanning`.
 - `nutrition` depends on nothing: `catalogue` gathers the grams and per-100 g values and asks it for totals, so nutrition stays a pure calculation. `nutrition` and `ai` have no dependency on each other: nutrition values never come from the LLM.
 - The commercial modules exist in every build, but their endpoints and timed jobs only where `poshan.commercial.enabled` is on ([ADR 0014](../adr/0014-commercial-service.md)). No pilot module may depend on them.
+- `notification` listens to events; nothing depends on it.
 - Modules reference each other's data by ID through published interfaces, never through JPA entities.
 
 This diagram is a Mermaid flowchart rather than a Mermaid C4 diagram because the C4 renderer cannot route this many relationships legibly.

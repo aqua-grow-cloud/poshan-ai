@@ -45,9 +45,10 @@ public class OperatorOrganisationService {
 
     private UUID accountOf(String email) {
         return userAccountService
-                .findActiveByEmail(email)
+                .findVerifiedByEmail(email)
                 .map(AccountView::id)
-                .orElseThrow(() -> new InvalidInputException(
-                        "No active account has this email. The person has to sign in once first."));
+                .orElseThrow(
+                        () -> new InvalidInputException(
+                                "No account with this confirmed email exists. The person has to sign up and confirm it first."));
     }
 }

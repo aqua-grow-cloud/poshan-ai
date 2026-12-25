@@ -5,6 +5,8 @@ poshan:
     provider: fake
   commercial:
     enabled: true
+    address-lookup: fake
+    payment-provider: fake
   keycloak:
     admin-client-secret: poshan-admin-dev-only
 

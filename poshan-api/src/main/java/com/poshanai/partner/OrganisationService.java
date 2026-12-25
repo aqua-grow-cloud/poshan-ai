@@ -8,6 +8,8 @@ import com.poshanai.partner.internal.OrganisationMembership;
 import com.poshanai.partner.internal.OrganisationMembershipRepository;
 import com.poshanai.partner.internal.OrganisationMembershipStatus;
 import com.poshanai.partner.internal.OrganisationRepository;
+import com.poshanai.partner.internal.Verification;
+import com.poshanai.partner.internal.VerificationRepository;
 import com.poshanai.platform.BusinessRuleViolationException;
 import com.poshanai.platform.ResourceNotFoundException;
 import java.time.Clock;
@@ -27,6 +29,7 @@ class OrganisationService {
 
     private final OrganisationRepository organisationRepository;
     private final OrganisationMembershipRepository organisationMembershipRepository;
+    private final VerificationRepository verificationRepository;
     private final UserAccountService userAccountService;
     private final AuditService auditService;
     private final Clock clock;
@@ -71,6 +74,10 @@ class OrganisationService {
                 organisationRepository.save(Organisation.create(type, name.strip(), actorUserId, now));
         organisationMembershipRepository.save(
                 OrganisationMembership.activeMember(organisation.getId(), ownerUserId, OrganisationRole.OWNER, now));
+        if (type != OrganisationType.KITCHEN) {
+            // Kitchens are checked one by one, each when it is added.
+            verificationRepository.save(new Verification(organisation.getId(), null, type, now));
+        }
         auditService.record(
                 AuditAction.ORGANISATION_CREATED,
                 actorUserId,

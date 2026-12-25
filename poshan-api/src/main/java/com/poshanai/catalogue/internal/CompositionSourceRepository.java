@@ -13,4 +13,6 @@ public interface CompositionSourceRepository extends Repository<CompositionSourc
     Optional<CompositionSource> findByNameAndVersion(String name, String version);
 
     List<CompositionSource> findAllByIdIn(Collection<UUID> ids);
+
+    Optional<CompositionSource> findById(UUID id);
 }

@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
@@ -24,7 +25,26 @@ public record PoshanProperties(
      * The commercial service (partner organisations, subscriptions, kitchens, delivery; ADR 0014). Off by default:
      * the family pilot runs the same code with this switched off.
      */
-    public record Commercial(boolean enabled) {}
+    public record Commercial(
+            boolean enabled,
+            @NotBlank String mailFrom,
+            @NotNull AddressLookup addressLookup,
+            @NotNull PaymentProvider paymentProvider,
+            @NotBlank String seller,
+            @NotNull Duration jobDelay) {
+
+        /** Who takes the money: nobody (nothing can be ordered) or a stand-in that only pretends to. */
+        public enum PaymentProvider {
+            DISABLED,
+            FAKE
+        }
+
+        /** Who checks delivery addresses: nobody (they stay unverified and cannot be ordered to) or a stand-in. */
+        public enum AddressLookup {
+            DISABLED,
+            FAKE
+        }
+    }
 
     /**
      * AI planning. {@code provider} decides what plans the week: {@code disabled} (nothing, the default), {@code fake}
