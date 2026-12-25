@@ -65,8 +65,12 @@ public class UserAccount {
         this.updatedAt = now;
     }
 
+    public boolean isActive() {
+        return ACTIVE.equals(status);
+    }
+
     public void ensureActive() {
-        if (!ACTIVE.equals(status)) {
+        if (!isActive()) {
             throw new OperationNotAllowedException("Your account is disabled.");
         }
     }

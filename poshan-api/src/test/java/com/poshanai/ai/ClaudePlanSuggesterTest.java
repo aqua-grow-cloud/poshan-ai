@@ -70,7 +70,8 @@ class ClaudePlanSuggesterTest {
                         "2026-10-21",
                         5,
                         2,
-                        5));
+                        5),
+                new PoshanProperties.Commercial(false));
         return new ClaudePlanSuggester(properties, jsonMapper);
     }
 

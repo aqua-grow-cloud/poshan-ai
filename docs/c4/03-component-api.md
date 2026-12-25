@@ -27,10 +27,14 @@ flowchart TB
             family["<b>family</b><br/>Family groups, members, join links<br/><i>M2</i>"]:::built
         end
 
+        subgraph commercial["Commercial service, off by default (ADR 0014)"]
+            partner["<b>partner</b><br/>Partner organisations, members<br/><i>stage 0</i>"]:::built
+        end
+
         subgraph foundation["Foundation"]
             identity["<b>identity</b><br/>Current user, account mapping<br/><i>M1, extended M2</i>"]:::built
             audit["<b>audit</b><br/>Append-only sensitive-operation log<br/><i>M2</i>"]:::built
-            platform["<b>platform</b><br/>Security, errors, logging<br/><i>M1</i>"]:::built
+            platform["<b>platform</b><br/>Security, errors, saved events, jobs<br/><i>M1</i>"]:::built
         end
     end
 
@@ -55,11 +59,13 @@ flowchart TB
     mealplanning -->|owner's family| family
     mealplanning -->|caller| identity
     family -->|resolves users| identity
+    partner -->|resolves users| identity
     identity -.->|records| audit
 
     sharing -.->|records| audit
     profile -.->|records| audit
     family -.->|records| audit
+    partner -.->|records| audit
     catalogue -.->|records| audit
     mealplanning -.->|records| audit
 
@@ -67,13 +73,14 @@ flowchart TB
     classDef planned stroke-dasharray:6 4
 ```
 
-Solid border: exists in M1. Dashed border: arrives in the milestone shown. Solid arrow: allowed compile-time dependency. Dotted arrow: writes audit records.
+Solid border: exists. Dashed border: arrives in the milestone shown. Solid arrow: allowed compile-time dependency. Dotted arrow: writes audit records.
 
 Each component is one top-level package and one Postgres schema. Only the arrows drawn here are allowed; the Spring Modulith `ModularityTests` fails the build on any other cross-module dependency. Dependencies only point downwards through the layers, so there are no cycles. Rules that are not drawn to keep the diagram readable:
 
 - Every module may use `platform`, and any module performing a sensitive operation may write to `audit`.
 - Only `mealplanning` and `sharing` may read from `profile`. `ai` never sees a profile; it receives derived constraints from `mealplanning`.
 - `nutrition` depends on nothing: `catalogue` gathers the grams and per-100 g values and asks it for totals, so nutrition stays a pure calculation. `nutrition` and `ai` have no dependency on each other: nutrition values never come from the LLM.
+- The commercial modules exist in every build, but their endpoints and timed jobs only where `poshan.commercial.enabled` is on ([ADR 0014](../adr/0014-commercial-service.md)). No pilot module may depend on them.
 - Modules reference each other's data by ID through published interfaces, never through JPA entities.
 
 This diagram is a Mermaid flowchart rather than a Mermaid C4 diagram because the C4 renderer cannot route this many relationships legibly.

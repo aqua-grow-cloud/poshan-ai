@@ -455,6 +455,83 @@
         }
       }
     },
+    "/api/v1/operator/organisations" : {
+      "get" : {
+        "tags" : [ "operator-organisation-controller" ],
+        "operationId" : "listOrganisations",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/OrganisationView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "operator-organisation-controller" ],
+        "operationId" : "createOrganisation",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateOrganisationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrganisationView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/organisations/{organisationId}/members" : {
+      "post" : {
+        "tags" : [ "operator-organisation-controller" ],
+        "operationId" : "addOrganisationMember",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AddOrganisationMemberRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
     "/api/v1/operator/ingredients/{ingredientId}/status" : {
       "post" : {
         "tags" : [ "operator-catalogue-controller" ],
@@ -1243,6 +1320,54 @@
         }
       }
     },
+    "/api/v1/organisations" : {
+      "get" : {
+        "tags" : [ "organisation-controller" ],
+        "operationId" : "myOrganisations",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MyOrganisationView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{organisationId}" : {
+      "get" : {
+        "tags" : [ "organisation-controller" ],
+        "operationId" : "myOrganisation",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrganisationDetailView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/operator/recipes" : {
       "get" : {
         "tags" : [ "operator-catalogue-controller" ],
@@ -1293,6 +1418,33 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/RecipeDetailView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/organisations/{organisationId}" : {
+      "get" : {
+        "tags" : [ "operator-organisation-controller" ],
+        "operationId" : "organisationDetail",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrganisationDetailView"
                 }
               }
             }
@@ -1624,6 +1776,34 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/organisations/{organisationId}/members/{userId}" : {
+      "delete" : {
+        "tags" : [ "operator-organisation-controller" ],
+        "operationId" : "removeOrganisationMember",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "userId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
           }
         }
       }
@@ -2302,6 +2482,62 @@
           }
         },
         "required" : [ "status" ]
+      },
+      "CreateOrganisationRequest" : {
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "enum" : [ "NUTRITIONIST", "KITCHEN", "DELIVERY" ]
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "ownerEmail" : {
+            "type" : "string",
+            "maxLength" : 254,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "name", "ownerEmail", "type" ]
+      },
+      "OrganisationView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "NUTRITIONIST", "KITCHEN", "DELIVERY" ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "createdAt", "id", "name", "type" ]
+      },
+      "AddOrganisationMemberRequest" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string",
+            "maxLength" : 254,
+            "minLength" : 0
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "OWNER", "STAFF" ]
+          }
+        },
+        "required" : [ "email", "role" ]
       },
       "CompositionView" : {
         "type" : "object",
@@ -3216,6 +3452,63 @@
           }
         },
         "required" : [ "allergens", "attributeOptionIds", "cookMinutes", "cuisine", "description", "dietTags", "difficulty", "id", "ingredients", "name", "nutrition", "prepMinutes", "servings", "steps" ]
+      },
+      "MyOrganisationView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "NUTRITIONIST", "KITCHEN", "DELIVERY" ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "OWNER", "STAFF" ]
+          }
+        },
+        "required" : [ "id", "name", "role", "type" ]
+      },
+      "OrganisationDetailView" : {
+        "type" : "object",
+        "properties" : {
+          "organisation" : {
+            "$ref" : "#/components/schemas/OrganisationView"
+          },
+          "members" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OrganisationMemberView"
+            }
+          }
+        },
+        "required" : [ "members", "organisation" ]
+      },
+      "OrganisationMemberView" : {
+        "type" : "object",
+        "properties" : {
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "OWNER", "STAFF" ]
+          },
+          "joinedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "displayName", "joinedAt", "role", "userId" ]
       },
       "RecipeSummaryView" : {
         "type" : "object",

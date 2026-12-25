@@ -16,6 +16,9 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, UUID> 
     @Query("select count(a) > 0 from UserAccount a where lower(a.email) = lower(:email)")
     boolean existsByEmail(@Param("email") String email);
 
+    @Query("select a from UserAccount a where lower(a.email) = lower(:email)")
+    Optional<UserAccount> findByEmail(@Param("email") String email);
+
     /**
      * Native SQL because JPA has no atomic insert-if-absent: two simultaneous first requests must not create
      * two accounts, and a unique violation inside a JPA transaction would poison it. Id and times come from

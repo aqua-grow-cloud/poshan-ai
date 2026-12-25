@@ -14,10 +14,17 @@ public record PoshanProperties(
         @NotBlank String appBaseUrl,
         @NotNull @Valid Keycloak keycloak,
         @NotNull @Valid Build build,
-        @NotNull @Valid Ai ai) {
+        @NotNull @Valid Ai ai,
+        @NotNull @Valid Commercial commercial) {
 
     /** The release this process was built from; {@code dev} outside the release pipeline. */
     public record Build(@NotBlank String version, @NotBlank String commit) {}
+
+    /**
+     * The commercial service (partner organisations, subscriptions, kitchens, delivery; ADR 0014). Off by default:
+     * the family pilot runs the same code with this switched off.
+     */
+    public record Commercial(boolean enabled) {}
 
     /**
      * AI planning. {@code provider} decides what plans the week: {@code disabled} (nothing, the default), {@code fake}

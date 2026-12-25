@@ -148,6 +148,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/operator/organisations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listOrganisations"];
+        put?: never;
+        post: operations["createOrganisation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/organisations/{organisationId}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["addOrganisationMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/operator/ingredients/{ingredientId}/status": {
         parameters: {
             query?: never;
@@ -500,6 +532,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organisations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["myOrganisations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisations/{organisationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["myOrganisation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/operator/recipes": {
         parameters: {
             query?: never;
@@ -524,6 +588,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["recipe_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/organisations/{organisationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["organisationDetail"];
         put?: never;
         post?: never;
         delete?: never;
@@ -735,6 +815,22 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/organisations/{organisationId}/members/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["removeOrganisationMember"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1000,6 +1096,26 @@ export interface components {
         StatusRequest: {
             /** @enum {string} */
             status: "DRAFT" | "REVIEWED" | "PUBLISHED";
+        };
+        CreateOrganisationRequest: {
+            /** @enum {string} */
+            type: "NUTRITIONIST" | "KITCHEN" | "DELIVERY";
+            name: string;
+            ownerEmail: string;
+        };
+        OrganisationView: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            type: "NUTRITIONIST" | "KITCHEN" | "DELIVERY";
+            name: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        AddOrganisationMemberRequest: {
+            email: string;
+            /** @enum {string} */
+            role: "OWNER" | "STAFF";
         };
         CompositionView: {
             sourceName: string;
@@ -1267,6 +1383,28 @@ export interface components {
             allergens: ("CELERY" | "CEREALS_CONTAINING_GLUTEN" | "CRUSTACEANS" | "EGGS" | "FISH" | "LUPIN" | "MILK" | "MOLLUSCS" | "MUSTARD" | "NUTS" | "PEANUTS" | "SESAME" | "SOYBEANS" | "SULPHITES")[];
             nutrition: components["schemas"]["NutritionResult"];
             adaptedFrom?: string | null;
+        };
+        MyOrganisationView: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            type: "NUTRITIONIST" | "KITCHEN" | "DELIVERY";
+            name: string;
+            /** @enum {string} */
+            role: "OWNER" | "STAFF";
+        };
+        OrganisationDetailView: {
+            organisation: components["schemas"]["OrganisationView"];
+            members: components["schemas"]["OrganisationMemberView"][];
+        };
+        OrganisationMemberView: {
+            /** Format: uuid */
+            userId: string;
+            displayName: string;
+            /** @enum {string} */
+            role: "OWNER" | "STAFF";
+            /** Format: date-time */
+            joinedAt: string;
         };
         RecipeSummaryView: {
             /** Format: uuid */
@@ -1672,6 +1810,74 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["RecipeDetailView"];
                 };
+            };
+        };
+    };
+    listOrganisations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrganisationView"][];
+                };
+            };
+        };
+    };
+    createOrganisation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateOrganisationRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrganisationView"];
+                };
+            };
+        };
+    };
+    addOrganisationMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddOrganisationMemberRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -2319,6 +2525,48 @@ export interface operations {
             };
         };
     };
+    myOrganisations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MyOrganisationView"][];
+                };
+            };
+        };
+    };
+    myOrganisation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrganisationDetailView"];
+                };
+            };
+        };
+    };
     recipes: {
         parameters: {
             query?: {
@@ -2359,6 +2607,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["RecipeDetailView"];
+                };
+            };
+        };
+    };
+    organisationDetail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrganisationDetailView"];
                 };
             };
         };
@@ -2635,6 +2905,27 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["AttributeClassView"][];
                 };
+            };
+        };
+    };
+    removeOrganisationMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

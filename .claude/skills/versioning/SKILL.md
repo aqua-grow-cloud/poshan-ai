@@ -33,7 +33,7 @@ pull request whose title does not parse.
 
 Scope is optional and names where the change lives: an API module (`identity`, `platform`, `family`,
 `household`, `profile`, `sharing`, `catalogue`, `nutrition`, `ai`, `mealplanning`, `shoppinglist`,
-`feedback`, `audit`), or `web`, `keycloak`, `kb`, `e2e`, `deps`.
+`feedback`, `audit`, `partner`), or `web`, `keycloak`, `kb`, `e2e`, `deps`.
 
 Write the summary for the person reading the changelog before approving a deployment: say what
 changes for them, not what you edited.
