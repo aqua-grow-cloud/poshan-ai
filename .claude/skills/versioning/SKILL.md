@@ -115,7 +115,7 @@ from the Actions tab with the existing version in the `version` field; it rebuil
 |---|---|
 | git tag, GitHub Release | `vX.Y.Z` |
 | image tags; `envs/<env>/values.yaml` in the config repo | `X.Y.Z` (no `v`, never `latest`) |
-| `GET /api/v1/version` (public) | `{"version":"X.Y.Z","commit":"<sha>"}` |
+| `GET /api/v1/version` (public) | `{"version":"X.Y.Z","commit":"<sha>","commercial":false}` |
 | web app footer | `Version X.Y.Z` |
 | `CHANGELOG.md`, the deploy pull request, the pipeline's `release-manifest` artifact | notes and digests |
 

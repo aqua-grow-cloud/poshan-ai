@@ -11,6 +11,7 @@ export const alice = {
   email: 'alice@poshan.test',
   displayName: 'Alice Example',
   roles: [] as string[],
+  emailVerified: true,
 }
 
 /** Opens the app at a path, the way a browser would after following a link. */
@@ -25,4 +26,9 @@ export function signedInAs(session: typeof alice) {
 
 export function signedOut() {
   server.use(http.get('*/api/v1/me', () => problem(401, 'Authentication is required.')))
+}
+
+/** Says whether this installation is the commercial service. Without it, tests run as the family pilot. */
+export function commercialService(commercial: boolean) {
+  server.use(http.get('*/api/v1/version', () => HttpResponse.json({ version: 'dev', commit: 'unknown', commercial })))
 }

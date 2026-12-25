@@ -16,6 +16,8 @@ C4Component
         Component(joinF, "features/join", "M2", "Public join page: link state, sign-up form")
         Component(familyF, "features/family", "M2", "Family admin: members and join links")
         Component(operatorF, "features/operator", "M2", "Operator: families and admin join links")
+        Component(customer, "features/customer", "Commercial", "Public home page and customer screens (ADR 0014)")
+        Component(service, "components/service", "Commercial", "Asks the API which service this installation is and picks the screens")
         Component(recipes, "features/recipes", "[planned M3]", "Browse and view recipes, operator review")
 
         Component(profileF, "features/profile", "[planned M4]", "Nutrition profile, sharing and consent")
@@ -27,6 +29,10 @@ C4Component
     Rel(app, auth, "wraps routes in session")
     Rel(app, dashboard, "routes to")
     Rel(app, joinF, "routes to, public")
+    Rel(app, service, "asks which screens exist")
+    Rel(app, customer, "routes to, commercial service only")
+    Rel(service, apiClient, "GET /api/v1/version")
+    Rel(customer, auth, "reads session")
     Rel(app, familyF, "routes to")
     Rel(app, operatorF, "routes to")
     Rel(auth, apiClient, "GET /api/v1/me, logout")
@@ -46,4 +52,4 @@ C4Component
 
 Features never call `fetch` directly; all server communication goes through `services/api`, and server state lives in TanStack Query. The only React Context is the session in `features/authentication`. Features do not import from each other except to read the session; anything shared moves to `components`. Hiding something in the UI is never an access control: the API enforces every decision.
 
-Components marked M1 or M2 exist; the others are planned. `features/join` is the only screen that works without a session: the join link is its credential. `poshan-web/openapi.json` is checked against the running API by `OpenApiDocumentIT`, and `npm run api:types` turns it into `src/services/api/schema.d.ts` (CI fails if that file is stale), so the web app's types cannot drift from the API.
+Components marked M1 or M2 exist; the others are planned. In the family pilot `features/join` is the only screen that works without a session: the join link is its credential. Where the commercial service is switched on, the home page and Discover are public too. `ServiceGate` chooses between the two sets of screens; in the family pilot the customer addresses show "Page not found". All words of the customer screens are in `features/customer/text.ts`, so another language can be added. `poshan-web/openapi.json` is checked against the running API by `OpenApiDocumentIT`, and `npm run api:types` turns it into `src/services/api/schema.d.ts` (CI fails if that file is stale), so the web app's types cannot drift from the API.

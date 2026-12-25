@@ -39,7 +39,8 @@ class MeController {
             boolean operator,
             boolean consentRequired,
             String declarationVersion,
-            @Schema(nullable = true) Instant noAllergyDeclaredAt) {}
+            @Schema(nullable = true) Instant noAllergyDeclaredAt,
+            boolean emailVerified) {}
 
     record NameRequest(
             @NotBlank @Size(max = 100) String firstName,
@@ -76,7 +77,8 @@ class MeController {
                 account.operator(),
                 declaredAt.isEmpty(),
                 ConsentTexts.NO_ALLERGY_DECLARATION_VERSION,
-                declaredAt.orElse(null));
+                declaredAt.orElse(null),
+                userAccountService.isEmailVerified(account.id()));
     }
 
     @PostMapping("/consents/no-allergy-declaration")

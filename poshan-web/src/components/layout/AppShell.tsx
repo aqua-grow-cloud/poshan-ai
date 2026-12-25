@@ -4,10 +4,12 @@ import { APP_VERSION } from '@/utils/version'
 type AppShellProps = {
   /** Right side of the header: who is signed in and the sign-out control. */
   account?: ReactNode
+  /** The main menu, below the header line. */
+  navigation?: ReactNode
   children: ReactNode
 }
 
-export function AppShell({ account, children }: AppShellProps) {
+export function AppShell({ account, navigation, children }: AppShellProps) {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="border-b border-border bg-surface">
@@ -18,6 +20,7 @@ export function AppShell({ account, children }: AppShellProps) {
           </div>
           {account}
         </div>
+        {navigation}
       </header>
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">{children}</main>
       <footer className="border-t border-border">

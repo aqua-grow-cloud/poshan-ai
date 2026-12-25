@@ -1,12 +1,15 @@
 import type { ReactNode } from 'react'
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 import { SessionGate } from '@/features/authentication'
+import { ServiceGate } from '@/components/service/ServiceGate'
 import { AccountProfilePage } from '@/features/account/AccountProfilePage'
 import { OperatorAttributesPage } from '@/features/catalogue/OperatorAttributesPage'
 import { OperatorCategoriesPage } from '@/features/catalogue/OperatorCategoriesPage'
 import { CataloguePage } from '@/features/catalogue/CataloguePage'
 import { OperatorIngredientPage } from '@/features/catalogue/OperatorIngredientPage'
 import { OperatorRecipePage } from '@/features/catalogue/OperatorRecipePage'
+import { CustomerAccountPage } from '@/features/customer/CustomerAccountPage'
+import { DiscoverPage, PleaseSignInPage, SubscriptionPage, WeekPage } from '@/features/customer/CustomerPages'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
 import { FamilyPage } from '@/features/family/FamilyPage'
 import { JoinPage } from '@/features/join/JoinPage'
@@ -16,13 +19,20 @@ import { PlanPage } from '@/features/plan/PlanPage'
 import { ProfilePage } from '@/features/profile/ProfilePage'
 import { RecipePage } from '@/features/recipes/RecipePage'
 import { RecipesPage } from '@/features/recipes/RecipesPage'
+import { CommercialStart } from './CommercialStart'
 import { NotFoundPage } from './NotFoundPage'
 
 const signedIn = (page: ReactNode) => <SessionGate>{page}</SessionGate>
 
+/** A customer screen: it exists only where the commercial service is switched on. */
+const commercial = (page: ReactNode, family: ReactNode = <NotFoundPage />) => (
+  <ServiceGate commercial={page} family={family} />
+)
+const customer = (page: ReactNode) => <SessionGate signedOut={<PleaseSignInPage />}>{page}</SessionGate>
+
 const routes: RouteObject[] = [
-  { path: '/', element: signedIn(<DashboardPage />) },
-  { path: '/account', element: signedIn(<AccountProfilePage />) },
+  { path: '/', element: commercial(<CommercialStart />, signedIn(<DashboardPage />)) },
+  { path: '/account', element: commercial(customer(<CustomerAccountPage />), signedIn(<AccountProfilePage />)) },
   { path: '/account/family', element: signedIn(<FamilyPage />) },
   { path: '/account/food', element: signedIn(<ProfilePage />) },
   { path: '/family', element: <Navigate to="/account/family" replace /> },
@@ -37,6 +47,9 @@ const routes: RouteObject[] = [
   { path: '/profile', element: <Navigate to="/account/food" replace /> },
   { path: '/recipes', element: signedIn(<RecipesPage />) },
   { path: '/recipes/:recipeId', element: signedIn(<RecipePage />) },
+  { path: '/discover', element: commercial(<DiscoverPage />) },
+  { path: '/week', element: commercial(customer(<WeekPage />)) },
+  { path: '/subscription', element: commercial(customer(<SubscriptionPage />)) },
   // Public: a person with a join link has no account yet.
   { path: '/join/:token', element: <JoinPage /> },
   { path: '*', element: <NotFoundPage /> },

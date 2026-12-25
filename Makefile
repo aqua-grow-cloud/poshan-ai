@@ -3,7 +3,7 @@ SHELL := /bin/sh
 JAVA_HOME ?= $(shell /usr/libexec/java_home -v 21 2>/dev/null)
 export JAVA_HOME
 
-.PHONY: help dev-up dev-down dev-reset api-run web-run test api-test web-test e2e docs images
+.PHONY: help dev-up dev-down dev-reset api-run web-run test api-test web-test e2e sample-data docs images
 
 help: ## Show this help
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -34,6 +34,9 @@ test: api-test web-test ## All backend and frontend checks
 
 e2e: ## Browser tests against the development stack (run make dev-up first)
 	cd e2e && npm ci && npm test
+
+sample-data: ## Fill the development stack with sample plans and meals (commercial service; run make dev-up first)
+	cd e2e && npm ci && npm run sample-data
 
 docs: ## Render the C4 diagrams to check they parse
 	sh docs/c4/render.sh

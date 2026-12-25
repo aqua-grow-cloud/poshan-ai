@@ -30,6 +30,10 @@ make web-run    # terminal 3: web app on http://localhost:5173
 Open http://localhost:5173 and sign in with one of the development users defined in
 `keycloak/dev/dev-users.yaml`. They exist only in development stacks.
 
+Development runs the **commercial service** ([ADR 0014](docs/adr/0014-commercial-service.md)): the start page is its public
+home page. `make sample-data` adds sample plans and meals. For the family pilot, start the API with
+`POSHAN_COMMERCIAL_ENABLED=false make api-run`.
+
 | Service | URL |
 |---|---|
 | Web app | http://localhost:5173 |
@@ -41,7 +45,7 @@ Open http://localhost:5173 and sign in with one of the development users defined
 
 ```sh
 make test       # API: format, unit, integration, module boundaries. Web: lint, types, tests, build
-make e2e        # browser tests against the running development stack
+make e2e        # browser tests of both services against the running development stack (stop your own API first)
 make docs       # C4 diagrams render
 make images     # build the three container images
 ```

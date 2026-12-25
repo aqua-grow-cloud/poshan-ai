@@ -5210,6 +5210,7 @@ export interface components {
             declarationVersion: string;
             /** Format: date-time */
             noAllergyDeclaredAt?: string | null;
+            emailVerified: boolean;
         };
         RenameRequest: {
             name: string;
@@ -5224,6 +5225,7 @@ export interface components {
         VersionResponse: {
             version: string;
             commit: string;
+            commercial: boolean;
         };
         TermsResponse: {
             customerTermsVersion: string;

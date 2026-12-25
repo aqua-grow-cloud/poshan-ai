@@ -4,7 +4,10 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "test": "playwright test",
+    "test": "npm run test:family && npm run test:commercial",
+    "test:family": "E2E_SERVICE=family playwright test",
+    "test:commercial": "E2E_SERVICE=commercial playwright test",
+    "sample-data": "E2E_SERVICE=commercial playwright test --project=sample-data",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
