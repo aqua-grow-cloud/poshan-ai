@@ -19,6 +19,7 @@ describe('where the commercial service is switched on', () => {
     commercialService(true)
     answers('/menu/plans', [])
     customerHas()
+    answers('/me/subscriptions', [])
   })
 
   it('shows a visitor the public home page with who can order, and lets them sign in', async () => {

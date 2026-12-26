@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { apiCommand, apiRequest } from '@/services/api/client'
 import type { Schemas } from '@/services/api/contract'
 import { ingredientOptionSchema } from '@/services/api/profile'
-import { ALLERGEN, type Allergen, CATEGORY, type Category, DIET, type Diet, GOAL, keysOf, WEEKDAY } from './words'
+import { ALLERGEN, type Allergen, CATEGORY, type Category, DIET, type Diet, GOAL, keysOf, REASON, WEEKDAY, WINDOW } from './words'
 
 const category = z.enum(keysOf(CATEGORY))
 const weekday = z.enum(keysOf(WEEKDAY))
@@ -147,3 +147,84 @@ export const fetchAddresses = (signal?: AbortSignal) =>
 
 export const saveAddress = (address: Schemas['AddressRequest']) =>
   apiRequest('/api/v1/me/addresses', addressSchema, { method: 'PUT', body: address })
+
+/* ---------- Subscribing and paying ---------- */
+
+const window = z.enum(keysOf(WINDOW))
+const reason = z.enum(keysOf(REASON))
+const taxPart = z.object({ taxPercent: z.number(), grossCents: z.number(), taxCents: z.number() })
+
+const previewSchema = z.object({
+  planName: z.string(),
+  startWeek: z.string(),
+  cells: z.array(
+    z.object({
+      date: z.string(),
+      category,
+      window: window.nullish(),
+      meal: mealSchema.nullish(),
+      leftOut: z.boolean(),
+      problem: reason.nullish(),
+      swaps: z.array(mealSchema),
+    }),
+  ),
+  mealsCents: z.number(),
+  deliveries: z.number(),
+  deliveryFeeCents: z.number(),
+  totalCents: z.number(),
+  taxes: z.array(taxPart),
+  cancelBy: z.string(),
+  blockers: z.array(z.string()),
+  payable: z.boolean(),
+})
+export type Preview = z.infer<typeof previewSchema>
+export type Order = Schemas['CheckoutRequest']
+
+const subscriptionSchema = z.object({
+  id: z.string(),
+  contractNo: z.string(),
+  planId: z.string(),
+  planName: z.string(),
+  status: z.enum(['PENDING_PAYMENT', 'ACTIVE', 'PAUSED', 'PAST_DUE', 'CANCELLING', 'ENDED']),
+  categories: z.array(category),
+  days: z.array(weekday),
+  windows: z.array(window),
+  portions: z.number(),
+  startWeek: z.string(),
+  endWeek: z.string().nullish(),
+  pauseFrom: z.string().nullish(),
+  pauseUntil: z.string().nullish(),
+  nextChargedWeek: z.string().nullish(),
+  nextChargeAt: z.string().nullish(),
+  payment: z
+    .object({
+      status: z.enum(['NEW', 'IN_PROGRESS', 'ACTION_REQUIRED', 'DECLINED', 'CLOSING', 'SUCCEEDED', 'CLOSED']),
+      actionUrl: z.string().nullish(),
+    })
+    .nullish(),
+})
+export type Subscription = z.infer<typeof subscriptionSchema>
+
+const SUBSCRIPTIONS = '/api/v1/me/subscriptions'
+export const subscriptionsKey = ['subscriptions'] as const
+export const startWeeksKey = ['start-weeks'] as const
+
+export const fetchSubscriptions = (signal?: AbortSignal) =>
+  apiRequest(SUBSCRIPTIONS, z.array(subscriptionSchema), { signal })
+
+/** The Mondays that are not fixed yet, earliest first; none without an address in one of our areas. */
+export const fetchStartWeeks = (signal?: AbortSignal) =>
+  apiRequest(`${SUBSCRIPTIONS}/start-weeks`, z.array(z.string()), { signal })
+
+export const previewOrder = (order: Order, signal?: AbortSignal) =>
+  apiRequest(`${SUBSCRIPTIONS}/preview`, previewSchema, { method: 'POST', body: order, signal })
+
+export const subscribe = (request: Schemas['SubscribeRequest']) =>
+  apiRequest(SUBSCRIPTIONS, subscriptionSchema, { method: 'POST', body: request })
+
+/** @param paymentMethod another card, or null to ask again how the payment went */
+export const payOpenWeek = (subscriptionId: string, paymentMethod: string | null) =>
+  apiRequest(`${SUBSCRIPTIONS}/${subscriptionId}/payment`, subscriptionSchema, {
+    method: 'POST',
+    body: { paymentMethod },
+  })

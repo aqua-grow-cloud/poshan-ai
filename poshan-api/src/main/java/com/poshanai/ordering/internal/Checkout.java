@@ -3,6 +3,7 @@ package com.poshanai.ordering.internal;
 import com.poshanai.audit.AuditAction;
 import com.poshanai.audit.AuditService;
 import com.poshanai.customer.AddressStore;
+import com.poshanai.customer.AddressView;
 import com.poshanai.customer.DietaryProfile;
 import com.poshanai.customer.DietaryProfileService;
 import com.poshanai.offering.MealOffer;
@@ -36,6 +37,7 @@ import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.Period;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -270,15 +272,32 @@ public class Checkout {
                 .orElseThrow();
     }
 
+    /** The weeks a first order can start in, or none while nobody knows where to deliver. */
+    @Transactional(readOnly = true)
+    public List<LocalDate> startWeeks(UUID userId) {
+        List<AddressView> addresses = addressStore.of(userId);
+        return addresses.isEmpty()
+                ? List.of()
+                : coverageService
+                        .areaOf(addresses.getLast().postcode())
+                        .map(this::openWeeks)
+                        .orElse(List.of());
+    }
+
+    private List<LocalDate> openWeeks(UUID areaId) {
+        LocalDate first = weekClock.firstOpenWeek(areaId);
+        int ahead = settingsService.number(BusinessParameter.SCHEDULE_AHEAD_WEEKS, areaId, weekClock.today(areaId));
+        return first.datesUntil(first.plusWeeks(ahead + 1L), Period.ofWeeks(1)).toList();
+    }
+
     private void requireOpenWeek(UUID areaId, LocalDate week) {
         if (week.getDayOfWeek() != DayOfWeek.MONDAY) {
             throw new InvalidInputException("A week starts on a Monday.");
         }
-        LocalDate first = weekClock.firstOpenWeek(areaId);
-        int ahead = settingsService.number(BusinessParameter.SCHEDULE_AHEAD_WEEKS, areaId, weekClock.today(areaId));
-        if (week.isBefore(first) || week.isAfter(first.plusWeeks(ahead))) {
+        List<LocalDate> open = openWeeks(areaId);
+        if (!open.contains(week)) {
             throw new BusinessRuleViolationException(
-                    "The first week can be from " + first + " to " + first.plusWeeks(ahead) + ".");
+                    "The first week can be from " + open.getFirst() + " to " + open.getLast() + ".");
         }
     }
 

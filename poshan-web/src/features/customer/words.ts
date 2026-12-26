@@ -4,6 +4,8 @@ import type { Schemas } from '@/services/api/contract'
 export type Category = Schemas['MealOffer']['category']
 export type Allergen = Schemas['MealOffer']['allergens'][number]
 export type Diet = Schemas['MealOffer']['diets'][number]
+export type Window = Schemas['SubscriptionView']['windows'][number]
+export type Reason = NonNullable<Schemas['WeekMealView']['reason']>
 export type Goal = Schemas['DietaryProfile']['goals'][number]
 export type Weekday = Schemas['PlanSlotInput']['weekday']
 
@@ -23,6 +25,29 @@ export const WEEKDAY: Record<Weekday, string> = {
   FRIDAY: 'Friday',
   SATURDAY: 'Saturday',
   SUNDAY: 'Sunday',
+}
+
+export const WINDOW: Record<Window, string> = {
+  EVENING_BEFORE: 'The evening before',
+  MORNING: 'In the morning',
+  MIDDAY: 'At midday',
+}
+
+/** Why a meal does not come, in the customer's words. */
+export const REASON: Record<Reason, string> = {
+  CUSTOMER: 'You left this out.',
+  WISHES: 'This does not fit your food wishes.',
+  NOT_AVAILABLE: 'No kitchen near you can cook this on that day.',
+  NO_WINDOW: 'None of your delivery times is early enough for this meal.',
+  NO_ADDRESS: 'We have no address we can deliver to.',
+  NOT_PAID: 'This week was not paid.',
+  ENDED: 'Your subscription has ended.',
+  SAFETY: 'We stopped this meal for safety.',
+  NO_KITCHEN: 'We did not find a kitchen.',
+  KITCHEN_FAILED: 'The kitchen could not cook it.',
+  NO_COURIER: 'We did not find a delivery partner.',
+  DELIVERY_FAILED: 'The delivery failed.',
+  CUSTOMER_ABSENT: 'Nobody was there to take the meal.',
 }
 
 export const DIET: Record<Diet, string> = { VEGETARIAN: 'Vegetarian', VEGAN: 'Vegan' }

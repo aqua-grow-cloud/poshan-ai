@@ -9,14 +9,17 @@ import { CataloguePage } from '@/features/catalogue/CataloguePage'
 import { OperatorIngredientPage } from '@/features/catalogue/OperatorIngredientPage'
 import { OperatorRecipePage } from '@/features/catalogue/OperatorRecipePage'
 import { CustomerAccountPage } from '@/features/customer/CustomerAccountPage'
-import { PleaseSignInPage, SubscriptionPage, WeekPage } from '@/features/customer/CustomerPages'
+import { PleaseSignInPage, WeekPage } from '@/features/customer/CustomerPages'
 import { DiscoverPage } from '@/features/customer/DiscoverPage'
 import { CustomerMealPage } from '@/features/customer/MealPage'
 import { CustomerMealsPage } from '@/features/customer/MealsPage'
 import { CustomerPlanPage } from '@/features/customer/PlanPage'
 import { SignUpPage } from '@/features/customer/SignUpPage'
 import { StartPage } from '@/features/customer/StartPage'
+import { SubscribePage } from '@/features/customer/SubscribePage'
+import { SubscriptionPage } from '@/features/customer/SubscriptionPage'
 import { TermsPage } from '@/features/customer/TermsPage'
+import { TestBankPage } from '@/features/customer/TestBankPage'
 import { VerifyEmailPage } from '@/features/customer/VerifyEmailPage'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
 import { FamilyPage } from '@/features/family/FamilyPage'
@@ -63,6 +66,8 @@ const routes: RouteObject[] = [
   { path: '/terms', element: commercial(<TermsPage />) },
   { path: '/verify-email', element: commercial(<VerifyEmailPage />) },
   { path: '/start', element: commercial(customer(<StartPage />)) },
+  { path: '/subscribe', element: commercial(customer(<SubscribePage />)) },
+  { path: '/test-bank', element: commercial(customer(<TestBankPage />)) },
   { path: '/week', element: commercial(customer(<WeekPage />)) },
   { path: '/subscription', element: commercial(customer(<SubscriptionPage />)) },
   // Public: a person with a join link has no account yet.

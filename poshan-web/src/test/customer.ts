@@ -116,3 +116,48 @@ export function customerHas({
   answers('/me/addresses', addresses)
   answers('/cuisines', ['Sample'])
 }
+
+export function subscription(changes: Partial<Schemas['SubscriptionView']> = {}): Schemas['SubscriptionView'] {
+  return {
+    id: 's1',
+    contractNo: 'ABCD-EFGH-JKLM',
+    planId: 'p1',
+    planName: 'Vegetarian week',
+    status: 'ACTIVE',
+    categories: ['BREAKFAST', 'LUNCH'],
+    days: ['MONDAY', 'TUESDAY'],
+    windows: ['EVENING_BEFORE'],
+    portions: 1,
+    startWeek: '2027-01-04',
+    endWeek: null,
+    pauseFrom: null,
+    pauseUntil: null,
+    nextChargedWeek: '2027-01-11',
+    nextChargeAt: '2027-01-07T11:00:00Z',
+    ...changes,
+  }
+}
+
+type Cell = Schemas['CheckoutCell']
+export const cells: Cell[] = [
+  { date: '2027-01-04', category: 'BREAKFAST', window: 'EVENING_BEFORE', meal: oats, leftOut: false, swaps: [] },
+  { date: '2027-01-04', category: 'LUNCH', window: 'EVENING_BEFORE', meal: meal(), leftOut: false, swaps: [stew] },
+]
+
+export function preview(changes: Partial<Schemas['CheckoutPreview']> = {}): Schemas['CheckoutPreview'] {
+  return {
+    planName: 'Vegetarian week',
+    startWeek: '2027-01-04',
+    cells,
+    mealsCents: 1440,
+    deliveries: 1,
+    deliveryFeeCents: 250,
+    totalCents: 1690,
+    taxes: [{ taxPercent: 7, grossCents: 1690, taxCents: 111 }],
+    renewsWeekly: true,
+    cancelBy: '2027-01-07T11:00:00Z',
+    blockers: [],
+    payable: true,
+    ...changes,
+  }
+}

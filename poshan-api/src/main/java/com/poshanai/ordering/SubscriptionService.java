@@ -42,6 +42,11 @@ public class SubscriptionService {
         return checkout.preview(caller.id(), request);
     }
 
+    @Transactional(readOnly = true)
+    public List<LocalDate> startWeeks(AccountView caller) {
+        return checkout.startWeeks(caller.id());
+    }
+
     /** Not one transaction: the order is stored first, then the provider is asked, then the answer is stored. */
     @Transactional(propagation = Propagation.NEVER)
     public SubscriptionView subscribe(

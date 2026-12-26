@@ -65,6 +65,12 @@ class SubscriptionController {
         return subscriptionService.mine(callerAccounts.of(authentication));
     }
 
+    /** The Mondays of the weeks that are still open for a first order. */
+    @GetMapping("/start-weeks")
+    List<LocalDate> startWeeks(Authentication authentication) {
+        return subscriptionService.startWeeks(callerAccounts.of(authentication));
+    }
+
     /** Price, conflicts and terms. Nothing is stored. */
     @PostMapping("/preview")
     CheckoutPreview previewSubscription(Authentication authentication, @Valid @RequestBody CheckoutRequest request) {

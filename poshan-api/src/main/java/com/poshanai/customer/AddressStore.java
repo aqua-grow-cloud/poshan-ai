@@ -30,7 +30,7 @@ public class AddressStore {
     private final Clock clock;
 
     @Transactional(readOnly = true)
-    List<AddressView> of(UUID userId) {
+    public List<AddressView> of(UUID userId) {
         List<DeliveryAddress> all = deliveryAddressRepository.findByUserIdOrderByValidFromWeek(userId);
         LocalDate thisWeek = WeekClock.mondayOf(LocalDate.now(clock));
         LocalDate current = all.stream()
