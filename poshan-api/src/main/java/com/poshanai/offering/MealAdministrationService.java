@@ -13,6 +13,7 @@ import com.poshanai.offering.internal.RecipeVersion;
 import com.poshanai.offering.internal.RecipeVersionRepository;
 import com.poshanai.offering.internal.ReferenceRepository;
 import com.poshanai.partner.KitchenService;
+import com.poshanai.partner.NutritionistDirectoryService;
 import com.poshanai.partner.PartnerEligibilityService;
 import com.poshanai.platform.BusinessRuleViolationException;
 import com.poshanai.platform.InvalidInputException;
@@ -23,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -38,6 +40,7 @@ public class MealAdministrationService {
     private final ReferenceRepository referenceRepository;
     private final RecipeVersionRepository recipeVersionRepository;
     private final MealOfferService mealOfferService;
+    private final NutritionistDirectoryService nutritionistDirectoryService;
     private final KitchenService kitchenService;
     private final PartnerEligibilityService partnerEligibilityService;
     private final StaffAccessService staffAccessService;
@@ -48,6 +51,27 @@ public class MealAdministrationService {
     public List<MealOffer> all(AccountView caller) {
         staffAccessService.require(caller, StaffPermission.OPERATIONS);
         return mealOfferService.all();
+    }
+
+    /** Published recipes that could become a meal today. */
+    @Transactional(readOnly = true)
+    public List<SellableRecipeView> recipesWithoutMeal(AccountView caller) {
+        staffAccessService.require(caller, StaffPermission.OPERATIONS);
+        Set<UUID> used = mealRepository.findAllByOrderByCreatedAt().stream()
+                .map(Meal::getRecipeId)
+                .collect(Collectors.toSet());
+        LocalDate today = LocalDate.now(clock);
+        return recipeVersionRepository.findWithStatus(ContentStatus.PUBLISHED).stream()
+                .filter(RecipeVersion::isForSale)
+                .filter(version -> !used.contains(version.getRecipeId()))
+                .filter(version -> version.missingRightOn(today).isEmpty())
+                .map(version -> new SellableRecipeView(
+                        version.getRecipeId(),
+                        version.getName(),
+                        version.getCategory(),
+                        version.getServingSizeG(),
+                        nutritionistDirectoryService.of(version.getOrganisationId())))
+                .toList();
     }
 
     @Transactional

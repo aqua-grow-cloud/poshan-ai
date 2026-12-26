@@ -1,0 +1,410 @@
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { http } from 'msw'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { Schemas } from '@/services/api/contract'
+import { answers, meal } from '@/test/customer'
+import { alice, commercialService, problem, renderAt, signedInAs } from '@/test/render'
+import { server } from '@/test/server'
+import { recorded } from '@/test/work'
+
+vi.mock('@/utils/navigation', () => ({ redirectTo: vi.fn() }))
+
+beforeEach(() => {
+  localStorage.clear()
+  sessionStorage.clear()
+  commercialService(true)
+  signedInAs(alice)
+})
+
+describe('areas', () => {
+  const area: Schemas['AreaView'] = {
+    id: 'a1',
+    name: 'Stuttgart',
+    timeZone: 'Europe/Berlin',
+    status: 'PREPARING',
+    postcodes: ['70173', '70174'],
+  }
+  beforeEach(() => {
+    answers('/me/permissions', ['CONFIGURATION'])
+    answers('/operator/areas', [area])
+    answers('/operator/areas/demand', [{ postcode: '80331', requests: 7 }])
+    answers('/operator/areas/a1/readiness', { ready: false, missing: ['2 more approved kitchens'] })
+  })
+
+  it('shows what is missing before an area can open, and where people wait', async () => {
+    renderAt('/staff/areas')
+
+    const card = await screen.findByRole('group', { name: 'Stuttgart' })
+    expect(await within(card).findByText('2 more approved kitchens')).toBeInTheDocument()
+    expect(within(card).getByRole('button', { name: 'Open for customers' })).toBeDisabled()
+    expect(screen.getByRole('row', { name: '80331 7' })).toBeInTheDocument()
+  })
+
+  it('opens an area that is ready', async () => {
+    answers('/operator/areas/a1/readiness', { ready: true, missing: [] })
+    const opened = recorded('post', '/operator/areas/a1/open', { ...area, status: 'OPEN' })
+    renderAt('/staff/areas')
+    const open = await screen.findByRole('button', { name: 'Open for customers' })
+    await waitFor(() => expect(open).toBeEnabled())
+    await userEvent.click(open)
+    await waitFor(() => expect(opened).toHaveLength(1))
+  })
+
+  it('closes an open area only after a second click', async () => {
+    answers('/operator/areas', [{ ...area, status: 'OPEN' }])
+    const closed = recorded('post', '/operator/areas/a1/close', { ...area, status: 'CLOSED' })
+    renderAt('/staff/areas')
+    await userEvent.click(await screen.findByRole('button', { name: 'Close this area' }))
+    expect(closed).toHaveLength(0)
+    await userEvent.click(screen.getByRole('button', { name: 'Yes, close Stuttgart' }))
+    await waitFor(() => expect(closed).toHaveLength(1))
+  })
+
+  it('changes postcodes and creates areas, however the postcodes are separated', async () => {
+    const changed = recorded('put', '/operator/areas/a1/postcodes', area)
+    const created = recorded('post', '/operator/areas', area)
+    renderAt('/staff/areas')
+
+    const card = await screen.findByRole('group', { name: 'Stuttgart' })
+    const postcodes = within(card).getByLabelText('Postcodes')
+    expect(postcodes).toHaveValue('70173 70174')
+    await userEvent.clear(postcodes)
+    await userEvent.type(postcodes, '70173, 70176')
+    await userEvent.click(within(card).getByRole('button', { name: 'Save postcodes' }))
+    await waitFor(() => expect(changed).toEqual([{ postcodes: ['70173', '70176'] }]))
+
+    const form = screen.getByRole('form', { name: 'New area' })
+    await userEvent.type(within(form).getByLabelText('Name'), 'Munich')
+    await userEvent.type(within(form).getByLabelText('Postcodes'), '80331 80331 80333')
+    await userEvent.click(within(form).getByRole('button', { name: 'Create area' }))
+    await waitFor(() =>
+      expect(created).toEqual([{ name: 'Munich', timeZone: 'Europe/Berlin', postcodes: ['80331', '80333'] }]),
+    )
+  })
+})
+
+describe('content review', () => {
+  const author = { organisationId: 'n1', name: 'Sample Nutrition', title: 'Dietitian' }
+  const recipe: Schemas['RecipeVersionView'] = {
+    id: 'v1',
+    recipeId: 'r1',
+    organisationId: 'n1',
+    versionNo: 2,
+    editVersion: 1,
+    status: 'SUBMITTED',
+    reason: null,
+    content: {
+      name: 'Dal',
+      description: 'Lentils.',
+      category: 'LUNCH',
+      cuisine: 'Punjabi',
+      prepMinutes: 10,
+      cookMinutes: 20,
+      servings: 2,
+      servingSizeG: 300,
+      forSale: true,
+      lines: [{ ingredientId: 'i1', quantity: 200, unit: 'GRAM', lossPercent: 5, note: null }],
+      steps: ['Wash the lentils.', 'Cook them.'],
+      extraAllergens: [],
+      storage: 'Refrigerated',
+      maxStorageCelsius: 5,
+      minCoreCelsius: 75,
+      shelfLifeDays: 3,
+      reheating: 'Five minutes',
+      mediaUrl: null,
+      shared: false,
+      source: {
+        type: 'LICENSED',
+        title: 'Old book',
+        author: 'Somebody',
+        link: null,
+        licence: 'Letter',
+        licenceUntil: '2027-12-31',
+        licenceUnlimited: false,
+        commercialRights: true,
+        declared: true,
+      },
+    },
+    licenceFilePresent: true,
+    nutritionPerServing: { kcal: 512, proteinG: 24, carbsG: 80, fatG: 6, fibreG: null },
+    missingNutrients: ['FIBRE'],
+    nutritionSources: ['SAMPLE'],
+    allergens: ['MILK'],
+    diets: ['VEGETARIAN'],
+    problems: [],
+    claims: ['detox'],
+  }
+  const sheet: Schemas['ReviewSheetView'] = {
+    kind: 'RECIPE',
+    id: 'v1',
+    title: 'Dal',
+    author,
+    recipe,
+    names: { i1: 'Red lentils' },
+  }
+  beforeEach(() => {
+    answers('/me/permissions', ['CONTENT_REVIEW'])
+    answers('/operator/content/queue', [
+      { kind: 'RECIPE', id: 'v1', title: 'Dal', author, submittedAt: '2026-12-20T10:00:00Z', overdue: true },
+    ])
+    answers('/operator/content/changed-since-review', [])
+    answers('/operator/content/RECIPE/v1', sheet)
+  })
+
+  it('lists what waits and marks what waits too long', async () => {
+    renderAt('/staff/content')
+    expect(await screen.findByRole('link', { name: 'Dal' })).toHaveAttribute('href', '/staff/content/RECIPE/v1')
+    expect(screen.getByText('Waiting too long')).toBeInTheDocument()
+  })
+
+  it('shows everything a reviewer has to check', async () => {
+    renderAt('/staff/content/RECIPE/v1')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Dal' })).toBeInTheDocument()
+    expect(screen.getByText(/Red lentils/)).toBeInTheDocument()
+    expect(screen.getByText('Milk')).toBeInTheDocument()
+    expect(screen.getByText('Not available')).toBeInTheDocument()
+    expect(screen.getByText(/detox/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Open the licence' })).toHaveAttribute(
+      'href',
+      '/api/v1/operator/recipe-versions/v1/licence',
+    )
+  })
+
+  it('approves only when every check is ticked', async () => {
+    const sent = recorded('post', '/operator/content/RECIPE/v1/review')
+    renderAt('/staff/content/RECIPE/v1')
+    const approve = await screen.findByRole('button', { name: 'Approve' })
+    expect(approve).toBeDisabled()
+    for (const box of screen.getAllByRole('checkbox')) {
+      await userEvent.click(box)
+    }
+    await userEvent.click(approve)
+    await waitFor(() =>
+      expect(sent).toEqual([
+        {
+          checklist: { rights: true, allergens: true, nutrition: true, foodSafety: true, claims: true },
+          approve: true,
+          reason: null,
+        },
+      ]),
+    )
+    expect(await screen.findByRole('heading', { level: 1, name: 'Content review' })).toBeInTheDocument()
+  })
+
+  it('sends content back with a reason', async () => {
+    const sent = recorded('post', '/operator/content/RECIPE/v1/review')
+    renderAt('/staff/content/RECIPE/v1')
+    const back = await screen.findByRole('button', { name: 'Ask for changes' })
+    expect(back).toBeDisabled()
+    await userEvent.type(screen.getByLabelText('What has to change?'), 'Remove "detox".')
+    await userEvent.click(back)
+    await waitFor(() => expect(sent).toMatchObject([{ approve: false, reason: 'Remove "detox".' }]))
+  })
+
+  it('shows a plan with the names of its meals', async () => {
+    answers('/operator/content/PLAN/p1', {
+      ...sheet,
+      kind: 'PLAN',
+      id: 'p1',
+      title: 'Veggie week',
+      recipe: null,
+      plan: {
+        id: 'p1',
+        planId: 'pp',
+        organisationId: 'n1',
+        versionNo: 1,
+        editVersion: 1,
+        status: 'SUBMITTED',
+        content: {
+          name: 'Veggie week',
+          goal: 'Variety',
+          description: 'A week.',
+          weeks: 1,
+          categories: ['LUNCH'],
+          slots: [{ week: 1, weekday: 'MONDAY', category: 'LUNCH', option: 0, mealId: 'm1' }],
+        },
+        dailyNutrition: [],
+        problems: [],
+        claims: [],
+      },
+      names: { m1: 'Dal with rice' },
+    })
+    renderAt('/staff/content/PLAN/p1')
+    expect(await screen.findByText('Dal with rice')).toBeInTheDocument()
+    expect(screen.getByRole('rowheader', { name: 'Monday' })).toBeInTheDocument()
+  })
+})
+
+describe('meals', () => {
+  const dal = meal({ active: false, problems: ['It is not active', 'The recipe is blocked for safety'] })
+  beforeEach(() => {
+    answers('/me/permissions', ['OPERATIONS'])
+    answers('/operator/meals', [dal])
+    answers('/operator/meals/recipes', [
+      { recipeId: 'r9', name: 'Poha', category: 'BREAKFAST', servingSizeG: 250, nutritionist: dal.nutritionist },
+    ])
+    answers('/operator/verifications', [
+      { id: 'v1', organisationId: 'o1', organisationName: 'Curry Leaf', type: 'KITCHEN', kitchenId: 'k1', kitchenName: 'West', status: 'APPROVED', insulatedTransport: false, documents: [], missingDocuments: [] },
+      { id: 'v2', organisationId: 'o2', organisationName: 'Bikes', type: 'DELIVERY', kitchenId: null, kitchenName: null, status: 'APPROVED', insulatedTransport: true, documents: [], missingDocuments: [] },
+    ])
+  })
+
+  it('makes a meal from a recipe, with a price in euros', async () => {
+    const sent = recorded('post', '/operator/meals', dal)
+    renderAt('/staff/meals')
+
+    const form = await screen.findByRole('region', { name: 'New meal' })
+    await userEvent.selectOptions(within(form).getByLabelText('Recipe'), 'Poha')
+    expect(within(form).getByLabelText('Portion in grams')).toHaveValue(250)
+    await userEvent.type(within(form).getByLabelText('Price in euros'), '5.55')
+    await userEvent.type(within(form).getByLabelText('Packaging'), 'Bowl')
+    await userEvent.click(within(form).getByLabelText('Curry Leaf: West'))
+    expect(within(form).queryByLabelText(/Bikes/)).not.toBeInTheDocument()
+    await userEvent.click(within(form).getByRole('button', { name: 'Create meal' }))
+
+    await waitFor(() =>
+      expect(sent).toEqual([
+        {
+          recipeId: 'r9',
+          meal: {
+            category: 'BREAKFAST',
+            portionG: 250,
+            packaging: 'Bowl',
+            useByDays: 2,
+            priceCents: 555,
+            taxPercent: 7,
+            kitchenIds: ['k1'],
+          },
+        },
+      ]),
+    )
+  })
+
+  it('changes a price and says why a meal cannot be sold', async () => {
+    const changed = recorded('put', '/operator/meals/dal', dal)
+    renderAt('/staff/meals')
+    const card = await screen.findByRole('group', { name: 'Lentils with rice' })
+    expect(within(card).getByText('The recipe is blocked for safety')).toBeInTheDocument()
+    expect(within(card).queryByText('It is not active')).not.toBeInTheDocument()
+
+    await userEvent.click(within(card).getByRole('button', { name: 'Change' }))
+    const price = within(card).getByLabelText('Price in euros')
+    expect(price).toHaveValue(8.9)
+    await userEvent.clear(price)
+    await userEvent.type(price, '9.35')
+    await userEvent.click(within(card).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(changed).toMatchObject([{ priceCents: 935, kitchenIds: ['k1'] }]))
+  })
+
+  it('says why the server does not let a meal be sold', async () => {
+    server.use(
+      http.post('*/operator/meals/dal/activation', () => problem(409, 'No checked kitchen can cook this meal.')),
+    )
+    renderAt('/staff/meals')
+    await userEvent.click(await screen.findByRole('button', { name: 'Sell this meal' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('No checked kitchen can cook this meal.')
+  })
+
+  it('names a meal whose recipe was withdrawn', async () => {
+    answers('/operator/meals', [{ ...dal, name: '' }])
+    renderAt('/staff/meals')
+    expect(await screen.findByRole('group', { name: 'Meal without a published recipe' })).toBeInTheDocument()
+  })
+
+  it('takes a meal off sale', async () => {
+    answers('/operator/meals', [meal()])
+    const sent = recorded('post', '/operator/meals/dal/activation', dal)
+    renderAt('/staff/meals')
+    await userEvent.click(await screen.findByRole('button', { name: 'Stop selling' }))
+    await waitFor(() => expect(sent).toEqual([{ active: false }]))
+  })
+})
+
+describe('partner rates', () => {
+  beforeEach(() => {
+    answers('/me/permissions', ['FINANCE'])
+    answers('/operator/organisations', [
+      { id: 'o1', type: 'KITCHEN', name: 'Curry Leaf', createdAt: '2026-12-01T10:00:00Z' },
+      { id: 'o2', type: 'DELIVERY', name: 'Bikes', createdAt: '2026-12-01T10:00:00Z' },
+    ])
+    answers('/operator/organisations/o1/rates', [{ kind: 'PORTION_COOKED', amountCents: 400, validFrom: '2026-12-01' }])
+    answers('/operator/organisations/o2/rates', [])
+  })
+
+  it('shows and sets what a partner is paid', async () => {
+    const sent = recorded('post', '/operator/organisations/o2/rates', [])
+    renderAt('/staff/rates')
+    await userEvent.selectOptions(await screen.findByLabelText('Partner'), 'Curry Leaf')
+    expect(await screen.findByText('€4.00')).toBeInTheDocument()
+
+    await userEvent.selectOptions(screen.getByLabelText('Partner'), 'Bikes')
+    expect(await screen.findByText('No rate agreed yet.')).toBeInTheDocument()
+    await userEvent.type(screen.getByLabelText('Euros per delivered box'), '3.5')
+    await userEvent.type(screen.getByLabelText('From'), '2027-01-01')
+    await userEvent.click(screen.getByRole('button', { name: 'Set rate' }))
+    await waitFor(() =>
+      expect(sent).toEqual([{ kind: 'BOX_DELIVERED', amountCents: 350, validFrom: '2027-01-01' }]),
+    )
+  })
+})
+
+describe('settings', () => {
+  const change: Schemas['ParameterChangeView'] = {
+    id: 'c1',
+    parameter: 'DOOR_WAIT_MINUTES',
+    areaId: null,
+    previousValue: '10',
+    value: '15',
+    effectiveFrom: '2027-01-04',
+    status: 'PROPOSED',
+    proposedBy: 'Alice Example',
+    proposedAt: '2026-12-26T10:00:00Z',
+    decidedBy: null,
+    decidedAt: null,
+  }
+  beforeEach(() => {
+    answers('/me/permissions', ['CONFIGURATION'])
+    answers('/operator/areas', [])
+    answers('/operator/parameters', [
+      { parameter: 'WEEKLY_LOCK', defaultValue: 'THURSDAY 12:00', currentValue: 'THURSDAY 12:00' },
+      { parameter: 'DOOR_WAIT_MINUTES', defaultValue: '10', currentValue: '12' },
+    ])
+    answers('/operator/parameters/changes', [change])
+  })
+
+  it('proposes a change that somebody else decides', async () => {
+    const sent = recorded('post', '/operator/parameters/changes', change)
+    renderAt('/staff/settings')
+    expect(await screen.findByRole('row', { name: /Minutes a driver waits at the door 12 10/ })).toBeInTheDocument()
+
+    await userEvent.selectOptions(screen.getByLabelText('Setting'), 'The week is fixed')
+    const value = screen.getByLabelText('New value')
+    expect(value).toHaveValue('THURSDAY 12:00')
+    await userEvent.clear(value)
+    await userEvent.type(value, 'WEDNESDAY 12:00')
+    await userEvent.type(screen.getByLabelText('From'), '2027-01-10')
+    await userEvent.click(screen.getByRole('button', { name: 'Propose' }))
+    await waitFor(() =>
+      expect(sent).toEqual([
+        { parameter: 'WEEKLY_LOCK', areaId: null, value: 'WEDNESDAY 12:00', effectiveFrom: '2027-01-10' },
+      ]),
+    )
+  })
+
+  it('shows why the same person cannot approve', async () => {
+    server.use(
+      http.post('*/operator/parameters/changes/c1/decision', () => problem(403, 'Somebody else has to decide this.')),
+    )
+    renderAt('/staff/settings')
+    await userEvent.click(await screen.findByRole('button', { name: 'Approve' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Somebody else has to decide this.')
+  })
+})
+
+it('keeps every page to the permission it needs', async () => {
+  answers('/me/permissions', ['SUPPORT'])
+  renderAt('/staff/areas')
+  expect(await screen.findByRole('alert')).toHaveTextContent('You do not have the permission for this')
+  expect(within(screen.getByRole('navigation', { name: 'Work' })).getAllByRole('link')).toHaveLength(1)
+})

@@ -163,6 +163,19 @@ class OrganisationStaffIT extends CommercialIntegrationTest {
                 .isEqualTo(404);
     }
 
+    @Test
+    void financeStaffSeeTheListOfPartnersButChangeNothing() throws Exception {
+        String partners = "/api/v1/operator/organisations";
+        permit("dave", "OPERATIONS");
+        assertThat(status("GET", partners, "dave", null)).isEqualTo(403);
+        permit("bob", "FINANCE");
+        assertThat(ok("GET", partners, "bob", null).toString()).contains("Kitchens");
+        assertThat(status("GET", partners + "/" + organisation, "bob", null)).isEqualTo(403);
+        assertThat(status(
+                        "POST", partners, "bob", Map.of("type", "KITCHEN", "name", "Mine", "ownerEmail", email("bob"))))
+                .isEqualTo(403);
+    }
+
     private String path(String rest) {
         return "/api/v1/organisations/" + organisation + rest;
     }

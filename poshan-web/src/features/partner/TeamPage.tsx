@@ -3,6 +3,7 @@ import { type FormEvent, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Field, SelectField } from '@/components/ui/input'
 import { card, Checkbox, Loaded, Notice } from '@/components/ui/parts'
+import { ConfirmButton } from '@/components/work/ConfirmButton'
 import { Failure } from '@/components/work/Failure'
 import { OrganisationShell } from '@/components/work/OrganisationShell'
 import { useAction } from '@/components/work/useAction'
@@ -106,7 +107,6 @@ function Person({ organisationId, colleague, kitchens, showsWork }: PersonProps)
     mayAcceptWork: colleague.mayAcceptWork,
     kitchenIds: colleague.kitchenIds,
   })
-  const [asking, setAsking] = useState(false)
   const changes = [colleaguesKey(organisationId)]
   const save = useAction(() => saveAccess(organisationId, userId, access), changes)
   const remove = useAction(() => removeColleague(organisationId, userId), changes)
@@ -127,20 +127,14 @@ function Person({ organisationId, colleague, kitchens, showsWork }: PersonProps)
         </>
       ) : null}
       <Failure of={save} />
-      {asking ? (
-        <div className="flex flex-wrap gap-2">
-          <Button disabled={remove.isPending} onClick={() => remove.mutate()}>
-            {words.confirmRemove(displayName)}
-          </Button>
-          <Button variant="outline" onClick={() => setAsking(false)}>
-            {words.keep}
-          </Button>
-        </div>
-      ) : (
-        <Button variant="outline" className="block" onClick={() => setAsking(true)}>
-          {words.remove}
-        </Button>
-      )}
+      <div>
+        <ConfirmButton
+          label={words.remove}
+          confirm={words.confirmRemove(displayName)}
+          disabled={remove.isPending}
+          onConfirm={() => remove.mutate()}
+        />
+      </div>
       <Failure of={remove} />
     </div>
   )

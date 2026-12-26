@@ -1,6 +1,8 @@
 package com.poshanai.partner;
 
 import com.poshanai.identity.AccountView;
+import com.poshanai.identity.StaffAccessService;
+import com.poshanai.identity.StaffPermission;
 import com.poshanai.identity.UserAccountService;
 import com.poshanai.platform.InvalidInputException;
 import java.util.List;
@@ -15,11 +17,15 @@ import org.springframework.stereotype.Service;
 public class OperatorOrganisationService {
 
     private final OrganisationAccessService organisationAccessService;
+    private final StaffAccessService staffAccessService;
     private final OrganisationService organisationService;
     private final UserAccountService userAccountService;
 
+    /** Also for finance staff, who agree the rates of every partner. */
     public List<OrganisationView> list(AccountView caller) {
-        organisationAccessService.requireOperator(caller);
+        if (!staffAccessService.permissionsOf(caller.id()).contains(StaffPermission.FINANCE)) {
+            organisationAccessService.requireOperator(caller);
+        }
         return organisationService.all();
     }
 

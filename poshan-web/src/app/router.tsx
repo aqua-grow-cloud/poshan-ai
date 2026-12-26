@@ -33,6 +33,12 @@ import { PlanPage } from '@/features/plan/PlanPage'
 import { ProfilePage } from '@/features/profile/ProfilePage'
 import { RecipePage } from '@/features/recipes/RecipePage'
 import { RecipesPage } from '@/features/recipes/RecipesPage'
+import { AreasPage as OfferAreasPage } from '@/features/offer/AreasPage'
+import { ContentPage } from '@/features/offer/ContentPage'
+import { ReviewPage } from '@/features/offer/ReviewPage'
+import { MealsPage as OfferMealsPage } from '@/features/offer/MealsPage'
+import { RatesPage } from '@/features/offer/RatesPage'
+import { SettingsPage } from '@/features/offer/SettingsPage'
 import { ApplyPage } from '@/features/partner/ApplyPage'
 import { ApprovalPage } from '@/features/partner/ApprovalPage'
 import { KitchenSetupPage } from '@/features/partner/KitchenSetupPage'
@@ -99,6 +105,12 @@ const routes: RouteObject[] = [
   { path: '/work/:organisationId/times', element: commercial(customer(<TimesPage />)) },
   { path: '/work/:organisationId/team', element: commercial(customer(<TeamPage />)) },
   { path: '/staff/partners', element: commercial(customer(<PartnerChecksPage />)) },
+  { path: '/staff/areas', element: commercial(customer(<OfferAreasPage />)) },
+  { path: '/staff/content', element: commercial(customer(<ContentPage />)) },
+  { path: '/staff/content/:kind/:id', element: commercial(customer(<ReviewPage />)) },
+  { path: '/staff/meals', element: commercial(customer(<OfferMealsPage />)) },
+  { path: '/staff/rates', element: commercial(customer(<RatesPage />)) },
+  { path: '/staff/settings', element: commercial(customer(<SettingsPage />)) },
   { path: '/organisation-invitation', element: commercial(<InvitationPage />) },
   // Public: a person with a join link has no account yet.
   { path: '/join/:token', element: <JoinPage /> },
