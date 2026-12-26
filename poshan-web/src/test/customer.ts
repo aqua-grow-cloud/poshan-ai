@@ -18,6 +18,7 @@ export function meal(changes: Partial<Schemas['MealOffer']> = {}): Schemas['Meal
     mealId: 'dal',
     recipeId: 'r-dal',
     recipeVersionId: 'v-dal',
+    market: 'DE',
     name: 'Lentils with rice',
     description: 'A plain dish.',
     category: 'LUNCH',

@@ -4,6 +4,7 @@ import com.poshanai.offering.internal.PlanRepository;
 import com.poshanai.offering.internal.PlanSlot;
 import com.poshanai.offering.internal.PlanVersion;
 import com.poshanai.offering.internal.PlanVersionRepository;
+import com.poshanai.partner.OrganisationMarketService;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
@@ -24,6 +25,7 @@ public class PlanOfferService {
 
     private final PlanRepository planRepository;
     private final PlanVersionRepository planVersionRepository;
+    private final OrganisationMarketService organisationMarketService;
 
     /** The version that counts for this service week: the latest released one that has started by then. */
     @Transactional(readOnly = true)
@@ -36,6 +38,7 @@ public class PlanOfferService {
             return new PlanWeek(
                     planId,
                     version.getId(),
+                    organisationMarketService.of(version.getOrganisationId()),
                     version.getName(),
                     Set.copyOf(version.getCategories()),
                     cells.values().stream()

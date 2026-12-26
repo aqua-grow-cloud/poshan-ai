@@ -22,6 +22,7 @@ public record MealOffer(
         UUID mealId,
         UUID recipeId,
         @Schema(nullable = true) UUID recipeVersionId,
+        String market,
         String name,
         String description,
         MealCategory category,

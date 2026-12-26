@@ -138,7 +138,7 @@ class RecipeContentIT extends CommercialIntegrationTest {
                 "POST",
                 "/api/v1/operator/meals",
                 "operator",
-                Map.of("recipeId", recipeId, "meal", mealBody("LUNCH", 900)));
+                Map.of("recipeId", recipeId, "market", "DE", "meal", mealBody("LUNCH", 900)));
         assertThat(meal.statusCode()).isEqualTo(409);
         assertThat(meal.body()).contains("still valid");
     }
@@ -161,7 +161,10 @@ class RecipeContentIT extends CommercialIntegrationTest {
 
         permit("operator", "OPERATIONS");
         HttpResponse<String> meal = call(
-                "POST", "/api/v1/operator/meals", "operator", Map.of("recipeId", id, "meal", mealBody("LUNCH", 900)));
+                "POST",
+                "/api/v1/operator/meals",
+                "operator",
+                Map.of("recipeId", id, "market", "DE", "meal", mealBody("LUNCH", 900)));
         assertThat(meal.statusCode()).isEqualTo(409);
         assertThat(meal.body()).contains("never be sold");
         assertThat(status("GET", version(id), "alice", null)).isEqualTo(404);

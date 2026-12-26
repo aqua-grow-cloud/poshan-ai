@@ -39,11 +39,14 @@ public class CourierAvailabilityService {
 
     @Transactional
     public List<CourierSlot> replace(AccountView caller, UUID organisationId, Set<CourierSlot> slots) {
-        requireCourier(organisationAccessService.requireOwner(caller, organisationId));
-        Set<UUID> known =
-                coverageService.areasForPartners().stream().map(AreaView::id).collect(Collectors.toSet());
+        MyOrganisationView organisation = organisationAccessService.requireOwner(caller, organisationId);
+        requireCourier(organisation);
+        Set<UUID> known = coverageService.areasForPartners().stream()
+                .filter(area -> area.market().equals(organisation.market()))
+                .map(AreaView::id)
+                .collect(Collectors.toSet());
         if (!slots.stream().map(CourierSlot::areaId).allMatch(known::contains)) {
-            throw new InvalidInputException("At least one of these areas does not exist.");
+            throw new InvalidInputException("You cannot work in at least one of these areas.");
         }
         courierSlots.replace(organisationId, slots);
         auditService.recordForOrganisation(

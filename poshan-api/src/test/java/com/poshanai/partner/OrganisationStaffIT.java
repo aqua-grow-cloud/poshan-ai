@@ -172,7 +172,10 @@ class OrganisationStaffIT extends CommercialIntegrationTest {
         assertThat(ok("GET", partners, "bob", null).toString()).contains("Kitchens");
         assertThat(status("GET", partners + "/" + organisation, "bob", null)).isEqualTo(403);
         assertThat(status(
-                        "POST", partners, "bob", Map.of("type", "KITCHEN", "name", "Mine", "ownerEmail", email("bob"))))
+                        "POST",
+                        partners,
+                        "bob",
+                        Map.of("market", "DE", "type", "KITCHEN", "name", "Mine", "ownerEmail", email("bob"))))
                 .isEqualTo(403);
     }
 

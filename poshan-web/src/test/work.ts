@@ -7,6 +7,7 @@ import { server } from './server'
 export type Organisation = Schemas['MyOrganisationView']
 export const kitchen: Organisation = {
   id: 'o1',
+  market: 'DE',
   type: 'KITCHEN',
   name: 'Curry Leaf Kitchens',
   role: 'STAFF',
@@ -34,9 +35,9 @@ export const kitchenView: Schemas['KitchenView'] = {
 /** The signed-in person works for these organisations; each has two people, and a kitchen company one kitchen. */
 export function worksFor(...organisations: Organisation[]) {
   answers('/organisations', organisations)
-  for (const { id, type, name } of organisations) {
+  for (const { id, market, type, name } of organisations) {
     answers(`/organisations/${id}`, {
-      organisation: { id, type, name, createdAt: '2026-12-01T10:00:00Z' },
+      organisation: { id, market, type, name, createdAt: '2026-12-01T10:00:00Z' },
       members: [
         { userId: 'u1', displayName: 'Alice Example', role: 'STAFF', joinedAt: '2026-12-01T10:00:00Z' },
         { userId: 'u2', displayName: 'Bob Example', role: 'OWNER', joinedAt: '2026-12-01T10:00:00Z' },

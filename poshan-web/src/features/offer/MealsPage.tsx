@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Field, SelectField } from '@/components/ui/input'
 import { card, Checkbox, Loaded } from '@/components/ui/parts'
 import { Failure } from '@/components/work/Failure'
+import { MarketField } from '@/components/work/MarketField'
 import { StaffShell } from '@/components/work/StaffShell'
 import { useAction } from '@/components/work/useAction'
 import { money } from '@/components/words/format'
@@ -20,6 +21,7 @@ import {
   type OfferedMeal,
   type SellableRecipe,
 } from './api'
+import { type Market, markets } from '@/services/api/markets'
 import { cents } from '@/components/words/cents'
 import { text } from './text'
 
@@ -39,22 +41,35 @@ export function MealsPage() {
 
 function Meals() {
   const meals = useQuery({ queryKey: mealsKey, queryFn: ({ signal }) => fetchMeals(signal) })
+  const countries = useQuery(markets)
   return (
-    <Loaded query={meals}>
-      {({ meals: items, recipes, kitchens }) => (
-        <>
-          <NewMeal recipes={recipes} kitchens={kitchens} />
-          {items.length === 0 ? <p className="text-sm">{words.none}</p> : null}
-          {items.map((item) => (
-            <MealCard key={item.mealId} meal={item} kitchens={kitchens} />
-          ))}
-        </>
+    <Loaded query={countries}>
+      {(known) => (
+        <Loaded query={meals}>
+          {({ meals: items, recipes, kitchens }) => (
+            <>
+              <NewMeal recipes={recipes} kitchens={kitchens} markets={known} />
+              {items.length === 0 ? <p className="text-sm">{words.none}</p> : null}
+              {items.map((item) => (
+                <MealCard
+                  key={item.mealId}
+                  meal={item}
+                  kitchens={kitchens.filter(({ market }) => market === item.market)}
+                  market={known.find(({ code }) => code === item.market)}
+                />
+              ))}
+            </>
+          )}
+        </Loaded>
       )}
     </Loaded>
   )
 }
 
-function MealCard({ meal, kitchens }: { meal: OfferedMeal; kitchens: KitchenChoice[] }) {
+type MealCardProps = { meal: OfferedMeal; kitchens: KitchenChoice[]; market: Market | undefined }
+
+function MealCard({ meal, kitchens, market }: MealCardProps) {
+  const currency = market?.currency ?? 'EUR'
   const [changing, setChanging] = useState(false)
   const change = useAction((body: MealValues) => changeMeal(meal.mealId, body), [mealsKey], () => setChanging(false))
   const activate = useAction((active: boolean) => activateMeal(meal.mealId, active), [mealsKey])
@@ -66,7 +81,12 @@ function MealCard({ meal, kitchens }: { meal: OfferedMeal; kitchens: KitchenChoi
         <div>
           <h2 className="font-semibold">{name}</h2>
           <p className="text-sm text-muted">
-            {[CATEGORY[meal.category], money(meal.priceCents), meal.active ? words.onSale : words.offSale].join(' · ')}
+            {[
+              market?.name ?? meal.market,
+              CATEGORY[meal.category],
+              money(meal.priceCents, currency),
+              meal.active ? words.onSale : words.offSale,
+            ].join(' · ')}
           </p>
         </div>
         <div className="flex gap-2">
@@ -98,6 +118,7 @@ function MealCard({ meal, kitchens }: { meal: OfferedMeal; kitchens: KitchenChoi
         <MealForm
           prefix={meal.mealId}
           initial={meal}
+          currency={currency}
           kitchens={kitchens}
           pending={change.isPending}
           submitLabel={words.save}
@@ -112,10 +133,18 @@ function MealCard({ meal, kitchens }: { meal: OfferedMeal; kitchens: KitchenChoi
   )
 }
 
-function NewMeal({ recipes, kitchens }: { recipes: SellableRecipe[]; kitchens: KitchenChoice[] }) {
+type NewMealProps = { recipes: SellableRecipe[]; kitchens: KitchenChoice[]; markets: Market[] }
+
+function NewMeal({ recipes, kitchens, markets: known }: NewMealProps) {
+  const [code, setCode] = useState('')
   const [recipeId, setRecipeId] = useState('')
   const recipe = recipes.find((item) => item.recipeId === recipeId)
-  const create = useAction(createMeal, [mealsKey], () => setRecipeId(''))
+  const possible = recipe ? known.filter((item) => recipe.markets.includes(item.code)) : known
+  const market = possible.find((item) => item.code === code)
+  const create = useAction(createMeal, [mealsKey], () => {
+    setRecipeId('')
+    setCode('')
+  })
   return (
     <section aria-label={words.create} className={`${card} space-y-3`}>
       <h2 className="text-lg font-semibold">{words.create}</h2>
@@ -129,14 +158,16 @@ function NewMeal({ recipes, kitchens }: { recipes: SellableRecipe[]; kitchens: K
             onChange={(event) => setRecipeId(event.target.value)}
             options={[['', words.choose], ...recipes.map((item) => [item.recipeId, item.name] as const)]}
           />
+          <MarketField markets={possible} value={market?.code ?? ''} onChange={setCode} />
           <MealForm
-          key={recipeId}
+          key={`${recipeId}-${market?.code}`}
           prefix="new"
           initial={recipe ? { category: recipe.category, portionG: recipe.servingSizeG } : {}}
-          kitchens={kitchens}
-          pending={create.isPending || !recipe}
+          currency={market?.currency ?? ''}
+          kitchens={kitchens.filter((item) => item.market === market?.code)}
+          pending={create.isPending || !recipe || !market}
           submitLabel={words.submit}
-          onSubmit={(meal) => create.mutate({ recipeId, meal })}
+          onSubmit={(meal) => (market ? create.mutate({ recipeId, market: market.code, meal }) : undefined)}
         >
           <Failure of={create} />
         </MealForm>
@@ -149,6 +180,7 @@ function NewMeal({ recipes, kitchens }: { recipes: SellableRecipe[]; kitchens: K
 type MealFormProps = {
   prefix: string
   initial: Partial<MealValues>
+  currency: string
   kitchens: KitchenChoice[]
   pending: boolean
   submitLabel: string
@@ -157,7 +189,7 @@ type MealFormProps = {
   onSubmit: (values: MealValues) => void
 }
 
-function MealForm({ prefix, initial, kitchens, pending, submitLabel, children, onCancel, onSubmit }: MealFormProps) {
+function MealForm({ prefix, initial, currency, kitchens, pending, submitLabel, children, onCancel, onSubmit }: MealFormProps) {
   const [category, setCategory] = useState(initial.category ?? 'LUNCH')
   const [values, setValues] = useState({
     portion: String(initial.portionG ?? ''),
@@ -169,7 +201,7 @@ function MealForm({ prefix, initial, kitchens, pending, submitLabel, children, o
   const [kitchenIds, setKitchenIds] = useState(initial.kitchenIds ?? [])
   const field = (key: keyof typeof values) => ({
     id: `${prefix}-${key}`,
-    label: words[key],
+    label: key === 'price' ? words.price(currency) : words[key],
     required: true,
     value: values[key],
     onChange: (event: { target: { value: string } }) => setValues({ ...values, [key]: event.target.value }),

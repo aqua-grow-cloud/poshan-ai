@@ -30,6 +30,10 @@ public class Area extends AssignedIdEntity {
     @Column(nullable = false)
     private String name;
 
+    /** The country code of the market. */
+    @Column(nullable = false, updatable = false)
+    private String market;
+
     @Column(name = "time_zone", nullable = false, updatable = false)
     private String timeZone;
 
@@ -51,8 +55,9 @@ public class Area extends AssignedIdEntity {
     @Version
     private Long version;
 
-    public Area(String name, ZoneId timeZone, Set<String> postcodes, Instant now) {
+    public Area(String market, String name, ZoneId timeZone, Set<String> postcodes, Instant now) {
         super(Ids.newId());
+        this.market = market;
         this.name = name;
         this.timeZone = timeZone.getId();
         this.status = AreaStatus.PREPARING;

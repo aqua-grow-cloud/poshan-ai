@@ -34,7 +34,8 @@ test('a recipe is reviewed, becomes a meal and gets its price', async ({ page, b
   await menu.getByRole('link', { name: 'Meals' }).click()
   const form = page.getByRole('region', { name: 'New meal' })
   await form.getByLabel('Recipe').selectOption(name)
-  await form.getByLabel('Price in euros').fill('9.35')
+  await form.getByLabel('Country').selectOption('Germany')
+  await form.getByLabel('Price in EUR').fill('9.35')
   await form.getByLabel('Packaging').fill('Reusable bowl')
   await form.getByLabel(/Sample Kitchen North/).check()
   await form.getByRole('button', { name: 'Create meal' }).click()
@@ -55,6 +56,7 @@ test('staff look after areas, rates and settings', async ({ page, browser }) => 
   const postcode = `9${String(Date.now()).slice(-4)}`
   const form = page.getByRole('form', { name: 'New area' })
   await form.getByLabel('Name').fill(area)
+  await form.getByLabel('Country').selectOption('Germany')
   await form.getByLabel('Postcodes').fill(postcode)
   await form.getByRole('button', { name: 'Create area' }).click()
   const card = page.getByRole('group', { name: area })

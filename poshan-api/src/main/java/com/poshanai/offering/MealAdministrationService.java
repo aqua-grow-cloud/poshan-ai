@@ -5,6 +5,8 @@ import com.poshanai.audit.AuditService;
 import com.poshanai.identity.AccountView;
 import com.poshanai.identity.StaffAccessService;
 import com.poshanai.identity.StaffPermission;
+import com.poshanai.market.Market;
+import com.poshanai.market.MarketService;
 import com.poshanai.offering.internal.Meal;
 import com.poshanai.offering.internal.MealRepository;
 import com.poshanai.offering.internal.OfferedRecipe;
@@ -14,6 +16,7 @@ import com.poshanai.offering.internal.RecipeVersionRepository;
 import com.poshanai.offering.internal.ReferenceRepository;
 import com.poshanai.partner.KitchenService;
 import com.poshanai.partner.NutritionistDirectoryService;
+import com.poshanai.partner.OrganisationMarketService;
 import com.poshanai.partner.PartnerEligibilityService;
 import com.poshanai.platform.BusinessRuleViolationException;
 import com.poshanai.platform.InvalidInputException;
@@ -42,6 +45,8 @@ public class MealAdministrationService {
     private final MealOfferService mealOfferService;
     private final NutritionistDirectoryService nutritionistDirectoryService;
     private final KitchenService kitchenService;
+    private final OrganisationMarketService organisationMarketService;
+    private final MarketService marketService;
     private final PartnerEligibilityService partnerEligibilityService;
     private final StaffAccessService staffAccessService;
     private final AuditService auditService;
@@ -53,30 +58,36 @@ public class MealAdministrationService {
         return mealOfferService.all();
     }
 
-    /** Published recipes that could become a meal today. */
+    /** Published recipes that could become a meal today, and in which markets. */
     @Transactional(readOnly = true)
     public List<SellableRecipeView> recipesWithoutMeal(AccountView caller) {
         staffAccessService.require(caller, StaffPermission.OPERATIONS);
-        Set<UUID> used = mealRepository.findAllByOrderByCreatedAt().stream()
-                .map(Meal::getRecipeId)
-                .collect(Collectors.toSet());
+        Map<UUID, Set<String>> used = mealRepository.findAllByOrderByCreatedAt().stream()
+                .collect(Collectors.groupingBy(
+                        Meal::getRecipeId, Collectors.mapping(Meal::getMarket, Collectors.toSet())));
         LocalDate today = LocalDate.now(clock);
         return recipeVersionRepository.findWithStatus(ContentStatus.PUBLISHED).stream()
                 .filter(RecipeVersion::isForSale)
-                .filter(version -> !used.contains(version.getRecipeId()))
                 .filter(version -> version.missingRightOn(today).isEmpty())
                 .map(version -> new SellableRecipeView(
                         version.getRecipeId(),
                         version.getName(),
                         version.getCategory(),
                         version.getServingSizeG(),
+                        marketService.all().stream()
+                                .map(Market::code)
+                                .filter(market -> !used.getOrDefault(version.getRecipeId(), Set.of())
+                                        .contains(market))
+                                .toList(),
                         nutritionistDirectoryService.of(version.getOrganisationId())))
+                .filter(recipe -> !recipe.markets().isEmpty())
                 .toList();
     }
 
     @Transactional
-    public MealOffer create(AccountView caller, UUID recipeId, MealInput input) {
+    public MealOffer create(AccountView caller, UUID recipeId, String marketCode, MealInput input) {
         staffAccessService.require(caller, StaffPermission.OPERATIONS);
+        String market = marketService.require(marketCode).code();
         if (referenceRepository.findById(recipeId).isPresent()) {
             throw new BusinessRuleViolationException("This is an educational reference. It can never be sold.");
         }
@@ -92,9 +103,13 @@ public class MealAdministrationService {
         version.missingRightOn(LocalDate.now(clock)).ifPresent(right -> {
             throw new BusinessRuleViolationException("This recipe cannot be sold. Missing: " + right + ".");
         });
-        requireKitchens(input.kitchenIds());
-        Meal meal = mealRepository.save(new Meal(recipeId, input, clock.instant()));
-        record(AuditAction.MEAL_CREATED, caller, meal, Map.of("priceCents", String.valueOf(input.priceCents())));
+        requireKitchens(market, input.kitchenIds());
+        Meal meal = mealRepository.save(new Meal(recipeId, market, input, clock.instant()));
+        record(
+                AuditAction.MEAL_CREATED,
+                caller,
+                meal,
+                Map.of("market", market, "priceCents", String.valueOf(input.priceCents())));
         return mealOfferService.offer(meal, LocalDate.now(clock));
     }
 
@@ -103,7 +118,7 @@ public class MealAdministrationService {
     public MealOffer change(AccountView caller, UUID mealId, MealInput input) {
         staffAccessService.require(caller, StaffPermission.OPERATIONS);
         Meal meal = find(mealId);
-        requireKitchens(input.kitchenIds());
+        requireKitchens(meal.getMarket(), input.kitchenIds());
         int before = meal.getPriceCents();
         meal.write(input, clock.instant());
         record(
@@ -134,9 +149,15 @@ public class MealAdministrationService {
         return offer;
     }
 
-    private void requireKitchens(Set<UUID> kitchenIds) {
+    private void requireKitchens(String market, Set<UUID> kitchenIds) {
         if (kitchenService.namesOf(kitchenIds).size() != kitchenIds.size()) {
             throw new InvalidInputException("At least one of these kitchens does not exist.");
+        }
+        for (UUID kitchenId : kitchenIds) {
+            UUID organisationId = kitchenService.find(kitchenId).orElseThrow().organisationId();
+            if (!organisationMarketService.of(organisationId).equals(market)) {
+                throw new InvalidInputException("At least one of these kitchens is in another country.");
+            }
         }
     }
 

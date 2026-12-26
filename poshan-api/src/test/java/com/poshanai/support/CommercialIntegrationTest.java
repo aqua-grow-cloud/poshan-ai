@@ -178,13 +178,17 @@ public abstract class CommercialIntegrationTest extends IntegrationTest {
     }
 
     protected UUID area(String name, String... postcodes) throws Exception {
+        return areaIn("DE", name, postcodes);
+    }
+
+    protected UUID areaIn(String market, String name, String... postcodes) throws Exception {
         permit("operator", "CONFIGURATION");
         return uuid(
                 ok(
                         "POST",
                         "/api/v1/operator/areas",
                         "operator",
-                        Map.of("name", name, "timeZone", "Europe/Berlin", "postcodes", postcodes)),
+                        Map.of("name", name, "market", market, "postcodes", postcodes)),
                 "id");
     }
 
@@ -194,7 +198,12 @@ public abstract class CommercialIntegrationTest extends IntegrationTest {
     }
 
     protected UUID organisation(String owner, String type, String name) throws Exception {
-        return uuid(ok("POST", "/api/v1/organisations", owner, Map.of("type", type, "name", name)), "id");
+        return organisationIn("DE", owner, type, name);
+    }
+
+    protected UUID organisationIn(String market, String owner, String type, String name) throws Exception {
+        return uuid(
+                ok("POST", "/api/v1/organisations", owner, Map.of("market", market, "type", type, "name", name)), "id");
     }
 
     protected UUID kitchen(String owner, UUID organisationId, String name, String postcode) throws Exception {
@@ -485,10 +494,24 @@ public abstract class CommercialIntegrationTest extends IntegrationTest {
                         "POST",
                         "/api/v1/operator/meals",
                         "operator",
-                        Map.of("recipeId", uuid(version, "recipeId"), "meal", mealBody(category, priceCents, kitchen))),
+                        Map.of(
+                                "recipeId",
+                                uuid(version, "recipeId"),
+                                "market",
+                                marketOf(kitchen),
+                                "meal",
+                                mealBody(category, priceCents, kitchen))),
                 "mealId");
         ok("POST", "/api/v1/operator/meals/" + meal + "/activation", "operator", Map.of("active", true));
         return meal;
+    }
+
+    private String marketOf(UUID kitchen) {
+        return jdbcTemplate.queryForObject(
+                "SELECT o.market FROM partner.organisation o JOIN partner.kitchen k ON k.organisation_id = o.id"
+                        + " WHERE k.id = ?",
+                String.class,
+                kitchen);
     }
 
     /** The same meal of each category on every day of a one-week plan. */

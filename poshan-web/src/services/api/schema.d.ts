@@ -3332,6 +3332,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/markets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["markets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/kitchens/{kitchenId}/shopping-list": {
         parameters: {
             query?: never;
@@ -3704,6 +3720,7 @@ export interface components {
             /** Format: uuid */
             organisationId: string;
             organisationName: string;
+            market: string;
             /** @enum {string} */
             type: "NUTRITIONIST" | "KITCHEN" | "DELIVERY";
             /** Format: uuid */
@@ -4058,6 +4075,7 @@ export interface components {
             recipeId: string;
             /** Format: uuid */
             recipeVersionId?: string | null;
+            market: string;
             name: string;
             description: string;
             /** @enum {string} */
@@ -4146,6 +4164,7 @@ export interface components {
         AreaView: {
             /** Format: uuid */
             id: string;
+            market: string;
             name: string;
             timeZone: string;
             /** @enum {string} */
@@ -4364,6 +4383,7 @@ export interface components {
             from: string;
         };
         ApplyRequest: {
+            market: string;
             /** @enum {string} */
             type: "NUTRITIONIST" | "KITCHEN" | "DELIVERY";
             name: string;
@@ -4371,6 +4391,7 @@ export interface components {
         OrganisationView: {
             /** Format: uuid */
             id: string;
+            market: string;
             /** @enum {string} */
             type: "NUTRITIONIST" | "KITCHEN" | "DELIVERY";
             name: string;
@@ -4653,6 +4674,7 @@ export interface components {
             approve: boolean;
         };
         CreateOrganisationRequest: {
+            market: string;
             /** @enum {string} */
             type: "NUTRITIONIST" | "KITCHEN" | "DELIVERY";
             name: string;
@@ -4689,6 +4711,7 @@ export interface components {
         CreateMealRequest: {
             /** Format: uuid */
             recipeId: string;
+            market: string;
             meal: components["schemas"]["MealInput"];
         };
         ActivateRequest: {
@@ -5006,7 +5029,7 @@ export interface components {
         };
         CreateAreaRequest: {
             name: string;
-            timeZone: string;
+            market: string;
             postcodes: string[];
         };
         CellChoice: {
@@ -5401,6 +5424,7 @@ export interface components {
         MyOrganisationView: {
             /** Format: uuid */
             id: string;
+            market: string;
             /** @enum {string} */
             type: "NUTRITIONIST" | "KITCHEN" | "DELIVERY";
             name: string;
@@ -5519,6 +5543,7 @@ export interface components {
             category: "BREAKFAST" | "MORNING_DRINK" | "LUNCH" | "AFTERNOON_SNACK" | "DINNER";
             /** Format: int32 */
             servingSizeG: number;
+            markets: string[];
             nutritionist: components["schemas"]["NutritionistView"];
         };
         FamilySummaryView: {
@@ -5721,6 +5746,14 @@ export interface components {
         AdaptableRecipeView: {
             recipe: components["schemas"]["RecipeCardView"];
             conflictingIngredients: string[];
+        };
+        MarketView: {
+            code: string;
+            name: string;
+            currency: string;
+            timeZone: string;
+            postcodeExample: string;
+            open: boolean;
         };
         BoxLabel: {
             code: string;
@@ -11428,6 +11461,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AdaptableRecipeView"][];
+                };
+            };
+        };
+    };
+    markets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MarketView"][];
                 };
             };
         };

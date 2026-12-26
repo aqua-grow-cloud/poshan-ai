@@ -34,6 +34,7 @@ import org.springframework.web.bind.annotation.RestController;
 class OperatorOrganisationController {
 
     record CreateOrganisationRequest(
+            @NotBlank @Size(max = 2) String market,
             @NotNull OrganisationType type,
             @NotBlank @Size(max = 100) String name,
             @NotBlank @Size(max = 254) String ownerEmail) {}
@@ -56,7 +57,7 @@ class OperatorOrganisationController {
     OrganisationView createOrganisation(
             Authentication authentication, @Valid @RequestBody CreateOrganisationRequest request) {
         return operatorOrganisationService.create(
-                caller(authentication), request.type(), request.name(), request.ownerEmail());
+                caller(authentication), request.market(), request.type(), request.name(), request.ownerEmail());
     }
 
     @GetMapping("/{organisationId}")

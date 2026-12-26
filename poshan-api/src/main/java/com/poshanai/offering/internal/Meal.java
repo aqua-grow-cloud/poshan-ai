@@ -33,6 +33,10 @@ public class Meal extends AssignedIdEntity {
     @Column(name = "recipe_id", nullable = false, updatable = false)
     private UUID recipeId;
 
+    /** The country code of the market: the price is in its currency and only kitchens there cook the meal. */
+    @Column(nullable = false, updatable = false)
+    private String market;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private MealCategory category;
@@ -71,9 +75,10 @@ public class Meal extends AssignedIdEntity {
     @Version
     private Long version;
 
-    public Meal(UUID recipeId, MealInput input, Instant now) {
+    public Meal(UUID recipeId, String market, MealInput input, Instant now) {
         super(Ids.newId());
         this.recipeId = recipeId;
+        this.market = market;
         this.createdAt = now;
         write(input, now);
     }

@@ -25,6 +25,10 @@ public class Organisation extends AssignedIdEntity {
     @Column(nullable = false, updatable = false)
     private OrganisationType type;
 
+    /** The country code of the market. */
+    @Column(nullable = false, updatable = false)
+    private String market;
+
     @Column(nullable = false)
     private String name;
 
@@ -40,8 +44,9 @@ public class Organisation extends AssignedIdEntity {
     @Version
     private Long version;
 
-    private Organisation(OrganisationType type, String name, UUID createdBy, Instant now) {
+    private Organisation(String market, OrganisationType type, String name, UUID createdBy, Instant now) {
         super(Ids.newId());
+        this.market = market;
         this.type = type;
         this.name = name;
         this.createdBy = createdBy;
@@ -49,7 +54,7 @@ public class Organisation extends AssignedIdEntity {
         this.updatedAt = now;
     }
 
-    public static Organisation create(OrganisationType type, String name, UUID createdBy, Instant now) {
-        return new Organisation(type, name, createdBy, now);
+    public static Organisation create(String market, OrganisationType type, String name, UUID createdBy, Instant now) {
+        return new Organisation(market, type, name, createdBy, now);
     }
 }

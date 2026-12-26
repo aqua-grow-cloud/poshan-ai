@@ -57,6 +57,15 @@ class CheckoutIT extends OrderingIntegrationTest {
     }
 
     @Test
+    void aPlanOfAnotherMarketCannotBeOrdered() throws Exception {
+        customer("carol");
+        jdbcTemplate.update("UPDATE partner.organisation SET market = 'IN' WHERE id = ?", nutritionist);
+        assertThat(preview("carol", order()).get("blockers").toString()).contains("another country");
+        assertThat(trySubscribe("carol", order(), 10_000, "card").statusCode()).isEqualTo(409);
+        assertThat(payments.calls()).isZero();
+    }
+
+    @Test
     void nobodyWithAnAllergyCanPay() throws Exception {
         ok("PUT", "/api/v1/me/addresses", "carol", address("70173"));
         ok("PUT", "/api/v1/me/dietary-profile", "carol", wishes(null));

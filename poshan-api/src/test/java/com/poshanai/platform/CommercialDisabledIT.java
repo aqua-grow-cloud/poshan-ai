@@ -21,6 +21,7 @@ class CommercialDisabledIT extends IntegrationTest {
     @ParameterizedTest
     @ValueSource(
             strings = {
+                "/api/v1/markets",
                 "/api/v1/organisations",
                 "/api/v1/operator/organisations",
                 "/api/v1/registration/terms",

@@ -15,15 +15,15 @@ const words = text.times
 export function TimesPage() {
   return (
     <OrganisationShell type="DELIVERY" ownerOnly>
-      {({ id }) => <Times organisationId={id} />}
+      {({ id, market }) => <Times organisationId={id} market={market} />}
     </OrganisationShell>
   )
 }
 
-function Times({ organisationId }: { organisationId: string }) {
+function Times({ organisationId, market }: { organisationId: string; market: string }) {
   const times = useQuery({
     queryKey: timesKey(organisationId),
-    queryFn: ({ signal }) => fetchTimes(organisationId, signal),
+    queryFn: ({ signal }) => fetchTimes(organisationId, market, signal),
   })
   return (
     <>

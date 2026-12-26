@@ -194,3 +194,9 @@ export const workText = {
   cameraPicture: 'Picture of the camera',
   print: 'Print',
 } as const
+
+export const marketText = {
+  country: 'Country',
+  choose: 'Choose a country',
+  notOpen: (name: string) => `${name} (not open for customers yet)`,
+}

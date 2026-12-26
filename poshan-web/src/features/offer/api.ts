@@ -12,6 +12,7 @@ const id = encodeURIComponent
 // Areas
 const areaSchema = z.object({
   id: z.string(),
+  market: z.string(),
   name: z.string(),
   timeZone: z.string(),
   status: z.enum(['PREPARING', 'OPEN', 'CLOSED']),
@@ -147,6 +148,7 @@ export const review = (kind: ContentKind, itemId: string, body: Schemas['ReviewR
 // Meals and prices
 const mealSchema = z.object({
   mealId: z.string(),
+  market: z.string(),
   name: z.string(),
   category,
   portionG: z.number(),
@@ -165,11 +167,12 @@ const sellableSchema = z.object({
   name: z.string(),
   category,
   servingSizeG: z.number(),
+  markets: z.array(z.string()),
   nutritionist: authorSchema,
 }) satisfies z.ZodType<Schemas['SellableRecipeView']>
 export type SellableRecipe = z.infer<typeof sellableSchema>
-export type KitchenChoice = { id: string; name: string }
-const approvedSchema = z.object({ organisationName: z.string(), kitchenId: words, kitchenName: words })
+export type KitchenChoice = { id: string; name: string; market: string }
+const approvedSchema = z.object({ organisationName: z.string(), market: z.string(), kitchenId: words, kitchenName: words })
 export const mealsKey = ['staff', 'meals'] as const
 export async function fetchMeals(signal?: AbortSignal) {
   const [meals, recipes, approved] = await Promise.all([
@@ -178,7 +181,7 @@ export async function fetchMeals(signal?: AbortSignal) {
     apiRequest(`${operator}/verifications?status=APPROVED`, z.array(approvedSchema), { signal }),
   ])
   const kitchens: KitchenChoice[] = approved.flatMap((item) =>
-    item.kitchenId ? [{ id: item.kitchenId, name: `${item.organisationName}: ${item.kitchenName ?? ''}` }] : [],
+    item.kitchenId ? [{ id: item.kitchenId, name: `${item.organisationName}: ${item.kitchenName ?? ''}`, market: item.market }] : [],
   )
   return { meals, recipes, kitchens }
 }

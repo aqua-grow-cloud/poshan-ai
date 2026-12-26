@@ -5,6 +5,8 @@ import com.poshanai.audit.AuditService;
 import com.poshanai.identity.AccountView;
 import com.poshanai.identity.StaffAccessService;
 import com.poshanai.identity.StaffPermission;
+import com.poshanai.market.Market;
+import com.poshanai.market.MarketService;
 import com.poshanai.platform.BusinessRuleViolationException;
 import com.poshanai.platform.InvalidInputException;
 import com.poshanai.platform.ResourceNotFoundException;
@@ -12,12 +14,10 @@ import com.poshanai.servicearea.internal.Area;
 import com.poshanai.servicearea.internal.AreaRepository;
 import com.poshanai.servicearea.internal.OpeningRequests;
 import java.time.Clock;
-import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.regex.Pattern;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
@@ -29,11 +29,10 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public class AreaAdministrationService {
 
-    private static final Pattern POSTCODE = Pattern.compile("\\d{5}");
-
     private final AreaRepository areaRepository;
     private final OpeningRequests openingRequests;
     private final AreaReadiness areaReadiness;
+    private final MarketService marketService;
     private final StaffAccessService staffAccessService;
     private final AuditService auditService;
     private final ApplicationEventPublisher applicationEventPublisher;
@@ -54,13 +53,12 @@ public class AreaAdministrationService {
     }
 
     @Transactional
-    public AreaView create(AccountView caller, String name, String timeZone, Set<String> postcodes) {
+    public AreaView create(AccountView caller, String marketCode, String name, Set<String> postcodes) {
         staffAccessService.require(caller, StaffPermission.CONFIGURATION);
-        if (!ZoneId.getAvailableZoneIds().contains(timeZone)) {
-            throw new InvalidInputException("This time zone does not exist.");
-        }
-        requireFree(postcodes, null);
-        Area area = areaRepository.save(new Area(name.strip(), ZoneId.of(timeZone), postcodes, clock.instant()));
+        Market market = marketService.require(marketCode);
+        requireFree(market, postcodes, null);
+        Area area = areaRepository.save(
+                new Area(market.code(), name.strip(), market.timeZone(), postcodes, clock.instant()));
         record(AuditAction.AREA_CREATED, caller, area);
         return toView(area);
     }
@@ -69,7 +67,7 @@ public class AreaAdministrationService {
     public AreaView changePostcodes(AccountView caller, UUID areaId, Set<String> postcodes) {
         staffAccessService.require(caller, StaffPermission.CONFIGURATION);
         Area area = find(areaId);
-        requireFree(postcodes, areaId);
+        requireFree(marketService.require(area.getMarket()), postcodes, areaId);
         area.replacePostcodes(postcodes, clock.instant());
         record(AuditAction.AREA_CHANGED, caller, area);
         return toView(area);
@@ -86,6 +84,10 @@ public class AreaAdministrationService {
     public AreaView open(AccountView caller, UUID areaId) {
         staffAccessService.require(caller, StaffPermission.CONFIGURATION);
         Area area = find(areaId);
+        Market market = marketService.require(area.getMarket());
+        if (!market.open()) {
+            throw new BusinessRuleViolationException(market.name() + " is not open for customers yet.");
+        }
         List<String> missing = areaReadiness.missingFor(areaId);
         if (!missing.isEmpty()) {
             throw new BusinessRuleViolationException("This area cannot open yet: " + String.join("; ", missing) + ".");
@@ -105,10 +107,10 @@ public class AreaAdministrationService {
         return toView(area);
     }
 
-    private void requireFree(Set<String> postcodes, UUID ownAreaId) {
-        if (postcodes.isEmpty()
-                || !postcodes.stream().allMatch(code -> POSTCODE.matcher(code).matches())) {
-            throw new InvalidInputException("An area needs postcodes of five digits.");
+    private void requireFree(Market market, Set<String> postcodes, UUID ownAreaId) {
+        if (postcodes.isEmpty() || !postcodes.stream().allMatch(market::hasPostcode)) {
+            throw new InvalidInputException(
+                    "Postcodes in " + market.name() + " look like " + market.postcodeExample() + ".");
         }
         areaRepository.findByPostcodes(postcodes).stream()
                 .filter(area -> !area.getId().equals(ownAreaId))
@@ -140,6 +142,7 @@ public class AreaAdministrationService {
     static AreaView toView(Area area) {
         return new AreaView(
                 area.getId(),
+                area.getMarket(),
                 area.getName(),
                 area.getTimeZone(),
                 area.getStatus(),

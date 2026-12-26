@@ -22,9 +22,9 @@ public class PartnerOrganisationService {
     }
 
     /** Anybody with a confirmed email can apply; they get work only after the check (see {@link VerificationService}). */
-    public OrganisationView apply(AccountView caller, OrganisationType type, String name) {
+    public OrganisationView apply(AccountView caller, String market, OrganisationType type, String name) {
         userAccountService.requireVerifiedEmail(caller.id());
-        return organisationService.create(type, name, caller.id(), caller.id());
+        return organisationService.create(market, type, name, caller.id(), caller.id());
     }
 
     public OrganisationDetailView detail(AccountView caller, UUID organisationId) {

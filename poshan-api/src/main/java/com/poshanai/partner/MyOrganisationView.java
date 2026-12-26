@@ -10,6 +10,7 @@ import java.util.UUID;
  */
 public record MyOrganisationView(
         UUID id,
+        String market,
         OrganisationType type,
         String name,
         OrganisationRole role,

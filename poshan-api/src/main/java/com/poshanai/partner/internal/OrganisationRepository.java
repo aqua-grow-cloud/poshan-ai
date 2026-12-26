@@ -27,7 +27,7 @@ public interface OrganisationRepository extends Repository<Organisation, UUID> {
     /** The organisations one person works for: how a caller's tenants are resolved, from their own user id. */
     @Query("""
             select new com.poshanai.partner.MyOrganisationView(
-                o.id, o.type, o.name, m.role,
+                o.id, o.market, o.type, o.name, m.role,
                 case when m.role = com.poshanai.partner.OrganisationRole.OWNER or m.mayAcceptWork = true
                     then true else false end,
                 case when m.hygieneConfirmedAt is not null then true else false end)

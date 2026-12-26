@@ -11,6 +11,7 @@ public record VerificationView(
         UUID id,
         UUID organisationId,
         String organisationName,
+        String market,
         OrganisationType type,
         @Schema(nullable = true) UUID kitchenId,
         @Schema(nullable = true) String kitchenName,

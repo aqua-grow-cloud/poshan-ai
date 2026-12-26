@@ -247,13 +247,14 @@ public class VerificationService {
 
     private VerificationView toView(Verification verification) {
         String iban = verification.getIban();
+        Organisation organisation = organisationRepository
+                .findById(verification.getOrganisationId())
+                .orElseThrow();
         return new VerificationView(
                 verification.getId(),
                 verification.getOrganisationId(),
-                organisationRepository
-                        .findById(verification.getOrganisationId())
-                        .map(Organisation::getName)
-                        .orElse(""),
+                organisation.getName(),
+                organisation.getMarket(),
                 verification.getType(),
                 verification.getKitchenId(),
                 verification.getKitchenId() == null
