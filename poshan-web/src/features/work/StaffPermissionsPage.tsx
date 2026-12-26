@@ -5,8 +5,9 @@ import { card, input, Loaded, Notice } from '@/components/ui/parts'
 import { workKey } from '@/components/work/useWork'
 import { STAFF_PERMISSIONS, staffPermissionSchema, type StaffPermission } from '@/services/api/work'
 import { fetchStaff, givePermission, removePermission, type StaffMember, staffKey } from './api'
-import { StaffShell } from './StaffShell'
-import { PERMISSION, text } from './text'
+import { StaffShell } from '@/components/work/StaffShell'
+import { PERMISSION } from '@/components/work/words'
+import { text } from './text'
 
 /** The operator decides who may do what. The server refuses everybody else. */
 export function StaffPermissionsPage() {

@@ -2,13 +2,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { fetchSwaps, type ProblemReport, problemsKey, reportProblem, type Week, type WeekMeal } from './api'
-import { money, time, weekdayAndDate } from './format'
+import { money, time, weekdayAndDate } from '@/components/words/format'
 import { isComing } from './nutrition'
 import { Loaded, Notice, TextLink } from '@/components/ui/parts'
 import { text } from './text'
 import { useMealChange } from './useMealChange'
 import { addDays } from './weekDates'
-import { ALLERGEN, CATEGORY, listed, MEAL_STATUS, REASON, WINDOW } from './words'
+import { ALLERGEN, CATEGORY, listed, MEAL_STATUS, REASON, WINDOW } from '@/components/words/words'
 
 const words = text.week
 

@@ -3,7 +3,7 @@ import { useParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { fetchInvoices, type Invoice, invoicesKey } from './api'
 import { CustomerShell } from './CustomerShell'
-import { dayOf, money } from './format'
+import { dayOf, money } from '@/components/words/format'
 import { card, Facts, Loaded, TextLink } from '@/components/ui/parts'
 import { text } from './text'
 

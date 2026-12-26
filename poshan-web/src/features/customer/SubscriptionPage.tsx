@@ -1,14 +1,14 @@
 import { useQuery } from '@tanstack/react-query'
 import { fetchSubscriptions, type Subscription, subscriptionsKey } from './api'
 import { CustomerShell } from './CustomerShell'
-import { date, moment } from './format'
+import { date, moment } from '@/components/words/format'
 import { InvoiceList } from './Invoices'
 import { ManageSubscription } from './ManageSubscription'
 import { OpenPayment } from './OpenPayment'
 import { card, Facts, Loaded, TextLink } from '@/components/ui/parts'
 import { text } from './text'
 import { addDays } from './weekDates'
-import { CATEGORY, listed, WEEKDAY, WINDOW } from './words'
+import { CATEGORY, listed, WEEKDAY, WINDOW } from '@/components/words/words'
 
 const words = text.subscription
 

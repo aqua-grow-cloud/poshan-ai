@@ -5,7 +5,7 @@ import { SessionGate, useSession } from '@/features/authentication'
 import { chosenPlan } from '@/features/customer/chosenPlan'
 import { HomePage } from '@/features/customer/HomePage'
 import { pendingInvitation } from '@/features/work/pendingInvitation'
-import { isStaff, workStart } from '@/features/work/workStart'
+import { isStaff, workStart } from '@/components/work/access'
 
 /** The start page of the commercial service: the home page for visitors, their own start page for everybody else. */
 export function CommercialStart() {

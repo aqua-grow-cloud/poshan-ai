@@ -3,9 +3,10 @@ import { StatusMessage } from '@/components/ui/status-message'
 import { useWork } from '@/components/work/useWork'
 import { useSession } from '@/features/authentication'
 import { Area } from './AreasPage'
-import { StaffShell } from './StaffShell'
-import { PERMISSION, text } from './text'
-import { isOperator, isStaff } from './workStart'
+import { StaffShell } from '@/components/work/StaffShell'
+import { menuText, PERMISSION } from '@/components/work/words'
+import { text } from './text'
+import { isOperator, isStaff } from '@/components/work/access'
 
 /** The start page of the platform's own staff. */
 export function StaffPage() {
@@ -36,8 +37,8 @@ export function StaffPage() {
               </section>
               {isOperator(session) ? (
                 <ul className="grid gap-3 sm:grid-cols-2">
-                  <Area to="/staff/permissions" name={text.menu.permissions} hint={text.staff.permissionsHint} />
-                  <Area to="/operator/catalogue" name={text.menu.catalogue} hint={text.staff.catalogueHint} />
+                  <Area to="/staff/permissions" name={menuText.permissions} hint={text.staff.permissionsHint} />
+                  <Area to="/operator/catalogue" name={menuText.catalogue} hint={text.staff.catalogueHint} />
                 </ul>
               ) : null}
             </>

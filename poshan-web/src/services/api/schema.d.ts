@@ -2388,6 +2388,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organisations/{organisationId}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["colleagues"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organisations/{organisationId}/earnings": {
         parameters: {
             query?: never;
@@ -5302,6 +5318,16 @@ export interface components {
             role: "OWNER" | "STAFF";
             /** Format: date-time */
             joinedAt: string;
+        };
+        ColleagueView: {
+            /** Format: uuid */
+            userId: string;
+            displayName: string;
+            /** @enum {string} */
+            role: "OWNER" | "STAFF";
+            mayAcceptWork: boolean;
+            hygieneConfirmed: boolean;
+            kitchenIds: string[];
         };
         OfferView: {
             /** Format: uuid */
@@ -9954,6 +9980,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MealOffer"][];
+                };
+            };
+        };
+    };
+    colleagues: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ColleagueView"][];
                 };
             };
         };

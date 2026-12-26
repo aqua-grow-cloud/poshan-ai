@@ -1,26 +1,5 @@
-import type { MyOrganisation, StaffPermission } from '@/services/api/work'
-
-export const ORGANISATION_TYPE: Record<MyOrganisation['type'], string> = {
-  NUTRITIONIST: 'Nutrition practice',
-  KITCHEN: 'Kitchen',
-  DELIVERY: 'Delivery company',
-}
-
-export const ROLE: Record<MyOrganisation['role'], string> = { OWNER: 'Owner', STAFF: 'Colleague' }
-
-export const PERMISSION: Record<StaffPermission, { name: string; what: string }> = {
-  OPERATIONS: { name: 'Operations', what: 'Check partners, assign meals, plan deliveries and handle urgent cases.' },
-  CONTENT_REVIEW: { name: 'Content review', what: 'Check recipes and plans before they are published.' },
-  FINANCE: { name: 'Finance', what: 'Decide refunds and pay partners.' },
-  SUPPORT: { name: 'Support', what: 'Answer complaints and cancellations.' },
-  CONFIGURATION: { name: 'Configuration', what: 'Open areas and change settings.' },
-  RECALL: { name: 'Recall', what: 'Trace ingredients and stop unsafe meals.' },
-  AUDIT: { name: 'Audit', what: 'Search the record of who did what.' },
-}
-
 /** Every word of the work areas, in one place so that another language can be added (ADR 0014). */
 export const text = {
-  menu: { label: 'Work', overview: 'Overview', permissions: 'Staff permissions', catalogue: 'Catalogue', change: 'Change area' },
   areas: {
     title: 'Where do you want to go?',
     list: 'Your areas',
@@ -30,8 +9,6 @@ export const text = {
     customerHint: 'Order and follow your own week',
   },
   organisation: {
-    notMine: 'You do not work here',
-    notMineHint: 'Ask an owner of the organisation to invite you.',
     about: 'About your work',
     type: 'Organisation',
     role: 'Your role',

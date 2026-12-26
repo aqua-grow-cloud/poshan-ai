@@ -2,9 +2,10 @@ import { Link } from 'react-router'
 import { card, Loaded } from '@/components/ui/parts'
 import { useWork } from '@/components/work/useWork'
 import { useSession } from '@/features/authentication'
-import { ORGANISATION_TYPE, ROLE, text } from './text'
-import { isStaff } from './workStart'
-import { WorkShell } from './WorkShell'
+import { ORGANISATION_TYPE, ROLE } from '@/components/work/words'
+import { text } from './text'
+import { isStaff } from '@/components/work/access'
+import { WorkShell } from '@/components/work/WorkShell'
 
 /** Everything one account is used for. Rights never add up: each area has only its own. */
 export function AreasPage() {

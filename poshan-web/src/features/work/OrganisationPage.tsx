@@ -1,34 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { useParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { card, Checkbox, Facts, Loaded, Notice } from '@/components/ui/parts'
-import { StatusMessage } from '@/components/ui/status-message'
-import { useWork, workKey } from '@/components/work/useWork'
+import { OrganisationShell } from '@/components/work/OrganisationShell'
+import { workKey } from '@/components/work/useWork'
 import type { MyOrganisation } from '@/services/api/work'
 import { confirmHygiene, fetchTeam, teamKey } from './api'
-import { ORGANISATION_TYPE, ROLE, text } from './text'
-import { WorkShell } from './WorkShell'
+import { ORGANISATION_TYPE, ROLE } from '@/components/work/words'
+import { text } from './text'
 
 /** The start page of one organisation for the people who work there. */
 export function OrganisationPage() {
-  const { organisationId } = useParams()
-  const work = useWork()
   return (
-    <WorkShell>
-      <Loaded query={work}>
-        {({ organisations }) => {
-          const mine = organisations.find((item) => item.id === organisationId)
-          return mine ? (
-            <Organisation key={mine.id} organisation={mine} />
-          ) : (
-            <StatusMessage title={text.organisation.notMine} tone="danger" role="alert">
-              {text.organisation.notMineHint}
-            </StatusMessage>
-          )
-        }}
-      </Loaded>
-    </WorkShell>
+    <OrganisationShell>{(organisation) => <Organisation key={organisation.id} organisation={organisation} />}</OrganisationShell>
   )
 }
 

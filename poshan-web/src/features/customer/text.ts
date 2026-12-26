@@ -1,4 +1,4 @@
-import { commonText } from '@/components/ui/commonText'
+import { commonText } from '@/components/words/commonText'
 
 /** Every word of the customer screens, in one place so that another language can be added (ADR 0014). */
 export const text = {
@@ -368,5 +368,6 @@ export const text = {
     person: 'About you',
     finish: 'Finish getting started',
     work: 'Go to my work',
+    partner: 'Cook, deliver or plan meals with us',
   },
 } as const

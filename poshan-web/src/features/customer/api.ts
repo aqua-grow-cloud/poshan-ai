@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { apiCommand, apiRequest } from '@/services/api/client'
 import type { Schemas } from '@/services/api/contract'
 import { ingredientOptionSchema } from '@/services/api/profile'
-import { ALLERGEN, type Allergen, CATEGORY, type Category, DIET, type Diet, GOAL, keysOf, MEAL_STATUS, REASON, WEEKDAY, WINDOW } from './words'
+import { ALLERGEN, type Allergen, CATEGORY, type Category, DIET, type Diet, GOAL, keysOf, MEAL_STATUS, REASON, WEEKDAY, WINDOW } from '@/components/words/words'
 
 const category = z.enum(keysOf(CATEGORY))
 const weekday = z.enum(keysOf(WEEKDAY))

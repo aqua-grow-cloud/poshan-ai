@@ -5,7 +5,7 @@ import { Button } from './button'
 import { StatusMessage } from './status-message'
 import { ApiError } from '@/services/api/client'
 import { cn } from '@/utils/cn'
-import { commonText } from './commonText'
+import { commonText } from '@/components/words/commonText'
 
 /** Loading and failure look the same everywhere; the content appears once it is there. */
 export function Loaded<T>({ query, children }: { query: UseQueryResult<T>; children: (data: T) => ReactNode }) {

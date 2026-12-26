@@ -5,10 +5,10 @@ import { useSession } from '@/features/authentication'
 import { fetchPlan, type Plan } from './api'
 import { chosenPlan } from './chosenPlan'
 import { CustomerShell } from './CustomerShell'
-import { amount, date, money, NUTRIENTS } from './format'
+import { amount, date, money, NUTRIENTS } from '@/components/words/format'
 import { card, Facts, Loaded, TextLink } from '@/components/ui/parts'
 import { text } from './text'
-import { ALLERGEN, CATEGORY, DIET, keysOf, listed, WEEKDAY } from './words'
+import { ALLERGEN, CATEGORY, DIET, keysOf, listed, WEEKDAY } from '@/components/words/words'
 
 export function CustomerPlanPage() {
   const { planId = '' } = useParams()

@@ -1,5 +1,5 @@
 import type { WeekMeal } from './api'
-import { amount, NUTRIENTS } from './format'
+import { amount, NUTRIENTS } from '@/components/words/format'
 import { dayNutrition, weekAverage } from './nutrition'
 import { card } from '@/components/ui/parts'
 import { text } from './text'
