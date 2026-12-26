@@ -1,7 +1,7 @@
 import type { WeekMeal } from './api'
 import { amount, NUTRIENTS } from './format'
 import { dayNutrition, weekAverage } from './nutrition'
-import { card } from './parts'
+import { card } from '@/components/ui/parts'
 import { text } from './text'
 
 const words = text.nutrition

@@ -1,17 +1,8 @@
+import { commonText } from '@/components/ui/commonText'
+
 /** Every word of the customer screens, in one place so that another language can be added (ADR 0014). */
 export const text = {
-  common: {
-    loading: 'Loading…',
-    failed: 'This could not be loaded',
-    failedHint: 'Check your connection and try again.',
-    retry: 'Try again',
-    notAvailable: 'not available',
-    saving: 'Saving…',
-    cancel: 'Cancel',
-    nothing: 'Nothing chosen',
-    outdated: 'Please reload this page',
-    outdatedHint: 'This page is out of date. Reload it and try again.',
-  },
+  common: commonText,
   menu: { label: 'Main', signUp: 'Create account', week: 'My week', discover: 'Discover', subscription: 'Subscription', account: 'Account' },
   home: {
     title: 'A week of meals, cooked and delivered near you',
@@ -376,5 +367,6 @@ export const text = {
     unknown: 'Not available',
     person: 'About you',
     finish: 'Finish getting started',
+    work: 'Go to my work',
   },
 } as const

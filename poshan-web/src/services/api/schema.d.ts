@@ -1035,7 +1035,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["staffPermissions"];
         put?: never;
         post: operations["grantPermission"];
         delete?: never;
@@ -5287,6 +5287,8 @@ export interface components {
             name: string;
             /** @enum {string} */
             role: "OWNER" | "STAFF";
+            mayAcceptWork: boolean;
+            hygieneConfirmed: boolean;
         };
         OrganisationDetailView: {
             organisation: components["schemas"]["OrganisationView"];
@@ -5366,6 +5368,13 @@ export interface components {
             servings: number;
             /** Format: int32 */
             totalMinutes: number;
+        };
+        StaffMemberView: {
+            /** Format: uuid */
+            userId: string;
+            name: string;
+            email: string;
+            permissions: ("OPERATIONS" | "CONTENT_REVIEW" | "FINANCE" | "SUPPORT" | "CONFIGURATION" | "RECALL" | "AUDIT")[];
         };
         ParameterView: {
             /** @enum {string} */
@@ -7596,6 +7605,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["LotTrace"];
+                };
+            };
+        };
+    };
+    staffPermissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StaffMemberView"][];
                 };
             };
         };

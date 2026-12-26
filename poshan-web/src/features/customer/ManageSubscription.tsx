@@ -14,7 +14,7 @@ import {
 import { date } from './format'
 import { usePayment } from './payment'
 import { type PaymentMethod, PaymentMethods } from './PaymentMethods'
-import { card, input, Loaded, Notice, TextLink } from './parts'
+import { card, input, Loaded, Notice, TextLink } from '@/components/ui/parts'
 import { text } from './text'
 import { addDays } from './weekDates'
 

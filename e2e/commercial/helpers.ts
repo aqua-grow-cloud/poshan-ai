@@ -1,5 +1,5 @@
-import { expect, type Page } from '@playwright/test'
-import { type Person, personOf } from '../tests/helpers'
+import { type APIResponse, type Browser, expect, type Page } from '@playwright/test'
+import { keycloakLogin, type Person, personOf } from '../tests/helpers'
 
 const MAILPIT = process.env.MAILPIT_URL ?? 'http://localhost:8025'
 
@@ -7,21 +7,29 @@ const MAILPIT = process.env.MAILPIT_URL ?? 'http://localhost:8025'
 export const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
 
 /** The ids of the confirmation mails this address has got so far. */
-export async function confirmationMails(email: string): Promise<string[]> {
-  const query = encodeURIComponent(`to:${email} subject:"Confirm your email address"`)
+export const confirmationMails = (email: string) => mails(email, 'Confirm your email address')
+
+async function mails(email: string, subject: string): Promise<string[]> {
+  const query = encodeURIComponent(`to:${email} subject:"${subject}"`)
   const found = (await (await fetch(`${MAILPIT}/api/v1/search?query=${query}`)).json()) as { messages: { ID: string }[] }
   return found.messages.map((mail) => mail.ID)
 }
 
 /** Waits for a confirmation mail that was not there before, and returns the token in its link. */
-export async function newConfirmationToken(email: string, known: string[] = []): Promise<string> {
+export const newConfirmationToken = (email: string, known: string[] = []) =>
+  secretInMail(email, 'Confirm your email address', '/verify-email', known)
+
+/** The secret behind the # of the link in an invitation to work with an organisation. */
+export const invitationToken = (email: string) => secretInMail(email, 'Invitation to work with', '/organisation-invitation')
+
+async function secretInMail(email: string, subject: string, path: string, known: string[] = []): Promise<string> {
   let id: string | undefined
   await expect(async () => {
-    id = (await confirmationMails(email)).find((mail) => !known.includes(mail))
+    id = (await mails(email, subject)).find((mail) => !known.includes(mail))
     expect(id, 'the mail has arrived').toBeTruthy()
   }).toPass({ timeout: 15_000 })
   const mail = (await (await fetch(`${MAILPIT}/api/v1/message/${id}`)).json()) as { Text: string }
-  return /\/verify-email#(\S+)/.exec(mail.Text)?.[1] ?? ''
+  return mail.Text.split(`${path}#`)[1]?.split(/\s/)[0] ?? ''
 }
 
 let customers = 0
@@ -77,3 +85,59 @@ export async function openOrder(page: Page, days: string[]) {
   }
   await expect(page.getByRole('button', { name: /Order and pay/ })).toBeEnabled()
 }
+
+export type Id = { id: string }
+
+/** Calls the API as the person who is signed in on a page. */
+export class Caller {
+  constructor(
+    readonly page: Page,
+    readonly email: string,
+  ) {}
+
+  async get<T>(path: string): Promise<T> {
+    return this.read<T>('GET', path, await this.page.request.get(`/api/v1${path}`))
+  }
+
+  async send<T = Id>(method: 'POST' | 'PUT', path: string, data?: object): Promise<T> {
+    const options = { method, headers: await this.csrf(), ...(data ? { data } : {}) }
+    return this.read<T>(method, path, await this.page.request.fetch(`/api/v1${path}`, options))
+  }
+
+  async upload(path: string): Promise<void> {
+    const file = { name: 'sample.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.7 sample') }
+    const response = await this.page.request.post(`/api/v1${path}`, {
+      headers: await this.csrf(),
+      multipart: { file },
+    })
+    await this.read('POST', path, response)
+  }
+
+  private async csrf() {
+    const cookies = await this.page.context().cookies()
+    const token = cookies.find((cookie) => cookie.name === 'XSRF-TOKEN')?.value ?? ''
+    return { 'X-XSRF-TOKEN': decodeURIComponent(token) }
+  }
+
+  private async read<T>(method: string, path: string, response: APIResponse): Promise<T> {
+    const body = await response.text()
+    expect(response.ok(), `${method} ${path} answered ${response.status()}: ${body}`).toBe(true)
+    return (body ? JSON.parse(body) : null) as T
+  }
+}
+
+export async function signedIn(browser: Browser, user: { email: string; password: string }): Promise<Caller> {
+  const page = await (await browser.newContext()).newPage()
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page).toHaveURL(keycloakLogin)
+  await page.locator('#username').fill(user.email)
+  await page.locator('#password').fill(user.password)
+  await page.getByRole('button', { name: 'Sign In' }).click()
+  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible()
+  return new Caller(page, user.email)
+}
+
+/** Moves the clock of the development server (see DevelopmentClock). Always put it back: null is the real time. */
+export const moveClock = (caller: Caller, at: Date | null) =>
+  caller.send<{ now: string }>('PUT', '/development/clock', { at: at?.toISOString() ?? null })

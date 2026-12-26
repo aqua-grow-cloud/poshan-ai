@@ -1,13 +1,14 @@
 import { useQuery } from '@tanstack/react-query'
 import { type ReactNode, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { useWork } from '@/components/work/useWork'
 import { useSession } from '@/features/authentication'
 import { AddressForm } from './AddressForm'
 import { AllergySection } from './AllergySection'
 import { type Address, addressesKey, fetchAddresses, fetchWishes, type Wishes, wishesKey } from './api'
 import { CustomerShell } from './CustomerShell'
 import { date } from './format'
-import { card, Facts, Loaded, TextLink } from './parts'
+import { card, Facts, Loaded, TextLink } from '@/components/ui/parts'
 import { text } from './text'
 import { WishesForm } from './WishesForm'
 import { DIET, GOAL, listed } from './words'
@@ -16,6 +17,7 @@ export function CustomerAccountPage() {
   const state = useSession()
   const wishes = useQuery({ queryKey: wishesKey, queryFn: ({ signal }) => fetchWishes(signal) })
   const addresses = useQuery({ queryKey: addressesKey, queryFn: ({ signal }) => fetchAddresses(signal) })
+  const work = useWork()
   if (state.status !== 'signed-in') {
     return null
   }
@@ -39,6 +41,11 @@ export function CustomerAccountPage() {
             </TextLink>
           )}
         </section>
+        {work.data && work.data.organisations.length + work.data.permissions.length > 0 ? (
+          <TextLink to="/work" className="inline-block text-sm">
+            {text.account.work}
+          </TextLink>
+        ) : null}
         {emailVerified ? (
           <>
             <Loaded query={wishes}>

@@ -10,6 +10,8 @@ import com.poshanai.platform.OperationNotAllowedException;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Collection;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -148,6 +150,15 @@ public class UserAccountService {
     public Map<UUID, String> displayNames(Collection<UUID> userIds) {
         return userAccountRepository.findAllById(userIds).stream()
                 .collect(Collectors.toMap(UserAccount::getId, UserAccount::getDisplayName, (a, b) -> a));
+    }
+
+    /** The accounts of a set of people, by name, with their emails: for the platform operator only. */
+    @Transactional(readOnly = true)
+    public List<AccountView> accounts(Collection<UUID> userIds) {
+        return userAccountRepository.findAllById(userIds).stream()
+                .map(UserAccountService::toView)
+                .sorted(Comparator.comparing(AccountView::displayName).thenComparing(AccountView::email))
+                .toList();
     }
 
     private RuntimeException missingAccount(CurrentUser caller) {

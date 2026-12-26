@@ -33,6 +33,11 @@ import { PlanPage } from '@/features/plan/PlanPage'
 import { ProfilePage } from '@/features/profile/ProfilePage'
 import { RecipePage } from '@/features/recipes/RecipePage'
 import { RecipesPage } from '@/features/recipes/RecipesPage'
+import { AreasPage } from '@/features/work/AreasPage'
+import { InvitationPage } from '@/features/work/InvitationPage'
+import { OrganisationPage } from '@/features/work/OrganisationPage'
+import { StaffPage } from '@/features/work/StaffPage'
+import { StaffPermissionsPage } from '@/features/work/StaffPermissionsPage'
 import { CommercialStart } from './CommercialStart'
 import { NotFoundPage } from './NotFoundPage'
 
@@ -76,6 +81,11 @@ const routes: RouteObject[] = [
   { path: '/cancel/:cancellationId', element: commercial(<CancelReceiptPage />) },
   { path: '/week', element: commercial(customer(<WeekPage />)) },
   { path: '/subscription', element: commercial(customer(<SubscriptionPage />)) },
+  { path: '/work', element: commercial(customer(<AreasPage />)) },
+  { path: '/work/:organisationId', element: commercial(customer(<OrganisationPage />)) },
+  { path: '/staff', element: commercial(customer(<StaffPage />)) },
+  { path: '/staff/permissions', element: commercial(customer(<StaffPermissionsPage />)) },
+  { path: '/organisation-invitation', element: commercial(<InvitationPage />) },
   // Public: a person with a join link has no account yet.
   { path: '/join/:token', element: <JoinPage /> },
   { path: '*', element: <NotFoundPage /> },

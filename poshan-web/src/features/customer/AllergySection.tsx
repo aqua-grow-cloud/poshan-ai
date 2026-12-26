@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { sessionQueryKey } from '@/features/authentication'
 import { reportAllergy, startWeeksKey, subscriptionsKey, type Wishes, weekKey, wishesKey } from './api'
-import { card, Notice, TextLink } from './parts'
+import { card, Notice, TextLink } from '@/components/ui/parts'
 import { text } from './text'
 
 const words = text.allergy

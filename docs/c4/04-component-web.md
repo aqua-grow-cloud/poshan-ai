@@ -17,6 +17,7 @@ C4Component
         Component(familyF, "features/family", "M2", "Family admin: members and join links")
         Component(operatorF, "features/operator", "M2", "Operator: families and admin join links")
         Component(customer, "features/customer", "Commercial", "Public pages, sign-up, ordering, my week and managing the subscription (ADR 0014)")
+        Component(work, "features/work", "Commercial", "Work areas: where a person works, invitations, platform staff and their permissions")
         Component(service, "components/service", "Commercial", "Asks the API which service this installation is and picks the screens")
         Component(recipes, "features/recipes", "[planned M3]", "Browse and view recipes, operator review")
 
@@ -31,6 +32,9 @@ C4Component
     Rel(app, joinF, "routes to, public")
     Rel(app, service, "asks which screens exist")
     Rel(app, customer, "routes to, commercial service only")
+    Rel(app, work, "routes to, commercial service only")
+    Rel(work, auth, "reads session")
+    Rel(work, apiClient, "uses")
     Rel(service, apiClient, "GET /api/v1/version")
     Rel(customer, auth, "reads session")
     Rel(app, familyF, "routes to")
@@ -52,4 +56,4 @@ C4Component
 
 Features never call `fetch` directly; all server communication goes through `services/api`, and server state lives in TanStack Query. The only React Context is the session in `features/authentication`. Features do not import from each other except to read the session; anything shared moves to `components`. Hiding something in the UI is never an access control: the API enforces every decision.
 
-Components marked M1 or M2 exist; the others are planned. In the family pilot `features/join` is the only screen that works without a session: the join link is its credential. Where the commercial service is switched on, the home page, Discover, signing up, the terms and cancelling a contract are public too. `ServiceGate` chooses between the two sets of screens; in the family pilot the customer addresses show "Page not found". All words of the customer screens are in `features/customer/text.ts`, so another language can be added. `poshan-web/openapi.json` is checked against the running API by `OpenApiDocumentIT`, and `npm run api:types` turns it into `src/services/api/schema.d.ts` (CI fails if that file is stale), so the web app's types cannot drift from the API.
+Components marked M1 or M2 exist; the others are planned. In the family pilot `features/join` is the only screen that works without a session: the join link is its credential. Where the commercial service is switched on, the home page, Discover, signing up, the terms and cancelling a contract are public too. `ServiceGate` chooses between the two sets of screens; in the family pilot the customer addresses show "Page not found". All words of the customer screens are in `features/customer/text.ts`, and those of the work areas in `features/work/text.ts`, so another language can be added. After signing in, `app/CommercialStart` takes platform staff and partners to their work area and customers to their week. `poshan-web/openapi.json` is checked against the running API by `OpenApiDocumentIT`, and `npm run api:types` turns it into `src/services/api/schema.d.ts` (CI fails if that file is stale), so the web app's types cannot drift from the API.

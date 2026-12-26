@@ -4,7 +4,7 @@ import { StatusMessage } from '@/components/ui/status-message'
 import { SignInButton, sessionQueryKey, useSession } from '@/features/authentication'
 import { confirmEmail } from './api'
 import { CustomerShell } from './CustomerShell'
-import { TextLink } from './parts'
+import { TextLink } from '@/components/ui/parts'
 import { text } from './text'
 
 /** Behind the link in the confirmation mail. The token is in the hash, which browsers never send to a server. */

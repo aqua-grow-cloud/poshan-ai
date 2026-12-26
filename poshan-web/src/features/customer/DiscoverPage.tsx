@@ -7,7 +7,7 @@ import { askToBeTold, fetchCoverage, fetchPlans, type Plan } from './api'
 import { CustomerShell } from './CustomerShell'
 import { DiscoverTabs } from './DiscoverTabs'
 import { amount, money } from './format'
-import { card, Facts, input, Loaded, Notice, TextLink } from './parts'
+import { card, Facts, input, Loaded, Notice, TextLink } from '@/components/ui/parts'
 import { text } from './text'
 import { CATEGORY, DIET, listed } from './words'
 

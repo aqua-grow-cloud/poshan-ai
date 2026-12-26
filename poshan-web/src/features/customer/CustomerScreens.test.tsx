@@ -54,13 +54,6 @@ describe('where the commercial service is switched on', () => {
     expect(await screen.findByRole('heading', { name: 'Subscription' })).toBeInTheDocument()
   })
 
-  it('keeps the operator on the dashboard with the staff pages', async () => {
-    signedInAs({ ...alice, roles: ['PLATFORM_OPERATOR'] })
-    renderAt('/')
-
-    expect(await screen.findByText(/as platform operator/)).toBeInTheDocument()
-  })
-
   it.each(['/week', '/subscription', '/account'])('asks a visitor to sign in at %s', async (path) => {
     signedOut()
     renderAt(path)
