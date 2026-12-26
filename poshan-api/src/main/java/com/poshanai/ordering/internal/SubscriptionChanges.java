@@ -15,6 +15,7 @@ import com.poshanai.platform.BusinessRuleViolationException;
 import com.poshanai.platform.Ids;
 import com.poshanai.platform.InvalidInputException;
 import com.poshanai.platform.ResourceNotFoundException;
+import com.poshanai.servicearea.CoverageService;
 import com.poshanai.servicearea.WeekClock;
 import com.poshanai.settings.BusinessParameter;
 import com.poshanai.settings.SettingsService;
@@ -43,6 +44,7 @@ public class SubscriptionChanges {
     private final WeekRelease weekRelease;
     private final MealProgressService mealProgressService;
     private final WeekClock weekClock;
+    private final CoverageService coverageService;
     private final SettingsService settingsService;
     private final AuditService auditService;
     private final ApplicationEventPublisher applicationEventPublisher;
@@ -89,7 +91,12 @@ public class SubscriptionChanges {
                 subscription,
                 Map.of("from", from.toString(), "until", until.toString()));
         applicationEventPublisher.publishEvent(new SubscriptionPaused(
-                Ids.newId(), subscription.getUserId(), from, until, weekClock.lockOf(area, until)));
+                Ids.newId(),
+                subscription.getUserId(),
+                coverageService.marketOf(area),
+                from,
+                until,
+                weekClock.lockOf(area, until)));
         return subscription;
     }
 
@@ -112,7 +119,11 @@ public class SubscriptionChanges {
                 subscription,
                 Map.of("week", week.toString()));
         applicationEventPublisher.publishEvent(new SubscriptionResumed(
-                Ids.newId(), subscription.getUserId(), week, weekClock.lockOf(subscription.getAreaId(), week)));
+                Ids.newId(),
+                subscription.getUserId(),
+                coverageService.marketOf(subscription.getAreaId()),
+                week,
+                weekClock.lockOf(subscription.getAreaId(), week)));
         return subscription;
     }
 
@@ -182,7 +193,13 @@ public class SubscriptionChanges {
                 subscription,
                 Map.of("endWeek", week.toString(), "cause", cause.name()));
         applicationEventPublisher.publishEvent(new SubscriptionCancelled(
-                Ids.newId(), subscription.getUserId(), subscription.getContractNo(), receivedAt, week, cause));
+                Ids.newId(),
+                subscription.getUserId(),
+                coverageService.marketOf(subscription.getAreaId()),
+                subscription.getContractNo(),
+                receivedAt,
+                week,
+                cause));
     }
 
     private Set<UUID> unfinishedMealsOf(ServiceWeek week) {

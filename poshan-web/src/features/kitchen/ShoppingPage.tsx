@@ -15,21 +15,23 @@ const words = text.shopping
 
 export function ShoppingPage() {
   const [day, setDay] = useDay()
-  const monday = mondayOf(day)
-  const week = workText.weekOf(weekdayAndDate(monday))
   return (
     <KitchenShell>
-      {({ kitchen }) => (
-        <>
-          <div>
-            <h1 className="text-2xl font-semibold">{words.title}</h1>
-            <p className="text-sm text-muted print:hidden">{words.hint}</p>
-            <p className="hidden print:block">{`${kitchen.name}, ${week}`}</p>
-          </div>
-          <Stepper label={week} day={monday} days={7} onChange={setDay} />
-          <List kitchenId={kitchen.id} monday={monday} />
-        </>
-      )}
+      {({ kitchen, today }) => {
+        const monday = mondayOf(day ?? today)
+        const week = workText.weekOf(weekdayAndDate(monday))
+        return (
+          <>
+            <div>
+              <h1 className="text-2xl font-semibold">{words.title}</h1>
+              <p className="text-sm text-muted print:hidden">{words.hint}</p>
+              <p className="hidden print:block">{`${kitchen.name}, ${week}`}</p>
+            </div>
+            <Stepper label={week} day={monday} days={7} onChange={setDay} />
+            <List kitchenId={kitchen.id} monday={monday} />
+          </>
+        )
+      }}
     </KitchenShell>
   )
 }

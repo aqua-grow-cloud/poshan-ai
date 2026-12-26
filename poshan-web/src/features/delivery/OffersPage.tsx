@@ -1,12 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
+import { useFormats } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/input'
 import { card, Facts, Loaded, Notice } from '@/components/ui/parts'
 import { Failure } from '@/components/work/Failure'
 import { useAction } from '@/components/work/useAction'
-import { moment, money, time } from '@/components/words/format'
 import { acceptOffer, deliveryKey, type Offer, offers, refuseOffer } from './api'
 import { DeliveryShell } from './DeliveryShell'
 import { DriverSelect } from './DriverSelect'
@@ -44,6 +44,7 @@ function Offers({ organisationId }: { organisationId: string }) {
 }
 
 function OneOffer({ organisationId, offer }: { organisationId: string; offer: Offer }) {
+  const { moment, money, time } = useFormats()
   const navigate = useNavigate()
   const [driverId, setDriverId] = useState('')
   const [reason, setReason] = useState('')

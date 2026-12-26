@@ -4,6 +4,7 @@ import com.poshanai.ordering.PaymentView;
 import com.poshanai.ordering.SubscriptionView;
 import com.poshanai.ordering.WeekStatus;
 import com.poshanai.payment.ChargeService;
+import com.poshanai.servicearea.CoverageService;
 import com.poshanai.servicearea.WeekClock;
 import java.time.LocalDate;
 import java.util.Comparator;
@@ -27,6 +28,7 @@ public class SubscriptionViews {
     private final ServiceWeekRepository serviceWeekRepository;
     private final ChargeService chargeService;
     private final WeekClock weekClock;
+    private final CoverageService coverageService;
 
     @Transactional(readOnly = true)
     public SubscriptionView of(UUID subscriptionId) {
@@ -48,6 +50,7 @@ public class SubscriptionViews {
         return new SubscriptionView(
                 subscription.getId(),
                 subscription.getContractNo(),
+                coverageService.marketOf(subscription.getAreaId()),
                 subscription.getPlanId(),
                 subscription.getPlanName(),
                 subscription.getStatus(),

@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate, useParams } from 'react-router'
+import { useFormats } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
 import { useSession } from '@/features/authentication'
 import { fetchPlan, type Plan } from './api'
 import { chosenPlan } from './chosenPlan'
 import { CustomerShell } from './CustomerShell'
-import { amount, date, money, NUTRIENTS } from '@/components/words/format'
+import { amount, date, NUTRIENTS } from '@/components/words/format'
 import { card, Facts, Loaded, TextLink } from '@/components/ui/parts'
 import { text } from './text'
 import { ALLERGEN, CATEGORY, DIET, keysOf, listed, WEEKDAY } from '@/components/words/words'
@@ -22,6 +23,7 @@ export function CustomerPlanPage() {
 }
 
 function PlanDetail({ plan }: { plan: Plan }) {
+  const { money } = useFormats(plan.market)
   const navigate = useNavigate()
   const signedIn = useSession().status === 'signed-in'
   const choose = () => {
@@ -63,6 +65,7 @@ function PlanDetail({ plan }: { plan: Plan }) {
 }
 
 function PlanDay({ plan, week, weekday }: { plan: Plan; week: number; weekday: Plan['slots'][number]['weekday'] }) {
+  const { money } = useFormats(plan.market)
   const slots = plan.slots.filter((slot) => slot.week === week && slot.weekday === weekday)
   if (slots.length === 0) {
     return null

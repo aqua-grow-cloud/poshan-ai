@@ -107,7 +107,8 @@ poshan:
     # How long the timed jobs of orders and kitchens rest between two runs.
     job-delay: PT1M
     # The countries we sell in (ADR 0015), by country code. A closed market can be prepared but serves no customers.
-    # Never remove a market that has areas or partners; close it.
+    # Never remove a market that has areas or partners; close it. Never change its currency: old amounts would change.
+    # Amounts are in hundredths. "parameters" are the settings that start from another value than elsewhere.
     markets:
       DE:
         name: Germany
@@ -115,6 +116,7 @@ poshan:
         time-zone: Europe/Berlin
         postcode-pattern: "[0-9]{5}"
         postcode-example: "70173"
+        highest-price-cents: 100000
         open: ${POSHAN_MARKET_DE_OPEN:true}
       IN:
         name: India
@@ -122,7 +124,11 @@ poshan:
         time-zone: Asia/Kolkata
         postcode-pattern: "[1-9][0-9]{5}"
         postcode-example: "500001"
+        highest-price-cents: 1000000
         open: ${POSHAN_MARKET_IN_OPEN:false}
+        parameters:
+          DELIVERY_FEE_CENTS: { default: "0", max: 100000 }
+          REFUND_SECOND_APPROVAL_CENTS: { default: "100000", max: 10000000 }
 
 server:
   port: 8080

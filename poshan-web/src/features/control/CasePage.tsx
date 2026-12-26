@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
+import { useFormatsOf } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
 import { Field, SelectField } from '@/components/ui/input'
 import { card, Checkbox, Facts, Loaded, TextLink } from '@/components/ui/parts'
@@ -9,7 +10,7 @@ import { Failure } from '@/components/work/Failure'
 import { StaffShell } from '@/components/work/StaffShell'
 import { useAction } from '@/components/work/useAction'
 import { STAFF_MEAL_STATUS } from '@/components/work/words'
-import { moment, portions, weekdayAndDate } from '@/components/words/format'
+import { portions, weekdayAndDate } from '@/components/words/format'
 import { ALLERGEN } from '@/components/words/words'
 import {
   type Case,
@@ -43,6 +44,7 @@ export function CasePage() {
 }
 
 function Detail({ caseId }: { caseId: string }) {
+  const formats = useFormatsOf()
   const detail = useQuery({
     queryKey: [...casesKey, caseId],
     queryFn: ({ signal }) => fetchCase(caseId, signal),
@@ -58,7 +60,7 @@ function Detail({ caseId }: { caseId: string }) {
               <Facts
                 rows={[
                   [words.cause, summary.cause],
-                  [words.until, `${moment(summary.deadline)} (${words.left(summary.minutesLeft)})`],
+                  [words.until, `${formats(summary.market).moment(summary.deadline)} (${words.left(summary.minutesLeft)})`],
                   [words.owner, summary.owner ?? words.nobody],
                 ]}
               />

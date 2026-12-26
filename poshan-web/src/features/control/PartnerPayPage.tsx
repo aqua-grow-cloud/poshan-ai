@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
+import { useFormats } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
 import { Field, SelectField } from '@/components/ui/input'
 import { card, Facts, Loaded, Notice } from '@/components/ui/parts'
@@ -10,8 +11,8 @@ import { StatementLines } from '@/components/work/StatementLines'
 import { useAction } from '@/components/work/useAction'
 import { STATEMENT_STATUS } from '@/components/work/words'
 import { cents } from '@/components/words/cents'
-import { lastMonths, today } from '@/components/words/days'
-import { money, month as monthName, weekdayAndDate } from '@/components/words/format'
+import { lastMonths } from '@/components/words/days'
+import { here, month as monthName, weekdayAndDate } from '@/components/words/format'
 import type { Earning, Statement } from '@/services/api/pay'
 import {
   approveStatement,
@@ -63,7 +64,8 @@ function Statements() {
 }
 
 function OneStatement({ statement }: { statement: Statement }) {
-  const { id, organisation, month, status, totalCents, lines, payable } = statement
+  const { id, organisation, month, status, market, totalCents, payable } = statement
+  const { money } = useFormats(market)
   const approve = useAction(() => approveStatement(id), [payKey])
   const title = `${organisation}, ${monthName(month)}`
   return (
@@ -75,21 +77,22 @@ function OneStatement({ statement }: { statement: Statement }) {
         </div>
         <p className="text-base font-semibold">{money(totalCents)}</p>
       </div>
-      <StatementLines lines={lines} />
+      <StatementLines statement={statement} />
       {payable ? null : <Notice tone="danger">{words.noBank}</Notice>}
       {status === 'DRAFT' ? (
         <Button disabled={approve.isPending} onClick={() => approve.mutate()}>
           {words.approve}
         </Button>
       ) : payable ? (
-        <Payment statementId={id} />
+        <Payment statementId={id} market={market} />
       ) : null}
       <Failure of={approve} />
     </div>
   )
 }
 
-function Payment({ statementId }: { statementId: string }) {
+function Payment({ statementId, market }: { statementId: string; market: string }) {
+  const { today } = useFormats(market)
   const [paidOn, setPaidOn] = useState(today)
   const [reference, setReference] = useState('')
   const record = useAction(() => recordPayment(statementId, { paidOn, bankReference: reference.trim() }), [payKey])
@@ -147,12 +150,13 @@ function Disputes() {
 }
 
 function OneDispute({ earning }: { earning: Earning }) {
+  const { currency, money } = useFormats(earning.market)
   const isDeduction = earning.kind === 'DEDUCTION'
   // A deduction is typed without its minus sign, so that nobody forgets it.
-  const [euros, setEuros] = useState((Math.abs(earning.amountCents) / 100).toFixed(2))
+  const [typed, setTyped] = useState((Math.abs(earning.amountCents) / 100).toFixed(2))
   const [answer, setAnswer] = useState('')
   const decide = useAction(
-    () => decideDispute(earning.id, isDeduction ? 0 - cents(euros) : cents(euros), answer.trim()),
+    () => decideDispute(earning.id, isDeduction ? 0 - cents(typed) : cents(typed), answer.trim()),
     [payKey],
   )
 
@@ -176,13 +180,13 @@ function OneDispute({ earning }: { earning: Earning }) {
       <div className="grid gap-3 sm:grid-cols-2">
         <Field
           id={`${earning.id}-amount`}
-          label={isDeduction ? words.deductAmount : words.amount}
+          label={(isDeduction ? words.deductAmount : words.amount)(currency)}
           type="number"
           min={0}
           step="0.01"
           required
-          value={euros}
-          onChange={(event) => setEuros(event.target.value)}
+          value={typed}
+          onChange={(event) => setTyped(event.target.value)}
         />
         <Field
           id={`${earning.id}-answer`}
@@ -193,7 +197,7 @@ function OneDispute({ earning }: { earning: Earning }) {
           onChange={(event) => setAnswer(event.target.value)}
         />
       </div>
-      <Button type="submit" disabled={decide.isPending || euros === '' || answer.trim() === ''}>
+      <Button type="submit" disabled={decide.isPending || typed === '' || answer.trim() === ''}>
         {words.decide}
       </Button>
       <Failure of={decide} />
@@ -203,9 +207,10 @@ function OneDispute({ earning }: { earning: Earning }) {
 
 function OnePartner() {
   const list = useQuery(partners)
-  const months = lastMonths(12)
+  const months = lastMonths(here.today(), 12)
   const [chosen, setChosen] = useState('')
   const [month, setMonth] = useState(months[0] ?? '')
+  const partner = list.data?.find((item) => item.id === chosen)
   return (
     <section className={`${card} space-y-4`}>
       <h2 className="text-lg font-semibold">{words.lines}</h2>
@@ -227,12 +232,12 @@ function OnePartner() {
           </div>
         )}
       </Loaded>
-      {chosen === '' ? null : (
+      {partner ? (
         <>
-          <Lines partnerId={chosen} month={month} />
-          <Deduction key={chosen} partnerId={chosen} />
+          <Lines partnerId={partner.id} month={month} />
+          <Deduction key={partner.id} partnerId={partner.id} market={partner.market} />
         </>
-      )}
+      ) : null}
     </section>
   )
 }
@@ -251,15 +256,16 @@ function Lines({ partnerId, month }: { partnerId: string; month: string }) {
   )
 }
 
-function Deduction({ partnerId }: { partnerId: string }) {
-  const [euros, setEuros] = useState('')
+function Deduction({ partnerId, market }: { partnerId: string; market: string }) {
+  const { currency, today } = useFormats(market)
+  const [typed, setTyped] = useState('')
   const [day, setDay] = useState(today)
   const [reason, setReason] = useState('')
   const take = useAction(
-    () => deduct(partnerId, { amountCents: cents(euros), day, reason: reason.trim() }),
+    () => deduct(partnerId, { amountCents: cents(typed), day, reason: reason.trim() }),
     [payKey],
     () => {
-      setEuros('')
+      setTyped('')
       setReason('')
     },
   )
@@ -275,13 +281,13 @@ function Deduction({ partnerId }: { partnerId: string }) {
       <p className="text-muted">{words.deductHint}</p>
       <div className="grid gap-3 sm:grid-cols-3">
         <Field
-          label={words.deductAmount}
+          label={words.deductAmount(currency)}
           type="number"
           min={0.01}
           step="0.01"
           required
-          value={euros}
-          onChange={(event) => setEuros(event.target.value)}
+          value={typed}
+          onChange={(event) => setTyped(event.target.value)}
         />
         <Field label={words.day} type="date" required value={day} onChange={(event) => setDay(event.target.value)} />
         <Field
@@ -292,7 +298,7 @@ function Deduction({ partnerId }: { partnerId: string }) {
           onChange={(event) => setReason(event.target.value)}
         />
       </div>
-      <Button type="submit" variant="outline" disabled={take.isPending || euros === '' || day === '' || reason.trim() === ''}>
+      <Button type="submit" variant="outline" disabled={take.isPending || typed === '' || day === '' || reason.trim() === ''}>
         {words.take}
       </Button>
       <Failure of={take} />

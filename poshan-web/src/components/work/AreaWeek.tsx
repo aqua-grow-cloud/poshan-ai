@@ -1,9 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
+import { useFormatsOf } from '@/components/market/useFormats'
+import { MarketScope } from '@/components/market/MarketScope'
 import { SelectField } from '@/components/ui/input'
 import { Loaded, Notice } from '@/components/ui/parts'
-import { addDays, mondayOf, today } from '@/components/words/days'
+import { addDays, mondayOf } from '@/components/words/days'
 import { weekdayAndDate } from '@/components/words/format'
 import { areas } from '@/services/api/areas'
 import { Stepper } from './Stepper'
@@ -11,19 +13,19 @@ import { useDay } from './useDay'
 import { workText } from './words'
 
 /** Planning is about the week that comes next. */
-const nextMonday = () => addDays(mondayOf(today()), 7)
+const nextMonday = (today: string) => addDays(mondayOf(today), 7)
 
 type AreaWeekProps = {
   /** The week to begin with; the next one unless told otherwise. */
-  start?: () => string
+  start?: (today: string) => string
   children: (areaId: string, week: string) => ReactNode
 }
 
 /** Chooses an area and a week; both are in the address. */
 export function AreaWeek({ start = nextMonday, children }: AreaWeekProps) {
   const [params, setParams] = useSearchParams()
-  const [day, setDay] = useDay('week', start)
-  const week = mondayOf(day)
+  const [day, setDay] = useDay('week')
+  const formats = useFormatsOf()
   const list = useQuery(areas)
   return (
     <Loaded query={list}>
@@ -32,8 +34,9 @@ export function AreaWeek({ start = nextMonday, children }: AreaWeekProps) {
         if (!area) {
           return <Notice>{workText.noAreas}</Notice>
         }
+        const week = mondayOf(day ?? start(formats(area.market).today()))
         return (
-          <>
+          <MarketScope code={area.market}>
             <div className="flex flex-wrap items-end gap-6">
               <SelectField
                 label={workText.area}
@@ -44,7 +47,7 @@ export function AreaWeek({ start = nextMonday, children }: AreaWeekProps) {
               <Stepper label={workText.weekOf(weekdayAndDate(week))} day={week} days={7} onChange={setDay} />
             </div>
             {children(area.id, week)}
-          </>
+          </MarketScope>
         )
       }}
     </Loaded>

@@ -87,7 +87,9 @@ public class MealAdministrationService {
     @Transactional
     public MealOffer create(AccountView caller, UUID recipeId, String marketCode, MealInput input) {
         staffAccessService.require(caller, StaffPermission.OPERATIONS);
-        String market = marketService.require(marketCode).code();
+        Market chosen = marketService.require(marketCode);
+        chosen.requirePrice(input.priceCents());
+        String market = chosen.code();
         if (referenceRepository.findById(recipeId).isPresent()) {
             throw new BusinessRuleViolationException("This is an educational reference. It can never be sold.");
         }
@@ -118,6 +120,7 @@ public class MealAdministrationService {
     public MealOffer change(AccountView caller, UUID mealId, MealInput input) {
         staffAccessService.require(caller, StaffPermission.OPERATIONS);
         Meal meal = find(mealId);
+        marketService.require(meal.getMarket()).requirePrice(input.priceCents());
         requireKitchens(meal.getMarket(), input.kitchenIds());
         int before = meal.getPriceCents();
         meal.write(input, clock.instant());

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
+import { useFormats } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
 import { Field, SelectField } from '@/components/ui/input'
 import { card, Loaded, Notice, TextLink } from '@/components/ui/parts'
@@ -9,7 +10,6 @@ import { ScanField } from '@/components/work/ScanField'
 import { useAction } from '@/components/work/useAction'
 import { STOP_STATUS } from '@/components/work/words'
 import { commonText } from '@/components/words/commonText'
-import { time } from '@/components/words/format'
 import { keysOf } from '@/components/words/words'
 import { deliveryKey, recordContact, type Run, runs, type Stop } from './api'
 import { DeliveryShell } from './DeliveryShell'
@@ -174,6 +174,7 @@ function Deliver({ organisationId, run, stop }: AtStop) {
 
 /** Only after this, and some minutes of waiting, may a driver say that nobody was there. */
 function Contact({ organisationId, run, stop }: AtStop) {
+  const { time } = useFormats()
   const contact = useAction(() => recordContact(organisationId, run.id, stop.id), [deliveryKey(organisationId)])
   if (stop.contactedAt) {
     return <p className="text-sm">{words.contacted(time(stop.contactedAt))}</p>

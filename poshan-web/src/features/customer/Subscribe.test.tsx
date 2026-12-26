@@ -81,6 +81,15 @@ describe('The order page', () => {
       .toMatchObject({ days: ['MONDAY'], windows: ['EVENING_BEFORE', 'MIDDAY'], portions: 2, startWeek: '2027-01-11' })
   })
 
+  it('charges an Indian order in rupees and names the last moment in Indian time', async () => {
+    answers('/menu/plans/p1', plan({ market: 'IN' }))
+    shop(() => preview({ totalCents: 169_000, cancelBy: '2027-01-07T06:30:00Z' }))
+    renderAt('/subscribe?plan=p1')
+
+    expect(await screen.findByRole('button', { name: 'Order and pay ₹1,690.00' })).toBeInTheDocument()
+    expect(screen.getByText(/renews every week/)).toHaveTextContent('Thursday 7 January at 12:00')
+  })
+
   it('does not ask for a price while nothing is chosen', async () => {
     shop()
     renderAt('/subscribe?plan=p1')

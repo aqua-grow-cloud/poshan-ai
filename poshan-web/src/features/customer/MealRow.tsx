@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { useFormats } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
 import { fetchSwaps, type ProblemReport, problemsKey, reportProblem, type Week, type WeekMeal } from './api'
-import { money, time, weekdayAndDate } from '@/components/words/format'
+import { weekdayAndDate } from '@/components/words/format'
 import { isComing } from './nutrition'
 import { Loaded, Notice, TextLink } from '@/components/ui/parts'
 import { text } from './text'
@@ -15,6 +16,7 @@ const words = text.week
 type MealRowProps = { meal: WeekMeal; week: Week; report: ProblemReport | undefined }
 
 export function MealRow({ meal, week, report }: MealRowProps) {
+  const { money } = useFormats(week.market)
   const [open, setOpen] = useState<'swap' | 'problem' | null>(null)
   const change = useMealChange()
   const planned = week.changeable && meal.status === 'SCHEDULED'
@@ -39,7 +41,7 @@ export function MealRow({ meal, week, report }: MealRowProps) {
         <span className={isComing(meal) ? undefined : 'text-muted line-through'}>{money(meal.priceCents)}</span>
       </p>
       {meal.reason && !isComing(meal) ? <p>{REASON[meal.reason]}</p> : null}
-      {isComing(meal) ? <Delivery meal={meal} /> : null}
+      {isComing(meal) ? <Delivery meal={meal} market={week.market} /> : null}
       {meal.details ? (
         <p className="text-muted">
           {meal.details.allergens.length > 0
@@ -106,7 +108,8 @@ export function MealRow({ meal, week, report }: MealRowProps) {
   )
 }
 
-function Delivery({ meal }: { meal: WeekMeal }) {
+function Delivery({ meal, market }: { meal: WeekMeal; market: string }) {
+  const { time } = useFormats(market)
   const day = meal.window === 'EVENING_BEFORE' ? addDays(meal.date, -1) : meal.date
   const partner = [meal.courier, meal.driver].filter(Boolean).join(', ')
   return (
@@ -132,6 +135,7 @@ function Delivery({ meal }: { meal: WeekMeal }) {
 }
 
 function Swaps({ meal, week, onDone }: { meal: WeekMeal; week: Week; onDone: () => void }) {
+  const { money } = useFormats(week.market)
   const swaps = useQuery({ queryKey: ['swaps', meal.id], queryFn: ({ signal }) => fetchSwaps(meal.id, signal), staleTime: 0 })
   const change = useMealChange()
   return (

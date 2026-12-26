@@ -30,6 +30,7 @@ import com.poshanai.partner.PartnerEligibilityService;
 import com.poshanai.platform.BusinessRuleViolationException;
 import com.poshanai.platform.Ids;
 import com.poshanai.platform.ResourceNotFoundException;
+import com.poshanai.servicearea.CoverageService;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.List;
@@ -66,6 +67,7 @@ public class CaseService {
     private final AuditService auditService;
     private final ApplicationEventPublisher applicationEventPublisher;
     private final Clock clock;
+    private final CoverageService coverageService;
 
     @Transactional(readOnly = true)
     public List<CaseView> open(AccountView caller) {
@@ -255,6 +257,7 @@ public class CaseService {
                 workCase.isCritical(),
                 workCase.getCause(),
                 workCase.getAreaId(),
+                coverageService.marketOf(workCase.getAreaId()),
                 workCase.getWeek(),
                 workCase.getDeadline(),
                 Duration.between(clock.instant(), workCase.getDeadline()).toMinutes(),

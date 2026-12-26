@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
+import { useFormats } from '@/components/market/useFormats'
 import { fetchSubscriptions, type Subscription, subscriptionsKey } from './api'
 import { CustomerShell } from './CustomerShell'
-import { date, moment } from '@/components/words/format'
+import { date } from '@/components/words/format'
 import { InvoiceList } from './Invoices'
 import { ManageSubscription } from './ManageSubscription'
 import { OpenPayment } from './OpenPayment'
@@ -44,6 +45,7 @@ export function NoSubscription() {
 }
 
 function Current({ subscription }: { subscription: Subscription }) {
+  const { moment } = useFormats(subscription.market)
   return (
     <>
       <p role="status" className="text-lg font-medium">

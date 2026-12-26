@@ -103,6 +103,8 @@ Built in migrations `V16` to `V23`. The tables exist in every database and stay 
 
 Since `V24` `servicearea.area`, `partner.organisation` and `offering.meal` carry `market`, a country code that never changes ([ADR 0015](adr/0015-markets.md)). The default `DE` is only for the release before it.
 
+Since `V25` `payment.charge` carries `market` too: it is the currency of the charge, its refunds and its invoices. `settings.parameter_change.market` says in which country a change counts; it is empty when it counts everywhere. The migration gives a change for an area the country of that area, and an amount for everywhere to Germany, because an amount needs a currency.
+
 **Stage 2: content (`V19`)**
 
 | Table | What it holds | Constraints worth knowing |

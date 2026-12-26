@@ -4,4 +4,10 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 public record SubscriptionStarted(
-        UUID eventId, UUID userId, String contractNo, String planName, LocalDate startWeek, int paidCents) {}
+        UUID eventId,
+        UUID userId,
+        String market,
+        String contractNo,
+        String planName,
+        LocalDate startWeek,
+        int paidCents) {}

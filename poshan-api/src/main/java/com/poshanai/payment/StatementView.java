@@ -13,6 +13,7 @@ public record StatementView(
         UUID id,
         UUID organisationId,
         String organisation,
+        String market,
         LocalDate month,
         StatementStatus status,
         int totalCents,

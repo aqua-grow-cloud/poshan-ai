@@ -36,6 +36,10 @@ public class Charge extends AssignedIdEntity {
     @Column(name = "user_id", nullable = false, updatable = false)
     private UUID userId;
 
+    /** The country whose currency every amount here is in. */
+    @Column(nullable = false, updatable = false)
+    private String market;
+
     @Column(name = "amount_cents", nullable = false, updatable = false)
     private int amountCents;
 
@@ -76,6 +80,7 @@ public class Charge extends AssignedIdEntity {
         super(Ids.newId());
         this.reference = order.reference();
         this.userId = order.userId();
+        this.market = order.market();
         this.amountCents = order.amountCents();
         this.paymentMethod = order.paymentMethod();
         this.recipient = order.recipient();

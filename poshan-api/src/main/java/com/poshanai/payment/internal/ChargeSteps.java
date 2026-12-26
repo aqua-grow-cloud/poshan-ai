@@ -15,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ChargeSteps {
 
     /** What to ask the provider next. */
-    public record Request(String key, int amountCents, String paymentMethod, ChargeStatus status) {
+    public record Request(String key, int amountCents, String market, String paymentMethod, ChargeStatus status) {
 
         /** Leaves out the payment method. */
         @Override
@@ -64,7 +64,12 @@ public class ChargeSteps {
     }
 
     private static Request request(Charge charge) {
-        return new Request(charge.key(), charge.getAmountCents(), charge.getPaymentMethod(), charge.getStatus());
+        return new Request(
+                charge.key(),
+                charge.getAmountCents(),
+                charge.getMarket(),
+                charge.getPaymentMethod(),
+                charge.getStatus());
     }
 
     private Charge find(UUID chargeId) {

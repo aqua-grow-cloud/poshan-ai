@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
+import { useFormats } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/utils/cn'
 import {
@@ -15,14 +16,14 @@ import {
   weekKey,
 } from './api'
 import { CustomerShell } from './CustomerShell'
-import { date, moment, money, time, weekdayAndDate } from '@/components/words/format'
+import { date, here, weekdayAndDate } from '@/components/words/format'
 import { MealRow } from './MealRow'
 import { DayNutrition, WeekNutrition } from './NutritionTotals'
 import { card, Loaded, Notice, TextLink } from '@/components/ui/parts'
 import { NoSubscription } from './SubscriptionPage'
 import { text } from './text'
 import { useMealChange } from './useMealChange'
-import { addDays, mondayOf, today } from './weekDates'
+import { addDays, mondayOf } from './weekDates'
 import { keysOf, WEEKDAY } from '@/components/words/words'
 
 const words = text.week
@@ -34,14 +35,21 @@ export function WeekPage() {
       <div className="space-y-6">
         <h1 className="text-2xl font-semibold">{words.title}</h1>
         <Loaded query={subscriptions}>
-          {(all) => (all.length === 0 ? <NoSubscription /> : <ChosenWeek subscriptions={all} />)}
+          {(all) => {
+            // An ended subscription still has weeks to look at.
+            const newest = all.find((subscription) => subscription.status !== 'ENDED') ?? all[0]
+            return newest ? <ChosenWeek subscriptions={all} market={newest.market} /> : <NoSubscription />
+          }}
         </Loaded>
       </div>
     </CustomerShell>
   )
 }
 
-function ChosenWeek({ subscriptions }: { subscriptions: Subscription[] }) {
+type ChosenWeekProps = { subscriptions: Subscription[]; market: string }
+
+function ChosenWeek({ subscriptions, market }: ChosenWeekProps) {
+  const { today } = useFormats(market)
   const [params, setParams] = useSearchParams()
   const current = subscriptions.find((subscription) => subscription.status !== 'ENDED')
   const thisWeek = mondayOf(today())
@@ -78,7 +86,7 @@ function ChosenWeek({ subscriptions }: { subscriptions: Subscription[] }) {
           {words.update}
         </Button>
       </div>
-      {weeks.isRefetchError ? <Notice tone="danger">{words.stale(time(new Date(weeks.dataUpdatedAt).toISOString()))}</Notice> : null}
+      {weeks.isRefetchError ? <Notice tone="danger">{words.stale(here.time(new Date(weeks.dataUpdatedAt).toISOString()))}</Notice> : null}
       <Loaded query={weeks}>
         {(views) =>
           views.length === 0 ? (
@@ -97,6 +105,7 @@ function ChosenWeek({ subscriptions }: { subscriptions: Subscription[] }) {
 
 function WeekDays({ week, problems }: { week: Week; problems: ProblemReport[] }) {
   const days = keysOf(WEEKDAY).map((weekday, index) => ({ weekday, day: addDays(week.week, index) }))
+  const { money, moment, today } = useFormats(week.market)
   const now = today()
   const [shownDay, setShownDay] = useState(days.some(({ day }) => day === now) ? now : week.week)
   const skipWholeDay = useMealChange()

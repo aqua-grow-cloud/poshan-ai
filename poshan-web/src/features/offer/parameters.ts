@@ -27,9 +27,9 @@ export const PARAMETER: Record<Schemas['ParameterView']['parameter'], string> = 
   MEAL_TIME_DINNER: 'Dinner is eaten at',
   KITCHENS_TO_OPEN_AREA: 'Kitchens needed to open an area',
   COURIERS_PER_WINDOW_TO_OPEN_AREA: 'Couriers per delivery time to open an area',
-  DELIVERY_FEE_CENTS: 'Delivery fee in cents',
+  DELIVERY_FEE_CENTS: 'Delivery fee',
   PICKUP_LEAD_MINUTES: 'Minutes between pickup and first delivery time',
   RUN_MINUTES_PER_STOP: 'Minutes per stop of a run',
   MAX_BOXES_PER_RUN: 'Most boxes in one run',
-  REFUND_SECOND_APPROVAL_CENTS: 'Refunds above this need a second person (cents)',
+  REFUND_SECOND_APPROVAL_CENTS: 'Refunds above this need a second person',
 }

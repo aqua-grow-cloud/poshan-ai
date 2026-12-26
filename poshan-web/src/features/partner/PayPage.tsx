@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
+import { useFormats } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
 import { Field, SelectField } from '@/components/ui/input'
 import { card, Loaded, Notice } from '@/components/ui/parts'
@@ -11,7 +12,7 @@ import { useAction } from '@/components/work/useAction'
 import { STATEMENT_STATUS } from '@/components/work/words'
 import { commonText } from '@/components/words/commonText'
 import { lastMonths } from '@/components/words/days'
-import { date, money, month as monthName } from '@/components/words/format'
+import { date, month as monthName } from '@/components/words/format'
 import { disputeEarning, fetchEarnings, fetchStatements, payKey } from './api'
 import { text } from './text'
 
@@ -34,6 +35,7 @@ export function PayPage() {
 }
 
 function Statements({ organisationId }: { organisationId: string }) {
+  const { money } = useFormats()
   const statements = useQuery({
     queryKey: [...payKey(organisationId), 'statements'],
     queryFn: ({ signal }) => fetchStatements(organisationId, signal),
@@ -58,7 +60,7 @@ function Statements({ organisationId }: { organisationId: string }) {
                 ) : statement.payable ? null : (
                   <Notice tone="danger">{words.noBank}</Notice>
                 )}
-                <StatementLines lines={statement.lines} />
+                <StatementLines statement={statement} />
               </details>
             ))
           )
@@ -69,7 +71,8 @@ function Statements({ organisationId }: { organisationId: string }) {
 }
 
 function Work({ organisationId }: { organisationId: string }) {
-  const months = lastMonths(12)
+  const { today } = useFormats()
+  const months = lastMonths(today(), 12)
   const [month, setMonth] = useState(months[0] ?? '')
   const earnings = useQuery({
     queryKey: [...payKey(organisationId), month],

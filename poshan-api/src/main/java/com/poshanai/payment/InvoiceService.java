@@ -40,6 +40,7 @@ public class InvoiceService {
         return new InvoiceView(
                 invoice.getId(),
                 "%08d".formatted(invoice.getNumber()),
+                charge.getMarket(),
                 invoice.getKind(),
                 invoice.getIssuedAt(),
                 invoice.getSeller(),

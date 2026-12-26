@@ -17,6 +17,7 @@ import com.poshanai.platform.BusinessRuleViolationException;
 import com.poshanai.platform.Ids;
 import com.poshanai.platform.ResourceNotFoundException;
 import com.poshanai.platform.UploadedFiles;
+import com.poshanai.servicearea.CoverageService;
 import com.poshanai.servicearea.WeekClock;
 import com.poshanai.settings.BusinessParameter;
 import com.poshanai.settings.SettingsService;
@@ -43,6 +44,7 @@ public class MealProblemService {
     private final StaffAccessService staffAccessService;
     private final SettingsService settingsService;
     private final WeekClock weekClock;
+    private final CoverageService coverageService;
     private final AuditService auditService;
     private final ApplicationEventPublisher applicationEventPublisher;
     private final Clock clock;
@@ -136,8 +138,13 @@ public class MealProblemService {
                 "meal_problem",
                 problemId,
                 Map.of("refundPercent", String.valueOf(refundPercent)));
-        applicationEventPublisher.publishEvent(
-                new MealProblemDecided(Ids.newId(), problem.getUserId(), meal.getName(), amount, answer.strip()));
+        applicationEventPublisher.publishEvent(new MealProblemDecided(
+                Ids.newId(),
+                problem.getUserId(),
+                coverageService.marketOf(week.getAreaId()),
+                meal.getName(),
+                amount,
+                answer.strip()));
         return toView(problem);
     }
 

@@ -14,9 +14,6 @@ import com.poshanai.partner.OrganisationStaffService;
 import com.poshanai.payment.StatementReady;
 import com.poshanai.platform.ConditionalOnCommercial;
 import com.poshanai.platform.PoshanProperties;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
-import java.util.Locale;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -30,13 +27,10 @@ import org.springframework.transaction.event.TransactionalEventListener;
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 class FulfilmentMessages {
 
-    private static final DateTimeFormatter MOMENT = DateTimeFormatter.ofPattern(
-                    "EEEE d MMMM yyyy, HH:mm", Locale.ENGLISH)
-            .withZone(ZoneId.of("Europe/Berlin"));
-
     private final NotificationService notificationService;
     private final OrganisationStaffService organisationStaffService;
     private final StaffAccessService staffAccessService;
+    private final MarketFormat marketFormat;
     private final PoshanProperties poshanProperties;
 
     @Async
@@ -50,7 +44,9 @@ class FulfilmentMessages {
 
                         Please answer by %s. No answer counts as a no.
                         """.formatted(
-                                        event.kitchen(), event.portions(), MOMENT.format(event.respondBy()))));
+                                        event.kitchen(),
+                                        event.portions(),
+                                        marketFormat.momentFor(event.organisationId(), event.respondBy()))));
     }
 
     @Async
@@ -67,7 +63,7 @@ class FulfilmentMessages {
                         Confirmed meals are at risk. Time to act: until %s.
 
                         Open the queue of cases to see the cause and what you can do.
-                        """.formatted(MOMENT.format(event.deadline()))));
+                        """.formatted(marketFormat.moment(event.market(), event.deadline()))));
     }
 
     @Async
@@ -102,8 +98,8 @@ class FulfilmentMessages {
                         """.formatted(
                                 event.boxes(),
                                 event.kitchen(),
-                                MOMENT.format(event.pickupAt()),
-                                MOMENT.format(event.respondBy()))));
+                                marketFormat.momentFor(event.organisationId(), event.pickupAt()),
+                                marketFormat.momentFor(event.organisationId(), event.respondBy()))));
     }
 
     @Async
@@ -120,7 +116,8 @@ class FulfilmentMessages {
                         Please do not come to the pickup on %s.
 
                         %s
-                        """.formatted(MOMENT.format(event.pickupAt()), event.reason())));
+                        """.formatted(
+                                marketFormat.momentFor(event.organisationId(), event.pickupAt()), event.reason())));
     }
 
     @Async
@@ -131,7 +128,7 @@ class FulfilmentMessages {
 
                 Your account shows a code. Please tell it at the door.
                 """.formatted(
-                        event.driver(), MOMENT.format(event.expectedAt())));
+                        event.driver(), marketFormat.moment(event.market(), event.expectedAt())));
     }
 
     @Async

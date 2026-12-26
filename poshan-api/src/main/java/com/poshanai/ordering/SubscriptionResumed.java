@@ -4,4 +4,4 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
-public record SubscriptionResumed(UUID eventId, UUID userId, LocalDate week, Instant nextChargeAt) {}
+public record SubscriptionResumed(UUID eventId, UUID userId, String market, LocalDate week, Instant nextChargeAt) {}

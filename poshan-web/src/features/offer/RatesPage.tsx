@@ -1,12 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
+import { useFormats } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
 import { Field, SelectField } from '@/components/ui/input'
 import { card, Loaded } from '@/components/ui/parts'
 import { Failure } from '@/components/work/Failure'
 import { StaffShell } from '@/components/work/StaffShell'
 import { useAction } from '@/components/work/useAction'
-import { date, money } from '@/components/words/format'
+import { date } from '@/components/words/format'
 import { fetchRates, type Partner, partners, type RateKind, ratesKey, setRate } from './api'
 import { cents } from '@/components/words/cents'
 import { text } from './text'
@@ -56,6 +57,7 @@ function Partners() {
 
 function Rates({ partner }: { partner: Partner }) {
   const kind = KIND[partner.type]
+  const { currency, money } = useFormats(partner.market)
   const rates = useQuery({ queryKey: ratesKey(partner.id), queryFn: ({ signal }) => fetchRates(partner.id, signal) })
   const [amount, setAmount] = useState('')
   const [validFrom, setValidFrom] = useState('')
@@ -90,7 +92,7 @@ function Rates({ partner }: { partner: Partner }) {
       </Loaded>
       <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
         <Field
-          label={words.amount(words.kind[kind])}
+          label={words.amount(currency, words.kind[kind])}
           type="number"
           min={0}
           step="0.01"

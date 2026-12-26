@@ -1,12 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
+import { useFormats } from '@/components/market/useFormats'
 import { card, Loaded, Notice, TextLink } from '@/components/ui/parts'
 import { KitchenShell } from '@/components/work/KitchenShell'
 import { ScanField } from '@/components/work/ScanField'
 import { Stepper } from '@/components/work/Stepper'
 import { useDay } from '@/components/work/useDay'
-import { time, weekdayAndDate } from '@/components/words/format'
+import { weekdayAndDate } from '@/components/words/format'
 import { WINDOW } from '@/components/words/words'
 import { type Box, boxes } from './api'
 import { BOX_STATUS, text } from './text'
@@ -15,16 +16,19 @@ const words = text.packing
 
 /** The boxes that are packed on a day, in the order in which they are picked up. */
 export function PackingPage() {
-  const [day, setDay] = useDay()
+  const [asked, setDay] = useDay()
   return (
     <KitchenShell>
-      {({ organisation, kitchen }) => (
-        <>
-          <h1 className="text-2xl font-semibold">{words.title}</h1>
-          <Stepper label={weekdayAndDate(day)} day={day} days={1} onChange={setDay} />
-          <Boxes key={`${kitchen.id} ${day}`} organisationId={organisation.id} kitchenId={kitchen.id} day={day} />
-        </>
-      )}
+      {({ organisation, kitchen, today }) => {
+        const day = asked ?? today
+        return (
+          <>
+            <h1 className="text-2xl font-semibold">{words.title}</h1>
+            <Stepper label={weekdayAndDate(day)} day={day} days={1} onChange={setDay} />
+            <Boxes key={`${kitchen.id} ${day}`} organisationId={organisation.id} kitchenId={kitchen.id} day={day} />
+          </>
+        )
+      }}
     </KitchenShell>
   )
 }
@@ -73,24 +77,27 @@ function Boxes({ organisationId, kitchenId, day }: { organisationId: string; kit
   )
 }
 
-const Row = ({ box, to }: { box: Box; to: string }) => (
-  <li aria-label={box.code} className="flex flex-wrap justify-between gap-x-4 py-3">
-    <span>
-      <TextLink to={to} className="font-mono text-base font-medium">
-        {box.code}
-      </TextLink>{' '}
-      {box.firstName}
-      <span className="block text-muted">{`${WINDOW[box.window]}, ${words.pickup(time(box.pickupAt))}`}</span>
-    </span>
-    <span className="sm:text-right">
-      {box.needsCheck ? (
-        <strong className="text-danger">{words.takeOut}</strong>
-      ) : (
-        <span className="font-medium">{BOX_STATUS[box.status]}</span>
-      )}
-      <span className="block text-muted">
-        {words.portions(box.meals.filter((meal) => meal.packed).length, box.meals.length)}
+function Row({ box, to }: { box: Box; to: string }) {
+  const { time } = useFormats()
+  return (
+    <li aria-label={box.code} className="flex flex-wrap justify-between gap-x-4 py-3">
+      <span>
+        <TextLink to={to} className="font-mono text-base font-medium">
+          {box.code}
+        </TextLink>{' '}
+        {box.firstName}
+        <span className="block text-muted">{`${WINDOW[box.window]}, ${words.pickup(time(box.pickupAt))}`}</span>
       </span>
-    </span>
-  </li>
-)
+      <span className="sm:text-right">
+        {box.needsCheck ? (
+          <strong className="text-danger">{words.takeOut}</strong>
+        ) : (
+          <span className="font-medium">{BOX_STATUS[box.status]}</span>
+        )}
+        <span className="block text-muted">
+          {words.portions(box.meals.filter((meal) => meal.packed).length, box.meals.length)}
+        </span>
+      </span>
+    </li>
+  )
+}

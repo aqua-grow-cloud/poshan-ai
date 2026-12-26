@@ -5,8 +5,8 @@ import { Field } from '@/components/ui/input'
 import { card, textButton } from '@/components/ui/parts'
 import { Failure } from '@/components/work/Failure'
 import { StaffShell } from '@/components/work/StaffShell'
-import { addDays, startOfDay, today } from '@/components/words/days'
-import { momentWithYear } from '@/components/words/format'
+import { addDays } from '@/components/words/days'
+import { here } from '@/components/words/format'
 import { type AuditEntry, searchAudit } from './api'
 import { text } from './text'
 
@@ -31,8 +31,8 @@ type Person = { id: string; name: string }
 
 /** Searches only when somebody asks for it, because each search is an entry of its own. */
 function Search() {
-  const [from, setFrom] = useState(() => addDays(today(), -7))
-  const [to, setTo] = useState(today)
+  const [from, setFrom] = useState(() => addDays(here.today(), -7))
+  const [to, setTo] = useState(here.today)
   const [action, setAction] = useState('')
   const [record, setRecord] = useState('')
   const [purpose, setPurpose] = useState('')
@@ -40,9 +40,9 @@ function Search() {
   const search = useMutation({
     mutationFn: () =>
       searchAudit({
-        from: from && startOfDay(from),
+        from: from && here.startOfDay(from),
         // The server leaves out the moment "to"; people mean the whole day.
-        to: to && startOfDay(addDays(to, 1)),
+        to: to && here.startOfDay(addDays(to, 1)),
         action: actionCode(action),
         targetId: record.trim(),
         actorUserId: person?.id ?? '',
@@ -117,7 +117,7 @@ function Entries({ entries, onPerson, onRecord }: EntriesProps) {
         {/* The newest first: that is what people look for. */}
         {entries.toReversed().map(({ id, occurredAt, action, actorUserId, actor, targetType, targetId, details }) => (
           <li key={id} className="grid gap-x-6 gap-y-1 py-2 sm:grid-cols-[12rem_12rem_1fr]">
-            <span className="text-muted">{momentWithYear(occurredAt)}</span>
+            <span className="text-muted">{here.moment(occurredAt)}</span>
             {actorUserId ? (
               <span>
                 <button

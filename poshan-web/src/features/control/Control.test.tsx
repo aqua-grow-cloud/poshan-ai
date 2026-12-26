@@ -60,6 +60,7 @@ describe('urgent cases', () => {
     critical: true,
     cause: 'The oven is broken',
     areaId: 'a2',
+    market: 'DE',
     week: '2027-01-04',
     deadline: '2027-01-04T10:00:00Z',
     minutesLeft: 90,
@@ -250,10 +251,10 @@ describe('refunds and open payments', () => {
   beforeEach(() => {
     allowed('FINANCE')
     answers('/operator/refunds', [
-      { id: 'f1', status: 'AWAITING_APPROVAL', amountCents: 6000, reason: 'Cold food', requestedBy: 'u1', createdAt: '2027-01-05T12:00:00Z' },
+      { id: 'f1', market: 'DE', status: 'AWAITING_APPROVAL', amountCents: 6000, reason: 'Cold food', requestedBy: 'u1', createdAt: '2027-01-05T12:00:00Z' },
     ])
     answers('/operator/undecided-payments', [
-      { serviceWeekId: 'w1', week: '2027-01-04', amountCents: 8000, retriesEndAt: '2027-01-02T12:00:00Z' },
+      { serviceWeekId: 'w1', market: 'IN', week: '2027-01-04', amountCents: 8000, retriesEndAt: '2027-01-02T12:00:00Z' },
     ])
   })
 
@@ -275,6 +276,9 @@ describe('refunds and open payments', () => {
     const sent = recorded('post', '/operator/undecided-payments/w1/give-up', {})
     renderAt('/staff/refunds')
     await userEvent.click(await screen.findByRole('button', { name: 'Give up this payment' }))
+    // A customer in India, next to a refund in Germany.
+    expect(screen.getByText('₹80.00')).toBeInTheDocument()
+    expect(screen.getByText('€60.00')).toBeInTheDocument()
     expect(sent).toHaveLength(0)
     await userEvent.click(screen.getByRole('button', { name: 'Yes, cancel the week' }))
     await waitFor(() => expect(sent).toHaveLength(1))
@@ -286,6 +290,7 @@ describe('partner pay', () => {
     id: 's1',
     organisationId: 'o1',
     organisation: 'West Kitchen',
+    market: 'DE',
     month: '2026-12-01',
     status: 'DRAFT',
     totalCents: 40000,
@@ -298,6 +303,7 @@ describe('partner pay', () => {
     id: 'e1',
     organisationId: 'o1',
     organisation: 'West Kitchen',
+    market: 'DE',
     kind: 'DEDUCTION',
     day: '2026-12-10',
     description: 'Lost cooling box',
@@ -311,7 +317,7 @@ describe('partner pay', () => {
     allowed('FINANCE')
     answers('/operator/statements', [statement])
     answers('/operator/disputed-earnings', [line])
-    answers('/operator/organisations', [{ id: 'o1', type: 'KITCHEN', name: 'West Kitchen' }])
+    answers('/operator/organisations', [{ id: 'o1', market: 'DE', type: 'KITCHEN', name: 'West Kitchen' }])
   })
 
   it('approves a statement first and records the transfer afterwards', async () => {
@@ -343,7 +349,7 @@ describe('partner pay', () => {
     renderAt('/staff/pay')
     const form = within(await screen.findByRole('form', { name: 'Lost cooling box' }))
     expect(form.getByText('We gave it back')).toBeInTheDocument()
-    const amount = form.getByLabelText('Euros to take off')
+    const amount = form.getByLabelText('Amount to take off in EUR')
     await userEvent.clear(amount)
     await userEvent.type(amount, '8.95')
     await userEvent.type(form.getByLabelText('Answer'), 'Half of it')
@@ -363,7 +369,7 @@ describe('partner pay', () => {
     expect(await screen.findByText('Oats')).toBeInTheDocument()
     expect(asked[0]?.get('month')).toMatch(/^\d{4}-\d{2}$/)
     const form = within(screen.getByRole('form', { name: 'Take something off' }))
-    await userEvent.type(form.getByLabelText('Euros to take off'), '20')
+    await userEvent.type(form.getByLabelText('Amount to take off in EUR'), '20')
     await userEvent.type(form.getByLabelText('Reason'), 'Broken box')
     await userEvent.click(form.getByRole('button', { name: 'Take it off' }))
     await waitFor(() => expect(sent).toEqual([expect.objectContaining({ amountCents: 2000, reason: 'Broken box' })]))
@@ -438,7 +444,7 @@ describe('audit log', () => {
   }
   beforeEach(() => allowed('AUDIT'))
 
-  it('searches whole German days and understands the words it shows', async () => {
+  it('searches whole days as the reader counts them and understands the words it shows', async () => {
     const asked = searches('/operator/audit', [entry, { ...entry, id: 'a2', actorUserId: null, actor: null }])
     renderAt('/staff/audit')
     const from = await screen.findByLabelText('From')
@@ -453,8 +459,8 @@ describe('audit log', () => {
     expect(await screen.findAllByText('Refund decided')).toHaveLength(2)
     expect(screen.getByText('The system')).toBeInTheDocument()
     expect(Object.fromEntries(asked[0] ?? [])).toEqual({
-      from: '2027-01-04T23:00:00.000Z',
-      to: '2027-01-05T23:00:00.000Z',
+      from: '2027-01-04T15:00:00.000Z',
+      to: '2027-01-05T15:00:00.000Z',
       action: 'REFUND_DECIDED',
     })
   })
@@ -493,7 +499,7 @@ describe('daily figures', () => {
   }
   beforeEach(() => {
     allowed('OPERATIONS')
-    answers('/organisations/areas', [{ id: 'a1', name: 'Stuttgart' }])
+    answers('/organisations/areas', [{ id: 'a1', market: 'DE', name: 'Stuttgart' }])
     answers('/operator/areas/a1/figures', figures)
     answers('/operator/areas/a1/figures/2027-01-04/meals', [
       record,

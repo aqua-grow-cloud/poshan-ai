@@ -1,9 +1,9 @@
+import { useFormats } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
 import { card, TextLink } from '@/components/ui/parts'
 import { Failure } from '@/components/work/Failure'
 import { useAction } from '@/components/work/useAction'
 import { STOP_STATUS } from '@/components/work/words'
-import { time } from '@/components/words/format'
 import { deliveryKey, orderStops, type Run, type Stop } from './api'
 import { FAILURE, text } from './text'
 import { useWaitingProofs } from './useProofs'
@@ -13,6 +13,7 @@ const ENDED = new Set<Stop['status']>(['DELIVERED', 'FAILED', 'CANCELLED'])
 
 /** The doors in the order of the drive. The driver knows the streets and may change it. */
 export function Stops({ organisationId, run }: { organisationId: string; run: Run }) {
+  const { time } = useFormats()
   const saved = new Set(
     useWaitingProofs()
       .filter((proof) => proof.refused === undefined)

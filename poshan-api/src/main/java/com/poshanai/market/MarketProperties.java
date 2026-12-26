@@ -1,10 +1,12 @@
 package com.poshanai.market;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Positive;
 import java.time.ZoneId;
 import java.util.Currency;
 import java.util.Map;
@@ -22,5 +24,13 @@ record MarketProperties(@NotEmpty Map<@Pattern(regexp = "[A-Z]{2}") String, @Not
             @NotNull ZoneId timeZone,
             @NotNull java.util.regex.Pattern postcodePattern,
             @NotBlank String postcodeExample,
-            boolean open) {}
+            @Positive int highestPriceCents,
+            boolean open) {
+
+        /** Everything stores and shows money in hundredths. */
+        @AssertTrue(message = "needs a currency with two decimal places")
+        boolean isCurrencyInHundredths() {
+            return currency == null || currency.getDefaultFractionDigits() == 2;
+        }
+    }
 }

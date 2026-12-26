@@ -60,6 +60,10 @@ public class RefundService {
                 .map(refund -> new RefundView(
                         refund.getId(),
                         refund.getStatus(),
+                        chargeRepository
+                                .findById(refund.getChargeId())
+                                .orElseThrow()
+                                .getMarket(),
                         refund.getAmountCents(),
                         refund.getReason(),
                         refund.getRequestedBy(),

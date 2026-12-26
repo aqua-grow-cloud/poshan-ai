@@ -13,6 +13,7 @@ import java.util.UUID;
 public record SubscriptionView(
         UUID id,
         String contractNo,
+        String market,
         UUID planId,
         String planName,
         SubscriptionStatus status,

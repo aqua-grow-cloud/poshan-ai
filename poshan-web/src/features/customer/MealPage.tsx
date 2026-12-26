@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router'
+import { useFormatsOf } from '@/components/market/useFormats'
 import { fetchMeal } from './api'
 import { CustomerShell } from './CustomerShell'
-import { money } from '@/components/words/format'
 import { MealFacts } from './MealFacts'
 import { Facts, Loaded } from '@/components/ui/parts'
 import { text } from './text'
@@ -10,6 +10,7 @@ import { CATEGORY, DIET, listed } from '@/components/words/words'
 
 export function CustomerMealPage() {
   const { mealId = '' } = useParams()
+  const formats = useFormatsOf()
   const meal = useQuery({ queryKey: ['meal', mealId], queryFn: ({ signal }) => fetchMeal(mealId, signal) })
 
   return (
@@ -22,7 +23,7 @@ export function CustomerMealPage() {
               <p className="max-w-2xl text-muted">{data.description}</p>
               <Facts
                 rows={[
-                  [text.meal.price, <strong key="price">{money(data.priceCents)}</strong>],
+                  [text.meal.price, <strong key="price">{formats(data.market).money(data.priceCents)}</strong>],
                   [text.meal.category, CATEGORY[data.category]],
                   [text.plan.diet, listed(DIET, data.diets) || text.plan.anyDiet],
                   [text.meal.cuisine, data.cuisine],

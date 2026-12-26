@@ -4186,6 +4186,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             contractNo: string;
+            market: string;
             /** Format: uuid */
             planId: string;
             planName: string;
@@ -4478,6 +4479,7 @@ export interface components {
             /** Format: uuid */
             organisationId: string;
             organisation: string;
+            market: string;
             /** @enum {string} */
             kind: "PORTION_COOKED" | "BOX_DELIVERED" | "PORTION_CONTENT" | "DEDUCTION";
             /** Format: date */
@@ -4535,6 +4537,7 @@ export interface components {
             /** Format: uuid */
             organisationId: string;
             organisation: string;
+            market: string;
             /** Format: date */
             month: string;
             /** @enum {string} */
@@ -4644,6 +4647,7 @@ export interface components {
         ProposeParameterRequest: {
             /** @enum {string} */
             parameter: "WEEKLY_LOCK" | "PAYMENT_RETRY_END" | "KITCHEN_RESPONSE" | "SECOND_ROUND_END" | "FINAL_DECISION" | "PAYMENT_RETRIES" | "SCHEDULE_AHEAD_WEEKS" | "KITCHEN_REASSIGNMENT_HOURS" | "COURIER_RESPONSE_MINUTES" | "WINDOW_EVENING_BEFORE" | "WINDOW_MORNING" | "WINDOW_MIDDAY" | "DOOR_WAIT_MINUTES" | "LONGEST_PAUSE_WEEKS" | "CAPACITY_BUFFER_PERCENT" | "ADDRESS_VISIBLE_HOURS" | "WASTE_PERCENT" | "PROBLEM_REPORT_HOURS" | "MEAL_TIME_BREAKFAST" | "MEAL_TIME_MORNING_DRINK" | "MEAL_TIME_LUNCH" | "MEAL_TIME_AFTERNOON_SNACK" | "MEAL_TIME_DINNER" | "KITCHENS_TO_OPEN_AREA" | "COURIERS_PER_WINDOW_TO_OPEN_AREA" | "DELIVERY_FEE_CENTS" | "PICKUP_LEAD_MINUTES" | "RUN_MINUTES_PER_STOP" | "MAX_BOXES_PER_RUN" | "REFUND_SECOND_APPROVAL_CENTS";
+            market?: string | null;
             /** Format: uuid */
             areaId?: string | null;
             value: string;
@@ -4655,6 +4659,7 @@ export interface components {
             id: string;
             /** @enum {string} */
             parameter: "WEEKLY_LOCK" | "PAYMENT_RETRY_END" | "KITCHEN_RESPONSE" | "SECOND_ROUND_END" | "FINAL_DECISION" | "PAYMENT_RETRIES" | "SCHEDULE_AHEAD_WEEKS" | "KITCHEN_REASSIGNMENT_HOURS" | "COURIER_RESPONSE_MINUTES" | "WINDOW_EVENING_BEFORE" | "WINDOW_MORNING" | "WINDOW_MIDDAY" | "DOOR_WAIT_MINUTES" | "LONGEST_PAUSE_WEEKS" | "CAPACITY_BUFFER_PERCENT" | "ADDRESS_VISIBLE_HOURS" | "WASTE_PERCENT" | "PROBLEM_REPORT_HOURS" | "MEAL_TIME_BREAKFAST" | "MEAL_TIME_MORNING_DRINK" | "MEAL_TIME_LUNCH" | "MEAL_TIME_AFTERNOON_SNACK" | "MEAL_TIME_DINNER" | "KITCHENS_TO_OPEN_AREA" | "COURIERS_PER_WINDOW_TO_OPEN_AREA" | "DELIVERY_FEE_CENTS" | "PICKUP_LEAD_MINUTES" | "RUN_MINUTES_PER_STOP" | "MAX_BOXES_PER_RUN" | "REFUND_SECOND_APPROVAL_CENTS";
+            market?: string | null;
             /** Format: uuid */
             areaId?: string | null;
             previousValue: string;
@@ -4935,6 +4940,7 @@ export interface components {
             cause: string;
             /** Format: uuid */
             areaId: string;
+            market: string;
             /** Format: date */
             week: string;
             /** Format: date-time */
@@ -5141,6 +5147,7 @@ export interface components {
         WeekView: {
             /** Format: date */
             week: string;
+            market: string;
             /** @enum {string} */
             status: "OPEN" | "LOCKED" | "PAID" | "UNPAID" | "CANCELLED";
             paid: boolean;
@@ -5480,6 +5487,7 @@ export interface components {
         OpenPaymentView: {
             /** Format: uuid */
             serviceWeekId: string;
+            market: string;
             /** Format: date */
             week: string;
             /** Format: int32 */
@@ -5499,6 +5507,7 @@ export interface components {
             id: string;
             /** @enum {string} */
             status: "AWAITING_APPROVAL" | "PENDING" | "DONE" | "REFUSED";
+            market: string;
             /** Format: int32 */
             amountCents: number;
             reason: string;
@@ -5529,11 +5538,16 @@ export interface components {
             email: string;
             permissions: ("OPERATIONS" | "CONTENT_REVIEW" | "FINANCE" | "SUPPORT" | "CONFIGURATION" | "RECALL" | "AUDIT")[];
         };
+        MarketValue: {
+            market: string;
+            defaultValue: string;
+            currentValue: string;
+        };
         ParameterView: {
             /** @enum {string} */
             parameter: "WEEKLY_LOCK" | "PAYMENT_RETRY_END" | "KITCHEN_RESPONSE" | "SECOND_ROUND_END" | "FINAL_DECISION" | "PAYMENT_RETRIES" | "SCHEDULE_AHEAD_WEEKS" | "KITCHEN_REASSIGNMENT_HOURS" | "COURIER_RESPONSE_MINUTES" | "WINDOW_EVENING_BEFORE" | "WINDOW_MORNING" | "WINDOW_MIDDAY" | "DOOR_WAIT_MINUTES" | "LONGEST_PAUSE_WEEKS" | "CAPACITY_BUFFER_PERCENT" | "ADDRESS_VISIBLE_HOURS" | "WASTE_PERCENT" | "PROBLEM_REPORT_HOURS" | "MEAL_TIME_BREAKFAST" | "MEAL_TIME_MORNING_DRINK" | "MEAL_TIME_LUNCH" | "MEAL_TIME_AFTERNOON_SNACK" | "MEAL_TIME_DINNER" | "KITCHENS_TO_OPEN_AREA" | "COURIERS_PER_WINDOW_TO_OPEN_AREA" | "DELIVERY_FEE_CENTS" | "PICKUP_LEAD_MINUTES" | "RUN_MINUTES_PER_STOP" | "MAX_BOXES_PER_RUN" | "REFUND_SECOND_APPROVAL_CENTS";
-            defaultValue: string;
-            currentValue: string;
+            amount: boolean;
+            values: components["schemas"]["MarketValue"][];
         };
         SellableRecipeView: {
             /** Format: uuid */
@@ -5684,6 +5698,7 @@ export interface components {
             planId: string;
             /** Format: uuid */
             planVersionId: string;
+            market: string;
             name: string;
             goal: string;
             description: string;
@@ -5726,6 +5741,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             number: string;
+            market: string;
             /** @enum {string} */
             kind: "INVOICE" | "CREDIT_NOTE";
             /** Format: date-time */

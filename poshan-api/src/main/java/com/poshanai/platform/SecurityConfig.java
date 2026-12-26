@@ -61,6 +61,7 @@ class SecurityConfig {
         "/api/v1/registration",
         "/api/v1/registration/**",
         "/api/v1/coverage",
+        "/api/v1/markets",
         "/api/v1/menu/**",
         "/api/v1/cancellations",
         "/api/v1/cancellations/*"

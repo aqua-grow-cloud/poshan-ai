@@ -8,6 +8,7 @@ import com.poshanai.ordering.WeekPaymentFailed;
 import com.poshanai.ordering.WeekStatus;
 import com.poshanai.payment.ChargeService;
 import com.poshanai.platform.Ids;
+import com.poshanai.servicearea.CoverageService;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
@@ -23,6 +24,7 @@ public class WeekSteps {
     private final ServiceWeekRepository serviceWeekRepository;
     private final CustomerMealRepository customerMealRepository;
     private final ChargeService chargeService;
+    private final CoverageService coverageService;
     private final MealProgressService mealProgressService;
     private final ApplicationEventPublisher applicationEventPublisher;
 
@@ -49,6 +51,7 @@ public class WeekSteps {
         applicationEventPublisher.publishEvent(new WeekPaid(
                 Ids.newId(),
                 week.getUserId(),
+                coverageService.marketOf(week.getAreaId()),
                 week.getWeek(),
                 chargeService.view(week.getChargeId()).amountCents()));
     }

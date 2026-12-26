@@ -8,6 +8,7 @@ import java.util.UUID;
 public record InvoiceView(
         UUID id,
         String number,
+        String market,
         InvoiceKind kind,
         Instant issuedAt,
         String seller,

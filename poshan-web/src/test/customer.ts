@@ -63,6 +63,7 @@ export function plan(changes: Partial<Schemas['MenuPlanView']> = {}): Schemas['M
   return {
     planId: 'p1',
     planVersionId: 'pv1',
+    market: 'DE',
     name: 'Vegetarian week',
     goal: 'Varied food',
     description: 'Breakfast and lunch on two days.',
@@ -123,6 +124,7 @@ export function subscription(changes: Partial<Schemas['SubscriptionView']> = {})
   return {
     id: 's1',
     contractNo: 'ABCD-EFGH-JKLM',
+    market: 'DE',
     planId: 'p1',
     planName: 'Vegetarian week',
     status: 'ACTIVE',
@@ -186,6 +188,7 @@ export function weekMeal(changes: Partial<WeekMeal> = {}): WeekMeal {
 export function week(changes: Partial<Schemas['WeekView']> = {}): Schemas['WeekView'] {
   return {
     week: '2027-01-04',
+    market: 'DE',
     status: 'OPEN',
     paid: false,
     changeable: true,

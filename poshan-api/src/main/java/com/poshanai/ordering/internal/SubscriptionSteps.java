@@ -6,6 +6,7 @@ import com.poshanai.ordering.PauseEnding;
 import com.poshanai.ordering.SubscriptionStatus;
 import com.poshanai.ordering.WeekPlanned;
 import com.poshanai.platform.Ids;
+import com.poshanai.servicearea.CoverageService;
 import com.poshanai.servicearea.WeekClock;
 import com.poshanai.settings.BusinessParameter;
 import com.poshanai.settings.SettingsService;
@@ -31,6 +32,7 @@ public class SubscriptionSteps {
     private final ServiceWeekRepository serviceWeekRepository;
     private final WeekPlanner weekPlanner;
     private final WeekClock weekClock;
+    private final CoverageService coverageService;
     private final SettingsService settingsService;
     private final AuditService auditService;
     private final ApplicationEventPublisher applicationEventPublisher;
@@ -61,7 +63,11 @@ public class SubscriptionSteps {
                             .isEmpty()) {
                 ServiceWeek planned = weekPlanner.plan(subscription, week);
                 applicationEventPublisher.publishEvent(new WeekPlanned(
-                        Ids.newId(), subscription.getUserId(), week, weekClock.lockOf(planned.getAreaId(), week)));
+                        Ids.newId(),
+                        subscription.getUserId(),
+                        coverageService.marketOf(area),
+                        week,
+                        weekClock.lockOf(planned.getAreaId(), week)));
             }
         }
         endIfOver(subscription);
@@ -84,8 +90,12 @@ public class SubscriptionSteps {
         Instant charge = weekClock.lockOf(subscription.getAreaId(), until);
         if (!subscription.isPauseReminded() && !clock.instant().isBefore(charge.minus(Duration.ofDays(REMIND_DAYS)))) {
             subscription.pauseEndAnnounced();
-            applicationEventPublisher.publishEvent(
-                    new PauseEnding(Ids.newId(), subscription.getUserId(), until, charge));
+            applicationEventPublisher.publishEvent(new PauseEnding(
+                    Ids.newId(),
+                    subscription.getUserId(),
+                    coverageService.marketOf(subscription.getAreaId()),
+                    until,
+                    charge));
         }
     }
 

@@ -8,6 +8,7 @@ public record EarningView(
         UUID id,
         UUID organisationId,
         String organisation,
+        String market,
         EarningKind kind,
         LocalDate day,
         String description,

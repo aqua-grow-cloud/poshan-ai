@@ -32,6 +32,24 @@ describe('Discover', () => {
     expect(screen.getByRole('article', { name: 'Vegan week' })).toBeInTheDocument()
   })
 
+  it('shows each plan in the money of its country', async () => {
+    answers('/menu/plans', [plan(), plan({ planId: 'p2', name: 'Hyderabad week', market: 'IN', weeklyPriceCents: 72_000 })])
+    renderAt('/discover')
+
+    const card = within(await screen.findByRole('article', { name: 'Hyderabad week' }))
+    expect(card.getByText('₹720.00')).toBeInTheDocument()
+    expect(card.getByText('₹180.00')).toBeInTheDocument()
+    expect(screen.getByText('€28.80')).toBeInTheDocument()
+  })
+
+  it('shows no price at all while the currency is not known', async () => {
+    server.use(http.get('*/api/v1/markets', () => problem(500, 'Broken')))
+    renderAt('/discover')
+
+    expect(await screen.findByRole('alert', {}, { timeout: 4000 })).toHaveTextContent('We could not reach Poshan AI')
+    expect(screen.queryByText(/28.80/)).not.toBeInTheDocument()
+  })
+
   it('asks the server only about a postcode of five digits', async () => {
     renderAt('/discover')
     await check('701')

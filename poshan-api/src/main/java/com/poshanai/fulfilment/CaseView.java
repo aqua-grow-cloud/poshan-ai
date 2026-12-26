@@ -11,6 +11,7 @@ public record CaseView(
         boolean critical,
         String cause,
         UUID areaId,
+        String market,
         LocalDate week,
         Instant deadline,
         long minutesLeft,

@@ -7,6 +7,7 @@ import java.util.List;
 /** @param totalCents what the week costs as it stands now; fixed once it is locked or paid */
 public record WeekView(
         LocalDate week,
+        String market,
         WeekStatus status,
         boolean paid,
         boolean changeable,

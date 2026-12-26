@@ -422,6 +422,7 @@ describe('the pay page', () => {
     id: 'e1',
     organisationId: 'o1',
     organisation: 'Curry Leaf Kitchens',
+    market: 'IN',
     kind: 'PORTION_COOKED',
     day: '2027-01-05',
     description: 'Dal with rice',
@@ -437,6 +438,7 @@ describe('the pay page', () => {
         id: 's1',
         organisationId: 'o1',
         organisation: 'Curry Leaf Kitchens',
+        market: 'IN',
         month: '2026-12-01',
         status: 'PAID',
         totalCents: 40000,
@@ -453,11 +455,13 @@ describe('the pay page', () => {
   })
 
   it('shows an owner what was paid, and takes an objection to one line', async () => {
-    worksFor(kitchenOwner)
+    worksFor({ ...kitchenOwner, market: 'IN' })
     const sent = recorded('post', '/organisations/o1/earnings/e1/dispute', earning)
     renderAt('/work/o1/pay')
     await userEvent.click(await screen.findByText('December 2026'))
     expect(screen.getByText('Paid on 5 January 2027, reference TX-1')).toBeInTheDocument()
+    expect(screen.getAllByText('₹400.00')).toHaveLength(2)
+    expect(screen.getByText('Cooked · 100 × ₹4.00')).toBeInTheDocument()
     expect(await screen.findByText('Not agreed yet: It was two')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'I disagree: Stew' })).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'I disagree: Dal with rice' }))

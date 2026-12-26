@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
+import { useFormats } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
 import { Field, SelectField } from '@/components/ui/input'
 import { card, Checkbox, Loaded, Notice } from '@/components/ui/parts'
@@ -8,7 +9,6 @@ import { Failure } from '@/components/work/Failure'
 import { OrganisationShell } from '@/components/work/OrganisationShell'
 import { useAction } from '@/components/work/useAction'
 import { ROLE } from '@/components/work/words'
-import { moment } from '@/components/words/format'
 import { keysOf } from '@/components/words/words'
 import { fetchKitchens, type Kitchen, kitchensKey, type MyOrganisation, organisationRoleSchema } from '@/services/api/work'
 import {
@@ -141,6 +141,7 @@ function Person({ organisationId, colleague, kitchens, showsWork }: PersonProps)
 }
 
 function OpenInvitations({ organisationId, invitations }: { organisationId: string; invitations: Invitation[] }) {
+  const { moment } = useFormats()
   const withdraw = useAction((id: string) => withdrawInvitation(organisationId, id), [colleaguesKey(organisationId)])
   return (
     <section className={`${card} space-y-3`}>

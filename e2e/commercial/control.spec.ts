@@ -14,7 +14,7 @@ test('a partner disagrees with a deduction and finance takes it back', async ({ 
   await page.getByRole('navigation', { name: 'Work' }).getByRole('link', { name: 'Partner pay' }).click()
   await page.getByLabel('Partner', { exact: true }).selectOption('Sample Kitchens')
   const deduction = page.getByRole('form', { name: 'Take something off' })
-  await deduction.getByLabel('Euros to take off').fill('8.95')
+  await deduction.getByLabel('Amount to take off in EUR').fill('8.95')
   await deduction.getByLabel('Reason').fill(reason)
   await deduction.getByRole('button', { name: 'Take it off' }).click()
   await expect(page.getByRole('listitem').filter({ hasText: reason }).getByText('-€8.95')).toBeVisible()
@@ -29,7 +29,7 @@ test('a partner disagrees with a deduction and finance takes it back', async ({ 
 
   await page.reload()
   const dispute = page.getByRole('form', { name: reason })
-  await dispute.getByLabel('Euros to take off').fill('0')
+  await dispute.getByLabel('Amount to take off in EUR').fill('0')
   await dispute.getByLabel('Answer').fill('We found it')
   await dispute.getByRole('button', { name: 'Decide' }).click()
   await expect(dispute).toHaveCount(0)
