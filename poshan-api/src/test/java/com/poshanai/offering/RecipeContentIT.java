@@ -201,6 +201,56 @@ class RecipeContentIT extends CommercialIntegrationTest {
     }
 
     @Test
+    void aReviewerReadsEverythingWithNames() throws Exception {
+        UUID id = uuid(recipe("alice", nutritionist, recipeBody("Dal", "LUNCH", lentils)), "id");
+        assertThat(uploadTo("alice", version(id) + "/licence", "application/pdf", PDF)
+                        .statusCode())
+                .isEqualTo(200);
+        String sheet = "/api/v1/operator/content/RECIPE/" + id;
+        permit("dave", "CONTENT_REVIEW");
+        // A draft is nobody's business but the author's.
+        assertThat(status("GET", sheet, "dave", null)).isEqualTo(404);
+        ok("POST", content(id, "submission"), "alice", null);
+
+        JsonNode view = ok("GET", sheet, "dave", null);
+        assertThat(view.get("title").asString()).isEqualTo("Dal");
+        assertThat(view.at("/recipe/content/name").asString()).isEqualTo("Dal");
+        assertThat(view.get("names").get(lentils.toString()).asString()).isEqualTo("Test lentils");
+        assertThat(view.get("plan").isNull()).isTrue();
+        HttpResponse<String> licence = call("GET", "/api/v1/operator/recipe-versions/" + id + "/licence", "dave", null);
+        assertThat(licence.statusCode()).isEqualTo(200);
+        assertThat(licence.headers().firstValue("Content-Disposition").orElseThrow())
+                .startsWith("attachment");
+
+        for (String path : List.of(sheet, "/api/v1/operator/recipe-versions/" + id + "/licence")) {
+            assertThat(status("GET", path, "alice", null)).isEqualTo(403);
+        }
+        assertThat(status("GET", "/api/v1/operator/content/PLAN/" + id, "dave", null))
+                .isEqualTo(404);
+    }
+
+    @Test
+    void aReviewerOpensAReference() throws Exception {
+        UUID id = uuid(
+                ok(
+                        "POST",
+                        "/api/v1/organisations/" + nutritionist + "/references",
+                        "alice",
+                        Map.of(
+                                "title", "Dal video",
+                                "creator", "A public channel",
+                                "link", "https://video.example/watch",
+                                "description", "How somebody else does it")),
+                "id");
+        ok("POST", "/api/v1/content/REFERENCE/" + id + "/submission", "alice", null);
+        permit("dave", "CONTENT_REVIEW");
+        assertThat(ok("GET", "/api/v1/operator/content/REFERENCE/" + id, "dave", null)
+                        .at("/reference/link")
+                        .asString())
+                .isEqualTo("https://video.example/watch");
+    }
+
+    @Test
     void healthClaimsStopTheApproval() throws Exception {
         Map<String, Object> body = recipeBody("Detox soup", "LUNCH", lentils);
         UUID id = uuid(recipe("alice", nutritionist, body), "id");

@@ -10,6 +10,11 @@ import { WorkShell } from './WorkShell'
 
 const ENTRIES: { to: string; label: string; needs: StaffPermission }[] = [
   { to: '/staff/partners', label: menuText.partners, needs: 'OPERATIONS' },
+  { to: '/staff/meals', label: menuText.meals, needs: 'OPERATIONS' },
+  { to: '/staff/content', label: menuText.content, needs: 'CONTENT_REVIEW' },
+  { to: '/staff/rates', label: menuText.rates, needs: 'FINANCE' },
+  { to: '/staff/areas', label: menuText.areas, needs: 'CONFIGURATION' },
+  { to: '/staff/settings', label: menuText.settings, needs: 'CONFIGURATION' },
 ]
 
 /** A page of the platform's staff. The menu shows what the person may do; the server checks every request again. */

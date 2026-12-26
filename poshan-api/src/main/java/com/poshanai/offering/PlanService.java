@@ -72,6 +72,16 @@ public class PlanService {
         return toView(version);
     }
 
+    /** Without a check of rights, for {@link ReviewSheetService}. A draft counts as not existing. */
+    @Transactional(readOnly = true)
+    PlanVersionView forReview(UUID versionId) {
+        PlanVersion version = find(versionId);
+        if (version.getReview().getStatus() == ContentStatus.DRAFT) {
+            throw new ResourceNotFoundException("This plan does not exist.");
+        }
+        return toView(version);
+    }
+
     @Transactional
     public PlanVersionView create(AccountView caller, UUID organisationId, PlanInput input) {
         authorAccessService.requireAuthor(caller, organisationId);

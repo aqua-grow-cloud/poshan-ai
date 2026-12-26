@@ -5,12 +5,16 @@ import com.poshanai.offering.ContentKind;
 import com.poshanai.offering.ContentPublicationService;
 import com.poshanai.offering.IngredientRequestView;
 import com.poshanai.offering.IngredientSupportService;
+import com.poshanai.offering.LicenceFile;
 import com.poshanai.offering.MealAdministrationService;
 import com.poshanai.offering.MealInput;
 import com.poshanai.offering.MealOffer;
 import com.poshanai.offering.QuantityUnit;
 import com.poshanai.offering.ReviewChecklist;
 import com.poshanai.offering.ReviewItemView;
+import com.poshanai.offering.ReviewSheetService;
+import com.poshanai.offering.ReviewSheetView;
+import com.poshanai.offering.SellableRecipeView;
 import com.poshanai.platform.ConditionalOnCommercial;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
@@ -22,7 +26,10 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -61,6 +68,7 @@ class OperatorContentController {
 
     private final CallerAccounts callerAccounts;
     private final ContentPublicationService contentPublicationService;
+    private final ReviewSheetService reviewSheetService;
     private final MealAdministrationService mealAdministrationService;
     private final IngredientSupportService ingredientSupportService;
 
@@ -72,6 +80,21 @@ class OperatorContentController {
     @GetMapping("/content/changed-since-review")
     List<ReviewItemView> changedSinceReview(Authentication authentication) {
         return contentPublicationService.changedSinceReview(callerAccounts.of(authentication));
+    }
+
+    @GetMapping("/content/{kind}/{id}")
+    ReviewSheetView reviewSheet(Authentication authentication, @PathVariable ContentKind kind, @PathVariable UUID id) {
+        return reviewSheetService.open(callerAccounts.of(authentication), kind, id);
+    }
+
+    /** Always a download, never shown inline: the file comes from outside. */
+    @GetMapping("/recipe-versions/{versionId}/licence")
+    ResponseEntity<byte[]> openLicence(Authentication authentication, @PathVariable UUID versionId) {
+        LicenceFile file = reviewSheetService.licence(callerAccounts.of(authentication), versionId);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(file.contentType()))
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"licence\"")
+                .body(file.content());
     }
 
     @PostMapping("/content/{kind}/{id}/review")
@@ -95,6 +118,11 @@ class OperatorContentController {
     @GetMapping("/meals")
     List<MealOffer> allMeals(Authentication authentication) {
         return mealAdministrationService.all(callerAccounts.of(authentication));
+    }
+
+    @GetMapping("/meals/recipes")
+    List<SellableRecipeView> recipesWithoutMeal(Authentication authentication) {
+        return mealAdministrationService.recipesWithoutMeal(callerAccounts.of(authentication));
     }
 
     @PostMapping("/meals")

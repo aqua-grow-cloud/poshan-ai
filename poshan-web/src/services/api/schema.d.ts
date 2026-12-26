@@ -2596,6 +2596,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/operator/recipe-versions/{versionId}/licence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["openLicence"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/operator/parameters": {
         parameters: {
             query?: never;
@@ -2652,6 +2668,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["partnerEarnings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/meals/recipes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["recipesWithoutMeal"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2780,6 +2812,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["deliveryPhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/content/{kind}/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reviewSheet"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5408,6 +5456,16 @@ export interface components {
             defaultValue: string;
             currentValue: string;
         };
+        SellableRecipeView: {
+            /** Format: uuid */
+            recipeId: string;
+            name: string;
+            /** @enum {string} */
+            category: "BREAKFAST" | "MORNING_DRINK" | "LUNCH" | "AFTERNOON_SNACK" | "DINNER";
+            /** Format: int32 */
+            servingSizeG: number;
+            nutritionist: components["schemas"]["NutritionistView"];
+        };
         FamilySummaryView: {
             /** Format: uuid */
             id: string;
@@ -5432,6 +5490,20 @@ export interface components {
             role: "FAMILY_ADMIN" | "FAMILY_MEMBER";
             /** Format: date-time */
             joinedAt: string;
+        };
+        ReviewSheetView: {
+            /** @enum {string} */
+            kind: "RECIPE" | "PLAN" | "REFERENCE";
+            /** Format: uuid */
+            id: string;
+            title: string;
+            author: components["schemas"]["NutritionistView"];
+            recipe?: components["schemas"]["RecipeVersionView"];
+            plan?: components["schemas"]["PlanVersionView"];
+            reference?: components["schemas"]["ReferenceView"];
+            names: {
+                [key: string]: string;
+            };
         };
         ReviewItemView: {
             /** @enum {string} */
@@ -10265,6 +10337,28 @@ export interface operations {
             };
         };
     };
+    openLicence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+        };
+    };
     listParameters: {
         parameters: {
             query?: never;
@@ -10349,6 +10443,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["EarningView"][];
+                };
+            };
+        };
+    };
+    recipesWithoutMeal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SellableRecipeView"][];
                 };
             };
         };
@@ -10519,6 +10633,29 @@ export interface operations {
                 };
                 content: {
                     "*/*": string;
+                };
+            };
+        };
+    };
+    reviewSheet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "RECIPE" | "PLAN" | "REFERENCE";
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ReviewSheetView"];
                 };
             };
         };

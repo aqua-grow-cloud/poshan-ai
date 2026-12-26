@@ -58,6 +58,16 @@ public class RecipeService {
         return toView(version);
     }
 
+    /** Without a check of rights, for {@link ReviewSheetService}. A draft counts as not existing. */
+    @Transactional(readOnly = true)
+    RecipeVersionView forReview(UUID versionId) {
+        RecipeVersion version = find(versionId);
+        if (version.getReview().getStatus() == ContentStatus.DRAFT) {
+            throw new ResourceNotFoundException("This recipe does not exist.");
+        }
+        return toView(version);
+    }
+
     @Transactional
     public RecipeVersionView create(AccountView caller, UUID organisationId, RecipeInput input) {
         authorAccessService.requireAuthor(caller, organisationId);

@@ -19,6 +19,7 @@ C4Component
         Component(customer, "features/customer", "Commercial", "Public pages, sign-up, ordering, my week and managing the subscription (ADR 0014)")
         Component(work, "features/work", "Commercial", "Work areas: where a person works, invitations, platform staff and their permissions")
         Component(partner, "features/partner", "Commercial", "Partners apply, upload papers, set up kitchens, delivery times and colleagues; staff check them")
+        Component(offer, "features/offer", "Commercial", "Staff look after areas, content review, meals and prices, partner rates and settings")
         Component(service, "components/service", "Commercial", "Asks the API which service this installation is and picks the screens")
         Component(recipes, "features/recipes", "[planned M3]", "Browse and view recipes, operator review")
 
@@ -39,6 +40,8 @@ C4Component
     Rel(app, partner, "routes to, commercial service only")
     Rel(partner, auth, "reads session")
     Rel(partner, apiClient, "uses")
+    Rel(app, offer, "routes to, commercial service only")
+    Rel(offer, apiClient, "uses")
     Rel(service, apiClient, "GET /api/v1/version")
     Rel(customer, auth, "reads session")
     Rel(app, familyF, "routes to")

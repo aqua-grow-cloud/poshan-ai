@@ -6298,6 +6298,34 @@
         }
       }
     },
+    "/api/v1/operator/recipe-versions/{versionId}/licence" : {
+      "get" : {
+        "tags" : [ "operator-content-controller" ],
+        "operationId" : "openLicence",
+        "parameters" : [ {
+          "name" : "versionId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/operator/parameters" : {
       "get" : {
         "tags" : [ "parameter-controller" ],
@@ -6405,6 +6433,27 @@
                   "type" : "array",
                   "items" : {
                     "$ref" : "#/components/schemas/EarningView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/meals/recipes" : {
+      "get" : {
+        "tags" : [ "operator-content-controller" ],
+        "operationId" : "recipesWithoutMeal",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SellableRecipeView"
                   }
                 }
               }
@@ -6609,6 +6658,41 @@
                 "schema" : {
                   "type" : "string",
                   "format" : "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/content/{kind}/{id}" : {
+      "get" : {
+        "tags" : [ "operator-content-controller" ],
+        "operationId" : "reviewSheet",
+        "parameters" : [ {
+          "name" : "kind",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "RECIPE", "PLAN", "REFERENCE" ]
+          }
+        }, {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReviewSheetView"
                 }
               }
             }
@@ -13615,6 +13699,30 @@
         },
         "required" : [ "currentValue", "defaultValue", "parameter" ]
       },
+      "SellableRecipeView" : {
+        "type" : "object",
+        "properties" : {
+          "recipeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "category" : {
+            "type" : "string",
+            "enum" : [ "BREAKFAST", "MORNING_DRINK", "LUNCH", "AFTERNOON_SNACK", "DINNER" ]
+          },
+          "servingSizeG" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "nutritionist" : {
+            "$ref" : "#/components/schemas/NutritionistView"
+          }
+        },
+        "required" : [ "category", "name", "nutritionist", "recipeId", "servingSizeG" ]
+      },
       "FamilySummaryView" : {
         "type" : "object",
         "properties" : {
@@ -13681,6 +13789,44 @@
           }
         },
         "required" : [ "displayName", "joinedAt", "role", "userId" ]
+      },
+      "ReviewSheetView" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "RECIPE", "PLAN", "REFERENCE" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "author" : {
+            "$ref" : "#/components/schemas/NutritionistView"
+          },
+          "recipe" : {
+            "type" : "null",
+            "$ref" : "#/components/schemas/RecipeVersionView"
+          },
+          "plan" : {
+            "type" : "null",
+            "$ref" : "#/components/schemas/PlanVersionView"
+          },
+          "reference" : {
+            "type" : "null",
+            "$ref" : "#/components/schemas/ReferenceView"
+          },
+          "names" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "author", "id", "kind", "names", "title" ]
       },
       "ReviewItemView" : {
         "type" : "object",

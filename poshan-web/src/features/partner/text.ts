@@ -95,7 +95,6 @@ export const text = {
     ownerAll: 'Owners may do everything.',
     remove: 'Remove from the team',
     confirmRemove: (name: string) => `Yes, remove ${name}`,
-    keep: 'Keep',
     invite: 'Invite a colleague',
     email: 'Email',
     role: 'Role',
