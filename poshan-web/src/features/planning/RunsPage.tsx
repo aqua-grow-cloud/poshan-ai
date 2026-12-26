@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
+import { useFormats } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/input'
 import { card, Checkbox, Loaded, Notice } from '@/components/ui/parts'
@@ -9,7 +10,7 @@ import { StaffShell } from '@/components/work/StaffShell'
 import { useAction } from '@/components/work/useAction'
 import { RUN_STATUS, STOP_STATUS } from '@/components/work/words'
 import { commonText } from '@/components/words/commonText'
-import { moment, time, weekdayAndDate } from '@/components/words/format'
+import { weekdayAndDate } from '@/components/words/format'
 import { WINDOW } from '@/components/words/words'
 import {
   assignCourier,
@@ -65,6 +66,7 @@ function Week({ areaId, week }: { areaId: string; week: string }) {
 }
 
 function OneRun({ run, all }: { run: PlannedRun; all: PlannedRun[] }) {
+  const { moment } = useFormats()
   const { status } = run
   const confirm = useAction(() => confirmRun(run.id), [runsKey])
   return (
@@ -110,6 +112,7 @@ function OneRun({ run, all }: { run: PlannedRun; all: PlannedRun[] }) {
 }
 
 function Stops({ run, all }: { run: PlannedRun; all: PlannedRun[] }) {
+  const { time } = useFormats()
   const move = useAction(
     ({ code, target }: { code: string; target: string }) => moveBox(code, target === NEW_RUN ? null : target),
     [runsKey],

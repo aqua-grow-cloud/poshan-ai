@@ -15,6 +15,6 @@ public record MealInput(
         @Min(1) @Max(3000) int portionG,
         @NotBlank @Size(max = 100) String packaging,
         @Min(1) @Max(60) int useByDays,
-        @Min(1) @Max(100_000) int priceCents,
+        @Min(1) @Max(10_000_000) int priceCents,
         @NotNull @DecimalMin("0") BigDecimal taxPercent,
         @NotNull Set<UUID> kitchenIds) {}

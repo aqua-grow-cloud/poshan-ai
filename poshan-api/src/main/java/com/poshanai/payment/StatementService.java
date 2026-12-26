@@ -5,7 +5,10 @@ import com.poshanai.audit.AuditService;
 import com.poshanai.identity.AccountView;
 import com.poshanai.identity.StaffAccessService;
 import com.poshanai.identity.StaffPermission;
+import com.poshanai.market.Market;
+import com.poshanai.market.MarketService;
 import com.poshanai.partner.OrganisationAccessService;
+import com.poshanai.partner.OrganisationMarketService;
 import com.poshanai.partner.OrganisationNames;
 import com.poshanai.partner.PayoutDetailsService;
 import com.poshanai.payment.internal.Earning;
@@ -19,7 +22,6 @@ import com.poshanai.platform.ResourceNotFoundException;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
-import java.time.ZoneId;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,9 +45,11 @@ public class StatementService {
     private final EarningRepository earningRepository;
     private final OrganisationAccessService organisationAccessService;
     private final OrganisationNames organisationNames;
+    private final OrganisationMarketService organisationMarketService;
     private final PayoutDetailsService payoutDetailsService;
     private final StaffAccessService staffAccessService;
     private final AuditService auditService;
+    private final MarketService marketService;
     private final JobRunner jobRunner;
     private final ApplicationEventPublisher applicationEventPublisher;
     private final Clock clock;
@@ -53,9 +57,18 @@ public class StatementService {
     /** Closes the month before this one, once per partner. A month that ends below zero goes on to the next. */
     @Transactional(propagation = Propagation.NEVER)
     public void closeLastMonth() {
-        YearMonth month =
-                YearMonth.now(clock.withZone(ZoneId.of("Europe/Berlin"))).minusMonths(1);
+        for (Market market : marketService.all()) {
+            closeLastMonthIn(market);
+        }
+    }
+
+    /** A month ends at midnight in the country the partner works in. */
+    private void closeLastMonthIn(Market market) {
+        YearMonth month = YearMonth.from(market.today(clock)).minusMonths(1);
         for (UUID organisationId : earningRepository.findOrganisationsDue(month.atEndOfMonth())) {
+            if (!organisationMarketService.of(organisationId).equals(market.code())) {
+                continue;
+            }
             try {
                 jobRunner.runOnce(
                         "partner-statement", organisationId + "/" + month, () -> close(organisationId, month));
@@ -144,6 +157,7 @@ public class StatementService {
                 statement.getId(),
                 statement.getOrganisationId(),
                 organisationNames.of(statement.getOrganisationId()),
+                organisationMarketService.of(statement.getOrganisationId()),
                 statement.getMonth(),
                 statement.getStatus(),
                 statement.getTotalCents(),

@@ -66,6 +66,17 @@ describe('assigning meals', () => {
     expect(screen.getAllByRole('button', { name: /^Move/ })).toHaveLength(1)
   })
 
+  it('shows the times of the area, and begins with its next week', async () => {
+    answers('/organisations/areas', [{ ...areas[0], id: 'a9', name: 'Hyderabad', market: 'IN' }])
+    // Sunday evening in Europe, already Monday in India.
+    vi.useFakeTimers({ now: new Date('2027-01-10T20:00:00Z'), toFake: ['Date'] })
+    answers('/operator/areas/a9/allocation/2027-01-18', overview)
+    renderAt('/staff/cooking')
+    const numbers = await screen.findByRole('region', { name: 'This week' })
+    expect(within(numbers).getByText('Saturday 2 January at 16:30')).toBeInTheDocument()
+    vi.useRealTimers()
+  })
+
   it('sends the plan to the kitchens', async () => {
     const sent = recorded('post', '/operator/areas/a1/allocation/2027-01-04/confirmation', overview)
     renderAt(path)

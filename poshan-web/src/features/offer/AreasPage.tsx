@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
+import { useMarkets } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/input'
 import { card, Loaded } from '@/components/ui/parts'
@@ -8,7 +9,7 @@ import { Failure } from '@/components/work/Failure'
 import { MarketField } from '@/components/work/MarketField'
 import { StaffShell } from '@/components/work/StaffShell'
 import { useAction } from '@/components/work/useAction'
-import { type Market, markets } from '@/services/api/markets'
+import type { Market } from '@/services/api/markets'
 import { type Area, areasKey, createArea, fetchAreas, fetchDemand, fetchReadiness, savePostcodes, switchArea } from './api'
 import { text } from './text'
 
@@ -29,22 +30,18 @@ export function AreasPage() {
 
 function Areas() {
   const areas = useQuery({ queryKey: areasKey, queryFn: ({ signal }) => fetchAreas(signal) })
-  const countries = useQuery(markets)
+  const markets = useMarkets()
   return (
-    <Loaded query={countries}>
-      {(known) => (
-        <>
-          <Loaded query={areas}>
-            {(items) =>
-              items.map((item) => (
-                <AreaCard key={item.id} area={item} market={known.find(({ code }) => code === item.market)} />
-              ))
-            }
-          </Loaded>
-          <NewArea markets={known} />
-        </>
-      )}
-    </Loaded>
+    <>
+      <Loaded query={areas}>
+        {(items) =>
+          items.map((item) => (
+            <AreaCard key={item.id} area={item} market={markets.find(({ code }) => code === item.market)} />
+          ))
+        }
+      </Loaded>
+      <NewArea markets={markets} />
+    </>
   )
 }
 

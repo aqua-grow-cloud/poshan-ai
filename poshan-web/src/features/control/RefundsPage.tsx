@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
+import { useFormats, useFormatsOf } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
 import { card, Loaded } from '@/components/ui/parts'
 import { ConfirmButton } from '@/components/work/ConfirmButton'
 import { Failure } from '@/components/work/Failure'
 import { StaffShell } from '@/components/work/StaffShell'
 import { useAction } from '@/components/work/useAction'
-import { date, momentWithYear, money } from '@/components/words/format'
+import { date, here } from '@/components/words/format'
 import {
   decideRefund,
   fetchOpenPayments,
@@ -49,13 +50,14 @@ function Refunds() {
 }
 
 function OneRefund({ refund }: { refund: Refund }) {
+  const { money } = useFormats(refund.market)
   const decide = useAction((approve: boolean) => decideRefund(refund.id, approve), [refundsKey])
   return (
     <div role="group" aria-label={refund.reason} className={`${card} space-y-3 text-sm`}>
       <div className="flex flex-wrap justify-between gap-x-4">
         <div>
           <p className="font-medium">{refund.reason}</p>
-          <p className="text-muted">{words.asked(momentWithYear(refund.createdAt))}</p>
+          <p className="text-muted">{words.asked(here.moment(refund.createdAt))}</p>
         </div>
         <p className="text-base font-semibold">{money(refund.amountCents)}</p>
       </div>
@@ -76,6 +78,7 @@ function OneRefund({ refund }: { refund: Refund }) {
 }
 
 function OpenPayments() {
+  const formats = useFormatsOf()
   const payments = useQuery({ queryKey: openPaymentsKey, queryFn: ({ signal }) => fetchOpenPayments(signal) })
   const giveUp = useAction(giveUpPayment, [openPaymentsKey])
   return (
@@ -93,7 +96,7 @@ function OpenPayments() {
                   <li key={payment.serviceWeekId} className="flex flex-wrap items-center justify-between gap-3 py-2">
                     <span>
                       {words.week(date(payment.week))}
-                      <strong className="ml-3">{money(payment.amountCents)}</strong>
+                      <strong className="ml-3">{formats(payment.market).money(payment.amountCents)}</strong>
                     </span>
                     <ConfirmButton
                       label={words.giveUp}

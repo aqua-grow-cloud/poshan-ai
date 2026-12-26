@@ -3,12 +3,14 @@ package com.poshanai.offering;
 import com.poshanai.customer.DietaryProfile;
 import com.poshanai.customer.DietaryProfileService;
 import com.poshanai.identity.AccountView;
+import com.poshanai.market.MarketService;
 import com.poshanai.offering.internal.Plan;
 import com.poshanai.offering.internal.PlanRepository;
 import com.poshanai.offering.internal.PlanSlot;
 import com.poshanai.offering.internal.PlanVersion;
 import com.poshanai.offering.internal.PlanVersionRepository;
 import com.poshanai.partner.NutritionistDirectoryService;
+import com.poshanai.partner.OrganisationMarketService;
 import com.poshanai.platform.ResourceNotFoundException;
 import com.poshanai.servicearea.CoverageService;
 import com.poshanai.servicearea.CoverageView;
@@ -33,7 +35,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** What visitors and customers can look at: only what is published and can be sold today. */
+/** What visitors and customers can look at: only what is published and can be sold today in an open market. */
 @Service
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public class MenuService {
@@ -45,6 +47,8 @@ public class MenuService {
     private final NutritionistDirectoryService nutritionistDirectoryService;
     private final DietaryProfileService dietaryProfileService;
     private final CoverageService coverageService;
+    private final OrganisationMarketService organisationMarketService;
+    private final MarketService marketService;
     private final Clock clock;
 
     /** @param caller null for a visitor; a customer's own diet and exclusions always apply */
@@ -92,7 +96,9 @@ public class MenuService {
                     "nutritionistId",
                     meal -> meal.nutritionist().organisationId().equals(criteria.nutritionistId()));
         }
-        List<MealOffer> all = mealOfferService.sellableToday();
+        List<MealOffer> all = mealOfferService.sellableToday().stream()
+                .filter(meal -> marketService.isOpen(meal.market()))
+                .toList();
         List<MealOffer> found = all.stream()
                 .filter(meal -> filters.values().stream().allMatch(filter -> filter.test(meal)))
                 .toList();
@@ -110,7 +116,7 @@ public class MenuService {
     public MealOffer meal(UUID mealId) {
         return mealOfferService
                 .find(mealId, LocalDate.now(clock))
-                .filter(MealOffer::sellable)
+                .filter(meal -> meal.sellable() && marketService.isOpen(meal.market()))
                 .orElseThrow(() -> new ResourceNotFoundException("This meal is not available."));
     }
 
@@ -165,12 +171,16 @@ public class MenuService {
         boolean complete = version.getSlots().stream()
                 .filter(slot -> slot.getOption() == 0)
                 .allMatch(slot -> meals.get(slot.getMealId()).sellable());
-        if (!plan.runsIn(WeekClock.mondayOf(today).plusWeeks(1)) || !complete) {
+        String market = organisationMarketService.of(version.getOrganisationId());
+        if (!marketService.isOpen(market)
+                || !plan.runsIn(WeekClock.mondayOf(today).plusWeeks(1))
+                || !complete) {
             return Optional.empty();
         }
         return Optional.of(new MenuPlanView(
                 plan.getId(),
                 version.getId(),
+                market,
                 version.getName(),
                 version.getGoal(),
                 version.getDescription(),

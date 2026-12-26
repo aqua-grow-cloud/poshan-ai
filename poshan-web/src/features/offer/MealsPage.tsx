@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { type FormEvent, type ReactNode, useState } from 'react'
+import { useFormats, useMarkets } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
 import { Field, SelectField } from '@/components/ui/input'
 import { card, Checkbox, Loaded } from '@/components/ui/parts'
@@ -7,7 +8,6 @@ import { Failure } from '@/components/work/Failure'
 import { MarketField } from '@/components/work/MarketField'
 import { StaffShell } from '@/components/work/StaffShell'
 import { useAction } from '@/components/work/useAction'
-import { money } from '@/components/words/format'
 import { CATEGORY, keysOf } from '@/components/words/words'
 import { commonText } from '@/components/words/commonText'
 import {
@@ -21,7 +21,7 @@ import {
   type OfferedMeal,
   type SellableRecipe,
 } from './api'
-import { type Market, markets } from '@/services/api/markets'
+import type { Market } from '@/services/api/markets'
 import { cents } from '@/components/words/cents'
 import { text } from './text'
 
@@ -41,26 +41,22 @@ export function MealsPage() {
 
 function Meals() {
   const meals = useQuery({ queryKey: mealsKey, queryFn: ({ signal }) => fetchMeals(signal) })
-  const countries = useQuery(markets)
+  const markets = useMarkets()
   return (
-    <Loaded query={countries}>
-      {(known) => (
-        <Loaded query={meals}>
-          {({ meals: items, recipes, kitchens }) => (
-            <>
-              <NewMeal recipes={recipes} kitchens={kitchens} markets={known} />
-              {items.length === 0 ? <p className="text-sm">{words.none}</p> : null}
-              {items.map((item) => (
-                <MealCard
-                  key={item.mealId}
-                  meal={item}
-                  kitchens={kitchens.filter(({ market }) => market === item.market)}
-                  market={known.find(({ code }) => code === item.market)}
-                />
-              ))}
-            </>
-          )}
-        </Loaded>
+    <Loaded query={meals}>
+      {({ meals: items, recipes, kitchens }) => (
+        <>
+          <NewMeal recipes={recipes} kitchens={kitchens} markets={markets} />
+          {items.length === 0 ? <p className="text-sm">{words.none}</p> : null}
+          {items.map((item) => (
+            <MealCard
+              key={item.mealId}
+              meal={item}
+              kitchens={kitchens.filter(({ market }) => market === item.market)}
+              market={markets.find(({ code }) => code === item.market)}
+            />
+          ))}
+        </>
       )}
     </Loaded>
   )
@@ -69,7 +65,7 @@ function Meals() {
 type MealCardProps = { meal: OfferedMeal; kitchens: KitchenChoice[]; market: Market | undefined }
 
 function MealCard({ meal, kitchens, market }: MealCardProps) {
-  const currency = market?.currency ?? 'EUR'
+  const { currency, money } = useFormats(meal.market)
   const [changing, setChanging] = useState(false)
   const change = useAction((body: MealValues) => changeMeal(meal.mealId, body), [mealsKey], () => setChanging(false))
   const activate = useAction((active: boolean) => activateMeal(meal.mealId, active), [mealsKey])
@@ -84,7 +80,7 @@ function MealCard({ meal, kitchens, market }: MealCardProps) {
             {[
               market?.name ?? meal.market,
               CATEGORY[meal.category],
-              money(meal.priceCents, currency),
+              money(meal.priceCents),
               meal.active ? words.onSale : words.offSale,
             ].join(' · ')}
           </p>

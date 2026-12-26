@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router'
+import { useFormats, useFormatsOf } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
 import { fetchInvoices, type Invoice, invoicesKey } from './api'
 import { CustomerShell } from './CustomerShell'
-import { dayOf, money } from '@/components/words/format'
 import { card, Facts, Loaded, TextLink } from '@/components/ui/parts'
 import { text } from './text'
 
@@ -12,6 +12,7 @@ const useInvoices = () => useQuery({ queryKey: invoicesKey, queryFn: ({ signal }
 const nameOf = (invoice: Invoice) => `${words.kind[invoice.kind]} ${invoice.number}`
 
 export function InvoiceList() {
+  const formats = useFormatsOf()
   const invoices = useInvoices()
   return (
     <section aria-label={words.title} className={`${card} space-y-3`}>
@@ -26,7 +27,8 @@ export function InvoiceList() {
                 <li key={invoice.id} className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-3 text-sm">
                   <TextLink to={`/subscription/invoices/${invoice.id}`}>{nameOf(invoice)}</TextLink>
                   <span>
-                    <span className="text-muted">{dayOf(invoice.issuedAt)}</span> {money(invoice.totalCents)}
+                    <span className="text-muted">{formats(invoice.market).dayOf(invoice.issuedAt)}</span>{' '}
+                    {formats(invoice.market).money(invoice.totalCents)}
                   </span>
                 </li>
               ))}
@@ -54,6 +56,7 @@ export function InvoicePage() {
 }
 
 function InvoiceDetail({ invoice }: { invoice: Invoice }) {
+  const { dayOf, money } = useFormats(invoice.market)
   return (
     <article className="max-w-2xl space-y-6">
       <h1 className="text-2xl font-semibold">{nameOf(invoice)}</h1>

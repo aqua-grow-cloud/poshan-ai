@@ -69,15 +69,15 @@ flowchart TB
     mealplanning -->|owner's family| family
     mealplanning -->|caller| identity
     family -->|resolves users| identity
-    notification --> fulfilment & ordering & offering & payment & partner & servicearea & identity
+    notification --> fulfilment & ordering & offering & payment & partner & servicearea & market & identity
     fulfilment --> ordering & offering & payment & customer & partner & catalogue & servicearea & settings & identity
     ordering --> offering & payment & customer & partner & servicearea & settings & identity
     offering --> customer & partner & catalogue & nutrition & servicearea & market & settings & identity
-    payment --> partner & identity
+    payment --> partner & market & identity
     customer --> catalogue & servicearea & identity
     partner --> servicearea & market & settings & identity
     servicearea --> market & settings & identity
-    settings --> identity
+    settings --> market & identity
     administration --> identity
     identity -.->|records| audit
 

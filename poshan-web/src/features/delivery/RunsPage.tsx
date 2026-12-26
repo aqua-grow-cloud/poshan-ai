@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
+import { useFormats } from '@/components/market/useFormats'
 import { card, Loaded, TextLink } from '@/components/ui/parts'
 import { RUN_STATUS } from '@/components/work/words'
-import { moment } from '@/components/words/format'
 import { runs } from './api'
 import { DeliveryShell } from './DeliveryShell'
 import { text } from './text'
@@ -23,6 +23,7 @@ export function RunsPage() {
 }
 
 function Runs({ organisationId }: { organisationId: string }) {
+  const { moment } = useFormats()
   const list = useQuery(runs(organisationId))
   return (
     <Loaded query={list}>

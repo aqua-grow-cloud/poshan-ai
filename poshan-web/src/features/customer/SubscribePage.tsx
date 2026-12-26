@@ -1,6 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { type ReactNode, useState } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router'
+import { MarketScope } from '@/components/market/MarketScope'
+import { useFormats } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
 import { StatusMessage } from '@/components/ui/status-message'
 import {
@@ -17,7 +19,7 @@ import {
 } from './api'
 import { chosenPlan } from './chosenPlan'
 import { CustomerShell } from './CustomerShell'
-import { date, moment, money, weekdayAndDate } from '@/components/words/format'
+import { date, weekdayAndDate } from '@/components/words/format'
 import { goToBank } from './payment'
 import { type PaymentMethod, PaymentMethods } from './PaymentMethods'
 import { card, Checkbox, Facts, input, Loaded, Notice, TextLink } from '@/components/ui/parts'
@@ -59,7 +61,9 @@ export function SubscribePage() {
                     return possible.length === 0 ? (
                       <StatusMessage title={words.notYet(date(chosen.firstWeek))} />
                     ) : (
-                      <OrderForm plan={chosen} weeks={possible} />
+                      <MarketScope code={chosen.market}>
+                        <OrderForm plan={chosen} weeks={possible} />
+                      </MarketScope>
                     )
                   }}
                 </Loaded>
@@ -76,6 +80,7 @@ const toggled = <T,>(list: readonly T[], item: T) =>
   list.includes(item) ? list.filter((other) => other !== item) : [...list, item]
 
 function OrderForm({ plan, weeks }: { plan: Plan; weeks: string[] }) {
+  const { moment, money } = useFormats()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const planDays = keysOf(WEEKDAY).filter((day) => plan.slots.some((slot) => slot.weekday === day))
@@ -293,6 +298,7 @@ function Week({ preview, onChoose }: { preview: Preview; onChoose: (cells: Cell[
 }
 
 function CellChoice({ cell, onChoose }: { cell: Cell; onChoose: (mealId: string | null) => void }) {
+  const { money } = useFormats()
   const id = `meal-${cell.date}-${cell.category}`
   const { meal, problem } = cell
   return (
@@ -332,6 +338,7 @@ function CellChoice({ cell, onChoose }: { cell: Cell; onChoose: (mealId: string 
 }
 
 function Price({ preview }: { preview: Preview }) {
+  const { money } = useFormats()
   return (
     <section aria-label={words.price} className={`${card} space-y-2`}>
       <h2 className="text-xl font-semibold">{words.price}</h2>

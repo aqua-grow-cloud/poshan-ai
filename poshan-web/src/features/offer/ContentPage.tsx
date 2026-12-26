@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { card, Loaded, TextLink } from '@/components/ui/parts'
 import { StaffShell } from '@/components/work/StaffShell'
-import { dayOf } from '@/components/words/format'
+import { here } from '@/components/words/format'
 import { contentKey, fetchContent, type ReviewItem } from './api'
 import { text } from './text'
 
@@ -50,7 +50,7 @@ const Items = ({ items }: { items: ReviewItem[] }) => (
           <span className="block text-muted">{`${words.kind[kind]} · ${author.name}`}</span>
         </span>
         <span className="text-muted sm:text-right">
-          {words.since(dayOf(submittedAt))}
+          {words.since(here.dayOf(submittedAt))}
           {overdue ? <span className="block font-medium text-danger">{words.overdue}</span> : null}
         </span>
       </li>

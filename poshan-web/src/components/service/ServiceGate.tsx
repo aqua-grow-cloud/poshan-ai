@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { LoadingScreen, UnreachableScreen } from '@/components/layout/ConnectionStates'
+import { MarketsContext } from '@/components/market/market-context'
+import { markets } from '@/services/api/markets'
 import { installation } from '@/services/api/version'
 
 type ServiceGateProps = {
@@ -23,5 +25,18 @@ export function ServiceGate({ commercial, family }: ServiceGateProps) {
   if (data === undefined) {
     return <UnreachableScreen onRetry={() => void refetch()} />
   }
-  return data.commercial ? commercial : family
+  return data.commercial ? <WithMarkets>{commercial}</WithMarkets> : family
+}
+
+/** No price can be shown without its currency, so the commercial screens wait for the markets. */
+function WithMarkets({ children }: { children: ReactNode }) {
+  const { data, isPending, refetch } = useQuery(markets)
+
+  if (isPending) {
+    return <LoadingScreen>Opening Poshan AI.</LoadingScreen>
+  }
+  if (data === undefined) {
+    return <UnreachableScreen onRetry={() => void refetch()} />
+  }
+  return <MarketsContext value={data}>{children}</MarketsContext>
 }

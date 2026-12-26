@@ -21,6 +21,7 @@ const nutritionistSchema = z.object({ organisationId: z.string(), name: z.string
 
 export const mealSchema = z.object({
   mealId: z.string(),
+  market: z.string(),
   name: z.string(),
   description: z.string(),
   category,
@@ -38,6 +39,7 @@ export type Meal = z.infer<typeof mealSchema>
 
 const planSchema = z.object({
   planId: z.string(),
+  market: z.string(),
   name: z.string(),
   goal: z.string(),
   description: z.string(),
@@ -182,6 +184,7 @@ export type Order = Schemas['CheckoutRequest']
 
 const subscriptionSchema = z.object({
   id: z.string(),
+  market: z.string(),
   contractNo: z.string(),
   planId: z.string(),
   planName: z.string(),
@@ -257,6 +260,7 @@ export type WeekMeal = z.infer<typeof weekMealSchema>
 
 const weekSchema = z.object({
   week: z.string(),
+  market: z.string(),
   status: z.enum(['OPEN', 'LOCKED', 'PAID', 'UNPAID', 'CANCELLED']),
   paid: z.boolean(),
   changeable: z.boolean(),
@@ -315,6 +319,7 @@ export const cancelSubscription = (subscriptionId: string) =>
 
 const invoiceSchema = z.object({
   id: z.string(),
+  market: z.string(),
   number: z.string(),
   kind: z.enum(['INVOICE', 'CREDIT_NOTE']),
   issuedAt: z.string(),

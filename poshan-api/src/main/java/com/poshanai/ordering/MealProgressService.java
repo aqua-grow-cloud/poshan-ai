@@ -143,7 +143,7 @@ public class MealProgressService {
         perCustomer(
                 meals,
                 (user, own) -> applicationEventPublisher.publishEvent(
-                        new MealsOnTheWay(Ids.newId(), user, trip.driver(), trip.expectedAt())));
+                        new MealsOnTheWay(Ids.newId(), user, trip.market(), trip.driver(), trip.expectedAt())));
     }
 
     @Transactional

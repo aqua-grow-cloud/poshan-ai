@@ -9,6 +9,7 @@ import { server } from '@/test/server'
 
 const invoice: Schemas['InvoiceView'] = {
   id: 'inv1',
+  market: 'DE',
   number: 'R-2027-0001',
   kind: 'INVOICE',
   issuedAt: '2026-12-31T11:00:00Z',
@@ -138,13 +139,13 @@ describe('Cancelling', () => {
 
     expect(await screen.findByRole('heading', { name: 'We have received your cancellation' })).toBeInTheDocument()
     expect(sent).toEqual({ name: 'Alice Example', email: 'alice@poshan.test', contractNo: 'ABCD-EFGH-JKLM' })
-    expect(screen.getByText('5 January 2027 at 10:30')).toBeInTheDocument()
+    expect(screen.getByText('5 January 2027 at 18:30 GMT+9')).toBeInTheDocument()
     expect(screen.getByText(/ends on 10 January 2027/)).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Save confirmation' }))
     const saved = await createObjectURL.mock.calls[0]?.[0].text()
     expect(saved).toContain('ABCD-EFGH-JKLM')
-    expect(saved).toContain('5 January 2027 at 10:30')
+    expect(saved).toContain('5 January 2027 at 18:30 GMT+9')
   })
 
   it('says that a cancellation is being checked without saying what did not match', async () => {

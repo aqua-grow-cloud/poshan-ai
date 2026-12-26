@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 import { useSearchParams } from 'react-router'
+import { useFormats } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/input'
 import { card, Facts, Loaded, Notice } from '@/components/ui/parts'
@@ -8,7 +9,6 @@ import { Failure } from '@/components/work/Failure'
 import { KitchenShell } from '@/components/work/KitchenShell'
 import { ScanField } from '@/components/work/ScanField'
 import { useAction } from '@/components/work/useAction'
-import { moment } from '@/components/words/format'
 import { confirmHandover, giveOut, type Handover, handover, kitchenKey } from './api'
 import { text } from './text'
 
@@ -53,6 +53,7 @@ function Run({ kitchenId, runCode, mayHandOver }: RunProps) {
 }
 
 function Boxes({ kitchenId, runCode, mayHandOver, data }: RunProps & { data: Handover }) {
+  const { moment } = useFormats()
   const give = useAction((code: string) => giveOut(kitchenId, runCode, code), [kitchenKey(kitchenId)])
   const isOver = data.boxesHandedOver != null
   const isConfirmed = data.kitchenConfirmedAt != null

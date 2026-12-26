@@ -194,7 +194,7 @@ export const activateMeal = (mealId: string, active: boolean) =>
   apiCommand(`${operator}/meals/${id(mealId)}/activation`, { method: 'POST', body: { active } })
 
 // What partners are paid
-const partnerSchema = z.object({ id: z.string(), type: organisationTypeSchema, name: z.string() })
+const partnerSchema = z.object({ id: z.string(), market: z.string(), type: organisationTypeSchema, name: z.string() })
 export type Partner = z.infer<typeof partnerSchema>
 const rateSchema = z.object({
   kind: z.enum(['PORTION_COOKED', 'BOX_DELIVERED', 'PORTION_CONTENT']),
@@ -216,11 +216,17 @@ export const setRate = (organisationId: string, body: z.infer<typeof rateSchema>
 
 // Settings
 export const parameterSchema = z.enum(keysOf(PARAMETER))
-const settingSchema = z.object({ parameter: parameterSchema, defaultValue: z.string(), currentValue: z.string() })
+const settingSchema = z.object({
+  parameter: parameterSchema,
+  /** Whether the value is money, in hundredths of the market's currency. */
+  amount: z.boolean(),
+  values: z.array(z.object({ market: z.string(), defaultValue: z.string(), currentValue: z.string() })),
+}) satisfies z.ZodType<Schemas['ParameterView']>
 export type Setting = z.infer<typeof settingSchema>
 const changeSchema = z.object({
   id: z.string(),
   parameter: parameterSchema,
+  market: words,
   areaId: words,
   previousValue: z.string(),
   value: z.string(),

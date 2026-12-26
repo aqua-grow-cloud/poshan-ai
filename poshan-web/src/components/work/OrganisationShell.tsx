@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { useParams } from 'react-router'
+import { MarketScope } from '@/components/market/MarketScope'
 import { Loaded } from '@/components/ui/parts'
 import { StatusMessage } from '@/components/ui/status-message'
 import type { MyOrganisation } from '@/services/api/work'
@@ -28,7 +29,7 @@ export function OrganisationShell({ type, ownerOnly = false, children }: Organis
           return ownerOnly && mine.role !== 'OWNER' ? (
             <Refused title={menuText.ownerOnly} hint={menuText.ownerOnlyHint} />
           ) : (
-            children(mine)
+            <MarketScope code={mine.market}>{children(mine)}</MarketScope>
           )
         }}
       </Loaded>

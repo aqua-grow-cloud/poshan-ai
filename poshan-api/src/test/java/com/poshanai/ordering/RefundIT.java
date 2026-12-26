@@ -39,7 +39,7 @@ class RefundIT extends OrderingIntegrationTest {
         mealProgressService.accepted(ids, kitchen);
         mealProgressService.inPreparation(ids);
         mealProgressService.packed(ids);
-        mealProgressService.outForDelivery(ids, new OnTheWay("Test", clock.instant(), "1234"), true);
+        mealProgressService.outForDelivery(ids, new OnTheWay("DE", "Test", clock.instant(), "1234"), true);
         mealProgressService.delivered(ids);
     }
 
@@ -84,7 +84,7 @@ class RefundIT extends OrderingIntegrationTest {
         mealProgressService.accepted(ids, kitchen);
         mealProgressService.inPreparation(ids);
         mealProgressService.packed(ids);
-        mealProgressService.outForDelivery(ids, new OnTheWay("Test", clock.instant(), "1234"), true);
+        mealProgressService.outForDelivery(ids, new OnTheWay("DE", "Test", clock.instant(), "1234"), true);
         mealProgressService.failed(ids, MealReason.CUSTOMER_ABSENT);
         assertThat(count("SELECT count(*) FROM payment.refund")).isZero();
     }

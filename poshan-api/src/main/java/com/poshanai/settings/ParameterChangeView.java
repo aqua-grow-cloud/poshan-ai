@@ -8,6 +8,7 @@ import java.util.UUID;
 public record ParameterChangeView(
         UUID id,
         BusinessParameter parameter,
+        @Schema(nullable = true) String market,
         @Schema(nullable = true) UUID areaId,
         String previousValue,
         String value,

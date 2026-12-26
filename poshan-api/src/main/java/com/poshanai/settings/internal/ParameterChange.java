@@ -29,6 +29,10 @@ public class ParameterChange extends AssignedIdEntity {
     @Column(nullable = false, updatable = false)
     private BusinessParameter parameter;
 
+    /** Null: for every market without a value of its own. */
+    @Column(updatable = false)
+    private String market;
+
     /** Null: for every area without a value of its own. */
     @Column(name = "area_id", updatable = false)
     private UUID areaId;
@@ -63,6 +67,7 @@ public class ParameterChange extends AssignedIdEntity {
 
     public static ParameterChange propose(
             BusinessParameter parameter,
+            String market,
             UUID areaId,
             String value,
             String previousValue,
@@ -71,6 +76,7 @@ public class ParameterChange extends AssignedIdEntity {
             Instant now) {
         ParameterChange change = new ParameterChange(Ids.newId());
         change.parameter = parameter;
+        change.market = market;
         change.areaId = areaId;
         change.value = value;
         change.previousValue = previousValue;

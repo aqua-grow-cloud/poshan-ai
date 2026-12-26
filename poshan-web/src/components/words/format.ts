@@ -1,13 +1,6 @@
 import type { Schemas } from '@/services/api/contract'
 
 const LOCALE = 'en-GB'
-// Everything is cooked and delivered in Germany; times are those at the customer's door, wherever the phone is.
-const TIME_ZONE = 'Europe/Berlin'
-
-/** @param cents hundredths of the currency: cents or paise */
-export const money = (cents: number, currency = 'EUR') =>
-  new Intl.NumberFormat(LOCALE, { style: 'currency', currency }).format(cents / 100)
-
 /** A calendar day such as 2027-01-04, without a time zone moving it. */
 const dayFormat = (options: Intl.DateTimeFormatOptions) => {
   const format = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', ...options })
@@ -17,31 +10,56 @@ export const date = dayFormat({ day: 'numeric', month: 'long', year: 'numeric' }
 export const month = dayFormat({ month: 'long', year: 'numeric' })
 export const weekdayAndDate = dayFormat({ weekday: 'long', day: 'numeric', month: 'long' })
 
-const timeFormat = new Intl.DateTimeFormat(LOCALE, { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit' })
-export const time = (instant: string) => timeFormat.format(new Date(instant))
-const momentFormat = new Intl.DateTimeFormat(LOCALE, {
-  timeZone: TIME_ZONE,
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long',
-  hour: '2-digit',
-  minute: '2-digit',
-})
-export const moment = (instant: string) => momentFormat.format(new Date(instant))
+const DAY = { day: 'numeric', month: 'long', year: 'numeric' } as const
+const CLOCK = { hour: '2-digit', minute: '2-digit' } as const
 
-/** For papers people keep: with the year. */
-const recordFormat = new Intl.DateTimeFormat(LOCALE, {
-  timeZone: TIME_ZONE,
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-})
-export const momentWithYear = (instant: string) => recordFormat.format(new Date(instant))
-const instantDay = new Intl.DateTimeFormat(LOCALE, { timeZone: TIME_ZONE, day: 'numeric', month: 'long', year: 'numeric' })
-/** The day of a moment. */
-export const dayOf = (instant: string) => instantDay.format(new Date(instant))
+const instantFormat = (options: Intl.DateTimeFormatOptions) => {
+  const format = new Intl.DateTimeFormat(LOCALE, options)
+  return (instant: string) => format.format(new Date(instant))
+}
+const todayIn = (timeZone?: string) => {
+  const format = new Intl.DateTimeFormat('en-CA', { timeZone })
+  return () => format.format(new Date())
+}
+
+/** Rupees are grouped in lakhs: ₹1,50,000. */
+const moneyLocale = (currency: string) => (currency === 'INR' ? 'en-IN' : LOCALE)
+
+function createFormats(currency: string, timeZone: string) {
+  const amounts = new Intl.NumberFormat(moneyLocale(currency), { style: 'currency', currency })
+  return {
+    currency,
+    /** @param cents hundredths of the currency: cents or paise */
+    money: (cents: number) => amounts.format(cents / 100),
+    time: instantFormat({ timeZone, ...CLOCK }),
+    moment: instantFormat({ timeZone, weekday: 'long', day: 'numeric', month: 'long', ...CLOCK }),
+    /** The day of a moment. */
+    dayOf: instantFormat({ timeZone, ...DAY }),
+    /** Today there, as 2027-01-04. */
+    today: todayIn(timeZone),
+  }
+}
+export type Formats = ReturnType<typeof createFormats>
+
+const known = new Map<string, Formats>()
+/** Amounts and times of a market: those at the customer's door, wherever the phone is. */
+export function formatsOf({ currency, timeZone }: { currency: string; timeZone: string }): Formats {
+  const key = `${currency} ${timeZone}`
+  const formats = known.get(key) ?? createFormats(currency, timeZone)
+  known.set(key, formats)
+  return formats
+}
+
+/** For what belongs to no market, such as the audit log: the time where the reader is, with the name of the zone. */
+export const here = {
+  moment: instantFormat({ ...DAY, ...CLOCK, timeZoneName: 'short' }),
+  dayOf: instantFormat(DAY),
+  /** Without the zone: only for something that has just happened on this device. */
+  time: instantFormat(CLOCK),
+  today: todayIn(),
+  /** The moment at which a day begins, also when the clocks change. */
+  startOfDay: (day: string) => new Date(`${day}T00:00:00`).toISOString(),
+}
 
 export const NOT_AVAILABLE = 'Not available'
 /** A value nobody knows is never shown as zero (BR-12). */

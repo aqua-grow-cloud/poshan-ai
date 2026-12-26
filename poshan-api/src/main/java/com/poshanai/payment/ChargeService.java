@@ -1,5 +1,6 @@
 package com.poshanai.payment;
 
+import com.poshanai.market.MarketService;
 import com.poshanai.payment.internal.Charge;
 import com.poshanai.payment.internal.ChargeRepository;
 import com.poshanai.payment.internal.ChargeSteps;
@@ -23,6 +24,7 @@ public class ChargeService {
     private final ChargeRepository chargeRepository;
     private final ChargeSteps chargeSteps;
     private final PaymentProvider paymentProvider;
+    private final MarketService marketService;
     private final Clock clock;
 
     /** Notes what is owed. Nothing is charged yet. */
@@ -64,7 +66,11 @@ public class ChargeService {
         try {
             PaymentProvider.Answer answer = request.status() == ChargeStatus.ACTION_REQUIRED
                     ? paymentProvider.find(request.key())
-                    : paymentProvider.charge(request.key(), request.amountCents(), request.paymentMethod());
+                    : paymentProvider.charge(
+                            request.key(),
+                            request.amountCents(),
+                            marketService.require(request.market()).currency(),
+                            request.paymentMethod());
             return chargeSteps.record(chargeId, request.key(), answer);
         } catch (ExternalServiceException unreachable) {
             log.warn("The payment provider did not answer for charge {}", chargeId);

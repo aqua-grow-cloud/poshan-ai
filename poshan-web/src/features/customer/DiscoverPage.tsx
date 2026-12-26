@@ -1,12 +1,13 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 import { useSearchParams } from 'react-router'
+import { useFormats } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
 import { SignInButton, useSession } from '@/features/authentication'
 import { askToBeTold, fetchCoverage, fetchPlans, type Plan } from './api'
 import { CustomerShell } from './CustomerShell'
 import { DiscoverTabs } from './DiscoverTabs'
-import { amount, money } from '@/components/words/format'
+import { amount } from '@/components/words/format'
 import { card, Facts, input, Loaded, Notice, TextLink } from '@/components/ui/parts'
 import { text } from './text'
 import { CATEGORY, DIET, listed } from '@/components/words/words'
@@ -142,6 +143,7 @@ function PlanList({ query }: { query: ReturnType<typeof useQuery<Plan[]>> }) {
 
 /** The same facts in the same order on every card, so that plans can be compared. */
 function PlanCard({ plan }: { plan: Plan }) {
+  const { money } = useFormats(plan.market)
   const meals = plan.slots.filter((slot) => slot.option === 0 && slot.week === 1).length
   const days = plan.dailyNutrition.filter((day) => day.week === 1).map((day) => day.total.kcal)
   const known = days.filter((kcal) => typeof kcal === 'number')

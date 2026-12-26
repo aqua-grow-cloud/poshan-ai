@@ -28,6 +28,16 @@ Decided for the implementation:
 - **Open and closed.** A closed market can be prepared, but its areas cannot open and count as not served. India stays
   closed until `POSHAN_MARKET_IN_OPEN` is set.
 
+- **Money and time follow the market.** An amount is stored in hundredths, always with the market it belongs to, and is
+  charged and shown in that market's currency. Only currencies with two decimals can be configured. Weeks lock, months
+  close and days begin by the market's own time. What belongs to no market, such as the audit log, is shown in the time
+  of the person who reads it, with the name of the time zone.
+- **The currency of a market never changes in the configuration**: old amounts would change with it.
+- **Business parameters per market.** The value for an area counts first, then the market's, then the one for everywhere,
+  then the market's configured default, then the general default. An amount cannot be set for everywhere. Each market
+  can have its own defaults and highest values, and has a highest price for meals and partner rates.
+- **The list of markets is public**, because a visitor needs the currency to read a price.
+
 ## Alternatives considered
 
 - **One installation per country:** simpler and keeps the data apart, but the owner wants one website.
@@ -36,11 +46,13 @@ Decided for the implementation:
 
 ## Consequences
 
-- Still German everywhere, and to be done in later steps: money and times on most screens and in mails, the address
-  form and the visitor's choice of country, notice before automatic payments, bank details, food law, tax and invoices,
-  legal texts. **India must not be opened before these are done.**
+- Still German everywhere, and to be done in later steps: the address form and the visitor's choice of country, notice
+  before automatic payments, bank details, food law, tax and invoices, legal texts. **India must not be opened before
+  these are done.**
 - A postcode still belongs to one area across all markets. German and Indian ones differ in length; a second country
   with five digits needs the market in that key first.
 - Data of people in the EU and in India share a database. Whether that is allowed, and where the servers may stand, has
   to be checked before the EU opens.
+- The configured limits for India (refunds above ₹1,000 need a second person, at most ₹10,000 for a meal) are a first
+  proposal, not a decision of the business.
 - A new country with known rules is configuration; one with new rules is code.

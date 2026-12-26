@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class RefundSteps {
 
     private final RefundRepository refundRepository;
+    private final ChargeRepository chargeRepository;
     private final Invoices invoices;
     private final ApplicationEventPublisher applicationEventPublisher;
     private final Clock clock;
@@ -24,7 +25,11 @@ public class RefundSteps {
             return;
         }
         invoices.issueFor(refund);
-        applicationEventPublisher.publishEvent(
-                new RefundPaid(refund.getId(), refund.getUserId(), refund.getAmountCents(), refund.getReason()));
+        applicationEventPublisher.publishEvent(new RefundPaid(
+                refund.getId(),
+                refund.getUserId(),
+                chargeRepository.findById(refund.getChargeId()).orElseThrow().getMarket(),
+                refund.getAmountCents(),
+                refund.getReason()));
     }
 }

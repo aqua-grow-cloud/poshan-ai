@@ -55,11 +55,11 @@ public abstract class OrderingIntegrationTest extends CommercialIntegrationTest 
                 LocalDate.now().with(TemporalAdjusters.next(DayOfWeek.MONDAY)).plusDays(1);
         clock.set(at(tuesday, "10:00"));
         first = monday(1);
-        area = area("Stuttgart", "70173");
+        area = area("Stuttgart", postcode());
         openAnyway(area);
         nutritionist = approvedOrganisation("alice", "NUTRITIONIST", "Alice Nutrition");
         kitchenOrganisation = organisation("bob", "KITCHEN", "Bob Kitchens");
-        kitchen = approvedKitchen("bob", kitchenOrganisation, "Bob Kitchen", "70173");
+        kitchen = approvedKitchen("bob", kitchenOrganisation, "Bob Kitchen", postcode());
         kitchenCanCook("bob", kitchen, 100, "VEGAN", "VEGETARIAN");
         payRate(kitchenOrganisation, "PORTION_COOKED", 400);
         lentils = ingredient("Test lentils", "VEGAN");
@@ -113,10 +113,16 @@ public abstract class OrderingIntegrationTest extends CommercialIntegrationTest 
                 Map.of("kind", kind, "amountCents", cents, "validFrom", "2026-01-01"));
     }
 
-    protected static Instant at(LocalDate day, String time) {
-        return day.atTime(LocalTime.parse(time))
-                .atZone(ZoneId.of("Europe/Berlin"))
-                .toInstant();
+    protected String postcode() {
+        return "70173";
+    }
+
+    protected ZoneId zone() {
+        return ZoneId.of("Europe/Berlin");
+    }
+
+    protected Instant at(LocalDate day, String time) {
+        return day.atTime(LocalTime.parse(time)).atZone(zone()).toInstant();
     }
 
     /** Moves the clock to a day of the week before the first service week and runs the timed work. */
@@ -130,7 +136,7 @@ public abstract class OrderingIntegrationTest extends CommercialIntegrationTest 
     }
 
     protected void customer(String user) throws Exception {
-        ok("PUT", "/api/v1/me/addresses", user, address("70173"));
+        ok("PUT", "/api/v1/me/addresses", user, address(postcode()));
         ok("PUT", "/api/v1/me/dietary-profile", user, wishes(null));
         ok(
                 "POST",

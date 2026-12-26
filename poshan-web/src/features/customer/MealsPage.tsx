@@ -1,9 +1,10 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useDeferredValue, useState } from 'react'
+import { useFormatsOf } from '@/components/market/useFormats'
 import { fetchMeals, type MealFilters } from './api'
 import { CustomerShell } from './CustomerShell'
 import { DiscoverTabs } from './DiscoverTabs'
-import { amount, money } from '@/components/words/format'
+import { amount } from '@/components/words/format'
 import { card, input, Loaded, TextLink } from '@/components/ui/parts'
 import { text } from './text'
 import { ALLERGEN, CATEGORY, DIET, keysOf, listed } from '@/components/words/words'
@@ -11,6 +12,7 @@ import { ALLERGEN, CATEGORY, DIET, keysOf, listed } from '@/components/words/wor
 const NO_FILTERS: MealFilters = { text: '', category: '', diet: '', without: [], maxKcal: '' }
 
 export function CustomerMealsPage() {
+  const formats = useFormatsOf()
   const [filters, setFilters] = useState(NO_FILTERS)
   const asked = useDeferredValue(filters)
   const meals = useQuery({
@@ -81,7 +83,7 @@ export function CustomerMealsPage() {
                     <p className="text-xs text-muted">{CATEGORY[meal.category]}</p>
                     <p className="flex justify-between gap-4 text-base font-medium">
                       <TextLink to={`/discover/meals/${meal.mealId}`}>{meal.name}</TextLink>
-                      <span>{money(meal.priceCents)}</span>
+                      <span>{formats(meal.market).money(meal.priceCents)}</span>
                     </p>
                     <p>
                       {meal.allergens.length > 0 ? text.meal.contains(listed(ALLERGEN, meal.allergens)) : text.meal.noneShort}

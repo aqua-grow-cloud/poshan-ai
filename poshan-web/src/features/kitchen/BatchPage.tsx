@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 import { useParams } from 'react-router'
+import { useFormats } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
 import { Field, SelectField } from '@/components/ui/input'
 import { card, Facts, Loaded, Notice, TextLink } from '@/components/ui/parts'
@@ -8,7 +9,7 @@ import { Failure } from '@/components/work/Failure'
 import { KitchenShell } from '@/components/work/KitchenShell'
 import { useAction } from '@/components/work/useAction'
 import { BATCH_STATUS } from '@/components/work/words'
-import { moment, weekdayAndDate } from '@/components/words/format'
+import { weekdayAndDate } from '@/components/words/format'
 import { ALLERGEN, CATEGORY, listed } from '@/components/words/words'
 import { type Batch, changeSeen, kitchenKey, recordLot, recordTemperatures, schedule, startCooking } from './api'
 import { ProblemReport } from './ProblemReport'
@@ -50,6 +51,7 @@ function Day({ kitchenId, day, batchId, mayCook }: DayProps) {
 }
 
 function Work({ kitchenId, batch, mayCook }: WorkProps & { mayCook: boolean }) {
+  const { moment } = useFormats()
   const changes = [kitchenKey(kitchenId)]
   const start = useAction(() => startCooking(kitchenId, batch.id), changes)
   const seen = useAction(() => changeSeen(kitchenId, batch.id), changes)

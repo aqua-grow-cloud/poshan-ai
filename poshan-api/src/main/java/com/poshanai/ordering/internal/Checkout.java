@@ -210,6 +210,7 @@ public class Checkout {
         week.owes(chargeService.open(new ChargeOrder(
                 week.getId(),
                 userId,
+                coverageService.marketOf(week.getAreaId()),
                 paymentMethod,
                 recipient(userId, request.startWeek()),
                 WeekPlanner.bill(meals, week.getDeliveryFeeCents()))));
@@ -237,6 +238,7 @@ public class Checkout {
         applicationEventPublisher.publishEvent(new SubscriptionStarted(
                 Ids.newId(),
                 subscription.getUserId(),
+                coverageService.marketOf(subscription.getAreaId()),
                 subscription.getContractNo(),
                 subscription.getPlanName(),
                 subscription.getStartWeek(),

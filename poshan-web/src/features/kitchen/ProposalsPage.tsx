@@ -1,12 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
+import { useFormats } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/input'
 import { card, Facts, Loaded, Notice } from '@/components/ui/parts'
 import { Failure } from '@/components/work/Failure'
 import { KitchenShell } from '@/components/work/KitchenShell'
 import { useAction } from '@/components/work/useAction'
-import { moment, money, weekdayAndDate } from '@/components/words/format'
+import { weekdayAndDate } from '@/components/words/format'
 import { ALLERGEN, CATEGORY, listed } from '@/components/words/words'
 import { acceptWork, type Batch, fetchProposals, kitchenKey, refuseWork } from './api'
 import { text } from './text'
@@ -48,6 +49,7 @@ function Proposals({ kitchenId, mayAnswer }: { kitchenId: string; mayAnswer: boo
 }
 
 function Proposal({ kitchenId, batch, mayAnswer }: { kitchenId: string; batch: Batch; mayAnswer: boolean }) {
+  const { moment, money } = useFormats()
   const { id, name, payCents, portions } = batch
   const [wanted, setWanted] = useState(String(portions))
   const [reason, setReason] = useState('')

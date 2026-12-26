@@ -6,6 +6,7 @@ import com.poshanai.identity.AccountView;
 import com.poshanai.identity.StaffAccessService;
 import com.poshanai.identity.StaffPermission;
 import com.poshanai.partner.OrganisationAccessService;
+import com.poshanai.partner.OrganisationMarketService;
 import com.poshanai.partner.OrganisationNames;
 import com.poshanai.payment.internal.Earning;
 import com.poshanai.payment.internal.EarningRepository;
@@ -34,6 +35,7 @@ public class EarningService {
     private final StatementRepository statementRepository;
     private final OrganisationAccessService organisationAccessService;
     private final OrganisationNames organisationNames;
+    private final OrganisationMarketService organisationMarketService;
     private final StaffAccessService staffAccessService;
     private final AuditService auditService;
     private final Clock clock;
@@ -158,6 +160,7 @@ public class EarningService {
                 earning.getId(),
                 earning.getOrganisationId(),
                 organisationNames.of(earning.getOrganisationId()),
+                organisationMarketService.of(earning.getOrganisationId()),
                 earning.getKind(),
                 earning.getDay(),
                 earning.getDescription(),

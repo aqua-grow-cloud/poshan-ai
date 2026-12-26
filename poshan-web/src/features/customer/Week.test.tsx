@@ -35,6 +35,27 @@ describe('My week', () => {
     expect(screen.getByText('€16.90')).toBeInTheDocument()
   })
 
+  it('shows an Indian week in rupees and Indian time', async () => {
+    answers('/me/subscriptions', [subscription({ market: 'IN' })])
+    showWeek(
+      week({
+        market: 'IN',
+        lockAt: '2026-12-31T06:30:00Z',
+        totalCents: 150_000,
+        meals: [
+          weekMeal({ priceCents: 18_000, expectedFrom: '2027-01-03T11:30:00Z', expectedUntil: '2027-01-03T15:30:00Z' }),
+        ],
+      }),
+    )
+    renderAt(PAGE)
+    const monday = await day('Monday 4 January')
+
+    expect(monday.getByText('₹180.00')).toBeInTheDocument()
+    expect(monday.getByText(/Sunday 3 January, 17:00–21:00/)).toBeInTheDocument()
+    expect(screen.getByText('₹1,500.00')).toBeInTheDocument()
+    expect(screen.getByText(/You can change this week until Thursday 31 December at 12:00/)).toBeInTheDocument()
+  })
+
   it('starts with the first paid week when nothing comes this week', async () => {
     const asked: string[] = []
     answers('/me/subscriptions', [subscription({ startWeek: '2999-01-07' })])

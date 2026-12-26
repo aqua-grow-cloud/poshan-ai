@@ -6,6 +6,7 @@ import com.poshanai.payment.ChargeOrder;
 import com.poshanai.payment.ChargeService;
 import com.poshanai.payment.MoneyLine;
 import com.poshanai.payment.RefundService;
+import com.poshanai.servicearea.CoverageService;
 import com.poshanai.servicearea.WeekClock;
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -28,6 +29,7 @@ public class WeekLocker {
     private final WeekPlanner weekPlanner;
     private final WeekRelease weekRelease;
     private final WeekClock weekClock;
+    private final CoverageService coverageService;
     private final ChargeService chargeService;
     private final RefundService refundService;
     private final Checkout checkout;
@@ -69,6 +71,7 @@ public class WeekLocker {
             week.owes(chargeService.open(new ChargeOrder(
                     week.getId(),
                     week.getUserId(),
+                    coverageService.marketOf(week.getAreaId()),
                     subscription.getPaymentMethod(),
                     checkout.recipient(week.getUserId(), week.getWeek()),
                     bill)));

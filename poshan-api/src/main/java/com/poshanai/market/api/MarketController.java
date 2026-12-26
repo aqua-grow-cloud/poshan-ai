@@ -15,6 +15,7 @@ class MarketController {
 
     private final MarketService marketService;
 
+    /** For visitors as well: prices cannot be shown without them. */
     @GetMapping("/api/v1/markets")
     List<MarketView> markets() {
         return marketService.views();

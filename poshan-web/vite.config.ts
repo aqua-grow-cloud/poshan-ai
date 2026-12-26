@@ -21,6 +21,8 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    // A phone far away from every market: a time that is right here does not come from the device by chance.
+    env: { TZ: 'Asia/Tokyo' },
     environmentOptions: { jsdom: { url: 'http://localhost:5173' } },
     setupFiles: ['./src/test/setup.ts'],
     restoreMocks: true,

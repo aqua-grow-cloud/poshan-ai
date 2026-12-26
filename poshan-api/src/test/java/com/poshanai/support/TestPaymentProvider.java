@@ -2,6 +2,7 @@ package com.poshanai.support;
 
 import com.poshanai.payment.PaymentProvider;
 import com.poshanai.platform.ExternalServiceException;
+import java.util.Currency;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -22,14 +23,16 @@ public class TestPaymentProvider implements PaymentProvider {
     private final Map<String, Integer> returned = new ConcurrentHashMap<>();
     private final Set<String> confirmed = ConcurrentHashMap.newKeySet();
     private final Set<String> cancelled = ConcurrentHashMap.newKeySet();
+    private final Set<String> currencies = ConcurrentHashMap.newKeySet();
     private final AtomicInteger calls = new AtomicInteger();
     private volatile boolean customerConfirms;
     private volatile boolean reachable = true;
 
     @Override
-    public Answer charge(String key, int amountCents, String paymentMethod) {
+    public Answer charge(String key, int amountCents, Currency currency, String paymentMethod) {
         calls.incrementAndGet();
         requireReachable();
+        currencies.add(currency.getCurrencyCode());
         if (taken.containsKey(key)) {
             return new Answer(Outcome.SUCCEEDED, null);
         }
@@ -79,11 +82,17 @@ public class TestPaymentProvider implements PaymentProvider {
         returned.put(key, amountCents);
     }
 
+    /** The currencies money was asked for in. */
+    public Set<String> currencies() {
+        return Set.copyOf(currencies);
+    }
+
     public void clear() {
         taken.clear();
         returned.clear();
         confirmed.clear();
         cancelled.clear();
+        currencies.clear();
         calls.set(0);
         customerConfirms = false;
         reachable = true;

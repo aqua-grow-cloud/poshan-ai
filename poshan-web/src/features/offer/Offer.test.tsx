@@ -356,8 +356,8 @@ describe('partner rates', () => {
   beforeEach(() => {
     answers('/me/permissions', ['FINANCE'])
     answers('/operator/organisations', [
-      { id: 'o1', type: 'KITCHEN', name: 'Curry Leaf', createdAt: '2026-12-01T10:00:00Z' },
-      { id: 'o2', type: 'DELIVERY', name: 'Bikes', createdAt: '2026-12-01T10:00:00Z' },
+      { id: 'o1', market: 'IN', type: 'KITCHEN', name: 'Curry Leaf', createdAt: '2026-12-01T10:00:00Z' },
+      { id: 'o2', market: 'DE', type: 'DELIVERY', name: 'Bikes', createdAt: '2026-12-01T10:00:00Z' },
     ])
     answers('/operator/organisations/o1/rates', [{ kind: 'PORTION_COOKED', amountCents: 400, validFrom: '2026-12-01' }])
     answers('/operator/organisations/o2/rates', [])
@@ -367,11 +367,11 @@ describe('partner rates', () => {
     const sent = recorded('post', '/operator/organisations/o2/rates', [])
     renderAt('/staff/rates')
     await userEvent.selectOptions(await screen.findByLabelText('Partner'), 'Curry Leaf')
-    expect(await screen.findByText('€4.00')).toBeInTheDocument()
+    expect(await screen.findByText('₹4.00')).toBeInTheDocument()
 
     await userEvent.selectOptions(screen.getByLabelText('Partner'), 'Bikes')
     expect(await screen.findByText('No rate agreed yet.')).toBeInTheDocument()
-    await userEvent.type(screen.getByLabelText('Euros per delivered box'), '3.5')
+    await userEvent.type(screen.getByLabelText('EUR per delivered box'), '3.5')
     await userEvent.type(screen.getByLabelText('From'), '2027-01-01')
     await userEvent.click(screen.getByRole('button', { name: 'Set rate' }))
     await waitFor(() =>
@@ -381,9 +381,33 @@ describe('partner rates', () => {
 })
 
 describe('settings', () => {
+  const hyderabad: Schemas['AreaView'] = {
+    id: 'a2',
+    market: 'IN',
+    name: 'Hyderabad',
+    timeZone: 'Asia/Kolkata',
+    status: 'PREPARING',
+    postcodes: ['500001'],
+  }
+  /** Values are those of Germany and India. */
+  const setting = (
+    parameter: Schemas['ParameterView']['parameter'],
+    current: [string, string],
+    usual: [string, string],
+    amount = false,
+  ): Schemas['ParameterView'] => ({
+    parameter,
+    amount,
+    values: ['DE', 'IN'].map((market, at) => ({
+      market,
+      currentValue: current[at] ?? '',
+      defaultValue: usual[at] ?? '',
+    })),
+  })
   const change: Schemas['ParameterChangeView'] = {
     id: 'c1',
     parameter: 'DOOR_WAIT_MINUTES',
+    market: null,
     areaId: null,
     previousValue: '10',
     value: '15',
@@ -396,10 +420,12 @@ describe('settings', () => {
   }
   beforeEach(() => {
     answers('/me/permissions', ['CONFIGURATION'])
-    answers('/operator/areas', [])
+    answers('/operator/areas', [hyderabad])
     answers('/operator/parameters', [
-      { parameter: 'WEEKLY_LOCK', defaultValue: 'THURSDAY 12:00', currentValue: 'THURSDAY 12:00' },
-      { parameter: 'DOOR_WAIT_MINUTES', defaultValue: '10', currentValue: '12' },
+      setting('WEEKLY_LOCK', ['THURSDAY 12:00', 'THURSDAY 12:00'], ['THURSDAY 12:00', 'THURSDAY 12:00']),
+      setting('DOOR_WAIT_MINUTES', ['12', '12'], ['10', '10']),
+      setting('LONGEST_PAUSE_WEEKS', ['8', '4'], ['8', '8']),
+      setting('REFUND_SECOND_APPROVAL_CENTS', ['5000', '15000000'], ['5000', '100000'], true),
     ])
     answers('/operator/parameters/changes', [change])
   })
@@ -418,9 +444,73 @@ describe('settings', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Propose' }))
     await waitFor(() =>
       expect(sent).toEqual([
-        { parameter: 'WEEKLY_LOCK', areaId: null, value: 'WEDNESDAY 12:00', effectiveFrom: '2027-01-10' },
+        { parameter: 'WEEKLY_LOCK', market: null, areaId: null, value: 'WEDNESDAY 12:00', effectiveFrom: '2027-01-10' },
       ]),
     )
+  })
+
+  it('shows each country where they differ, and amounts always in their currency', async () => {
+    renderAt('/staff/settings')
+    expect(await screen.findByRole('row', { name: /^Longest pause in weeks Germany: 8\s*India: 4 8$/ })).toBeInTheDocument()
+    expect(
+      screen.getByRole('row', {
+        name: /second person Germany: €50.00\s*India: ₹1,50,000.00 Germany: €50.00\s*India: ₹1,000.00$/,
+      }),
+    ).toBeInTheDocument()
+  })
+
+  it('proposes an amount for one country, typed as money', async () => {
+    const sent = recorded('post', '/operator/parameters/changes', change)
+    renderAt('/staff/settings')
+    const where = await screen.findByLabelText('Where it counts')
+    expect(where).toHaveDisplayValue('Everywhere')
+
+    await userEvent.selectOptions(screen.getByLabelText('Setting'), 'Refunds above this need a second person')
+    expect(within(where).queryByRole('option', { name: 'Everywhere' })).not.toBeInTheDocument()
+    expect(screen.getByLabelText('New amount in EUR')).toHaveValue(50)
+    await userEvent.selectOptions(where, 'India')
+    const amount = screen.getByLabelText('New amount in INR')
+    expect(amount).toHaveValue(150_000)
+    await userEvent.clear(amount)
+    await userEvent.type(amount, '2500.50')
+    await userEvent.type(screen.getByLabelText('From'), '2027-01-10')
+    await userEvent.click(screen.getByRole('button', { name: 'Propose' }))
+    await waitFor(() =>
+      expect(sent).toEqual([
+        {
+          parameter: 'REFUND_SECOND_APPROVAL_CENTS',
+          market: 'IN',
+          areaId: null,
+          value: '250050',
+          effectiveFrom: '2027-01-10',
+        },
+      ]),
+    )
+  })
+
+  it('proposes a value for one area and starts from what counts in its country', async () => {
+    const sent = recorded('post', '/operator/parameters/changes', change)
+    renderAt('/staff/settings')
+    await userEvent.selectOptions(await screen.findByLabelText('Setting'), 'Longest pause in weeks')
+    // Germany and India differ, so there is no one value for everywhere.
+    expect(screen.getByLabelText('New value')).toHaveValue('')
+    await userEvent.selectOptions(screen.getByLabelText('Where it counts'), 'Hyderabad')
+    expect(screen.getByLabelText('New value')).toHaveValue('4')
+    await userEvent.type(screen.getByLabelText('From'), '2027-01-10')
+    await userEvent.click(screen.getByRole('button', { name: 'Propose' }))
+    await waitFor(() => expect(sent).toMatchObject([{ market: null, areaId: 'a2', value: '4' }]))
+  })
+
+  it('names the place and the money of a waiting change', async () => {
+    const refunds = { ...change, parameter: 'REFUND_SECOND_APPROVAL_CENTS' as const, previousValue: '100000', value: '200000' }
+    answers('/operator/parameters/changes', [
+      { ...refunds, id: 'c2', market: 'IN' },
+      { ...refunds, id: 'c3', market: 'IN', areaId: 'a2' },
+    ])
+    renderAt('/staff/settings')
+    expect(await screen.findAllByText('₹1,000.00 → ₹2,000.00, from 4 January 2027')).toHaveLength(2)
+    expect(screen.getByText('India · Proposed by Alice Example')).toBeInTheDocument()
+    expect(screen.getByText('Hyderabad · Proposed by Alice Example')).toBeInTheDocument()
   })
 
   it('shows why the same person cannot approve', async () => {

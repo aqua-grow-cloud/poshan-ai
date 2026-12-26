@@ -20,6 +20,7 @@ import com.poshanai.payment.ChargeService;
 import com.poshanai.payment.MoneyLine;
 import com.poshanai.platform.BusinessRuleViolationException;
 import com.poshanai.platform.ResourceNotFoundException;
+import com.poshanai.servicearea.CoverageService;
 import com.poshanai.servicearea.WeekClock;
 import com.poshanai.servicearea.WindowTimes;
 import java.time.Clock;
@@ -56,6 +57,7 @@ public class WeekService {
     private final OrganisationNames organisationNames;
     private final ChargeService chargeService;
     private final WeekClock weekClock;
+    private final CoverageService coverageService;
     private final Clock clock;
 
     /** One view per subscription that has this week; usually one, none when nothing is planned. */
@@ -281,6 +283,7 @@ public class WeekService {
                 .count();
         return new WeekView(
                 week.getWeek(),
+                coverageService.marketOf(week.getAreaId()),
                 week.getStatus(),
                 week.isPaidFor(),
                 open && clock.instant().isBefore(lock),

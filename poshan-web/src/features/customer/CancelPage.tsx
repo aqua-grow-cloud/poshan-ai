@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/input'
 import { cancelContract, fetchReceipt, type Receipt } from './api'
 import { CustomerShell } from './CustomerShell'
-import { date, momentWithYear } from '@/components/words/format'
+import { date, here } from '@/components/words/format'
 import { card, Facts, Loaded, Notice } from '@/components/ui/parts'
 import { text } from './text'
 import { addDays } from './weekDates'
@@ -81,7 +81,7 @@ function Confirmation({ receipt }: { receipt: Receipt }) {
   const rows = [
     [words.name, receipt.name],
     [text.subscription.contractNo, receipt.contractNo],
-    [words.receivedAt, momentWithYear(receipt.receivedAt)],
+    [words.receivedAt, here.moment(receipt.receivedAt)],
     [words.number, receipt.id],
   ] as const
 

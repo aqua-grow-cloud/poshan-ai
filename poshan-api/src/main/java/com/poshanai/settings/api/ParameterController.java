@@ -33,6 +33,7 @@ class ParameterController {
 
     record ProposeParameterRequest(
             @NotNull BusinessParameter parameter,
+            @Schema(nullable = true) String market,
             @Schema(nullable = true) UUID areaId,
             @NotBlank @Size(max = 50) String value,
             @NotNull LocalDate effectiveFrom) {}
@@ -65,6 +66,7 @@ class ParameterController {
         return parameterAdministrationService.propose(
                 callerAccounts.of(authentication),
                 request.parameter(),
+                request.market(),
                 request.areaId(),
                 request.value(),
                 request.effectiveFrom());

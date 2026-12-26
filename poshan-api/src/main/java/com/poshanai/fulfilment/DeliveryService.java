@@ -35,6 +35,7 @@ import com.poshanai.platform.InvalidInputException;
 import com.poshanai.platform.OperationNotAllowedException;
 import com.poshanai.platform.ResourceNotFoundException;
 import com.poshanai.platform.UploadedFiles;
+import com.poshanai.servicearea.CoverageService;
 import com.poshanai.settings.BusinessParameter;
 import com.poshanai.settings.SettingsService;
 import java.time.Clock;
@@ -80,6 +81,7 @@ public class DeliveryService {
     private final MealProgressService mealProgressService;
     private final SettingsService settingsService;
     private final AuditService auditService;
+    private final CoverageService coverageService;
     private final Clock clock;
 
     @Transactional(readOnly = true)
@@ -353,7 +355,13 @@ public class DeliveryService {
                 stop.expect(next);
             }
             mealProgressService.outForDelivery(
-                    openMeals(stop), new OnTheWay(run.getDriverName(), next, stop.getHandoverCode()), start);
+                    openMeals(stop),
+                    new OnTheWay(
+                            coverageService.marketOf(run.getAreaId()),
+                            run.getDriverName(),
+                            next,
+                            stop.getHandoverCode()),
+                    start);
         }
     }
 

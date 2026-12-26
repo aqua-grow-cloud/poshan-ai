@@ -23,6 +23,7 @@ public class MarketService {
                         entry.getValue().timeZone(),
                         entry.getValue().postcodePattern(),
                         entry.getValue().postcodeExample(),
+                        entry.getValue().highestPriceCents(),
                         entry.getValue().open()))
                 .sorted(Comparator.comparing(Market::code))
                 .toList();

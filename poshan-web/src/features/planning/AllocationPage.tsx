@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
+import { useFormats } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/input'
 import { card, Checkbox, Facts, Loaded } from '@/components/ui/parts'
@@ -9,7 +10,7 @@ import { StaffShell } from '@/components/work/StaffShell'
 import { useAction } from '@/components/work/useAction'
 import { BATCH_STATUS, workText } from '@/components/work/words'
 import { commonText } from '@/components/words/commonText'
-import { moment, weekdayAndDate } from '@/components/words/format'
+import { weekdayAndDate } from '@/components/words/format'
 import { CATEGORY } from '@/components/words/words'
 import {
   type Allocation,
@@ -61,17 +62,20 @@ function Week({ areaId, week }: { areaId: string; week: string }) {
   )
 }
 
-const Numbers = ({ allocation }: { allocation: Allocation }) => (
-  <section aria-label={words.numbers} className={card}>
-    <Facts
-      rows={[
-        [words.allocated, words.of(allocation.allocatedPortions, allocation.confirmedPortions)],
-        [words.open, <strong key="open">{allocation.openPortions}</strong>],
-        [words.decideBy, moment(allocation.decideBy)],
-      ]}
-    />
-  </section>
-)
+function Numbers({ allocation }: { allocation: Allocation }) {
+  const { moment } = useFormats()
+  return (
+    <section aria-label={words.numbers} className={card}>
+      <Facts
+        rows={[
+          [words.allocated, words.of(allocation.allocatedPortions, allocation.confirmedPortions)],
+          [words.open, <strong key="open">{allocation.openPortions}</strong>],
+          [words.decideBy, moment(allocation.decideBy)],
+        ]}
+      />
+    </section>
+  )
+}
 
 function Days({ batches }: { batches: PlannedBatch[] }) {
   const days = [...new Set(batches.map((batch) => batch.serviceDate))]
@@ -92,6 +96,7 @@ function Days({ batches }: { batches: PlannedBatch[] }) {
 const ENDED = new Set<PlannedBatch['status']>(['REJECTED', 'EXPIRED', 'CANCELLED', 'FAILED'])
 
 function Work({ batch }: { batch: PlannedBatch }) {
+  const { moment } = useFormats()
   const [isMoving, setIsMoving] = useState(false)
   const mayMove = batch.status === 'PLANNED' || batch.status === 'PROPOSED'
   return (

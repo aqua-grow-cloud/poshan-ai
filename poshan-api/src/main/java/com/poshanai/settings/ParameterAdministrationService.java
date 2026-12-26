@@ -6,6 +6,7 @@ import com.poshanai.identity.AccountView;
 import com.poshanai.identity.StaffAccessService;
 import com.poshanai.identity.StaffPermission;
 import com.poshanai.identity.UserAccountService;
+import com.poshanai.market.MarketService;
 import com.poshanai.platform.BusinessRuleViolationException;
 import com.poshanai.platform.InvalidInputException;
 import com.poshanai.platform.ResourceNotFoundException;
@@ -14,12 +15,12 @@ import com.poshanai.settings.internal.ParameterChangeRepository;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Arrays;
-import java.util.HashSet;
+import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.TreeSet;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -43,6 +44,9 @@ public class ParameterAdministrationService {
 
     private final ParameterChangeRepository parameterChangeRepository;
     private final SettingsService settingsService;
+    private final MarketParameters marketParameters;
+    private final MarketService marketService;
+    private final AreaMarkets areaMarkets;
     private final StaffAccessService staffAccessService;
     private final UserAccountService userAccountService;
     private final AuditService auditService;
@@ -51,10 +55,19 @@ public class ParameterAdministrationService {
     @Transactional(readOnly = true)
     public List<ParameterView> all(AccountView caller) {
         staffAccessService.require(caller, StaffPermission.CONFIGURATION);
-        LocalDate today = LocalDate.now(clock);
         return Arrays.stream(BusinessParameter.values())
                 .map(parameter -> new ParameterView(
-                        parameter, parameter.defaultValue(), settingsService.value(parameter, null, today)))
+                        parameter,
+                        parameter.isAmount(),
+                        marketService.all().stream()
+                                .map(market -> new ParameterView.MarketValue(
+                                        market.code(),
+                                        marketParameters.startOf(parameter, market.code()),
+                                        settingsService.value(
+                                                parameter,
+                                                new ParameterScope(market.code(), null),
+                                                market.today(clock))))
+                                .toList()))
                 .toList();
     }
 
@@ -70,21 +83,36 @@ public class ParameterAdministrationService {
         return views(parameterChangeRepository.findByStatusOrderByProposedAt(ChangeStatus.PROPOSED));
     }
 
+    /**
+     * @param marketCode the market it counts in, or null for all of them
+     * @param areaId the area it counts in, whose market is then known, or null for all of them
+     */
     @Transactional
     public ParameterChangeView propose(
-            AccountView caller, BusinessParameter parameter, UUID areaId, String value, LocalDate effectiveFrom) {
+            AccountView caller,
+            BusinessParameter parameter,
+            String marketCode,
+            UUID areaId,
+            String value,
+            LocalDate effectiveFrom) {
         staffAccessService.require(caller, StaffPermission.CONFIGURATION);
-        parameter.check(value);
-        requireFuture(effectiveFrom);
-        requireOrder(parameter, areaId, value, effectiveFrom);
-        ParameterChange change = parameterChangeRepository.save(ParameterChange.propose(
+        ParameterScope scope = scopeOf(marketCode, areaId);
+        if (parameter.isAmount() && scope.market() == null) {
+            throw new InvalidInputException("An amount of money needs a country or an area.");
+        }
+        marketParameters.check(parameter, scope.market(), value);
+        ParameterChange change = ParameterChange.propose(
                 parameter,
-                areaId,
+                scope.market(),
+                scope.areaId(),
                 value,
-                settingsService.value(parameter, areaId, effectiveFrom),
+                settingsService.value(parameter, scope, effectiveFrom),
                 effectiveFrom,
                 caller.id(),
-                clock.instant()));
+                clock.instant());
+        requireFuture(change);
+        requireOrder(change);
+        parameterChangeRepository.save(change);
         record(AuditAction.PARAMETER_PROPOSED, caller, change);
         return views(List.of(change)).getFirst();
     }
@@ -96,66 +124,86 @@ public class ParameterAdministrationService {
                 .findById(changeId)
                 .orElseThrow(() -> new ResourceNotFoundException("This change does not exist."));
         if (approve) {
-            requireFuture(change.getEffectiveFrom());
-            requireOrder(change.getParameter(), change.getAreaId(), change.getValue(), change.getEffectiveFrom());
+            requireFuture(change);
+            requireOrder(change);
         }
         change.decide(approve, caller.id(), clock.instant());
         record(approve ? AuditAction.PARAMETER_APPROVED : AuditAction.PARAMETER_REJECTED, caller, change);
         return views(List.of(change)).getFirst();
     }
 
-    private void requireFuture(LocalDate effectiveFrom) {
-        if (!effectiveFrom.isAfter(LocalDate.now(clock))) {
+    private ParameterScope scopeOf(String marketCode, UUID areaId) {
+        if (areaId == null) {
+            return new ParameterScope(
+                    marketCode == null
+                            ? null
+                            : marketService.require(marketCode).code(),
+                    null);
+        }
+        String market = areaMarkets.of(areaId);
+        if (marketCode != null && !marketCode.equals(market)) {
+            throw new InvalidInputException("This area is in another country.");
+        }
+        return new ParameterScope(market, areaId);
+    }
+
+    /** The day has to lie ahead in every market the change is for; it begins first in the east. */
+    private void requireFuture(ParameterChange change) {
+        boolean ahead = marketService.all().stream()
+                .filter(market ->
+                        change.getMarket() == null || change.getMarket().equals(market.code()))
+                .allMatch(market -> change.getEffectiveFrom().isAfter(market.today(clock)));
+        if (!ahead) {
             throw new InvalidInputException("The start date has to be in the future.");
         }
     }
 
-    /** Checked on the start day and on every later day on which one of the steps moves, for every area concerned. */
-    private void requireOrder(BusinessParameter changed, UUID areaId, String value, LocalDate from) {
-        if (!WEEKLY_ORDER.contains(changed)) {
+    /** Checked on the start day and on every later day on which one of the steps moves, wherever the change counts. */
+    private void requireOrder(ParameterChange proposed) {
+        if (!WEEKLY_ORDER.contains(proposed.getParameter())) {
             return;
         }
         List<ParameterChange> approved =
-                parameterChangeRepository.findByParameterInAndStatus(WEEKLY_ORDER, ChangeStatus.APPROVED);
-        Set<LocalDate> days = new TreeSet<>(Set.of(from));
-        approved.stream()
+                parameterChangeRepository.findByParameterInAndStatusOrderByEffectiveFromDescDecidedAtDesc(
+                        WEEKLY_ORDER, ChangeStatus.APPROVED);
+        // The proposed change would be the latest decision, so it comes before others that start on the same day.
+        List<ParameterChange> all = Stream.concat(Stream.of(proposed), approved.stream())
+                .sorted(Comparator.comparing(ParameterChange::getEffectiveFrom).reversed())
+                .toList();
+        List<LocalDate> days = all.stream()
                 .map(ParameterChange::getEffectiveFrom)
-                .filter(day -> day.isAfter(from))
-                .forEach(days::add);
-        Set<UUID> areas = new HashSet<>();
-        areas.add(areaId);
-        if (areaId == null) {
-            approved.stream().map(ParameterChange::getAreaId).forEach(areas::add);
-        }
-        for (UUID area : areas) {
-            for (LocalDate day : days) {
-                requireOrderOn(day, area, changed, replaced(approved, changed, areaId, area, from, day) ? value : null);
-            }
+                .filter(day -> !day.isBefore(proposed.getEffectiveFrom()))
+                .distinct()
+                .toList();
+        for (ParameterScope scope : concerned(proposed, approved)) {
+            days.forEach(day -> requireOrderOn(day, scope, all));
         }
     }
 
-    /** Whether the proposed value is the one in force for this area on this day. */
-    private static boolean replaced(
-            List<ParameterChange> approved,
-            BusinessParameter changed,
-            UUID proposedFor,
-            UUID area,
-            LocalDate from,
-            LocalDate day) {
-        return approved.stream()
-                .filter(change -> change.getParameter() == changed
-                        && !change.getEffectiveFrom().isAfter(day))
-                .noneMatch(change -> Objects.equals(change.getAreaId(), proposedFor)
-                        ? change.getEffectiveFrom().isAfter(from)
-                        : proposedFor == null && Objects.equals(change.getAreaId(), area));
+    /** Where the change counts, and every place inside it that has values of its own. */
+    private Set<ParameterScope> concerned(ParameterChange proposed, List<ParameterChange> approved) {
+        ParameterScope own = ParameterScope.of(proposed);
+        Set<ParameterScope> scopes = new LinkedHashSet<>(Set.of(own));
+        if (own.areaId() == null) {
+            approved.stream()
+                    .map(ParameterScope::of)
+                    .filter(scope -> own.market() == null || own.market().equals(scope.market()))
+                    .forEach(scopes::add);
+        }
+        if (own.market() == null) {
+            marketService.all().forEach(market -> scopes.add(new ParameterScope(market.code(), null)));
+        }
+        return scopes;
     }
 
-    private void requireOrderOn(LocalDate day, UUID area, BusinessParameter changed, String newValue) {
+    private void requireOrderOn(LocalDate day, ParameterScope scope, List<ParameterChange> changes) {
         WeekMoment earlier = null;
         for (BusinessParameter step : WEEKLY_ORDER) {
-            WeekMoment moment = step == changed && newValue != null
-                    ? WeekMoment.parse(newValue)
-                    : settingsService.weekMoment(step, area, day);
+            List<ParameterChange> ofStep = changes.stream()
+                    .filter(change -> change.getParameter() == step)
+                    .toList();
+            WeekMoment moment = WeekMoment.parse(
+                    scope.valueFrom(ofStep, day).orElseGet(() -> marketParameters.startOf(step, scope.market())));
             if (earlier != null && moment.compareTo(earlier) <= 0) {
                 throw new BusinessRuleViolationException(
                         "The weekly steps would no longer follow each other: " + step + " has to come later.");
@@ -173,6 +221,7 @@ public class ParameterAdministrationService {
                 change.getId(),
                 Map.of(
                         "parameter", change.getParameter().name(),
+                        "market", Objects.requireNonNullElse(change.getMarket(), "ALL"),
                         "from", change.getPreviousValue(),
                         "to", change.getValue(),
                         "effectiveFrom", change.getEffectiveFrom().toString()));
@@ -187,6 +236,7 @@ public class ParameterAdministrationService {
                 .map(change -> new ParameterChangeView(
                         change.getId(),
                         change.getParameter(),
+                        change.getMarket(),
                         change.getAreaId(),
                         change.getPreviousValue(),
                         change.getValue(),

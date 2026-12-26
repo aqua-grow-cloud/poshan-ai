@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { apiRequest } from './client'
 
-const areaSchema = z.object({ id: z.string(), name: z.string() })
+const areaSchema = z.object({ id: z.string(), market: z.string(), name: z.string() })
 /** The areas in which partners work; everybody who works here may read them. */
 export const areas = {
   queryKey: ['areas'] as const,

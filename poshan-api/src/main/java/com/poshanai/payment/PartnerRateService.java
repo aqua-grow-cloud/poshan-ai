@@ -5,7 +5,9 @@ import com.poshanai.audit.AuditService;
 import com.poshanai.identity.AccountView;
 import com.poshanai.identity.StaffAccessService;
 import com.poshanai.identity.StaffPermission;
+import com.poshanai.market.MarketService;
 import com.poshanai.partner.OrganisationAccessService;
+import com.poshanai.partner.OrganisationMarketService;
 import com.poshanai.payment.internal.PartnerRate;
 import com.poshanai.payment.internal.PartnerRateRepository;
 import com.poshanai.platform.OperationNotAllowedException;
@@ -27,6 +29,8 @@ public class PartnerRateService {
 
     private final PartnerRateRepository partnerRateRepository;
     private final OrganisationAccessService organisationAccessService;
+    private final OrganisationMarketService organisationMarketService;
+    private final MarketService marketService;
     private final StaffAccessService staffAccessService;
     private final AuditService auditService;
     private final Clock clock;
@@ -38,6 +42,7 @@ public class PartnerRateService {
         if (organisationAccessService.worksFor(caller.id(), organisationId)) {
             throw new OperationNotAllowedException("You cannot decide what your own organisation is paid.");
         }
+        marketService.require(organisationMarketService.of(organisationId)).requirePrice(amountCents);
         partnerRateRepository.save(
                 new PartnerRate(organisationId, kind, amountCents, validFrom, caller.id(), clock.instant()));
         auditService.recordForOrganisation(

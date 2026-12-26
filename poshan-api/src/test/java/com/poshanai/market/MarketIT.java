@@ -17,8 +17,8 @@ class MarketIT extends CommercialIntegrationTest {
     private static final String MEALS = "/api/v1/operator/meals";
 
     @Test
-    void theConfiguredMarketsAreListedForSignedInPeople() throws Exception {
-        JsonNode markets = ok("GET", "/api/v1/markets", "dave", null);
+    void everybodySeesTheConfiguredMarkets() throws Exception {
+        JsonNode markets = json(get("/api/v1/markets"));
         assertThat(markets).hasSize(2);
         assertThat(markets.at("/0/code").asText()).isEqualTo("DE");
         assertThat(markets.at("/0/currency").asText()).isEqualTo("EUR");
@@ -26,7 +26,6 @@ class MarketIT extends CommercialIntegrationTest {
         assertThat(markets.at("/1/currency").asText()).isEqualTo("INR");
         assertThat(markets.at("/1/timeZone").asText()).isEqualTo("Asia/Kolkata");
         assertThat(markets.at("/1/open").asBoolean()).isFalse();
-        assertThat(get("/api/v1/markets").statusCode()).isEqualTo(401);
     }
 
     @Test
@@ -109,6 +108,38 @@ class MarketIT extends CommercialIntegrationTest {
 
         ok("POST", MEALS, "operator", meal(recipe, "DE", german));
         assertThat(ok("GET", MEALS + "/recipes", "operator", null)).isEmpty();
+    }
+
+    @Test
+    void everyMarketHasItsOwnHighestPrice() throws Exception {
+        area("Stuttgart", "70173");
+        areaIn("IN", "Hyderabad", "500001");
+        UUID bobs = organisation("bob", "KITCHEN", "German");
+        UUID german = approvedKitchen("bob", bobs, "West", "70173");
+        UUID carols = organisationIn("IN", "carol", "KITCHEN", "Indian");
+        UUID indian = approvedKitchen("carol", carols, "Old", "500001");
+        UUID nutritionist = approvedOrganisation("alice", "NUTRITIONIST", "Alice Nutrition");
+        UUID lentils = ingredient("Test lentils", "VEGAN");
+        UUID recipe = uuid(publishedRecipe("alice", nutritionist, recipeBody("Dal", "LUNCH", lentils)), "recipeId");
+        Map<String, Object> dear = mealBody("LUNCH", 150_000, german);
+        assertThat(call("POST", MEALS, "operator", Map.of("recipeId", recipe, "market", "DE", "meal", dear))
+                        .body())
+                .contains("at most €1000.00");
+        dear = mealBody("LUNCH", 150_000, indian);
+        ok("POST", MEALS, "operator", Map.of("recipeId", recipe, "market", "IN", "meal", dear));
+
+        permit("operator", "FINANCE");
+        assertThat(rate(bobs, 150_000)).isEqualTo(400);
+        assertThat(rate(carols, 150_000)).isEqualTo(200);
+        assertThat(rate(carols, 1_000_001)).isEqualTo(400);
+    }
+
+    private int rate(UUID organisation, int cents) throws Exception {
+        return status(
+                "POST",
+                "/api/v1/operator/organisations/" + organisation + "/rates",
+                "operator",
+                Map.of("kind", "PORTION_COOKED", "amountCents", cents, "validFrom", "2026-01-01"));
     }
 
     @Test

@@ -5,9 +5,11 @@ import java.util.UUID;
 
 /**
  * @param reference what the money is for; a second order for the same reference is the same charge
+ * @param market the country whose currency the amounts are in
  * @param recipient name and address for the invoice
  */
-public record ChargeOrder(UUID reference, UUID userId, String paymentMethod, String recipient, List<MoneyLine> lines) {
+public record ChargeOrder(
+        UUID reference, UUID userId, String market, String paymentMethod, String recipient, List<MoneyLine> lines) {
 
     public int amountCents() {
         return lines.stream().mapToInt(MoneyLine::amountCents).sum();

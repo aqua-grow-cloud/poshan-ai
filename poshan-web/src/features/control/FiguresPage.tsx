@@ -6,8 +6,8 @@ import { card, Loaded } from '@/components/ui/parts'
 import { AreaWeek } from '@/components/work/AreaWeek'
 import { StaffShell } from '@/components/work/StaffShell'
 import { STAFF_MEAL_REASON, STAFF_MEAL_STATUS } from '@/components/work/words'
-import { addDays, today } from '@/components/words/days'
-import { time, weekdayAndDate } from '@/components/words/format'
+import { addDays } from '@/components/words/days'
+import { here, weekdayAndDate } from '@/components/words/format'
 import { CATEGORY } from '@/components/words/words'
 import { type Figures, fetchFigures, fetchRecords, figuresKey } from './api'
 import { asCsv, type Column, COLUMNS, type Counts, deliveredShare, isIn, sum } from './figures'
@@ -24,7 +24,7 @@ export function FiguresPage() {
     <StaffShell needs="OPERATIONS">
       <h1 className="text-2xl font-semibold">{words.title}</h1>
       <p className="max-w-2xl text-sm text-muted">{words.intro}</p>
-      <AreaWeek start={today}>
+      <AreaWeek start={(today) => today}>
         {(areaId, week) => <Week key={`${areaId}/${week}`} areaId={areaId} week={week} />}
       </AreaWeek>
     </StaffShell>
@@ -68,7 +68,7 @@ function Week({ areaId, week }: { areaId: string; week: string }) {
             </div>
             <Table figures={shown} chosen={chosen} onChoose={setChosen} />
             <p className="text-xs text-muted">
-              {`${words.updated(time(new Date(figures.dataUpdatedAt).toISOString()))} ${words.rateHint}`}
+              {`${words.updated(here.time(new Date(figures.dataUpdatedAt).toISOString()))} ${words.rateHint}`}
             </p>
             {chosen ? (
               <Records areaId={areaId} kitchen={kitchen} chosen={chosen} onClose={() => setChosen(null)} />

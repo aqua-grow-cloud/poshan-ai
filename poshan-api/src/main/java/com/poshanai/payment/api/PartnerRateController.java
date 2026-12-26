@@ -29,7 +29,7 @@ class PartnerRateController {
 
     record RateRequest(
             @NotNull RateKind kind,
-            @Min(0) @Max(100_000) int amountCents,
+            @Min(0) @Max(10_000_000) int amountCents,
             @NotNull LocalDate validFrom) {}
 
     private final CallerAccounts callerAccounts;

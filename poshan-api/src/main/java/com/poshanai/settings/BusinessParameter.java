@@ -32,14 +32,14 @@ public enum BusinessParameter {
     KITCHENS_TO_OPEN_AREA("2", 1, 100),
     COURIERS_PER_WINDOW_TO_OPEN_AREA("2", 1, 100),
     /** Nobody has decided a fee yet, so none is charged until one is approved. */
-    DELIVERY_FEE_CENTS("0", 0, 10_000),
+    DELIVERY_FEE_CENTS(ParameterKind.AMOUNT, "0", 0, 10_000),
     /** Boxes are ready this long before their delivery window starts. */
     PICKUP_LEAD_MINUTES("60", 15, 240),
     /** How long a stop takes on average, to see whether a run fits its window. */
     RUN_MINUTES_PER_STOP("10", 1, 60),
     MAX_BOXES_PER_RUN("20", 1, 200),
     /** A refund by staff above this needs a second person. */
-    REFUND_SECOND_APPROVAL_CENTS("5000", 0, 1_000_000);
+    REFUND_SECOND_APPROVAL_CENTS(ParameterKind.AMOUNT, "5000", 0, 1_000_000);
 
     private final ParameterKind kind;
     private final String defaultValue;
@@ -58,7 +58,11 @@ public enum BusinessParameter {
     }
 
     BusinessParameter(String number, int min, int max) {
-        this.kind = ParameterKind.NUMBER;
+        this(ParameterKind.NUMBER, number, min, max);
+    }
+
+    BusinessParameter(ParameterKind kind, String number, int min, int max) {
+        this.kind = kind;
         this.defaultValue = number;
         this.min = min;
         this.max = max;
@@ -68,14 +72,23 @@ public enum BusinessParameter {
         return defaultValue;
     }
 
-    /** Refuses a value of the wrong form or outside the allowed range. */
-    void check(String value) {
+    boolean isAmount() {
+        return kind == ParameterKind.AMOUNT;
+    }
+
+    /**
+     * Refuses a value of the wrong form or outside the allowed range.
+     *
+     * @param ownMax the highest value where the usual one does not fit; else null
+     */
+    void check(String value, Integer ownMax) {
+        int highest = ownMax == null ? max : ownMax;
         try {
             switch (kind) {
-                case NUMBER -> {
+                case NUMBER, AMOUNT -> {
                     int number = Integer.parseInt(value);
-                    if (number < min || number > max) {
-                        throw new InvalidInputException(name() + " has to be between " + min + " and " + max + ".");
+                    if (number < min || number > highest) {
+                        throw new InvalidInputException(name() + " has to be between " + min + " and " + highest + ".");
                     }
                 }
                 case WEEK_MOMENT -> WeekMoment.parse(value);

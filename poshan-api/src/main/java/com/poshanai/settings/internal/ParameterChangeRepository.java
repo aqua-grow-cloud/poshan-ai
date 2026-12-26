@@ -17,7 +17,8 @@ public interface ParameterChangeRepository extends Repository<ParameterChange, U
     List<ParameterChange> findByParameterAndStatusOrderByEffectiveFromDescDecidedAtDesc(
             BusinessParameter parameter, ChangeStatus status);
 
-    List<ParameterChange> findByParameterInAndStatus(Collection<BusinessParameter> parameters, ChangeStatus status);
+    List<ParameterChange> findByParameterInAndStatusOrderByEffectiveFromDescDecidedAtDesc(
+            Collection<BusinessParameter> parameters, ChangeStatus status);
 
     List<ParameterChange> findByParameterOrderByProposedAtDesc(BusinessParameter parameter);
 

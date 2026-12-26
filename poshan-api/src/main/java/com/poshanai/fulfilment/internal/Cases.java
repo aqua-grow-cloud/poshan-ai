@@ -2,6 +2,7 @@ package com.poshanai.fulfilment.internal;
 
 import com.poshanai.fulfilment.CaseAlert;
 import com.poshanai.platform.Ids;
+import com.poshanai.servicearea.CoverageService;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.Optional;
@@ -21,6 +22,7 @@ public class Cases {
     private final WorkCaseRepository workCaseRepository;
     private final CaseOutcomes caseOutcomes;
     private final ApplicationEventPublisher applicationEventPublisher;
+    private final CoverageService coverageService;
     private final Clock clock;
 
     /** Opens a case, or adds to the open one about the same thing. */
@@ -61,7 +63,12 @@ public class Cases {
     }
 
     private void alert(WorkCase about, boolean unattended) {
-        applicationEventPublisher.publishEvent(
-                new CaseAlert(Ids.newId(), about.getId(), about.getKind(), about.getDeadline(), unattended));
+        applicationEventPublisher.publishEvent(new CaseAlert(
+                Ids.newId(),
+                about.getId(),
+                coverageService.marketOf(about.getAreaId()),
+                about.getKind(),
+                about.getDeadline(),
+                unattended));
     }
 }

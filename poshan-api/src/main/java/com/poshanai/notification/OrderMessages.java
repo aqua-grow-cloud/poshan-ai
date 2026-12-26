@@ -15,9 +15,6 @@ import com.poshanai.ordering.WeekPlanned;
 import com.poshanai.payment.RefundPaid;
 import com.poshanai.platform.ConditionalOnCommercial;
 import com.poshanai.platform.PoshanProperties;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
-import java.util.Locale;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -31,12 +28,8 @@ import org.springframework.transaction.event.TransactionalEventListener;
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 class OrderMessages {
 
-    /** The customers' time. All areas are in Germany. */
-    private static final DateTimeFormatter MOMENT = DateTimeFormatter.ofPattern(
-                    "EEEE d MMMM yyyy, HH:mm", Locale.ENGLISH)
-            .withZone(ZoneId.of("Europe/Berlin"));
-
     private final NotificationService notificationService;
+    private final MarketFormat marketFormat;
     private final PoshanProperties poshanProperties;
 
     @Async
@@ -54,7 +47,7 @@ class OrderMessages {
                         event.planName(),
                         event.startWeek(),
                         event.contractNo(),
-                        euros(event.paidCents()),
+                        marketFormat.money(event.market(), event.paidCents()),
                         poshanProperties.appBaseUrl()));
     }
 
@@ -68,7 +61,7 @@ class OrderMessages {
                 "Your meals for the week of " + event.week(),
                 """
                 Your meals for the week of %s are planned. You can change them until %s.
-                """.formatted(event.week(), MOMENT.format(event.lockAt())));
+                """.formatted(event.week(), marketFormat.moment(event.market(), event.lockAt())));
     }
 
     @Async
@@ -77,7 +70,7 @@ class OrderMessages {
         send(event.eventId(), "WEEK_PAID", event.userId(), "Payment received", """
                 We have received %s for the week of %s. The invoice is in your account.
                 """.formatted(
-                        euros(event.amountCents()), event.week()));
+                        marketFormat.money(event.market(), event.amountCents()), event.week()));
     }
 
     @Async
@@ -103,7 +96,7 @@ class OrderMessages {
         send(event.eventId(), "SUBSCRIPTION_PAUSED", event.userId(), "Your subscription is paused", """
                 There is no delivery from %s. It goes on in the week of %s, and the next charge is on %s.
                 """.formatted(
-                        event.from(), event.until(), MOMENT.format(event.nextChargeAt())));
+                        event.from(), event.until(), marketFormat.moment(event.market(), event.nextChargeAt())));
     }
 
     @Async
@@ -112,7 +105,7 @@ class OrderMessages {
         send(event.eventId(), "SUBSCRIPTION_RESUMED", event.userId(), "Your subscription goes on", """
                 Your meals come again from the week of %s. The next charge is on %s.
                 """.formatted(
-                        event.week(), MOMENT.format(event.nextChargeAt())));
+                        event.week(), marketFormat.moment(event.market(), event.nextChargeAt())));
     }
 
     @Async
@@ -121,14 +114,15 @@ class OrderMessages {
         send(event.eventId(), "PAUSE_ENDING", event.userId(), "Your pause ends soon", """
                 Your meals come again from the week of %s. The next charge is on %s.
                 """.formatted(
-                        event.week(), MOMENT.format(event.nextChargeAt())));
+                        event.week(), marketFormat.moment(event.market(), event.nextChargeAt())));
     }
 
     @Async
     @TransactionalEventListener
     void on(SubscriptionCancelled event) {
         String cause = switch (event.cause()) {
-            case CUSTOMER -> "Your cancellation arrived on " + MOMENT.format(event.receivedAt()) + ".";
+            case CUSTOMER ->
+                "Your cancellation arrived on " + marketFormat.moment(event.market(), event.receivedAt()) + ".";
             case PLAN_RETIRED -> "Your plan is no longer offered. We do not move you to another plan by ourselves.";
             case ALLERGY -> "As you asked, we have stopped all deliveries.";
         };
@@ -183,7 +177,7 @@ class OrderMessages {
                 %s
 
                 Refund: %s
-                """.formatted(event.answer(), euros(event.refundCents())));
+                """.formatted(event.answer(), marketFormat.money(event.market(), event.refundCents())));
     }
 
     @Async
@@ -192,7 +186,7 @@ class OrderMessages {
         send(event.refundId(), "REFUND_PAID", event.userId(), "Your refund", """
                 We have sent %s back to your payment method. %s.
                 """.formatted(
-                        euros(event.amountCents()), event.reason()));
+                        marketFormat.money(event.market(), event.amountCents()), event.reason()));
     }
 
     private void send(UUID eventId, String template, UUID recipient, String subject, String text) {
@@ -202,9 +196,5 @@ class OrderMessages {
                 recipient,
                 subject,
                 () -> text + "\n" + poshanProperties.appBaseUrl() + "\n");
-    }
-
-    private static String euros(int cents) {
-        return "%d.%02d EUR".formatted(cents / 100, cents % 100);
     }
 }

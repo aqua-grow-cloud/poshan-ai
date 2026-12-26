@@ -12,6 +12,7 @@ import java.util.UUID;
 public record MenuPlanView(
         UUID planId,
         UUID planVersionId,
+        String market,
         String name,
         String goal,
         String description,

@@ -19,6 +19,7 @@ const caseSchema = z.object({
   critical: z.boolean(),
   cause: z.string(),
   areaId: z.string(),
+  market: z.string(),
   week: z.string(),
   deadline: z.string(),
   minutesLeft: z.number(),
@@ -98,7 +99,13 @@ export const decideCancellation = (cancellationId: string, contractNo: string | 
   post(`/cancellations/${id(cancellationId)}/decision`, { contractNo })
 
 // Money of customers
-const refundSchema = z.object({ id: z.string(), amountCents: z.number(), reason: z.string(), createdAt: z.string() })
+const refundSchema = z.object({
+  id: z.string(),
+  market: z.string(),
+  amountCents: z.number(),
+  reason: z.string(),
+  createdAt: z.string(),
+})
 export type Refund = z.infer<typeof refundSchema>
 export const refundsKey = ['staff', 'refunds'] as const
 export const fetchRefunds = (signal?: AbortSignal) =>
@@ -107,6 +114,7 @@ export const decideRefund = (refundId: string, approve: boolean) => post(`/refun
 
 const openPaymentSchema = z.object({
   serviceWeekId: z.string(),
+  market: z.string(),
   week: z.string(),
   amountCents: z.number(),
   retriesEndAt: z.string(),
@@ -117,7 +125,12 @@ export const fetchOpenPayments = (signal?: AbortSignal) =>
 export const giveUpPayment = (serviceWeekId: string) => post(`/undecided-payments/${id(serviceWeekId)}/give-up`)
 
 // Money of partners
-const partnerSchema = z.object({ id: z.string(), type: z.enum(['NUTRITIONIST', 'KITCHEN', 'DELIVERY']), name: z.string() })
+const partnerSchema = z.object({
+  id: z.string(),
+  market: z.string(),
+  type: z.enum(['NUTRITIONIST', 'KITCHEN', 'DELIVERY']),
+  name: z.string(),
+})
 export const partners = {
   queryKey: ['staff', 'partners'] as const,
   queryFn: ({ signal }: { signal: AbortSignal }) =>

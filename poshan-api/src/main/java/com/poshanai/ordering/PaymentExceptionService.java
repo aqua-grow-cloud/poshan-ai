@@ -10,6 +10,7 @@ import com.poshanai.ordering.internal.WeekPayment;
 import com.poshanai.payment.ChargeService;
 import com.poshanai.platform.BusinessRuleViolationException;
 import com.poshanai.platform.ResourceNotFoundException;
+import com.poshanai.servicearea.CoverageService;
 import com.poshanai.servicearea.WeekClock;
 import com.poshanai.settings.BusinessParameter;
 import java.time.Clock;
@@ -30,6 +31,7 @@ public class PaymentExceptionService {
     private final WeekPayment weekPayment;
     private final ChargeService chargeService;
     private final WeekClock weekClock;
+    private final CoverageService coverageService;
     private final StaffAccessService staffAccessService;
     private final PaymentExceptionLog paymentExceptionLog;
     private final Clock clock;
@@ -40,6 +42,7 @@ public class PaymentExceptionService {
         return serviceWeekRepository.findByStatusOrderByWeek(WeekStatus.LOCKED).stream()
                 .map(week -> new OpenPaymentView(
                         week.getId(),
+                        coverageService.marketOf(week.getAreaId()),
                         week.getWeek(),
                         chargeService.view(week.getChargeId()).amountCents(),
                         weekClock.deadline(BusinessParameter.PAYMENT_RETRY_END, week.getAreaId(), week.getWeek())))

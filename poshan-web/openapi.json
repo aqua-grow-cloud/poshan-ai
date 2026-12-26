@@ -9416,7 +9416,7 @@
           "priceCents" : {
             "type" : "integer",
             "format" : "int32",
-            "maximum" : 100000,
+            "maximum" : 10000000,
             "minimum" : 1
           },
           "taxPercent" : {
@@ -9813,6 +9813,9 @@
           "contractNo" : {
             "type" : "string"
           },
+          "market" : {
+            "type" : "string"
+          },
           "planId" : {
             "type" : "string",
             "format" : "uuid"
@@ -9881,7 +9884,7 @@
             "$ref" : "#/components/schemas/PaymentView"
           }
         },
-        "required" : [ "categories", "contractNo", "days", "id", "planId", "planName", "portions", "startWeek", "status", "windows" ]
+        "required" : [ "categories", "contractNo", "days", "id", "market", "planId", "planName", "portions", "startWeek", "status", "windows" ]
       },
       "SaveRequest" : {
         "type" : "object",
@@ -10773,6 +10776,9 @@
           "organisation" : {
             "type" : "string"
           },
+          "market" : {
+            "type" : "string"
+          },
           "kind" : {
             "type" : "string",
             "enum" : [ "PORTION_COOKED", "BOX_DELIVERED", "PORTION_CONTENT", "DEDUCTION" ]
@@ -10803,7 +10809,7 @@
             "format" : "uuid"
           }
         },
-        "required" : [ "amountCents", "day", "description", "id", "kind", "organisation", "organisationId", "status" ]
+        "required" : [ "amountCents", "day", "description", "id", "kind", "market", "organisation", "organisationId", "status" ]
       },
       "RejectOfferRequest" : {
         "type" : "object",
@@ -10918,6 +10924,9 @@
           "organisation" : {
             "type" : "string"
           },
+          "market" : {
+            "type" : "string"
+          },
           "month" : {
             "type" : "string",
             "format" : "date"
@@ -10947,7 +10956,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "id", "lines", "month", "organisation", "organisationId", "payable", "status", "totalCents" ]
+        "required" : [ "id", "lines", "market", "month", "organisation", "organisationId", "payable", "status", "totalCents" ]
       },
       "TakeBackRequest" : {
         "type" : "object",
@@ -11239,6 +11248,9 @@
             "type" : "string",
             "enum" : [ "WEEKLY_LOCK", "PAYMENT_RETRY_END", "KITCHEN_RESPONSE", "SECOND_ROUND_END", "FINAL_DECISION", "PAYMENT_RETRIES", "SCHEDULE_AHEAD_WEEKS", "KITCHEN_REASSIGNMENT_HOURS", "COURIER_RESPONSE_MINUTES", "WINDOW_EVENING_BEFORE", "WINDOW_MORNING", "WINDOW_MIDDAY", "DOOR_WAIT_MINUTES", "LONGEST_PAUSE_WEEKS", "CAPACITY_BUFFER_PERCENT", "ADDRESS_VISIBLE_HOURS", "WASTE_PERCENT", "PROBLEM_REPORT_HOURS", "MEAL_TIME_BREAKFAST", "MEAL_TIME_MORNING_DRINK", "MEAL_TIME_LUNCH", "MEAL_TIME_AFTERNOON_SNACK", "MEAL_TIME_DINNER", "KITCHENS_TO_OPEN_AREA", "COURIERS_PER_WINDOW_TO_OPEN_AREA", "DELIVERY_FEE_CENTS", "PICKUP_LEAD_MINUTES", "RUN_MINUTES_PER_STOP", "MAX_BOXES_PER_RUN", "REFUND_SECOND_APPROVAL_CENTS" ]
           },
+          "market" : {
+            "type" : [ "string", "null" ]
+          },
           "areaId" : {
             "type" : [ "string", "null" ],
             "format" : "uuid"
@@ -11265,6 +11277,9 @@
           "parameter" : {
             "type" : "string",
             "enum" : [ "WEEKLY_LOCK", "PAYMENT_RETRY_END", "KITCHEN_RESPONSE", "SECOND_ROUND_END", "FINAL_DECISION", "PAYMENT_RETRIES", "SCHEDULE_AHEAD_WEEKS", "KITCHEN_REASSIGNMENT_HOURS", "COURIER_RESPONSE_MINUTES", "WINDOW_EVENING_BEFORE", "WINDOW_MORNING", "WINDOW_MIDDAY", "DOOR_WAIT_MINUTES", "LONGEST_PAUSE_WEEKS", "CAPACITY_BUFFER_PERCENT", "ADDRESS_VISIBLE_HOURS", "WASTE_PERCENT", "PROBLEM_REPORT_HOURS", "MEAL_TIME_BREAKFAST", "MEAL_TIME_MORNING_DRINK", "MEAL_TIME_LUNCH", "MEAL_TIME_AFTERNOON_SNACK", "MEAL_TIME_DINNER", "KITCHENS_TO_OPEN_AREA", "COURIERS_PER_WINDOW_TO_OPEN_AREA", "DELIVERY_FEE_CENTS", "PICKUP_LEAD_MINUTES", "RUN_MINUTES_PER_STOP", "MAX_BOXES_PER_RUN", "REFUND_SECOND_APPROVAL_CENTS" ]
+          },
+          "market" : {
+            "type" : [ "string", "null" ]
           },
           "areaId" : {
             "type" : [ "string", "null" ],
@@ -11345,7 +11360,7 @@
           "amountCents" : {
             "type" : "integer",
             "format" : "int32",
-            "maximum" : 100000,
+            "maximum" : 10000000,
             "minimum" : 0
           },
           "validFrom" : {
@@ -12162,6 +12177,9 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "market" : {
+            "type" : "string"
+          },
           "week" : {
             "type" : "string",
             "format" : "date"
@@ -12186,7 +12204,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "areaId", "cause", "critical", "deadline", "id", "kind", "meals", "minutesLeft", "unsettledMeals", "week" ]
+        "required" : [ "areaId", "cause", "critical", "deadline", "id", "kind", "market", "meals", "minutesLeft", "unsettledMeals", "week" ]
       },
       "SubstituteView" : {
         "type" : "object",
@@ -12741,6 +12759,9 @@
             "type" : "string",
             "format" : "date"
           },
+          "market" : {
+            "type" : "string"
+          },
           "status" : {
             "type" : "string",
             "enum" : [ "OPEN", "LOCKED", "PAID", "UNPAID", "CANCELLED" ]
@@ -12770,7 +12791,7 @@
             }
           }
         },
-        "required" : [ "changeable", "deliveryFeeCents", "lockAt", "meals", "paid", "status", "totalCents", "week" ]
+        "required" : [ "changeable", "deliveryFeeCents", "lockAt", "market", "meals", "paid", "status", "totalCents", "week" ]
       },
       "GenerateRequest" : {
         "type" : "object",
@@ -13740,6 +13761,9 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "market" : {
+            "type" : "string"
+          },
           "week" : {
             "type" : "string",
             "format" : "date"
@@ -13753,7 +13777,7 @@
             "format" : "date-time"
           }
         },
-        "required" : [ "amountCents", "retriesEndAt", "serviceWeekId", "week" ]
+        "required" : [ "amountCents", "market", "retriesEndAt", "serviceWeekId", "week" ]
       },
       "CourierOption" : {
         "type" : "object",
@@ -13788,6 +13812,9 @@
             "type" : "string",
             "enum" : [ "AWAITING_APPROVAL", "PENDING", "DONE", "REFUSED" ]
           },
+          "market" : {
+            "type" : "string"
+          },
           "amountCents" : {
             "type" : "integer",
             "format" : "int32"
@@ -13804,7 +13831,7 @@
             "format" : "date-time"
           }
         },
-        "required" : [ "amountCents", "createdAt", "id", "reason", "status" ]
+        "required" : [ "amountCents", "createdAt", "id", "market", "reason", "status" ]
       },
       "RecipeSummaryView" : {
         "type" : "object",
@@ -13865,12 +13892,11 @@
         },
         "required" : [ "email", "name", "permissions", "userId" ]
       },
-      "ParameterView" : {
+      "MarketValue" : {
         "type" : "object",
         "properties" : {
-          "parameter" : {
-            "type" : "string",
-            "enum" : [ "WEEKLY_LOCK", "PAYMENT_RETRY_END", "KITCHEN_RESPONSE", "SECOND_ROUND_END", "FINAL_DECISION", "PAYMENT_RETRIES", "SCHEDULE_AHEAD_WEEKS", "KITCHEN_REASSIGNMENT_HOURS", "COURIER_RESPONSE_MINUTES", "WINDOW_EVENING_BEFORE", "WINDOW_MORNING", "WINDOW_MIDDAY", "DOOR_WAIT_MINUTES", "LONGEST_PAUSE_WEEKS", "CAPACITY_BUFFER_PERCENT", "ADDRESS_VISIBLE_HOURS", "WASTE_PERCENT", "PROBLEM_REPORT_HOURS", "MEAL_TIME_BREAKFAST", "MEAL_TIME_MORNING_DRINK", "MEAL_TIME_LUNCH", "MEAL_TIME_AFTERNOON_SNACK", "MEAL_TIME_DINNER", "KITCHENS_TO_OPEN_AREA", "COURIERS_PER_WINDOW_TO_OPEN_AREA", "DELIVERY_FEE_CENTS", "PICKUP_LEAD_MINUTES", "RUN_MINUTES_PER_STOP", "MAX_BOXES_PER_RUN", "REFUND_SECOND_APPROVAL_CENTS" ]
+          "market" : {
+            "type" : "string"
           },
           "defaultValue" : {
             "type" : "string"
@@ -13879,7 +13905,26 @@
             "type" : "string"
           }
         },
-        "required" : [ "currentValue", "defaultValue", "parameter" ]
+        "required" : [ "currentValue", "defaultValue", "market" ]
+      },
+      "ParameterView" : {
+        "type" : "object",
+        "properties" : {
+          "parameter" : {
+            "type" : "string",
+            "enum" : [ "WEEKLY_LOCK", "PAYMENT_RETRY_END", "KITCHEN_RESPONSE", "SECOND_ROUND_END", "FINAL_DECISION", "PAYMENT_RETRIES", "SCHEDULE_AHEAD_WEEKS", "KITCHEN_REASSIGNMENT_HOURS", "COURIER_RESPONSE_MINUTES", "WINDOW_EVENING_BEFORE", "WINDOW_MORNING", "WINDOW_MIDDAY", "DOOR_WAIT_MINUTES", "LONGEST_PAUSE_WEEKS", "CAPACITY_BUFFER_PERCENT", "ADDRESS_VISIBLE_HOURS", "WASTE_PERCENT", "PROBLEM_REPORT_HOURS", "MEAL_TIME_BREAKFAST", "MEAL_TIME_MORNING_DRINK", "MEAL_TIME_LUNCH", "MEAL_TIME_AFTERNOON_SNACK", "MEAL_TIME_DINNER", "KITCHENS_TO_OPEN_AREA", "COURIERS_PER_WINDOW_TO_OPEN_AREA", "DELIVERY_FEE_CENTS", "PICKUP_LEAD_MINUTES", "RUN_MINUTES_PER_STOP", "MAX_BOXES_PER_RUN", "REFUND_SECOND_APPROVAL_CENTS" ]
+          },
+          "amount" : {
+            "type" : "boolean"
+          },
+          "values" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MarketValue"
+            }
+          }
+        },
+        "required" : [ "amount", "parameter", "values" ]
       },
       "SellableRecipeView" : {
         "type" : "object",
@@ -14254,6 +14299,9 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "market" : {
+            "type" : "string"
+          },
           "name" : {
             "type" : "string"
           },
@@ -14309,7 +14357,7 @@
             }
           }
         },
-        "required" : [ "categories", "dailyNutrition", "description", "firstWeek", "goal", "meals", "name", "nutritionist", "planId", "planVersionId", "slots", "weeklyPriceCents" ]
+        "required" : [ "categories", "dailyNutrition", "description", "firstWeek", "goal", "market", "meals", "name", "nutritionist", "planId", "planVersionId", "slots", "weeklyPriceCents" ]
       },
       "MenuMealsView" : {
         "type" : "object",
@@ -14387,6 +14435,9 @@
           "number" : {
             "type" : "string"
           },
+          "market" : {
+            "type" : "string"
+          },
           "kind" : {
             "type" : "string",
             "enum" : [ "INVOICE", "CREDIT_NOTE" ]
@@ -14418,7 +14469,7 @@
             "format" : "int32"
           }
         },
-        "required" : [ "id", "issuedAt", "kind", "lines", "number", "recipient", "seller", "taxes", "totalCents" ]
+        "required" : [ "id", "issuedAt", "kind", "lines", "market", "number", "recipient", "seller", "taxes", "totalCents" ]
       },
       "MoneyLine" : {
         "type" : "object",

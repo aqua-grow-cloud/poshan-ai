@@ -69,13 +69,17 @@ test('staff look after areas, rates and settings', async ({ page, browser }) => 
   const courier = (await cook.get<Organisation[]>('/organisations')).find((item) => item.type === 'DELIVERY')
   await menu.getByRole('link', { name: 'Partner rates' }).click()
   await page.getByLabel('Partner', { exact: true }).selectOption(courier?.name ?? '')
-  await page.getByLabel('Euros per delivered box').fill('3.50')
+  await page.getByLabel('EUR per delivered box').fill('3.50')
   await page.getByLabel('From').fill(new Date().toISOString().slice(0, 10))
   await page.getByRole('button', { name: 'Set rate' }).click()
   await expect(page.getByText(/€3\.50 per delivered box/).first()).toBeVisible()
   expect(await overflow(page)).toBeLessThanOrEqual(0)
 
   await menu.getByRole('link', { name: 'Settings' }).click()
+  // The limit for refunds is an amount, so each country has its own.
+  const refunds = page.getByRole('row', { name: /Refunds above this need a second person/ })
+  await expect(refunds.getByText('Germany: €50.00').first()).toBeVisible()
+  await expect(refunds.getByText('India: ₹1,000.00').first()).toBeVisible()
   await page.getByLabel('Setting', { exact: true }).selectOption('Longest pause in weeks')
   await page.getByLabel('New value').fill('9')
   await page.getByLabel('From').fill(`${new Date().getFullYear() + 1}-12-31`)

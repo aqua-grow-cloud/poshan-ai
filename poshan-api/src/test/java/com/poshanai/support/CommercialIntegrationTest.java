@@ -177,8 +177,13 @@ public abstract class CommercialIntegrationTest extends IntegrationTest {
         }
     }
 
+    /** Where the partners and areas of a test are, unless it says otherwise. */
+    protected String market() {
+        return "DE";
+    }
+
     protected UUID area(String name, String... postcodes) throws Exception {
-        return areaIn("DE", name, postcodes);
+        return areaIn(market(), name, postcodes);
     }
 
     protected UUID areaIn(String market, String name, String... postcodes) throws Exception {
@@ -198,7 +203,7 @@ public abstract class CommercialIntegrationTest extends IntegrationTest {
     }
 
     protected UUID organisation(String owner, String type, String name) throws Exception {
-        return organisationIn("DE", owner, type, name);
+        return organisationIn(market(), owner, type, name);
     }
 
     protected UUID organisationIn(String market, String owner, String type, String name) throws Exception {
