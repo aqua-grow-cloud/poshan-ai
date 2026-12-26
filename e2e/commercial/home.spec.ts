@@ -15,6 +15,24 @@ test('a visitor sees the public home page and what works without an account', as
   await expect(page.getByRole('heading', { name: 'Please sign in' })).toBeVisible()
 })
 
+test('the legal pages are one click away, each for its country, and say that they are drafts', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('/')
+  await page.getByRole('navigation', { name: 'Legal' }).getByRole('link', { name: 'Terms' }).click()
+  await expect(page.getByRole('heading', { name: 'Terms: Germany' })).toBeVisible()
+  await expect(page.getByText('This is a draft.')).toBeVisible()
+  expect(await overflow(page)).toBeLessThanOrEqual(0)
+
+  // India is not open yet, but its texts can be checked.
+  await page.goto('/privacy?country=IN')
+  await expect(page.getByRole('heading', { name: 'Privacy: India' })).toBeVisible()
+  await expect(page.getByText(/Data Protection Board of India/)).toBeVisible()
+  expect(await overflow(page)).toBeLessThanOrEqual(0)
+
+  await page.getByRole('navigation', { name: 'Legal' }).getByRole('link', { name: 'Company details' }).click()
+  await expect(page.getByText('Contact for complaints', { exact: true })).toBeVisible()
+})
+
 test('a customer signs in, moves through the menu with the keyboard and sees their account', async ({ page }) => {
   await signIn(page, alice)
   // Alice also works for sample companies, so she chooses where to go first.

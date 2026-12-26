@@ -1,5 +1,8 @@
 package com.poshanai.notification;
 
+import com.poshanai.market.LegalText;
+import com.poshanai.market.LegalTexts;
+import com.poshanai.market.LegalView;
 import com.poshanai.ordering.MealProblemDecided;
 import com.poshanai.ordering.MealReason;
 import com.poshanai.ordering.MealsCancelled;
@@ -34,6 +37,7 @@ class OrderMessages {
     private final NotificationService notificationService;
     private final PaymentNoticeService paymentNoticeService;
     private final MarketFormat marketFormat;
+    private final LegalTexts legalTexts;
     private final PoshanProperties poshanProperties;
 
     @Async
@@ -47,12 +51,15 @@ class OrderMessages {
 
                 It renews every week. You can skip, pause or cancel until the week is fixed.
                 Cancel at any time, without signing in: %s/cancel
+
+                %s
                 """.formatted(
                         event.planName(),
                         event.startWeek(),
                         event.contractNo(),
                         marketFormat.money(event.market(), event.paidCents()),
-                        poshanProperties.appBaseUrl()));
+                        poshanProperties.appBaseUrl(),
+                        agreed(event.market())));
     }
 
     @Async
@@ -90,12 +97,15 @@ class OrderMessages {
 
                     You do not have to do anything. This week is fixed. To stop the weeks after it, pause or cancel
                     your subscription in your account, or cancel without signing in: %s/cancel
+
+                    Something is not right? Our contact for complaints: %s
                     """.formatted(
                                     amount,
                                     marketFormat.moment(event.market(), from),
                                     event.week(),
                                     event.contractNo(),
-                                    poshanProperties.appBaseUrl()));
+                                    poshanProperties.appBaseUrl(),
+                                    legalTexts.view(event.market()).complaintsContact()));
             if (sent) {
                 paymentNoticeService.announced(event.serviceWeekId(), from);
             }
@@ -239,6 +249,32 @@ class OrderMessages {
                 We have sent %s back to your payment method. %s.
                 """.formatted(
                         marketFormat.money(event.market(), event.amountCents()), event.reason()));
+    }
+
+    /** What was agreed and with whom, in full: a mail can be kept, a website can change. */
+    private String agreed(String market) {
+        LegalView legal = legalTexts.view(market);
+        LegalText terms = legal.customerTerms();
+        return """
+                ----------------------------------------
+                %sTERMS (version %s)
+
+                %s
+
+                ----------------------------------------
+                COMPANY DETAILS
+
+                %s
+                %s
+                Customer care: %s
+                Complaints: %s""".formatted(
+                        terms.draft() ? "DRAFT, NOT YET CHECKED BY A LAWYER: " : "",
+                        terms.version(),
+                        terms.text(),
+                        legal.seller(),
+                        legal.companyDetails(),
+                        legal.customerCare(),
+                        legal.complaintsContact());
     }
 
     private boolean send(UUID eventId, String template, UUID recipient, String subject, String text) {

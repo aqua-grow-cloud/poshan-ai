@@ -5615,24 +5615,6 @@
         }
       }
     },
-    "/api/v1/registration/terms" : {
-      "get" : {
-        "tags" : [ "registration-controller" ],
-        "operationId" : "terms",
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/TermsResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/recipes" : {
       "get" : {
         "tags" : [ "recipe-controller" ],
@@ -7669,6 +7651,32 @@
                   "items" : {
                     "$ref" : "#/components/schemas/MarketView"
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/markets/{market}/legal" : {
+      "get" : {
+        "tags" : [ "market-controller" ],
+        "operationId" : "legal",
+        "parameters" : [ {
+          "name" : "market",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LegalView"
                 }
               }
             }
@@ -10510,6 +10518,10 @@
           "adult" : {
             "type" : "boolean"
           },
+          "market" : {
+            "type" : "string",
+            "minLength" : 1
+          },
           "termsVersion" : {
             "type" : "string",
             "minLength" : 1
@@ -10518,7 +10530,7 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "email", "firstName", "lastName", "password", "termsVersion" ]
+        "required" : [ "email", "firstName", "lastName", "market", "password", "termsVersion" ]
       },
       "VerifyRequest" : {
         "type" : "object",
@@ -12605,6 +12617,11 @@
             "type" : "string",
             "maxLength" : 200,
             "minLength" : 0
+          },
+          "acceptedTerms" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 100,
+            "minLength" : 0
           }
         },
         "required" : [ "order", "paymentMethod" ]
@@ -12704,6 +12721,9 @@
             "items" : {
               "type" : "string"
             }
+          },
+          "termsToAccept" : {
+            "type" : [ "string", "null" ]
           },
           "payable" : {
             "type" : "boolean"
@@ -13583,18 +13603,6 @@
           }
         },
         "required" : [ "beta", "commercial", "commit", "version" ]
-      },
-      "TermsResponse" : {
-        "type" : "object",
-        "properties" : {
-          "customerTermsVersion" : {
-            "type" : "string"
-          },
-          "partnerTermsVersion" : {
-            "type" : "string"
-          }
-        },
-        "required" : [ "customerTermsVersion", "partnerTermsVersion" ]
       },
       "PublishedRecipeLineView" : {
         "type" : "object",
@@ -14736,6 +14744,51 @@
           }
         },
         "required" : [ "name", "pattern" ]
+      },
+      "LegalText" : {
+        "type" : "object",
+        "properties" : {
+          "version" : {
+            "type" : "string"
+          },
+          "draft" : {
+            "type" : "boolean"
+          },
+          "text" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "draft", "text", "version" ]
+      },
+      "LegalView" : {
+        "type" : "object",
+        "properties" : {
+          "market" : {
+            "type" : "string"
+          },
+          "seller" : {
+            "type" : "string"
+          },
+          "companyDetails" : {
+            "type" : "string"
+          },
+          "customerCare" : {
+            "type" : "string"
+          },
+          "complaintsContact" : {
+            "type" : "string"
+          },
+          "customerTerms" : {
+            "$ref" : "#/components/schemas/LegalText"
+          },
+          "partnerTerms" : {
+            "$ref" : "#/components/schemas/LegalText"
+          },
+          "privacy" : {
+            "$ref" : "#/components/schemas/LegalText"
+          }
+        },
+        "required" : [ "companyDetails", "complaintsContact", "customerCare", "customerTerms", "market", "partnerTerms", "privacy", "seller" ]
       },
       "BoxLabel" : {
         "type" : "object",

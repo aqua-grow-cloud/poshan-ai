@@ -113,6 +113,8 @@ Since `V28` `partner.verification.food_licence` holds the number of a kitchen's 
 
 Since `V29` invoices count within a `series` (market and tax year) in `payment.invoice_series`, and `payment.invoice` keeps the names of the taxes, the state, the service code and the note as they were on the day of issue. `payment.charge.region` is the state something is delivered to. `payment.invoice_counter` is no longer read and can be dropped once the release before `V29` is gone. `partner.verification.sales_tax_number` holds the GSTIN in India.
 
+`identity.consent_record.text_version` of terms names country and wording, for example `IN-2026-12-draft2`; the words are in `poshan-api/src/main/resources/legal` (ADR 0015).
+
 **Stage 2: content (`V19`)**
 
 | Table | What it holds | Constraints worth knowing |

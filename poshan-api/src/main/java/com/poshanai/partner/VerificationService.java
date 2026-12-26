@@ -4,11 +4,12 @@ import com.poshanai.audit.AuditAction;
 import com.poshanai.audit.AuditService;
 import com.poshanai.identity.AccountView;
 import com.poshanai.identity.ConsentService;
-import com.poshanai.identity.ConsentTexts;
 import com.poshanai.identity.ConsentType;
 import com.poshanai.identity.StaffAccessService;
 import com.poshanai.identity.StaffPermission;
 import com.poshanai.identity.UserAccountService;
+import com.poshanai.market.LegalDocument;
+import com.poshanai.market.LegalTexts;
 import com.poshanai.market.Market;
 import com.poshanai.market.MarketService;
 import com.poshanai.partner.internal.BankAccount;
@@ -51,6 +52,7 @@ public class VerificationService {
     private final KitchenRepository kitchenRepository;
     private final OrganisationMarketService organisationMarketService;
     private final MarketService marketService;
+    private final LegalTexts legalTexts;
     private final OrganisationAccessService organisationAccessService;
     private final PartnerEligibilityService partnerEligibilityService;
     private final StaffAccessService staffAccessService;
@@ -117,9 +119,10 @@ public class VerificationService {
     public VerificationView submit(AccountView caller, UUID verificationId, String termsVersion) {
         Verification verification = own(caller, verificationId);
         userAccountService.requireVerifiedEmail(caller.id());
-        if (!ConsentTexts.PARTNER_TERMS_VERSION.equals(termsVersion)) {
-            throw new InvalidInputException("The terms have changed. Reload the page and read them again.");
-        }
+        legalTexts.requireCurrent(
+                organisationMarketService.of(verification.getOrganisationId()),
+                LegalDocument.PARTNER_TERMS,
+                termsVersion);
         if (!verification.isComplete()) {
             throw new BusinessRuleViolationException("Fill in all details first.");
         }

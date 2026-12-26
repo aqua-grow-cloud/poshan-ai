@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HttpResponse, http } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -90,6 +90,31 @@ describe('The order page', () => {
     const renewal = screen.getByText(/renews every week/)
     expect(renewal).toHaveTextContent('Thursday 7 January at 12:00')
     expect(renewal).toHaveTextContent('we email you the amount and the time at least 24 hours before we charge it')
+  })
+
+  it('asks for the terms of the country only when they were not accepted yet', async () => {
+    answers('/menu/plans/p1', plan({ market: 'IN' }))
+    shop(() => preview({ termsToAccept: 'IN-2026-12-draft2' }))
+    const sent = orders(() => HttpResponse.json(subscription(), { status: 201 }))
+    renderAt('/subscribe?plan=p1')
+
+    const button = await screen.findByRole('button', { name: /Order and pay/ })
+    const terms = screen.getByRole('checkbox', { name: 'I accept the terms for India.' })
+    expect(terms).not.toBeChecked()
+    expect(button).toBeDisabled()
+    await userEvent.click(terms)
+    await userEvent.click(button)
+
+    await waitFor(() => expect(sent).toHaveLength(1))
+    expect(sent[0]?.acceptedTerms).toBe('IN-2026-12-draft2')
+  })
+
+  it('does not ask again for terms that were accepted', async () => {
+    shop()
+    renderAt('/subscribe?plan=p1')
+
+    expect(await pay()).toBeEnabled()
+    expect(screen.queryByRole('checkbox', { name: /accept the terms/ })).not.toBeInTheDocument()
   })
 
   it('promises no notice where none is sent', async () => {

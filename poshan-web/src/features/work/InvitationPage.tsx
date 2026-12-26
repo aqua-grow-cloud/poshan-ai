@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { type ReactNode, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { AppShell } from '@/components/layout/AppShell'
+import { LegalLinks } from '@/components/legal/LegalLinks'
 import { Button } from '@/components/ui/button'
 import { card, Notice, TextLink } from '@/components/ui/parts'
 import { StatusMessage } from '@/components/ui/status-message'
@@ -26,7 +27,7 @@ export function InvitationPage() {
 
 function Frame({ account, children }: { account: ReactNode; children: ReactNode }) {
   return (
-    <AppShell account={account}>
+    <AppShell account={account} footer={<LegalLinks />}>
       <section className={`${card} mx-auto max-w-lg space-y-4`}>
         <h1 className="text-2xl font-semibold">{text.invitation.title}</h1>
         {children}

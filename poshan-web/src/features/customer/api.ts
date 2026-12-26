@@ -96,10 +96,6 @@ export const fetchMeal = (mealId: string, signal?: AbortSignal) =>
 
 /* ---------- Joining ---------- */
 
-export const fetchTermsVersion = async (signal?: AbortSignal) =>
-  (await apiRequest('/api/v1/registration/terms', z.object({ customerTermsVersion: z.string() }), { signal }))
-    .customerTermsVersion
-
 export const signUp = (form: Schemas['RegisterRequest']) =>
   apiCommand('/api/v1/registration', { method: 'POST', body: form })
 
@@ -183,6 +179,7 @@ const previewSchema = z.object({
   taxes: z.array(taxPart),
   cancelBy: z.string(),
   blockers: z.array(z.string()),
+  termsToAccept: z.string().nullish(),
   payable: z.boolean(),
 })
 export type Preview = z.infer<typeof previewSchema>

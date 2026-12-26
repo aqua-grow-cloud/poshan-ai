@@ -44,6 +44,7 @@ public class MarketService {
                         entry.getValue().partnerSalesTaxNumber() == null
                                 ? null
                                 : entry.getValue().partnerSalesTaxNumber().toRule(),
+                        entry.getValue().toLegal(),
                         entry.getValue().open()))
                 .sorted(Comparator.comparing(Market::code))
                 .toList();

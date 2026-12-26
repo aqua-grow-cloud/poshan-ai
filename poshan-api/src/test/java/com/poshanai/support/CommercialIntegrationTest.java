@@ -2,7 +2,8 @@ package com.poshanai.support;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.poshanai.identity.ConsentTexts;
+import com.poshanai.market.LegalDocument;
+import com.poshanai.market.LegalTexts;
 import java.io.ByteArrayOutputStream;
 import java.math.BigDecimal;
 import java.net.http.HttpRequest;
@@ -62,6 +63,9 @@ public abstract class CommercialIntegrationTest extends IntegrationTest {
     protected RecordingMailer mailer;
 
     @Autowired
+    protected LegalTexts legalTexts;
+
+    @Autowired
     protected TestClock clock;
 
     @Autowired
@@ -105,6 +109,19 @@ public abstract class CommercialIntegrationTest extends IntegrationTest {
         waitForBackgroundWork();
         clock.useRealTime();
         wipe();
+    }
+
+    /** The version of a legal text that has to be accepted in this country. */
+    protected String terms(String market, LegalDocument document) {
+        return legalTexts.current(market, document).version();
+    }
+
+    protected List<String> acceptedBy(String user, String type) throws Exception {
+        return jdbcTemplate.queryForList(
+                "SELECT text_version FROM identity.consent_record WHERE user_id = ? AND type = ? ORDER BY granted_at",
+                String.class,
+                userId(user),
+                type);
     }
 
     protected HttpResponse<String> call(String method, String path, String user, Object body) throws Exception {
@@ -329,7 +346,7 @@ public abstract class CommercialIntegrationTest extends IntegrationTest {
                 "POST",
                 "/api/v1/verifications/" + verificationId + "/submit",
                 owner,
-                Map.of("termsVersion", ConsentTexts.PARTNER_TERMS_VERSION));
+                Map.of("termsVersion", terms(market, LegalDocument.PARTNER_TERMS)));
     }
 
     protected void passAllDocuments(String reviewer, UUID verificationId, LocalDate validUntil) throws Exception {

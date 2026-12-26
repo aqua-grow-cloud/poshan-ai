@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { AppShell } from '@/components/layout/AppShell'
+import { LegalLinks } from '@/components/legal/LegalLinks'
 import { MainMenu, TextLink } from '@/components/ui/parts'
 import { SignOutButton } from '@/features/authentication'
 import { menuText } from './words'
@@ -18,6 +19,7 @@ export function WorkShell({ menu, children }: WorkShellProps) {
           <SignOutButton />
         </div>
       }
+      footer={<LegalLinks />}
       navigation={menu ? <MainMenu label={menuText.label} entries={menu} /> : undefined}
     >
       <div className="space-y-6">{children}</div>

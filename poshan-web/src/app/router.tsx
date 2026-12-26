@@ -29,7 +29,7 @@ import { SignUpPage } from '@/features/customer/SignUpPage'
 import { StartPage } from '@/features/customer/StartPage'
 import { SubscribePage } from '@/features/customer/SubscribePage'
 import { SubscriptionPage } from '@/features/customer/SubscriptionPage'
-import { TermsPage } from '@/features/customer/TermsPage'
+import { CompanyPage, PrivacyPage, TermsPage } from '@/features/customer/LegalPages'
 import { TestBankPage } from '@/features/customer/TestBankPage'
 import { VerifyEmailPage } from '@/features/customer/VerifyEmailPage'
 import { WeekPage } from '@/features/customer/WeekPage'
@@ -108,6 +108,8 @@ const routes: RouteObject[] = [
   { path: '/discover/plans/:planId', element: commercial(<CustomerPlanPage />) },
   { path: '/sign-up', element: commercial(<SignUpPage />) },
   { path: '/terms', element: commercial(<TermsPage />) },
+  { path: '/privacy', element: commercial(<PrivacyPage />) },
+  { path: '/company', element: commercial(<CompanyPage />) },
   { path: '/verify-email', element: commercial(<VerifyEmailPage />) },
   { path: '/start', element: commercial(customer(<StartPage />)) },
   { path: '/subscribe', element: commercial(customer(<SubscribePage />)) },

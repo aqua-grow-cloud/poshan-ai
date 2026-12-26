@@ -1,5 +1,7 @@
 package com.poshanai.identity;
 
+import com.poshanai.market.LegalDocument;
+import com.poshanai.market.LegalTexts;
 import com.poshanai.platform.BusinessRuleViolationException;
 import com.poshanai.platform.InvalidInputException;
 import java.util.Locale;
@@ -20,14 +22,13 @@ public class RegistrationService {
 
     private final LoginProvisioningService loginProvisioningService;
     private final RegisteredAccountService registeredAccountService;
+    private final LegalTexts legalTexts;
 
     public void register(RegisterCommand command) {
         if (!command.adult()) {
             throw new InvalidInputException("You have to be an adult to create an account.");
         }
-        if (!ConsentTexts.CUSTOMER_TERMS_VERSION.equals(command.termsVersion())) {
-            throw new InvalidInputException("The terms have changed. Reload the page and read them again.");
-        }
+        legalTexts.requireCurrent(command.market(), LegalDocument.CUSTOMER_TERMS, command.termsVersion());
         String email = command.email().strip().toLowerCase(Locale.ROOT);
         String firstName = command.firstName().strip();
         String lastName = command.lastName().strip();
@@ -40,7 +41,8 @@ public class RegistrationService {
             return;
         }
         try {
-            registeredAccountService.create(loginId, email, firstName + " " + lastName, command.marketing());
+            registeredAccountService.create(
+                    loginId, email, firstName + " " + lastName, command.termsVersion(), command.marketing());
         } catch (RuntimeException failure) {
             undoLogin(loginId);
             throw failure;

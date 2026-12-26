@@ -24,7 +24,7 @@ class CommercialDisabledIT extends IntegrationTest {
                 "/api/v1/markets",
                 "/api/v1/organisations",
                 "/api/v1/operator/organisations",
-                "/api/v1/registration/terms",
+                "/api/v1/markets/DE/legal",
                 "/api/v1/coverage?postcode=70173",
                 "/api/v1/me/addresses",
                 "/api/v1/me/permissions",

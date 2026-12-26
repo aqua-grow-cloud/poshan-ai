@@ -46,8 +46,8 @@ async function approve(owner: Caller, staff: Caller, organisationId: string, kit
   for (const paper of papers) {
     await owner.upload(`${path}/documents?type=${paper}&issuedOn=2026-01-01`)
   }
-  const { partnerTermsVersion } = await owner.get<{ partnerTermsVersion: string }>('/registration/terms')
-  await owner.send('POST', `${path}/submit`, { termsVersion: partnerTermsVersion })
+  const { partnerTerms } = await owner.get<{ partnerTerms: { version: string } }>('/markets/DE/legal')
+  await owner.send('POST', `${path}/submit`, { termsVersion: partnerTerms.version })
 
   const submitted = (await mine()).find((item) => item.id === verification?.id)
   const validUntil = dateIn(700)

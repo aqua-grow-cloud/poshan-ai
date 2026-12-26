@@ -37,7 +37,8 @@ class SubscriptionController {
     record SubscribeRequest(
             @NotNull @Valid CheckoutRequest order,
             @Min(1) int shownTotalCents,
-            @NotBlank @Size(max = 200) String paymentMethod) {
+            @NotBlank @Size(max = 200) String paymentMethod,
+            @Size(max = 100) @Schema(nullable = true) String acceptedTerms) {
 
         @Override
         public String toString() {
@@ -81,7 +82,11 @@ class SubscriptionController {
     @ResponseStatus(HttpStatus.CREATED)
     SubscriptionView subscribe(Authentication authentication, @Valid @RequestBody SubscribeRequest request) {
         return subscriptionService.subscribe(
-                callerAccounts.of(authentication), request.order(), request.shownTotalCents(), request.paymentMethod());
+                callerAccounts.of(authentication),
+                request.order(),
+                request.shownTotalCents(),
+                request.paymentMethod(),
+                request.acceptedTerms());
     }
 
     @PostMapping("/{subscriptionId}/payment")

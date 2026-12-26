@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { type ReactNode, useState } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router'
+import { AcceptTerms } from '@/components/legal/AcceptTerms'
 import { useAllergens, useMarkedName } from '@/components/market/food'
 import { MarketScope } from '@/components/market/MarketScope'
 import { useFormats, useMarket } from '@/components/market/useFormats'
@@ -82,7 +83,8 @@ const toggled = <T,>(list: readonly T[], item: T) =>
 
 function OrderForm({ plan, weeks }: { plan: Plan; weeks: string[] }) {
   const { moment, money } = useFormats()
-  const { paymentNoticeHours } = useMarket()
+  const market = useMarket()
+  const { paymentNoticeHours } = market
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const planDays = keysOf(WEEKDAY).filter((day) => plan.slots.some((slot) => slot.weekday === day))
@@ -96,6 +98,8 @@ function OrderForm({ plan, weeks }: { plan: Plan; weeks: string[] }) {
     choices: [],
   })
   const [method, setMethod] = useState<PaymentMethod>('test-card')
+  /** The version of the terms that was ticked. Other terms need another tick. */
+  const [accepted, setAccepted] = useState<string>()
   // The chosen week can be fixed while the customer is still deciding; the next one takes its place.
   const missedWeek = weeks.includes(wanted.startWeek) ? null : wanted.startWeek
   const order = missedWeek ? { ...wanted, startWeek: weeks[0] ?? '' } : wanted
@@ -115,7 +119,8 @@ function OrderForm({ plan, weeks }: { plan: Plan; weeks: string[] }) {
     placeholderData: keepPreviousData,
   })
   const pay = useMutation({
-    mutationFn: (shownTotalCents: number) => subscribe({ order, shownTotalCents, paymentMethod: method }),
+    mutationFn: (shownTotalCents: number) =>
+      subscribe({ order, shownTotalCents, paymentMethod: method, ...(accepted ? { acceptedTerms: accepted } : {}) }),
     onSuccess: async (created) => {
       chosenPlan.clear()
       if (!goToBank(created)) {
@@ -219,11 +224,23 @@ function OrderForm({ plan, weeks }: { plan: Plan; weeks: string[] }) {
                 ) : null}
                 <PaymentMethods value={method} onChange={setMethod} />
                 <p className="text-sm">{words.renewal(moment(shown.cancelBy), paymentNoticeHours)}</p>
+                {shown.termsToAccept ? (
+                  <AcceptTerms
+                    market={market}
+                    checked={accepted === shown.termsToAccept}
+                    onChange={(event) => setAccepted(event.target.checked ? (shown.termsToAccept ?? undefined) : undefined)}
+                  />
+                ) : null}
                 {pay.isError ? <Notice tone="danger">{pay.error.message}</Notice> : null}
                 <Button
                   size="lg"
                   className="w-full sm:w-auto"
-                  disabled={!shown.payable || preview.isFetching || pay.isPending}
+                  disabled={
+                    !shown.payable ||
+                    preview.isFetching ||
+                    pay.isPending ||
+                    (!!shown.termsToAccept && accepted !== shown.termsToAccept)
+                  }
                   onClick={() => pay.mutate(shown.totalCents)}
                 >
                   {pay.isPending ? words.paying : words.pay(money(shown.totalCents))}

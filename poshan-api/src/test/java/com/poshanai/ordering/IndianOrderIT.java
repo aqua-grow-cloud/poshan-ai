@@ -2,6 +2,9 @@ package com.poshanai.ordering;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.poshanai.identity.ConsentService;
+import com.poshanai.identity.ConsentType;
+import com.poshanai.market.LegalDocument;
 import com.poshanai.payment.EarningKind;
 import com.poshanai.payment.EarningService;
 import com.poshanai.payment.NewEarning;
@@ -26,7 +29,8 @@ import tools.jackson.databind.JsonNode;
         properties = {
             "poshan.commercial.markets.IN.open=true",
             "poshan.commercial.markets.IN.seller=Poshan Foods, Road 1, Hyderabad, Telangana 500001",
-            "poshan.commercial.markets.IN.seller-tax-number=36AAPFU0939F1ZV"
+            "poshan.commercial.markets.IN.seller-tax-number=36AAPFU0939F1ZV",
+            "poshan.commercial.markets.IN.complaints-contact=A. Rao, Grievance Officer, care@poshan.test"
         })
 class IndianOrderIT extends OrderingIntegrationTest {
 
@@ -38,6 +42,9 @@ class IndianOrderIT extends OrderingIntegrationTest {
 
     @Autowired
     private FailedEventPublications failedEventPublications;
+
+    @Autowired
+    private ConsentService consentService;
 
     private UUID subscription;
 
@@ -78,6 +85,43 @@ class IndianOrderIT extends OrderingIntegrationTest {
     }
 
     @Test
+    void theFirstOrderInACountryNeedsItsOwnTerms() throws Exception {
+        customer("carol");
+        String german = terms("DE", LegalDocument.CUSTOMER_TERMS);
+        String indian = terms("IN", LegalDocument.CUSTOMER_TERMS);
+        consentService.grant(userId("carol"), ConsentType.CUSTOMER_TERMS, german);
+        assertThat(ok("POST", SUBSCRIPTIONS + "/preview", "carol", order())
+                        .get("termsToAccept")
+                        .asText())
+                .isEqualTo(indian);
+
+        Map<String, Object> request =
+                new HashMap<>(Map.of("order", order(), "shownTotalCents", 10_000, "paymentMethod", "card"));
+        assertThat(call("POST", SUBSCRIPTIONS, "carol", request).statusCode()).isEqualTo(409);
+        request.put("acceptedTerms", german);
+        assertThat(call("POST", SUBSCRIPTIONS, "carol", request).statusCode()).isEqualTo(409);
+        assertThat(payments.takenCents()).isZero();
+        assertThat(acceptedBy("carol", "CUSTOMER_TERMS")).containsExactly(german);
+
+        request.put("acceptedTerms", indian);
+        assertThat(call("POST", SUBSCRIPTIONS, "carol", request).statusCode()).isEqualTo(201);
+        assertThat(acceptedBy("carol", "CUSTOMER_TERMS")).containsExactly(german, indian);
+        assertThat(ok("POST", SUBSCRIPTIONS + "/preview", "carol", order())
+                        .get("termsToAccept")
+                        .isNull())
+                .isTrue();
+
+        // The customer keeps what was agreed, whatever the website says later.
+        assertThat(mailer.await(email("carol"), "confirmed").text())
+                .contains(
+                        "DRAFT",
+                        indian,
+                        legalTexts.current("IN", LegalDocument.CUSTOMER_TERMS).text(),
+                        "A. Rao, Grievance Officer",
+                        "Poshan Foods, Road 1");
+    }
+
+    @Test
     void anOrderIsPaidInRupeesAndLocksByIndianTime() throws Exception {
         customer("carol");
         JsonNode started = subscribe("carol", "card");
@@ -113,7 +157,15 @@ class IndianOrderIT extends OrderingIntegrationTest {
         String notice = mailer.await(email("carol"), "We will charge").text();
         String contract =
                 ok("GET", SUBSCRIPTIONS, "carol", null).at("/0/contractNo").asText();
-        assertThat(notice).contains("Poshan AI", "₹100.00", "Thursday", "12:15", contract, "week of " + second);
+        assertThat(notice)
+                .contains(
+                        "A. Rao, Grievance Officer",
+                        "Poshan AI",
+                        "₹100.00",
+                        "Thursday",
+                        "12:15",
+                        contract,
+                        "week of " + second);
         JsonNode subscription = ok("GET", SUBSCRIPTIONS, "carol", null).get(0);
         assertThat(subscription.get("nextChargedWeek").asText()).isEqualTo(second.toString());
         assertThat(subscription.get("nextChargeAt").asText()).isEqualTo(thursday + "T06:45:00Z");

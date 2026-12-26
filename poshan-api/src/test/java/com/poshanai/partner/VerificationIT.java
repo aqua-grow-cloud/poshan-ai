@@ -2,7 +2,7 @@ package com.poshanai.partner;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.poshanai.identity.ConsentTexts;
+import com.poshanai.market.LegalDocument;
 import com.poshanai.support.CommercialIntegrationTest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
@@ -182,6 +182,6 @@ class VerificationIT extends CommercialIntegrationTest {
                 "POST",
                 VERIFICATIONS + verification + "/submit",
                 user,
-                Map.of("termsVersion", ConsentTexts.PARTNER_TERMS_VERSION));
+                Map.of("termsVersion", terms("DE", LegalDocument.PARTNER_TERMS)));
     }
 }
