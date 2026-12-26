@@ -226,6 +226,8 @@ describe('at the door', () => {
     renderAt(path)
     await scanAndEnterCode()
     await userEvent.click(screen.getByRole('button', { name: 'Delivered' }))
+    // The stop page shows the notice too, for a moment: a click there would be lost.
+    await screen.findByRole('heading', { level: 1, name: 'Run RUN777' })
     await screen.findByText(/1 stop is saved on this phone/)
     server.use(http.post('*/stops/s1/delivery', () => problem(409, "This is not the customer's code.")))
     await userEvent.click(screen.getByRole('button', { name: 'Send now' }))
