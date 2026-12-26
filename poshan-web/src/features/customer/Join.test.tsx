@@ -49,6 +49,7 @@ describe('Creating an account', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Create my account' }))
 
     expect(await screen.findByText('Check your email')).toBeInTheDocument()
+    expect(screen.getByText(/Your password has not changed/)).toBeInTheDocument()
     expect(sent).toEqual([
       {
         firstName: 'Carla',
@@ -60,6 +61,15 @@ describe('Creating an account', () => {
         marketing: false,
       },
     ])
+  })
+
+  it('sends people who already have an account to sign in, before they type a new password', async () => {
+    renderAt('/sign-up')
+
+    expect(await screen.findByText(/Already have an account\?/)).toHaveTextContent(
+      'Signing up again does not change your password.',
+    )
+    expect(within(screen.getByRole('main')).getByRole('button', { name: 'Sign in' })).toBeInTheDocument()
   })
 
   it('needs an adult who accepts the terms', async () => {
