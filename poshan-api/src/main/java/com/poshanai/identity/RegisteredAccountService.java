@@ -22,14 +22,14 @@ class RegisteredAccountService {
     private final ApplicationEventPublisher applicationEventPublisher;
 
     @Transactional
-    void create(String loginId, String email, String displayName, boolean marketing) {
+    void create(String loginId, String email, String displayName, String termsVersion, boolean marketing) {
         CurrentUser newUser = new CurrentUser(loginId, email, displayName, List.of());
         userAccountService.provision(newUser);
         AccountView account = userAccountService.find(newUser);
-        consentService.grant(account.id(), ConsentType.ADULT_DECLARATION, ConsentTexts.CUSTOMER_TERMS_VERSION);
-        consentService.grant(account.id(), ConsentType.CUSTOMER_TERMS, ConsentTexts.CUSTOMER_TERMS_VERSION);
+        consentService.grant(account.id(), ConsentType.ADULT_DECLARATION, termsVersion);
+        consentService.grant(account.id(), ConsentType.CUSTOMER_TERMS, termsVersion);
         if (marketing) {
-            consentService.grant(account.id(), ConsentType.MARKETING, ConsentTexts.CUSTOMER_TERMS_VERSION);
+            consentService.grant(account.id(), ConsentType.MARKETING, termsVersion);
         }
         auditService.record(AuditAction.ACCOUNT_REGISTERED, account.id(), null, "user_account", account.id(), Map.of());
         applicationEventPublisher.publishEvent(new EmailVerificationRequested(Ids.newId(), account.id()));

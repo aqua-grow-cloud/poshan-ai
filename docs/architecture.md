@@ -100,9 +100,9 @@ access control.
 | GET, POST | `/api/v1/operator/organisations[/{id}]` | platform operator | Commercial service only: list or create partner organisations (with an owner who already has an account); one with its members |
 | POST, DELETE | `/api/v1/operator/organisations/{id}/members[/{userId}]` | platform operator | Commercial service only: add or remove a member (never the last owner) |
 | | **Commercial service only** (ADR 0014; 404 where it is switched off). All fields: [`openapi.json`](../poshan-web/openapi.json) | | |
-| POST, GET | `/api/v1/registration[/terms, /verify]`, `/api/v1/coverage` | none | Create an account and confirm the email; does a postcode of this country get deliveries? |
+| POST, GET | `/api/v1/registration[/verify]`, `/api/v1/coverage` | none | Create an account and confirm the email; does a postcode of this country get deliveries? |
 | POST, GET | `/api/v1/cancellations[/{id}]` | none | Cancel a contract without signing in |
-| GET | `/api/v1/markets` | none | The countries we work in (ADR 0015) |
+| GET | `/api/v1/markets[/{code}/legal]` | none | The countries we work in (ADR 0015); the terms, privacy notice and company details of one |
 | POST | `/api/v1/coverage/requests` | signed in | Ask to be told when a postcode opens |
 | GET | `/api/v1/menu/**` | none | Published plans and meals of one country, and references |
 | * | `/api/v1/me/addresses`, `/dietary-profile`, `/subscriptions/**`, `/weeks/{monday}`, `/meals/**`, `/invoices`, `/meal-problems`, `/allergy-report` | the signed-in person, own data | Address, diet, subscriptions, the week with skip and swap, invoices, complaints |

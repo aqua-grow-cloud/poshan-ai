@@ -4,9 +4,7 @@ import { HttpResponse, http } from 'msw'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { address, answers, customerHas, plan } from '@/test/customer'
 import { alice, commercialService, problem, renderAt, signedInAs, signedOut } from '@/test/render'
-import { server } from '@/test/server'
-
-const TERMS = { customerTermsVersion: '2026-12-draft1', partnerTermsVersion: '2026-12-draft1' }
+import { germany, india, legal, server } from '@/test/server'
 
 /** Keeps what was sent to the API. */
 function records(method: 'post' | 'put', path: string, answer: () => Response) {
@@ -20,6 +18,7 @@ function records(method: 'post' | 'put', path: string, answer: () => Response) {
   )
   return sent
 }
+const bothOpen = () => answers('/markets', [germany, { ...india, open: true }])
 const done = () => new HttpResponse(null, { status: 204 })
 
 beforeEach(() => commercialService(true))
@@ -28,7 +27,6 @@ afterEach(() => localStorage.clear())
 describe('Creating an account', () => {
   beforeEach(() => {
     signedOut()
-    answers('/registration/terms', TERMS)
   })
 
   async function fillIn() {
@@ -57,7 +55,8 @@ describe('Creating an account', () => {
         email: 'carla@poshan.test',
         password: 'only-for-tests',
         adult: true,
-        termsVersion: '2026-12-draft1',
+        market: 'DE',
+        termsVersion: 'DE-2026-12-draft2',
         marketing: false,
       },
     ])
@@ -83,18 +82,73 @@ describe('Creating an account', () => {
     expect(sent).toEqual([])
   })
 
-  it('does not take consent to terms this page does not know', async () => {
-    answers('/registration/terms', { ...TERMS, customerTermsVersion: '2030-v9' })
+  it('takes the terms of the chosen country, and keeps what was typed when it changes', async () => {
+    bothOpen()
+    const sent = records('post', '/registration', () => new HttpResponse(null, { status: 202 }))
+    renderAt('/sign-up')
+    await fillIn()
+    await userEvent.click(screen.getByRole('checkbox', { name: /18 or older/ }))
+    await userEvent.click(screen.getByRole('checkbox', { name: 'I accept the terms for Germany.' }))
+    await userEvent.selectOptions(screen.getByLabelText('Country'), 'India')
+
+    expect(screen.getByRole('checkbox', { name: 'I accept the terms for India.' })).not.toBeChecked()
+    expect(screen.getByLabelText('First name')).toHaveValue('Carla')
+    expect(screen.getByRole('link', { name: /Read the terms/ })).toHaveAttribute('href', '/terms?country=IN')
+    expect(screen.getByRole('link', { name: /How we use your data/ })).toHaveAttribute('href', '/privacy?country=IN')
+    await userEvent.click(screen.getByRole('checkbox', { name: /terms for India/ }))
+    const create = screen.getByRole('button', { name: 'Create my account' })
+    await waitFor(() => expect(create).toBeEnabled())
+    await userEvent.click(create)
+
+    expect(await screen.findByText('Check your email')).toBeInTheDocument()
+    expect(sent).toEqual([expect.objectContaining({ market: 'IN', termsVersion: 'IN-2026-12-draft2' })])
+  })
+})
+
+describe('The legal pages', () => {
+  beforeEach(() => signedOut())
+
+  it('are linked below every page', async () => {
     renderAt('/sign-up')
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Please reload this page')
+    const links = within(await screen.findByRole('navigation', { name: 'Legal' }))
+    expect(links.getByRole('link', { name: 'Company details' })).toHaveAttribute('href', '/company')
+    expect(links.getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms')
+    expect(links.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy')
   })
 
-  it('shows the terms and says that they are a draft', async () => {
+  it.each([
+    ['/terms', 'Terms: Germany', 'Customer terms of DE.'],
+    ['/privacy', 'Privacy: Germany', 'Privacy notice of DE.'],
+    ['/terms?country=IN', 'Terms: India', 'Customer terms of IN.'],
+    ['/privacy?country=IN', 'Privacy: India', 'Privacy notice of IN.'],
+  ])('%s shows the text of its country and says that it is a draft', async (path, title, words) => {
+    renderAt(path)
+
+    expect(await screen.findByRole('heading', { name: title })).toBeInTheDocument()
+    expect(await screen.findByText(words)).toBeInTheDocument()
+    expect(screen.getByText('This is a draft.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Prices' })).toBeInTheDocument()
+    expect(within(screen.getByRole('article')).getAllByRole('listitem')).toHaveLength(2)
+  })
+
+  it('do not call a checked text a draft', async () => {
+    const { customerTerms, ...rest } = legal('DE')
+    answers('/markets/DE/legal', { ...rest, customerTerms: { ...customerTerms, version: 'DE-2027-03', draft: false } })
     renderAt('/terms')
 
-    expect(await screen.findByRole('heading', { name: 'Terms' })).toBeInTheDocument()
-    expect(await screen.findByText(/This is a draft/)).toBeInTheDocument()
+    expect(await screen.findByText('Version DE-2027-03')).toBeInTheDocument()
+    expect(screen.queryByText('This is a draft.')).not.toBeInTheDocument()
+  })
+
+  it('name the seller and the contact for complaints of the chosen country', async () => {
+    bothOpen()
+    renderAt('/company')
+    expect(await screen.findByText('Seller in DE')).toBeInTheDocument()
+
+    await userEvent.selectOptions(screen.getByLabelText('Country'), 'India')
+    expect(await screen.findByText('Seller in IN')).toBeInTheDocument()
+    expect(screen.getByText('A. Rao, Grievance Officer')).toBeInTheDocument()
   })
 })
 
@@ -234,7 +288,6 @@ describe('Choosing a plan', () => {
   it('is remembered for after signing up', async () => {
     signedOut()
     answers('/menu/plans/p1', plan())
-    answers('/registration/terms', TERMS)
     renderAt('/discover/plans/p1')
     await userEvent.click(await screen.findByRole('button', { name: 'Choose this plan' }))
 

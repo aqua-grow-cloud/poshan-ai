@@ -36,6 +36,12 @@ import tools.jackson.databind.JsonNode;
             "poshan.commercial.markets.FR.tax.year-start=JANUARY",
             "poshan.commercial.markets.FR.partner-tax-number.name=tax number",
             "poshan.commercial.markets.FR.partner-tax-number.pattern=.+",
+            "poshan.commercial.markets.FR.legal.customer-terms=test",
+            "poshan.commercial.markets.FR.legal.partner-terms=test",
+            "poshan.commercial.markets.FR.legal.privacy=test",
+            "poshan.commercial.markets.FR.company-details=Test company",
+            "poshan.commercial.markets.FR.customer-care=Test care",
+            "poshan.commercial.markets.FR.complaints-contact=Test contact",
             "poshan.commercial.markets.FR.open=true"
         })
 class CountryRulesIT extends CommercialIntegrationTest {

@@ -10,6 +10,5 @@ export const commonText = {
   saving: 'Saving…',
   cancel: 'Cancel',
   nothing: 'Nothing chosen',
-  outdated: 'Please reload this page',
   outdatedHint: 'This page is out of date. Reload it and try again.',
 } as const

@@ -7,6 +7,7 @@ public record RegisterCommand(
         String email,
         String password,
         boolean adult,
+        String market,
         String termsVersion,
         boolean marketing) {
 

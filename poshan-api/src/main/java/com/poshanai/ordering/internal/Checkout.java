@@ -6,6 +6,10 @@ import com.poshanai.customer.AddressStore;
 import com.poshanai.customer.AddressView;
 import com.poshanai.customer.DietaryProfile;
 import com.poshanai.customer.DietaryProfileService;
+import com.poshanai.identity.ConsentService;
+import com.poshanai.identity.ConsentType;
+import com.poshanai.market.LegalDocument;
+import com.poshanai.market.LegalTexts;
 import com.poshanai.market.MarketService;
 import com.poshanai.offering.MealOffer;
 import com.poshanai.offering.MealOfferService;
@@ -78,6 +82,8 @@ public class Checkout {
     private final SettingsService settingsService;
     private final ChargeService chargeService;
     private final MarketService marketService;
+    private final LegalTexts legalTexts;
+    private final ConsentService consentService;
     private final ObjectProvider<AreaCapacity> areaCapacity;
     private final AuditService auditService;
     private final ApplicationEventPublisher applicationEventPublisher;
@@ -127,6 +133,7 @@ public class Checkout {
                     true,
                     clock.instant(),
                     blockers,
+                    null,
                     false);
         }
         UUID areaId = area.get();
@@ -170,12 +177,20 @@ public class Checkout {
                 true,
                 weekClock.lockOf(areaId, request.startWeek().plusWeeks(1)),
                 blockers,
+                termsToAccept(userId, plan.get().market()),
                 blockers.isEmpty() && !unsolved);
+    }
+
+    private String termsToAccept(UUID userId, String market) {
+        String version =
+                legalTexts.current(market, LegalDocument.CUSTOMER_TERMS).version();
+        return consentService.has(userId, ConsentType.CUSTOMER_TERMS, version) ? null : version;
     }
 
     /** @return the id of the subscription, which now waits for its first payment */
     @Transactional
-    public UUID create(UUID userId, CheckoutRequest request, int shownTotalCents, String paymentMethod) {
+    public UUID create(
+            UUID userId, CheckoutRequest request, int shownTotalCents, String paymentMethod, String acceptedTerms) {
         CheckoutPreview preview = preview(userId, request);
         if (!preview.payable()) {
             throw new BusinessRuleViolationException(
@@ -185,6 +200,12 @@ public class Checkout {
         }
         if (preview.totalCents() != shownTotalCents) {
             throw new BusinessRuleViolationException("The price has changed. Please check your order again.");
+        }
+        if (preview.termsToAccept() != null) {
+            if (!preview.termsToAccept().equals(acceptedTerms)) {
+                throw new BusinessRuleViolationException("Please read and accept our terms for this country first.");
+            }
+            consentService.grant(userId, ConsentType.CUSTOMER_TERMS, acceptedTerms);
         }
         UUID areaId = addressStore
                 .forWeek(userId, request.startWeek())

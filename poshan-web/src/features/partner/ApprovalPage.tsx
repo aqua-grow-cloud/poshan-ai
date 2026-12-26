@@ -1,18 +1,18 @@
 import { useQuery } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
+import { LegalTextView } from '@/components/legal/LegalTextView'
 import { useMarket } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
 import { Field, SelectField } from '@/components/ui/input'
-import { card, Checkbox, Facts, Loaded, Notice, TextLink } from '@/components/ui/parts'
+import { card, Checkbox, Facts, Loaded, TextLink } from '@/components/ui/parts'
 import { Failure } from '@/components/work/Failure'
 import { OrganisationShell } from '@/components/work/OrganisationShell'
 import { useAction } from '@/components/work/useAction'
 import { DOCUMENT, VEHICLE, VERIFICATION_STATUS } from '@/components/work/words'
-import { commonText } from '@/components/words/commonText'
 import { keysOf } from '@/components/words/words'
+import { legalOf } from '@/services/api/legal'
 import {
   documentTypeSchema,
-  fetchPartnerTermsVersion,
   fetchVerifications,
   saveDetails,
   submitVerification,
@@ -23,7 +23,6 @@ import {
 } from './api'
 import { detailRows } from './detailRows'
 import { Documents } from './Documents'
-import { partnerTerms } from './terms'
 import { text } from './text'
 
 const words = text.approval
@@ -95,7 +94,7 @@ function Application({ application }: { application: Verification }) {
         <Documents verification={application} />
         {status === 'REJECTED' ? null : <UploadForm verificationId={id} organisationId={organisationId} />}
       </div>
-      {open && application.legalName ? <Submit verificationId={id} organisationId={organisationId} /> : null}
+      {open && application.legalName ? <Submit verificationId={id} organisationId={organisationId} market={application.market} /> : null}
     </section>
   )
 }
@@ -287,40 +286,27 @@ function UploadForm({ verificationId, organisationId }: { verificationId: string
   )
 }
 
-function Submit({ verificationId, organisationId }: { verificationId: string; organisationId: string }) {
-  const version = useQuery({
-    queryKey: ['partner-terms-version'],
-    queryFn: ({ signal }) => fetchPartnerTermsVersion(signal),
-  })
+function Submit({ verificationId, organisationId, market }: { verificationId: string; organisationId: string; market: string }) {
+  const legal = useQuery(legalOf(market))
   const [accepted, setAccepted] = useState(false)
   const submit = useAction((terms: string) => submitVerification(verificationId, terms), [
     verificationsKey(organisationId),
   ])
   return (
-    <Loaded query={version}>
-      {(current) => {
-        const terms = partnerTerms(current)
-        return terms ? (
-          <div className="space-y-3">
-            <h3 className="font-medium">{words.terms}</h3>
-            <div className="space-y-1 text-sm text-muted">
-              {terms.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
-            <Checkbox label={words.accept} checked={accepted} onChange={(event) => setAccepted(event.target.checked)} />
-            <Failure of={submit} />
-            <Button disabled={!accepted || submit.isPending} onClick={() => submit.mutate(current)}>
-              {words.submit}
-            </Button>
+    <Loaded query={legal}>
+      {({ partnerTerms }) => (
+        <div className="space-y-3">
+          <h3 className="font-medium">{words.terms}</h3>
+          <div className="text-sm">
+            <LegalTextView text={partnerTerms} heading="h4" />
           </div>
-        ) : (
-          <Notice tone="danger">
-            <p className="font-medium">{commonText.outdated}</p>
-            <p>{commonText.outdatedHint}</p>
-          </Notice>
-        )
-      }}
+          <Checkbox label={words.accept} checked={accepted} onChange={(event) => setAccepted(event.target.checked)} />
+          <Failure of={submit} />
+          <Button disabled={!accepted || submit.isPending} onClick={() => submit.mutate(partnerTerms.version)}>
+            {words.submit}
+          </Button>
+        </div>
+      )}
     </Loaded>
   )
 }

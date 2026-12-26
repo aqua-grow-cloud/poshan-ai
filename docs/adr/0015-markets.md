@@ -79,6 +79,23 @@ Decided for the implementation:
     credit note names the invoice it corrects.
   - Partners in India state their PAN, and their GSTIN if they are registered. The GSTIN has to contain the PAN.
 
+- **Each market has its own legal texts** (`legal`): terms for customers, terms for partners and a privacy notice, each a
+  plain text file in `resources/legal/<country>`, named with its version. The company details, customer care and the
+  contact for complaints are settings, shown at `/company` and linked below every page.
+  - **The server keeps the texts, not the web app**, so that the mail that confirms an order can carry the full terms. The
+    law wants that mail in Germany ([section 312f BGB](https://www.gesetze-im-internet.de/bgb/__312f.html)), and a mail
+    stays the same when the website changes.
+  - What somebody accepted is stored with country and version, for example `IN-2026-12-draft2`. A file never changes once
+    people could agree to it; new words are a new file and a new version in the settings.
+  - Customers accept the terms of the country they sign up in. **An order in another country, or after the terms changed,
+    asks for them once more.** Running subscriptions go on under the terms they began with.
+  - A version with "draft" in its name is shown and mailed as a draft. All texts are drafts today: they describe what the
+    service does, and what a lawyer or the business has to decide stands in square brackets.
+  - The mail before an automatic payment names the contact for complaints. India's
+    [E-Commerce Rules, 2020](https://taxguru.in/wp-content/uploads/2020/07/Consumer-Protection-E-Commerce-Rules-2020.pdf)
+    want a grievance officer with name, designation and contact (rule 4 (4)), who confirms a complaint within 48 hours and
+    settles it within a month (rule 4 (5)).
+
 ## Alternatives considered
 
 - **One installation per country:** simpler and keeps the data apart, but the owner wants one website.
@@ -87,14 +104,20 @@ Decided for the implementation:
 
 ## Consequences
 
-- Still German everywhere, and to be done in a later step: legal texts. **India must not be opened before these are done.**
+- **No country may take real money, and India must not be opened, before a lawyer has replaced the drafts** and the company
+  details are set. The change that adds a real payment provider has to refuse to start with drafts.
+- For the lawyer in India: rule 4 (1) of the E-Commerce Rules asks for a company and a contact person who lives in India;
+  rule 7 (1) asks for a ticket number for every complaint, which customers do not see yet. The parts of the Digital
+  Personal Data Protection Act, 2023 about notice, consent and rights are expected to apply from
+  [13 May 2027](https://www.azbpartners.com/?p=87811).
+- Subscribers are not told about new terms yet, and nobody can delete their account by themselves.
 - A tax adviser has to confirm the rates (Germany 7 and 19 %, India 5 and 18 %), the service code 996331 and the rate of
   the delivery fee, which is the highest of the meals. There is one GSTIN for all of India; with kitchens in a second
   state we need one there as well, and the settings then have to hold several.
 - What we owe partners is not yet a tax document: nothing is withheld (TDS), and partners send no tax invoices.
 - In India the framework gives the duty to notify, and to let the customer refuse a payment, to the customer's bank. Our
   mail does not replace that. The payment provider for India has to pass the announcement on to the bank; a refusal there
-  reaches us as a refused payment. The framework also wants a contact for complaints, which the legal texts have to name.
+  reaches us as a refused payment. The framework also wants a contact for complaints, which that mail names.
 - Labels do not carry everything yet. Both markets want the cereal itself to be named (wheat, not "cereals with
   gluten"), which the catalogue does not know. India also wants the FSSAI logo, for which we need the official file, and
   the kitchen's own number before the order, when we do not know the kitchen yet. An expert has to check a label before
@@ -103,4 +126,4 @@ Decided for the implementation:
   to be checked before the EU opens.
 - The configured limits for India (refunds above ₹1,000 need a second person, at most ₹10,000 for a meal) are a first
   proposal, not a decision of the business.
-- A new country with known rules is configuration; one with new rules is code.
+- A new country with known rules is configuration and three legal texts; one with new rules is code.

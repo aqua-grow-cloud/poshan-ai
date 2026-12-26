@@ -50,10 +50,30 @@ export const india: Schemas['MarketView'] = {
   open: false,
 }
 
+/** Every country has its own words, so that a test sees which ones are shown. */
+export const legal = (market: string): Schemas['LegalView'] => {
+  const text = (name: string) => ({
+    version: `${market}-2026-12-draft2`,
+    draft: true,
+    text: `${name} of ${market}.\n\n# Prices\nAll prices include tax.\n- first point\n- second point`,
+  })
+  return {
+    market,
+    seller: `Seller in ${market}`,
+    companyDetails: `Register of ${market}`,
+    customerCare: 'care@poshan.test',
+    complaintsContact: 'A. Rao, Grievance Officer',
+    customerTerms: text('Customer terms'),
+    partnerTerms: text('Partner terms'),
+    privacy: text('Privacy notice'),
+  }
+}
+
 /** Network-level mock of poshan-api, by default the family pilot. Each test registers the other responses it needs. */
 export const server = setupServer(
   http.get('*/api/v1/version', () => HttpResponse.json({ version: 'dev', commit: 'unknown', commercial: false })),
   http.get('*/api/v1/markets', () => HttpResponse.json([germany, india])),
+  http.get('*/api/v1/markets/:market/legal', ({ params }) => HttpResponse.json(legal(String(params.market)))),
   // Somebody without any work, which is what most people are.
   http.get('*/api/v1/organisations', () => HttpResponse.json([])),
   http.get('*/api/v1/me/permissions', () => HttpResponse.json([])),

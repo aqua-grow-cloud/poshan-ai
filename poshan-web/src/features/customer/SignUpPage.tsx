@@ -1,16 +1,19 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/input'
 import { StatusMessage } from '@/components/ui/status-message'
 import { SignInButton } from '@/features/authentication'
-import { fetchTermsVersion, signUp } from './api'
+import { AcceptTerms } from '@/components/legal/AcceptTerms'
+import { type Legal, legalOf } from '@/services/api/legal'
+import { signUp } from './api'
+import { CountryChoice } from './CountryChoice'
 import { CustomerShell } from './CustomerShell'
-import { Checkbox, Loaded, Notice, TextLink } from '@/components/ui/parts'
-import { customerTerms } from './terms'
+import { Checkbox, Loaded, Notice } from '@/components/ui/parts'
 import { text } from './text'
+import { useCountry } from './useCountry'
 
 const words = text.signUp
 const formSchema = z
@@ -31,28 +34,25 @@ const formSchema = z
 type FormValues = z.infer<typeof formSchema>
 
 export function SignUpPage() {
-  const terms = useQuery({ queryKey: ['terms-version'], queryFn: ({ signal }) => fetchTermsVersion(signal) })
+  const { country } = useCountry()
+  const legal = useQuery({
+    ...legalOf(country.code),
+    // The form stays while the terms of another country load, with everything typed into it.
+    placeholderData: keepPreviousData,
+  })
 
   return (
     <CustomerShell>
-      <Loaded query={terms}>
-        {(version) =>
-          customerTerms(version) ? (
-            <SignUpForm termsVersion={version} />
-          ) : (
-            <StatusMessage title={text.common.outdated} tone="danger" role="alert">
-              {text.common.outdatedHint}
-            </StatusMessage>
-          )
-        }
-      </Loaded>
+      <Loaded query={legal}>{(shown) => <SignUpForm legal={shown} />}</Loaded>
     </CustomerShell>
   )
 }
 
-function SignUpForm({ termsVersion }: { termsVersion: string }) {
+function SignUpForm({ legal }: { legal: Legal }) {
+  const { country } = useCountry()
   const {
     register,
+    resetField,
     handleSubmit,
     formState: { errors },
   } = useForm<FormValues>({
@@ -61,7 +61,7 @@ function SignUpForm({ termsVersion }: { termsVersion: string }) {
   })
   const create = useMutation({
     mutationFn: ({ firstName, lastName, email, password, adult, marketing }: FormValues) =>
-      signUp({ firstName, lastName, email, password, adult, termsVersion, marketing }),
+      signUp({ firstName, lastName, email, password, adult, market: legal.market, termsVersion: legal.customerTerms.version, marketing }),
   })
 
   if (create.isSuccess) {
@@ -106,15 +106,12 @@ function SignUpForm({ termsVersion }: { termsVersion: string }) {
         {...register('confirmPassword')}
       />
       <Checkbox label={words.adult} error={errors.adult?.message} {...register('adult')} />
-      <div>
-        <Checkbox label={words.terms} error={errors.terms?.message} {...register('terms')} />
-        <TextLink to="/terms" target="_blank" className="ml-6 text-sm">
-          {words.readTerms}
-        </TextLink>
-      </div>
+      {/* Whoever changes the country has not agreed to its terms yet. */}
+      <CountryChoice onChosen={() => resetField('terms')} />
+      <AcceptTerms market={country} error={errors.terms?.message} {...register('terms')} />
       <Checkbox label={words.marketing} {...register('marketing')} />
       {create.isError ? <Notice tone="danger">{create.error.message}</Notice> : null}
-      <Button type="submit" size="lg" className="w-full" disabled={create.isPending}>
+      <Button type="submit" size="lg" className="w-full" disabled={create.isPending || legal.market !== country.code}>
         {create.isPending ? text.common.saving : words.submit}
       </Button>
     </form>

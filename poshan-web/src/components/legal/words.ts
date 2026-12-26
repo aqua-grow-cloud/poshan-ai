@@ -1,0 +1,17 @@
+export const legalWords = {
+  label: 'Legal',
+  terms: 'Terms',
+  privacy: 'Privacy',
+  company: 'Company details',
+  draft: 'This is a draft.',
+  draftHint: 'A lawyer has not checked it yet. It is not a contract. Words in square brackets are still to be decided.',
+  version: (version: string) => `Version ${version}`,
+  country: 'Country',
+  seller: 'Who sells',
+  details: 'About the company',
+  customerCare: 'Customer care',
+  complaints: 'Contact for complaints',
+  accept: (country: string) => `I accept the terms for ${country}.`,
+  readTerms: 'Read the terms (opens a new tab)',
+  readPrivacy: 'How we use your data (opens a new tab)',
+}

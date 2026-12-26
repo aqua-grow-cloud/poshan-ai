@@ -57,7 +57,6 @@ beforeEach(() => {
   sessionStorage.clear()
   commercialService(true)
   signedInAs(alice)
-  answers('/registration/terms', { customerTermsVersion: 'x', partnerTermsVersion: '2026-12-draft1' })
 })
 
 describe('applying as a partner', () => {
@@ -223,20 +222,12 @@ describe('the approval page', () => {
     expect(await screen.findByText('The scan is unreadable.')).toBeInTheDocument()
     const send = await screen.findByRole('button', { name: 'Send for approval' })
     expect(send).toBeDisabled()
+    expect(screen.getByText('Partner terms of DE.')).toBeInTheDocument()
+    expect(screen.getByText('This is a draft.')).toBeInTheDocument()
     await userEvent.click(await screen.findByLabelText('I accept the partner terms.'))
     await userEvent.click(send)
 
-    await waitFor(() => expect(sent).toEqual([{ termsVersion: '2026-12-draft1' }]))
-  })
-
-  it('cannot be sent with terms this page does not know', async () => {
-    answers('/registration/terms', { customerTermsVersion: 'x', partnerTermsVersion: 'new' })
-    worksFor(courier)
-    answers('/organisations/o2/verifications', [filled])
-    renderAt('/work/o2/approval')
-
-    expect(await screen.findByText('Please reload this page')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Send for approval' })).not.toBeInTheDocument()
+    await waitFor(() => expect(sent).toEqual([{ termsVersion: 'DE-2026-12-draft2' }]))
   })
 
   it('shows checked details without a form', async () => {

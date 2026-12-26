@@ -1,0 +1,21 @@
+These terms apply to nutritionists, kitchens and delivery partners who work for us in India.
+
+# Papers
+You work only with valid papers. When one runs out, you upload the new one before that day.
+A kitchen needs a valid FSSAI licence. Its number stands on every label. [To be decided by the lawyer: whether delivery partners need an FSSAI licence of their own.]
+You tell us your PAN and, if you have one, your GSTIN, and we use it for your payments.
+
+# Work
+What you accept, you do. If something goes wrong, you report it at once in the app.
+You keep to the recipes, the times and the temperatures shown in the app.
+
+# Data of customers
+You use names, addresses and phone numbers of customers only to deliver their meals. You do not copy them, and you do not pass them on.
+[To be decided by the lawyer: whether a separate contract about the processing of personal data is needed.]
+
+# Pay
+We pay you the rates agreed with you for work that was done. A statement in the app shows each payment.
+[To be decided with a tax adviser: which invoices you send us, and whether we have to withhold tax.]
+
+# Liability, notice and changes
+[To be decided by the lawyer: who is liable for what, which insurance is needed, how both sides end the contract, and how these terms change.]

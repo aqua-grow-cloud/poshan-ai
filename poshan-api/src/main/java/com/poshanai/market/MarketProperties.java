@@ -57,6 +57,12 @@ record MarketProperties(@NotEmpty Map<@Pattern(regexp = "[A-Z]{2}") String, @Not
         }
     }
 
+    /** The versions of the legal texts, each a file under {@code resources/legal}. */
+    record Texts(
+            @NotBlank String customerTerms,
+            @NotBlank String partnerTerms,
+            @NotBlank String privacy) {}
+
     record SalesTax(
             @NotBlank String name,
             @NotEmpty List<@NotNull @DecimalMin("0") BigDecimal> rates,
@@ -99,7 +105,21 @@ record MarketProperties(@NotEmpty Map<@Pattern(regexp = "[A-Z]{2}") String, @Not
             String sellerTaxNumber,
             @NotNull @Valid Number partnerTaxNumber,
             @Valid Number partnerSalesTaxNumber,
+            @NotNull @Valid Texts legal,
+            @NotBlank String companyDetails,
+            @NotBlank String customerCare,
+            @NotBlank String complaintsContact,
             boolean open) {
+
+        Legal toLegal() {
+            return new Legal(
+                    legal.customerTerms(),
+                    legal.partnerTerms(),
+                    legal.privacy(),
+                    companyDetails,
+                    customerCare,
+                    complaintsContact);
+        }
 
         List<Region> toRegions() {
             return regions == null

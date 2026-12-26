@@ -31,6 +31,7 @@ import java.util.stream.Stream;
  * @param partnerTaxNumber the tax number every partner states
  * @param partnerSalesTaxNumber the number partners have if they are registered for the tax on sales; it contains the
  *     other one. Null where there is no such number.
+ * @param legal the versions of the legal texts and whom to turn to
  * @param open whether customers are served; partners and areas can be prepared before
  */
 public record Market(
@@ -55,6 +56,7 @@ public record Market(
         Region sellerRegion,
         NumberRule partnerTaxNumber,
         NumberRule partnerSalesTaxNumber,
+        Legal legal,
         boolean open) {
 
     /** The postcode as we keep it. Spaces are forgiven: many people write 500 001. */

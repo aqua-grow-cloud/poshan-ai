@@ -2228,22 +2228,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/registration/terms": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["terms"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/recipes": {
         parameters: {
             query?: never;
@@ -3348,6 +3332,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/markets/{market}/legal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["legal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/kitchens/{kitchenId}/shopping-list": {
         parameters: {
             query?: never;
@@ -4382,6 +4382,7 @@ export interface components {
             email: string;
             password: string;
             adult?: boolean;
+            market: string;
             termsVersion: string;
             marketing?: boolean;
         };
@@ -5070,6 +5071,7 @@ export interface components {
             /** Format: int32 */
             shownTotalCents?: number;
             paymentMethod: string;
+            acceptedTerms?: string | null;
         };
         PayRequest: {
             paymentMethod?: string | null;
@@ -5105,6 +5107,7 @@ export interface components {
             /** Format: date-time */
             cancelBy: string;
             blockers: string[];
+            termsToAccept?: string | null;
             payable: boolean;
         };
         TaxPart: {
@@ -5409,10 +5412,6 @@ export interface components {
             commit: string;
             commercial: boolean;
             beta: boolean;
-        };
-        TermsResponse: {
-            customerTermsVersion: string;
-            partnerTermsVersion: string;
         };
         PublishedRecipeLineView: {
             ingredientName: string;
@@ -5827,6 +5826,21 @@ export interface components {
             name: string;
             pattern: string;
             looks?: string | null;
+        };
+        LegalText: {
+            version: string;
+            draft: boolean;
+            text: string;
+        };
+        LegalView: {
+            market: string;
+            seller: string;
+            companyDetails: string;
+            customerCare: string;
+            complaintsContact: string;
+            customerTerms: components["schemas"]["LegalText"];
+            partnerTerms: components["schemas"]["LegalText"];
+            privacy: components["schemas"]["LegalText"];
         };
         BoxLabel: {
             code: string;
@@ -10037,26 +10051,6 @@ export interface operations {
             };
         };
     };
-    terms: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TermsResponse"];
-                };
-            };
-        };
-    };
     search: {
         parameters: {
             query?: {
@@ -11559,6 +11553,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MarketView"][];
+                };
+            };
+        };
+    };
+    legal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                market: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LegalView"];
                 };
             };
         };

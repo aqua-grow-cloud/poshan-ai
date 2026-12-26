@@ -55,6 +55,12 @@ public class ConsentService {
         }
     }
 
+    @Transactional(readOnly = true)
+    public boolean has(UUID userId, ConsentType type, String textVersion) {
+        return consentRecordRepository.existsByUserIdAndTypeAndTextVersionAndWithdrawnAtIsNull(
+                userId, type, textVersion);
+    }
+
     /** Records a consent given on a form. Each call adds a record, so it is called once per form. */
     @Transactional
     public void grant(UUID userId, ConsentType type, String textVersion) {

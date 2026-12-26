@@ -1,0 +1,30 @@
+This notice says what we do with your personal data when you use our service in India.
+
+# Who is responsible
+The company named in the company details. The person who answers questions about your data is the grievance officer named there. [To be decided: whether somebody else should do this.]
+
+# What we use, and why
+- Your name, email address and login: for your account and for messages about your orders.
+- Your address, phone number and delivery notes: to bring your meals.
+- Your food wishes and the ingredients you leave out: to choose meals that fit.
+- Your statement that nobody who eats our meals has a food allergy: for safety. If you tell us that this is no longer true, we stop the deliveries. We do not store which allergy it is.
+- Your orders, payments, invoices, refunds and reports about meals, with any photo you or the driver add: to carry out your order and to keep our accounts.
+- What you agreed to, and when: to be able to prove it.
+- News by email: only if you asked for it. To stop it, write to the customer care named in the company details.
+[To be decided by the lawyer: for which of these the Digital Personal Data Protection Act, 2023 needs your consent, and how you give it.]
+
+# Who else sees it
+- The kitchen sees your meals and the first name on the box.
+- The driver sees your name, address, phone number and delivery notes for the delivery.
+- Our staff see what they need to help you.
+[To be completed: the companies that run our servers, send our emails and take payments, and in which countries they are.]
+
+# How long we keep it
+[To be decided: how long after your last order. The law prescribes how long invoices are kept.]
+
+# Your rights
+You can ask what we store about you, have it corrected or deleted, and take back your consent. Write to the grievance officer named in the company details.
+If our answer does not help, you can complain to the Data Protection Board of India. [To be checked: these parts of the Act apply from 13 May 2027.]
+
+# On your device
+We only use cookies that are needed to sign you in and to keep forms safe. Your browser also remembers the country and the plan you chose. We do not use advertising or tracking cookies.

@@ -68,9 +68,6 @@ const verifications = z.array(verificationSchema)
 export const verificationsKey = (organisationId: string) => ['organisation', organisationId, 'verifications'] as const
 export const fetchVerifications = (organisationId: string, signal?: AbortSignal) =>
   apiRequest(`${organisationPath(organisationId)}/verifications`, verifications, { signal })
-export const fetchPartnerTermsVersion = async (signal?: AbortSignal) =>
-  (await apiRequest('/api/v1/registration/terms', z.object({ partnerTermsVersion: z.string() }), { signal }))
-    .partnerTermsVersion
 export const apply = (body: Schemas['ApplyRequest']) =>
   apiRequest('/api/v1/organisations', z.object({ id: z.string(), type: organisationTypeSchema }), { method: 'POST', body })
 

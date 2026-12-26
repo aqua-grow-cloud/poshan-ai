@@ -2,6 +2,7 @@ package com.poshanai.identity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.poshanai.market.LegalDocument;
 import com.poshanai.notification.Mail;
 import com.poshanai.support.CommercialIntegrationTest;
 import java.net.http.HttpRequest;
@@ -87,6 +88,25 @@ class RegistrationIT extends CommercialIntegrationTest {
     }
 
     @Test
+    void theTermsAreThoseOfTheChosenCountry() throws Exception {
+        String indian = terms("IN", LegalDocument.CUSTOMER_TERMS);
+        Map<String, Object> mixedUp = form(fresh(), PASSWORD, true, false);
+        mixedUp.put("termsVersion", indian);
+        assertThat(post("/api/v1/registration", mixedUp).statusCode()).isEqualTo(400);
+
+        String email = fresh();
+        Map<String, Object> inIndia = form(email, PASSWORD, true, false);
+        inIndia.putAll(Map.of("market", "IN", "termsVersion", indian));
+        assertThat(post("/api/v1/registration", inIndia).statusCode()).isEqualTo(202);
+        assertThat(count(
+                        "SELECT count(*) FROM identity.consent_record c JOIN identity.user_account u ON u.id = c.user_id"
+                                + " WHERE u.email = ? AND c.type = 'CUSTOMER_TERMS' AND c.text_version = '" + indian
+                                + "'",
+                        email))
+                .isEqualTo(1);
+    }
+
+    @Test
     void aLinkExpiresAfterADay() throws Exception {
         String email = fresh();
         register(email, PASSWORD, true, false);
@@ -122,15 +142,24 @@ class RegistrationIT extends CommercialIntegrationTest {
         return post("/api/v1/registration", form(email, password, adult, marketing));
     }
 
-    private static Map<String, Object> form(String email, String password, boolean adult, boolean marketing) {
+    private Map<String, Object> form(String email, String password, boolean adult, boolean marketing) {
         return new HashMap<>(Map.of(
-                "firstName", "Nina",
-                "lastName", "Neu",
-                "email", email,
-                "password", password,
-                "adult", adult,
-                "termsVersion", ConsentTexts.CUSTOMER_TERMS_VERSION,
-                "marketing", marketing));
+                "firstName",
+                "Nina",
+                "lastName",
+                "Neu",
+                "email",
+                email,
+                "password",
+                password,
+                "adult",
+                adult,
+                "market",
+                "DE",
+                "termsVersion",
+                terms("DE", LegalDocument.CUSTOMER_TERMS),
+                "marketing",
+                marketing));
     }
 
     private HttpResponse<String> post(String path, Object body) throws Exception {

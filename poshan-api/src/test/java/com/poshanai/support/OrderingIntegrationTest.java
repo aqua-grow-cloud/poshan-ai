@@ -3,6 +3,7 @@ package com.poshanai.support;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.poshanai.identity.ConsentTexts;
+import com.poshanai.market.LegalDocument;
 import com.poshanai.ordering.WeeklyCycle;
 import java.net.http.HttpResponse;
 import java.time.DayOfWeek;
@@ -167,7 +168,14 @@ public abstract class OrderingIntegrationTest extends CommercialIntegrationTest 
     protected HttpResponse<String> trySubscribe(String user, Map<String, Object> order, int cents, String method)
             throws Exception {
         return call(
-                "POST", SUBSCRIPTIONS, user, Map.of("order", order, "shownTotalCents", cents, "paymentMethod", method));
+                "POST",
+                SUBSCRIPTIONS,
+                user,
+                Map.of(
+                        "order", order,
+                        "shownTotalCents", cents,
+                        "paymentMethod", method,
+                        "acceptedTerms", terms(market(), LegalDocument.CUSTOMER_TERMS)));
     }
 
     protected JsonNode subscribe(String user, String method) throws Exception {

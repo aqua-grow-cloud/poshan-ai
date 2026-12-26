@@ -71,13 +71,14 @@ flowchart TB
     family -->|resolves users| identity
     notification --> fulfilment & ordering & offering & payment & partner & servicearea & market & identity
     fulfilment --> ordering & offering & payment & customer & partner & catalogue & servicearea & settings & identity
-    ordering --> offering & payment & customer & partner & servicearea & settings & identity
+    ordering --> offering & payment & customer & partner & servicearea & market & settings & identity
     offering --> customer & partner & catalogue & nutrition & servicearea & market & settings & identity
     payment --> partner & market & identity
     customer --> catalogue & servicearea & market & identity
     partner --> servicearea & market & settings & identity
     servicearea --> market & settings & identity
     settings --> market & identity
+    identity --> market
     administration --> identity
     identity -.->|records| audit
 

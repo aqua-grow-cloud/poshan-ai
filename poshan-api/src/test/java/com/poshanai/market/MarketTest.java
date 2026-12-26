@@ -126,6 +126,7 @@ class MarketTest {
                 sellerRegion,
                 new NumberRule("tax number", ".+", null),
                 null,
+                new Legal("1", "1", "1", "Company", "Care", "Complaints"),
                 true);
     }
 }

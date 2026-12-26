@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { AppShell } from '@/components/layout/AppShell'
+import { LegalLinks } from '@/components/legal/LegalLinks'
 import { MainMenu, TextLink } from '@/components/ui/parts'
 import { SignInButton, SignOutButton, useSession } from '@/features/authentication'
 import { text } from './text'
@@ -21,9 +22,12 @@ export function CustomerShell({ children }: { children: ReactNode }) {
     <AppShell
       account={<div className="print:hidden">{signedIn ? <SignOutButton /> : <SignInButton variant="outline" />}</div>}
       footer={
-        <TextLink to="/cancel" className="print:hidden">
-          {text.cancel.link}
-        </TextLink>
+        <div className="flex flex-wrap gap-x-4 gap-y-1">
+          <TextLink to="/cancel" className="print:hidden">
+            {text.cancel.link}
+          </TextLink>
+          <LegalLinks />
+        </div>
       }
       navigation={<MainMenu label={text.menu.label} entries={signedIn ? CUSTOMER_MENU : VISITOR_MENU} />}
     >

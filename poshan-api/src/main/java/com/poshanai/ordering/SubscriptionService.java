@@ -50,8 +50,12 @@ public class SubscriptionService {
     /** Not one transaction: the order is stored first, then the provider is asked, then the answer is stored. */
     @Transactional(propagation = Propagation.NEVER)
     public SubscriptionView subscribe(
-            AccountView caller, CheckoutRequest request, int shownTotalCents, String paymentMethod) {
-        UUID id = checkout.create(caller.id(), request, shownTotalCents, paymentMethod);
+            AccountView caller,
+            CheckoutRequest request,
+            int shownTotalCents,
+            String paymentMethod,
+            String acceptedTerms) {
+        UUID id = checkout.create(caller.id(), request, shownTotalCents, paymentMethod, acceptedTerms);
         return payFirstWeek(id);
     }
 
