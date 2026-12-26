@@ -32,6 +32,14 @@ class MarketIT extends CommercialIntegrationTest {
         assertThat(markets.at("/1/postcodeName").asText()).isEqualTo("PIN code");
         assertThat(markets.at("/1/regions")).hasSize(36);
         assertThat(markets.at("/1/bankAccount").asText()).isEqualTo("ACCOUNT_AND_IFSC");
+        assertThat(markets.at("/0/foodLicence").isNull()).isTrue();
+        assertThat(markets.at("/0/vegetarianMark").asBoolean()).isFalse();
+        assertThat(markets.at("/0/allergens")).hasSize(14);
+        assertThat(markets.at("/1/foodLicence/label").asText()).isEqualTo("FSSAI Lic. No.");
+        assertThat(markets.at("/1/foodLicence/own").isNull()).isTrue();
+        assertThat(markets.at("/1/vegetarianMark").asBoolean()).isTrue();
+        assertThat(markets.at("/1/allergens")).hasSize(9);
+        assertThat(markets.at("/1/allergens/SOYBEANS").asText()).isEqualTo("Soy");
     }
 
     @Test

@@ -53,6 +53,9 @@ public class Verification extends AssignedIdEntity {
     @Column(name = "bank_code")
     private String bankCode;
 
+    @Column(name = "food_licence")
+    private String foodLicence;
+
     @Column(name = "public_title")
     private String publicTitle;
 
@@ -93,7 +96,7 @@ public class Verification extends AssignedIdEntity {
     }
 
     /** What was checked stays as it was checked: details change only before the check or when more was asked for. */
-    public void describe(VerificationDetails details, BankAccount account, Instant now) {
+    public void describe(VerificationDetails details, BankAccount account, String foodLicence, Instant now) {
         if (status != VerificationStatus.DRAFT && status != VerificationStatus.MORE_NEEDED) {
             throw new BusinessRuleViolationException("These details are being checked or have been checked already.");
         }
@@ -102,6 +105,7 @@ public class Verification extends AssignedIdEntity {
         this.iban = account.iban();
         this.accountNumber = account.accountNumber();
         this.bankCode = account.bankCode();
+        this.foodLicence = foodLicence;
         this.publicTitle = details.publicTitle();
         this.qualification = details.qualification();
         this.issuer = details.issuer();

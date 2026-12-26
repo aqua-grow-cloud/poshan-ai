@@ -167,10 +167,11 @@ public class CaseService {
         Map<UUID, IngredientFacts> facts =
                 ingredientFactsService.of(List.of(workCase.getReplaceId(), workCase.getSubstituteId()));
         IngredientFacts substitute = facts.get(workCase.getSubstituteId());
+        String market = coverageService.marketOf(workCase.getAreaId());
         for (Batch batch : held(workCase)) {
             Map<Boolean, List<BatchMeal>> byConflict = mealsOf(batch).stream()
                     .collect(Collectors.partitioningBy(meal -> substituteCheck
-                            .conflict(meal.getUserId(), substitute)
+                            .conflict(meal.getUserId(), substitute, market)
                             .isPresent()));
             batch.release();
             withdrawals.giveUp(
@@ -279,6 +280,7 @@ public class CaseService {
         IngredientFacts substitute = workCase.getSubstituteId() == null
                 ? null
                 : ingredientFactsService.of(List.of(workCase.getSubstituteId())).get(workCase.getSubstituteId());
+        String market = coverageService.marketOf(workCase.getAreaId());
         return new CaseDetailView(
                 summary(workCase),
                 workCase.getPhoto() != null,
@@ -294,7 +296,7 @@ public class CaseService {
                                 substitute == null
                                         ? null
                                         : substituteCheck
-                                                .conflict(meal.userId(), substitute)
+                                                .conflict(meal.userId(), substitute, market)
                                                 .orElse(null)))
                         .toList());
     }

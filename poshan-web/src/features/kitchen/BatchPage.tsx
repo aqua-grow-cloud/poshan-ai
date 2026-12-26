@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 import { useParams } from 'react-router'
+import { useAllergens } from '@/components/market/food'
 import { useFormats } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
 import { Field, SelectField } from '@/components/ui/input'
@@ -10,7 +11,7 @@ import { KitchenShell } from '@/components/work/KitchenShell'
 import { useAction } from '@/components/work/useAction'
 import { BATCH_STATUS } from '@/components/work/words'
 import { weekdayAndDate } from '@/components/words/format'
-import { ALLERGEN, CATEGORY, listed } from '@/components/words/words'
+import { CATEGORY, listed } from '@/components/words/words'
 import { type Batch, changeSeen, kitchenKey, recordLot, recordTemperatures, schedule, startCooking } from './api'
 import { ProblemReport } from './ProblemReport'
 import { text } from './text'
@@ -51,6 +52,7 @@ function Day({ kitchenId, day, batchId, mayCook }: DayProps) {
 }
 
 function Work({ kitchenId, batch, mayCook }: WorkProps & { mayCook: boolean }) {
+  const allergenNames = useAllergens()
   const { moment } = useFormats()
   const changes = [kitchenKey(kitchenId)]
   const start = useAction(() => startCooking(kitchenId, batch.id), changes)
@@ -87,7 +89,7 @@ function Work({ kitchenId, batch, mayCook }: WorkProps & { mayCook: boolean }) {
       <section className={`${card} space-y-3`}>
         <Facts
           rows={[
-            [text.proposals.allergens, <strong key="a">{listed(ALLERGEN, batch.allergens) || text.proposals.noAllergens}</strong>],
+            [text.proposals.allergens, <strong key="a">{listed(allergenNames, batch.allergens) || text.proposals.noAllergens}</strong>],
             [words.portion, `${batch.portionG} g`],
             [words.packaging, batch.packaging],
             [words.readyBy, moment(batch.readyBy)],

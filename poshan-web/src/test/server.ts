@@ -1,5 +1,6 @@
 import { HttpResponse, http } from 'msw'
 import { setupServer } from 'msw/node'
+import { ALLERGEN } from '@/components/words/words'
 import type { Schemas } from '@/services/api/contract'
 
 export const germany: Schemas['MarketView'] = {
@@ -14,6 +15,8 @@ export const germany: Schemas['MarketView'] = {
   addressForm: 'STREET_AND_NUMBER',
   bankAccount: 'IBAN',
   paymentNoticeHours: 0,
+  vegetarianMark: false,
+  allergens: ALLERGEN,
   open: true,
 }
 export const india: Schemas['MarketView'] = {
@@ -28,6 +31,15 @@ export const india: Schemas['MarketView'] = {
   addressForm: 'BUILDING_AND_STREET',
   bankAccount: 'ACCOUNT_AND_IFSC',
   paymentNoticeHours: 24,
+  foodLicence: {
+    name: 'FSSAI licence number',
+    label: 'FSSAI Lic. No.',
+    pattern: '[0-9]{14}',
+    looks: '14 digits',
+    own: '20012345000123',
+  },
+  vegetarianMark: true,
+  allergens: { MILK: 'Milk', EGGS: 'Egg', PEANUTS: 'Nut (peanuts)', SOYBEANS: 'Soy' },
   open: false,
 }
 

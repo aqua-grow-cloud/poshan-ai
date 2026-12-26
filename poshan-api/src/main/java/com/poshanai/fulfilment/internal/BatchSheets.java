@@ -1,16 +1,20 @@
 package com.poshanai.fulfilment.internal;
 
 import com.poshanai.catalogue.Allergen;
+import com.poshanai.catalogue.DietTag;
 import com.poshanai.catalogue.IngredientFacts;
 import com.poshanai.catalogue.IngredientFactsService;
 import com.poshanai.offering.CookingSheet;
 import com.poshanai.offering.CookingSheetService;
+import com.poshanai.offering.DietRules;
 import com.poshanai.offering.IngredientNeed;
+import com.poshanai.servicearea.CoverageService;
 import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -21,6 +25,8 @@ public class BatchSheets {
 
     private final CookingSheetService cookingSheetService;
     private final IngredientFactsService ingredientFactsService;
+    private final DietRules dietRules;
+    private final CoverageService coverageService;
 
     public CookingSheet of(Batch batch) {
         CookingSheet sheet = cookingSheetService.of(batch.getMealId(), batch.getRecipeVersionId());
@@ -32,6 +38,10 @@ public class BatchSheets {
         // Warnings are only ever added (BR-13).
         Set<Allergen> allergens = new HashSet<>(sheet.allergens());
         allergens.addAll(substitute.allergens());
+        String market = coverageService.marketOf(batch.getAreaId());
+        Set<DietTag> diets = sheet.diets().stream()
+                .filter(diet -> dietRules.allows(diet, substitute, market))
+                .collect(Collectors.toSet());
         return new CookingSheet(
                 sheet.name(),
                 sheet.cuisine(),
@@ -44,7 +54,7 @@ public class BatchSheets {
                 sheet.minCoreCelsius(),
                 sheet.reheating(),
                 allergens,
-                sheet.diets(),
+                diets,
                 sheet.needs().stream()
                         .map(need -> need.ingredientId().equals(batch.getReplacedId())
                                 ? new IngredientNeed(substitute.id(), substitute.name(), need.gramsPerPortion())

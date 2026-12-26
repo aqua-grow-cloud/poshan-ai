@@ -14,6 +14,7 @@ export const detailRows = (verification: Verification) =>
       verification.accountEnding ? `•••• ${verification.accountEnding}` : null,
     ],
     [words.bankCode, verification.bankCode],
+    [words.foodLicence, verification.foodLicence],
     [words.publicTitle, verification.publicTitle],
     [words.qualification, verification.qualification],
     [words.issuer, verification.issuer],

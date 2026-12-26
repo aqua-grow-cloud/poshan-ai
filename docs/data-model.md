@@ -109,6 +109,8 @@ Since `V26` a postcode counts together with its market: in `servicearea.area_pos
 
 Since `V27` `ordering.service_week.charge_from` holds the time announced for an automatic payment. In a market with a payment notice a fixed week without it is not charged.
 
+Since `V28` `partner.verification.food_licence` holds the number of a kitchen's food licence, in markets that ask for one (FSSAI in India).
+
 **Stage 2: content (`V19`)**
 
 | Table | What it holds | Constraints worth knowing |

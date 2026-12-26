@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 import { useParams } from 'react-router'
+import { useAllergens } from '@/components/market/food'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/input'
 import { card, Checkbox, Loaded, Notice, TextLink } from '@/components/ui/parts'
@@ -10,7 +11,7 @@ import { ScanField } from '@/components/work/ScanField'
 import { useAction } from '@/components/work/useAction'
 import { workText } from '@/components/work/words'
 import { weekdayAndDate } from '@/components/words/format'
-import { ALLERGEN, listed } from '@/components/words/words'
+import { listed } from '@/components/words/words'
 import { type Box, boxes, closeBox, confirmRemoval, kitchenKey, packPortion } from './api'
 import { BOX_STATUS, text } from './text'
 
@@ -47,6 +48,7 @@ function Find({ kitchenId, day, code, mayPack }: { kitchenId: string; day: strin
 }
 
 function Contents({ kitchenId, box, mayPack }: { kitchenId: string; box: Box; mayPack: boolean }) {
+  const allergenNames = useAllergens()
   const { code, meals, status } = box
   const changes = [kitchenKey(kitchenId)]
   const [lastIn, setLastIn] = useState('')
@@ -94,7 +96,7 @@ function Contents({ kitchenId, box, mayPack }: { kitchenId: string; box: Box; ma
                 <span className="font-medium">{meal.name}</span>
                 <span className="block text-sm text-muted">
                   <span className="font-mono">{meal.code}</span>
-                  {meal.allergens.length > 0 ? ` · ${listed(ALLERGEN, meal.allergens)}` : null}
+                  {meal.allergens.length > 0 ? ` · ${listed(allergenNames, meal.allergens)}` : null}
                 </span>
               </span>
               {meal.held ? (

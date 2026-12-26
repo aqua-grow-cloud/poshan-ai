@@ -118,6 +118,7 @@ describe('labels', () => {
           portionG: 300,
           ingredients: ['Lentils', 'Rice'],
           allergens: ['MILK'],
+          diets: ['VEGETARIAN'],
           useBy: '2027-01-06',
           storage: 'Refrigerated',
           reheating: 'Five minutes',
@@ -135,6 +136,40 @@ describe('labels', () => {
     const sticker = screen.getByRole('article', { name: 'Sticker of portion PDAL22' })
     expect(within(sticker).getByRole('img', { name: 'Code PDAL22' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Print' })).toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: 'Vegetarian' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/Lic\. No\./)).not.toBeInTheDocument()
+  })
+
+  it('carries the mark, the licence numbers and the allergens by their names in India', async () => {
+    worksFor({ ...kitchen, market: 'IN' })
+    const portion = { portionG: 300, ingredients: ['Rice'], useBy: '2027-01-06', storage: null, reheating: null }
+    answers('/kitchens/k1/boxes/BOXAAA22/label', {
+      code: 'BOXAAA22',
+      firstName: 'Carla',
+      kitchen: 'West',
+      kitchenAddress: 'Road 12, Hyderabad, Telangana 500001',
+      kitchenLicence: '10012345000123',
+      handledInKitchen: ['SOYBEANS'],
+      packedOn: '2027-01-04',
+      serviceDate: '2027-01-05',
+      meals: [
+        { ...portion, code: 'PDAL22', name: 'Dal', allergens: ['SESAME', 'MILK'], diets: ['VEGETARIAN'] },
+        { ...portion, code: 'PEGG22', name: 'Egg curry', allergens: ['EGGS'], diets: [] },
+      ],
+    })
+    renderAt('/work/o1/labels/2027-01-04?box=BOXAAA22')
+    const box = within(await screen.findByRole('article', { name: 'Label of box BOXAAA22' }))
+    expect(within(box.getByRole('heading', { name: /Dal/ })).getByRole('img', { name: 'Vegetarian' })).toBeInTheDocument()
+    expect(within(box.getByRole('heading', { name: /Egg curry/ })).getByRole('img', { name: 'Not vegetarian' })).toBeInTheDocument()
+    // Sesame need not be named in India, but nobody may miss it.
+    expect(box.getByText('Milk, Sesame')).toBeInTheDocument()
+    expect(box.getByText('Egg')).toBeInTheDocument()
+    expect(box.getAllByText('Contains')).toHaveLength(2)
+    expect(box.getByText(/traces of: Soy\./)).toBeInTheDocument()
+    expect(box.getByText('FSSAI Lic. No. 10012345000123')).toBeInTheDocument()
+    expect(box.getByText('Sold by Poshan AI, FSSAI Lic. No. 20012345000123')).toBeInTheDocument()
+    const sticker = within(screen.getByRole('article', { name: 'Sticker of portion PEGG22' }))
+    expect(sticker.getByRole('img', { name: 'Not vegetarian' })).toBeInTheDocument()
   })
 })
 

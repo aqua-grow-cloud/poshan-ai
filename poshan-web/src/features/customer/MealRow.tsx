@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { DietMark } from '@/components/market/DietMark'
+import { useAllergens } from '@/components/market/food'
 import { useFormats } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
 import { fetchSwaps, type ProblemReport, problemsKey, reportProblem, type Week, type WeekMeal } from './api'
@@ -9,7 +11,7 @@ import { Loaded, Notice, TextLink } from '@/components/ui/parts'
 import { text } from './text'
 import { useMealChange } from './useMealChange'
 import { addDays } from './weekDates'
-import { ALLERGEN, CATEGORY, listed, MEAL_STATUS, REASON, WINDOW } from '@/components/words/words'
+import { CATEGORY, listed, MEAL_STATUS, REASON, WINDOW } from '@/components/words/words'
 
 const words = text.week
 
@@ -17,6 +19,7 @@ type MealRowProps = { meal: WeekMeal; week: Week; report: ProblemReport | undefi
 
 export function MealRow({ meal, week, report }: MealRowProps) {
   const { money } = useFormats(week.market)
+  const allergenNames = useAllergens(week.market)
   const [open, setOpen] = useState<'swap' | 'problem' | null>(null)
   const change = useMealChange()
   const planned = week.changeable && meal.status === 'SCHEDULED'
@@ -37,7 +40,10 @@ export function MealRow({ meal, week, report }: MealRowProps) {
         </span>
       </p>
       <p className="flex justify-between gap-4">
-        <span className={isComing(meal) ? 'font-medium' : 'text-muted line-through'}>{meal.name}</span>
+        <span className="flex items-start gap-2">
+          {meal.details ? <DietMark diets={meal.details.diets} market={week.market} className="mt-0.5 size-4" /> : null}
+          <span className={isComing(meal) ? 'font-medium' : 'text-muted line-through'}>{meal.name}</span>
+        </span>
         <span className={isComing(meal) ? undefined : 'text-muted line-through'}>{money(meal.priceCents)}</span>
       </p>
       {meal.reason && !isComing(meal) ? <p>{REASON[meal.reason]}</p> : null}
@@ -45,7 +51,7 @@ export function MealRow({ meal, week, report }: MealRowProps) {
       {meal.details ? (
         <p className="text-muted">
           {meal.details.allergens.length > 0
-            ? text.meal.contains(listed(ALLERGEN, meal.details.allergens))
+            ? text.meal.contains(listed(allergenNames, meal.details.allergens))
             : text.meal.noneShort}
           {' · '}
           <TextLink to={`/discover/meals/${meal.details.mealId}`}>
@@ -136,6 +142,7 @@ function Delivery({ meal, market }: { meal: WeekMeal; market: string }) {
 
 function Swaps({ meal, week, onDone }: { meal: WeekMeal; week: Week; onDone: () => void }) {
   const { money } = useFormats(week.market)
+  const allergenNames = useAllergens(week.market)
   const swaps = useQuery({ queryKey: ['swaps', meal.id], queryFn: ({ signal }) => fetchSwaps(meal.id, signal), staleTime: 0 })
   const change = useMealChange()
   return (
@@ -149,12 +156,15 @@ function Swaps({ meal, week, onDone }: { meal: WeekMeal; week: Week; onDone: () 
               {options.map((option) => (
                 <li key={option.mealId} className="space-y-1">
                   <p className="flex justify-between gap-4 font-medium">
-                    <span>{option.name}</span>
+                    <span className="flex items-start gap-2">
+                      <DietMark diets={option.diets} market={week.market} className="mt-0.5 size-4" />
+                      {option.name}
+                    </span>
                     <span>{money(option.priceCents)}</span>
                   </p>
                   <p className="text-muted">
                     {option.allergens.length > 0
-                      ? text.meal.contains(listed(ALLERGEN, option.allergens))
+                      ? text.meal.contains(listed(allergenNames, option.allergens))
                       : text.meal.noneShort}
                   </p>
                   <p>{words.newTotal(money(week.totalCents - meal.priceCents + option.priceCents))}</p>

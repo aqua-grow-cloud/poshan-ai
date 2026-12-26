@@ -8,6 +8,7 @@ import java.util.UUID;
 
 /**
  * @param accountEnding the last four characters only; the full number is never shown again
+ * @param foodLicence of a kitchen, in countries that ask for the number on a label
  * @param bankCode which branch of which bank, in countries without an IBAN
  */
 public record VerificationView(
@@ -25,6 +26,7 @@ public record VerificationView(
         @Schema(nullable = true) String taxNumber,
         @Schema(nullable = true) String accountEnding,
         @Schema(nullable = true) String bankCode,
+        @Schema(nullable = true) String foodLicence,
         @Schema(nullable = true) String publicTitle,
         @Schema(nullable = true) String qualification,
         @Schema(nullable = true) String issuer,

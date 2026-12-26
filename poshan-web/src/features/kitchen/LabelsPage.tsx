@@ -1,12 +1,15 @@
 import { useQuery } from '@tanstack/react-query'
 import { useParams, useSearchParams } from 'react-router'
+import { DietMark } from '@/components/market/DietMark'
+import { useAllergens } from '@/components/market/food'
+import { useMarket } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
 import { Facts, Loaded, TextLink } from '@/components/ui/parts'
 import { KitchenShell } from '@/components/work/KitchenShell'
 import { QrCode } from '@/components/work/QrCode'
 import { workText } from '@/components/work/words'
 import { date, weekdayAndDate } from '@/components/words/format'
-import { ALLERGEN, listed } from '@/components/words/words'
+import { listed } from '@/components/words/words'
 import { boxes, label, type Label } from './api'
 import { text } from './text'
 
@@ -68,7 +71,10 @@ function BoxLabel({ kitchenId, code }: { kitchenId: string; code: string }) {
                 <QrCode value={meal.code} className="size-20 shrink-0" />
                 <div className="min-w-0">
                   <p className="font-mono text-sm font-bold">{meal.code}</p>
-                  <p className="font-medium">{meal.name}</p>
+                  <p className="flex items-center gap-1 font-medium">
+                    <DietMark diets={meal.diets} className="size-[6mm]" />
+                    {meal.name}
+                  </p>
                   <p>{data.firstName}</p>
                   <p>{`${words.useBy} ${date(meal.useBy)}`}</p>
                 </div>
@@ -81,35 +87,44 @@ function BoxLabel({ kitchenId, code }: { kitchenId: string; code: string }) {
   )
 }
 
-const ForBox = ({ label: data }: { label: Label }) => (
-  <article aria-label={words.labelOf(data.code)} className="space-y-3 border-2 border-black bg-white p-4 text-sm text-black">
-    <div className="flex items-start justify-between gap-4">
-      <div>
-        <p className="font-mono text-2xl font-bold">{data.code}</p>
-        <p className="text-xl">{data.firstName}</p>
-        <p>{words.eatOn(weekdayAndDate(data.serviceDate))}</p>
-        <p>{words.packedOn(date(data.packedOn))}</p>
+function ForBox({ label: data }: { label: Label }) {
+  const allergenNames = useAllergens()
+  const { foodLicence } = useMarket()
+  return (
+    <article aria-label={words.labelOf(data.code)} className="space-y-3 border-2 border-black bg-white p-4 text-sm text-black">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <p className="font-mono text-2xl font-bold">{data.code}</p>
+          <p className="text-xl">{data.firstName}</p>
+          <p>{words.eatOn(weekdayAndDate(data.serviceDate))}</p>
+          <p>{words.packedOn(date(data.packedOn))}</p>
+        </div>
+        <QrCode value={data.code} className="size-28 shrink-0" />
       </div>
-      <QrCode value={data.code} className="size-28 shrink-0" />
-    </div>
-    {data.meals.map((meal) => (
-      <section key={meal.code} className="break-inside-avoid border-t border-black pt-2 [&_dt]:text-black">
-        <h2 className="font-semibold">{`${meal.name}, ${words.portion(meal.portionG)}`}</h2>
-        <Facts
-          rows={[
-            [words.ingredients, meal.ingredients.join(', ')],
-            [words.allergens, <strong key="a">{listed(ALLERGEN, meal.allergens) || words.noAllergens}</strong>],
-            [words.useBy, date(meal.useBy)],
-            ...(meal.storage ? ([[words.storage, meal.storage]] as const) : []),
-            ...(meal.reheating ? ([[words.reheating, meal.reheating]] as const) : []),
-          ]}
-        />
-      </section>
-    ))}
-    <div className="border-t border-black pt-2">
-      {data.handledInKitchen.length > 0 ? <p>{words.traces(listed(ALLERGEN, data.handledInKitchen))}</p> : null}
-      <p>{data.kitchen}</p>
-      <p>{data.kitchenAddress}</p>
-    </div>
-  </article>
-)
+      {data.meals.map((meal) => (
+        <section key={meal.code} className="break-inside-avoid border-t border-black pt-2 [&_dt]:text-black">
+          <h2 className="flex items-center gap-2 font-semibold">
+            <DietMark diets={meal.diets} className="size-[12mm]" />
+            {`${meal.name}, ${words.portion(meal.portionG)}`}
+          </h2>
+          <Facts
+            rows={[
+              [words.ingredients, meal.ingredients.join(', ')],
+              [words.allergens, <strong key="a">{listed(allergenNames, meal.allergens) || words.noAllergens}</strong>],
+              [words.useBy, date(meal.useBy)],
+              ...(meal.storage ? ([[words.storage, meal.storage]] as const) : []),
+              ...(meal.reheating ? ([[words.reheating, meal.reheating]] as const) : []),
+            ]}
+          />
+        </section>
+      ))}
+      <div className="border-t border-black pt-2">
+        {data.handledInKitchen.length > 0 ? <p>{words.traces(listed(allergenNames, data.handledInKitchen))}</p> : null}
+        <p>{data.kitchen}</p>
+        <p>{data.kitchenAddress}</p>
+        {foodLicence && data.kitchenLicence ? <p>{`${foodLicence.label} ${data.kitchenLicence}`}</p> : null}
+        {foodLicence?.own ? <p>{`${words.soldBy}, ${foodLicence.label} ${foodLicence.own}`}</p> : null}
+      </div>
+    </article>
+  )
+}

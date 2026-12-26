@@ -100,6 +100,7 @@ public class PackingService {
                 box.getFirstName(),
                 kitchen.name(),
                 kitchen.address(),
+                kitchenService.foodLicenceOf(kitchenId).orElse(null),
                 kitchen.allergens(),
                 packedOn,
                 box.getServiceDate(),
@@ -116,6 +117,7 @@ public class PackingService {
                                             .map(IngredientNeed::name)
                                             .toList(),
                                     sheet.allergens(),
+                                    sheet.diets(),
                                     packedOn.plusDays(sheet.useByDays()),
                                     sheet.storage(),
                                     sheet.reheating());

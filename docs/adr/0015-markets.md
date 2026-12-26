@@ -55,6 +55,16 @@ Decided for the implementation:
   sent in time means no charge: the week is given up and the subscription goes on. The first payment needs no notice,
   because the customer makes it. India fixes its weeks on Wednesday instead of Thursday, so kitchens keep their time; the
   settings refuse a last payment try less than 25 hours after that.
+- **Food rules are part of a market** (`food-licence`, `vegetarian-mark`, `eggs-vegetarian`, `allergens`). India's come
+  from the Food Safety and Standards (Labelling and Display) Regulations, 2020, in the
+  [edition of 4 December 2026](https://www.fssai.gov.in/docs/food-law/regulations/Comp_Labelling_Display_Version_IX_04_12_2026.pdf):
+  - A kitchen states its FSSAI licence number of 14 digits before it can be approved. It stands on every label, with our
+    own number (`POSHAN_MARKET_IN_FOOD_LICENCE`), which is also shown with each meal before the order.
+  - Each meal carries the green dot or the brown triangle, on the screens and on the labels.
+  - **Food with egg is not vegetarian in India**, but is in Germany. `offering.DietRules` alone decides this, so menus,
+    wishes, plans, orders and replaced ingredients all follow it.
+  - Allergens carry the names the market prescribes, and the prescribed ones come first. Others that we know, such as
+    sesame and mustard in India, are shown all the same: leaving one out could harm somebody.
 
 ## Alternatives considered
 
@@ -64,11 +74,14 @@ Decided for the implementation:
 
 ## Consequences
 
-- Still German everywhere, and to be done in later steps: food law, tax numbers and
-  invoices, legal texts. **India must not be opened before these are done.**
+- Still German everywhere, and to be done in later steps: tax numbers and invoices, legal texts. **India must not be opened before these are done.**
 - In India the framework gives the duty to notify, and to let the customer refuse a payment, to the customer's bank. Our
   mail does not replace that. The payment provider for India has to pass the announcement on to the bank; a refusal there
   reaches us as a refused payment. The framework also wants a contact for complaints, which the legal texts have to name.
+- Labels do not carry everything yet. Both markets want the cereal itself to be named (wheat, not "cereals with
+  gluten"), which the catalogue does not know. India also wants the FSSAI logo, for which we need the official file, and
+  the kitchen's own number before the order, when we do not know the kitchen yet. An expert has to check a label before
+  real sales.
 - Data of people in the EU and in India share a database. Whether that is allowed, and where the servers may stand, has
   to be checked before the EU opens.
 - The configured limits for India (refunds above ₹1,000 need a second person, at most ₹10,000 for a meal) are a first

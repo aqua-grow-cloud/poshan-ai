@@ -3,7 +3,9 @@ package com.poshanai.market;
 import com.poshanai.platform.InvalidInputException;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.stereotype.Service;
 
@@ -31,6 +33,12 @@ public class MarketService {
                         entry.getValue().bankAccount(),
                         entry.getValue().highestPriceCents(),
                         entry.getValue().paymentNotice(),
+                        entry.getValue().foodLicence() == null
+                                ? null
+                                : entry.getValue().foodLicence().toFoodLicence(),
+                        entry.getValue().vegetarianMark(),
+                        entry.getValue().eggsVegetarian(),
+                        Map.copyOf(entry.getValue().allergens()),
                         entry.getValue().open()))
                 .sorted(Comparator.comparing(Market::code))
                 .toList();
@@ -54,6 +62,9 @@ public class MarketService {
                         market.addressForm(),
                         market.bankAccount(),
                         market.paymentNotice().toHours(),
+                        market.foodLicence(),
+                        market.vegetarianMark(),
+                        new TreeMap<>(market.allergens()),
                         market.open()))
                 .toList();
     }
@@ -66,6 +77,11 @@ public class MarketService {
     /** False as well for a market that is no longer configured. */
     public boolean isOpen(String code) {
         return find(code).filter(Market::open).isPresent();
+    }
+
+    /** The stricter answer for a market that is no longer configured. */
+    public boolean eggsAreVegetarian(String code) {
+        return find(code).filter(Market::eggsVegetarian).isPresent();
     }
 
     private Optional<Market> find(String code) {

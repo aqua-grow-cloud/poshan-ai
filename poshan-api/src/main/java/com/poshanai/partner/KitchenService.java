@@ -88,6 +88,12 @@ public class KitchenService {
         return kitchenRepository.findById(kitchenId).map(this::toView);
     }
 
+    /** The number for the label; empty where the market asks for none. */
+    @Transactional(readOnly = true)
+    public Optional<String> foodLicenceOf(UUID kitchenId) {
+        return verificationRepository.findByKitchenId(kitchenId).map(Verification::getFoodLicence);
+    }
+
     @Transactional(readOnly = true)
     public List<KitchenView> inArea(UUID areaId) {
         return kitchenRepository.findByAreaIdOrderByName(areaId).stream()

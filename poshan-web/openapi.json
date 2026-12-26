@@ -8308,6 +8308,11 @@
             "maxLength" : 20,
             "minLength" : 0
           },
+          "foodLicence" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 30,
+            "minLength" : 0
+          },
           "publicTitle" : {
             "type" : [ "string", "null" ],
             "maxLength" : 100,
@@ -8415,6 +8420,9 @@
             "type" : [ "string", "null" ]
           },
           "bankCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "foodLicence" : {
             "type" : [ "string", "null" ]
           },
           "publicTitle" : {
@@ -14560,6 +14568,27 @@
         },
         "required" : [ "conflictingIngredients", "recipe" ]
       },
+      "FoodLicence" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "pattern" : {
+            "type" : "string"
+          },
+          "looks" : {
+            "type" : "string"
+          },
+          "own" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "label", "looks", "name", "pattern" ]
+      },
       "MarketView" : {
         "type" : "object",
         "properties" : {
@@ -14602,11 +14631,24 @@
             "type" : "integer",
             "format" : "int64"
           },
+          "foodLicence" : {
+            "type" : "null",
+            "$ref" : "#/components/schemas/FoodLicence"
+          },
+          "vegetarianMark" : {
+            "type" : "boolean"
+          },
+          "allergens" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
           "open" : {
             "type" : "boolean"
           }
         },
-        "required" : [ "addressForm", "bankAccount", "code", "currency", "name", "open", "paymentNoticeHours", "postcodeExample", "postcodeName", "postcodePattern", "regions", "timeZone" ]
+        "required" : [ "addressForm", "allergens", "bankAccount", "code", "currency", "name", "open", "paymentNoticeHours", "postcodeExample", "postcodeName", "postcodePattern", "regions", "timeZone", "vegetarianMark" ]
       },
       "BoxLabel" : {
         "type" : "object",
@@ -14622,6 +14664,9 @@
           },
           "kitchenAddress" : {
             "type" : "string"
+          },
+          "kitchenLicence" : {
+            "type" : [ "string", "null" ]
           },
           "handledInKitchen" : {
             "type" : "array",
@@ -14674,6 +14719,14 @@
             },
             "uniqueItems" : true
           },
+          "diets" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "VEGETARIAN", "VEGAN" ]
+            },
+            "uniqueItems" : true
+          },
           "useBy" : {
             "type" : "string",
             "format" : "date"
@@ -14685,7 +14738,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "allergens", "code", "ingredients", "name", "portionG", "useBy" ]
+        "required" : [ "allergens", "code", "diets", "ingredients", "name", "portionG", "useBy" ]
       },
       "CoverageView" : {
         "type" : "object",

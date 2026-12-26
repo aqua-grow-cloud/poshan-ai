@@ -121,6 +121,24 @@ poshan:
         bank-account: IBAN
         highest-price-cents: 100000
         payment-notice: 0h
+        # Annex II of Regulation (EU) No 1169/2011.
+        allergens:
+          CELERY: Celery
+          "[CEREALS_CONTAINING_GLUTEN]": Cereals with gluten
+          CRUSTACEANS: Crustaceans
+          EGGS: Eggs
+          FISH: Fish
+          LUPIN: Lupin
+          MILK: Milk
+          MOLLUSCS: Molluscs
+          MUSTARD: Mustard
+          NUTS: Nuts
+          PEANUTS: Peanuts
+          SESAME: Sesame
+          SOYBEANS: Soybeans
+          SULPHITES: Sulphites
+        vegetarian-mark: false
+        eggs-vegetarian: true
         open: ${POSHAN_MARKET_DE_OPEN:true}
       IN:
         name: India
@@ -173,6 +191,26 @@ poshan:
         # E-mandate framework of the Reserve Bank of India: at least a day before each automatic payment. The week is
         # fixed a day earlier than elsewhere, so that the kitchens still have the same time.
         payment-notice: 24h
+        # Food Safety and Standards (Labelling and Display) Regulations, 2020: 5(7) the licence number, 5(4) the mark,
+        # 2(1)(o) egg is not vegetarian, 5(14) the allergens and their names.
+        food-licence:
+          name: FSSAI licence number
+          label: FSSAI Lic. No.
+          pattern: "[0-9]{14}"
+          looks: 14 digits
+          own: ${POSHAN_MARKET_IN_FOOD_LICENCE:}
+        allergens:
+          "[CEREALS_CONTAINING_GLUTEN]": Cereals with gluten
+          CRUSTACEANS: Crustacean
+          EGGS: Egg
+          FISH: Fish
+          MILK: Milk
+          NUTS: Nut (tree nuts)
+          PEANUTS: Nut (peanuts)
+          SOYBEANS: Soy
+          SULPHITES: Sulphite
+        vegetarian-mark: true
+        eggs-vegetarian: false
         open: ${POSHAN_MARKET_IN_OPEN:false}
         parameters:
           WEEKLY_LOCK: { default: "WEDNESDAY 12:00" }
