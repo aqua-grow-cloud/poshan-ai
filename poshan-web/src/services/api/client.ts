@@ -48,7 +48,9 @@ type RequestOptions = {
 async function send(path: string, options: RequestOptions): Promise<Response> {
   const method = options.method ?? 'GET'
   const headers = new Headers({ Accept: 'application/json' })
-  if (options.body !== undefined) {
+  // The browser itself names the type of a form with files, because only it knows the boundary.
+  const form = options.body instanceof FormData ? options.body : undefined
+  if (options.body !== undefined && !form) {
     headers.set('Content-Type', 'application/json')
   }
   if (!SAFE_METHODS.has(method)) {
@@ -62,7 +64,7 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
     method,
     headers,
     credentials: 'same-origin',
-    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    body: form ?? (options.body === undefined ? undefined : JSON.stringify(options.body)),
     signal: options.signal,
   })
 

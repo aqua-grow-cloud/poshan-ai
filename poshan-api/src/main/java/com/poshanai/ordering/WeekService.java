@@ -90,6 +90,9 @@ public class WeekService {
         if (meal.getReason() != MealReason.CUSTOMER || meal.getMealId() == null) {
             throw new BusinessRuleViolationException("You did not skip this meal, so it cannot be taken back.");
         }
+        if (meal.getWindow() == null) {
+            throw new BusinessRuleViolationException("None of your delivery times is early enough for this meal.");
+        }
         MealOffer offer = mealOfferService
                 .find(meal.getMealId(), meal.getServiceDate())
                 .filter(found -> fits(found, change))
