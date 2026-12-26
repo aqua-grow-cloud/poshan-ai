@@ -206,7 +206,8 @@ class OrganisationIT extends CommercialIntegrationTest {
     }
 
     private static String body(String type, String name, String ownerEmail) {
-        return "{\"type\":\"%s\",\"name\":\"%s\",\"ownerEmail\":\"%s\"}".formatted(type, name, ownerEmail);
+        return "{\"market\":\"DE\",\"type\":\"%s\",\"name\":\"%s\",\"ownerEmail\":\"%s\"}"
+                .formatted(type, name, ownerEmail);
     }
 
     private static String member(String email, String role) {

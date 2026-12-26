@@ -4,8 +4,9 @@ const LOCALE = 'en-GB'
 // Everything is cooked and delivered in Germany; times are those at the customer's door, wherever the phone is.
 const TIME_ZONE = 'Europe/Berlin'
 
-const euros = new Intl.NumberFormat(LOCALE, { style: 'currency', currency: 'EUR' })
-export const money = (cents: number) => euros.format(cents / 100)
+/** @param cents hundredths of the currency: cents or paise */
+export const money = (cents: number, currency = 'EUR') =>
+  new Intl.NumberFormat(LOCALE, { style: 'currency', currency }).format(cents / 100)
 
 /** A calendar day such as 2027-01-04, without a time zone moving it. */
 const dayFormat = (options: Intl.DateTimeFormatOptions) => {

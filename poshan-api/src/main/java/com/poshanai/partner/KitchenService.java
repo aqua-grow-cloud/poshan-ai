@@ -44,7 +44,7 @@ public class KitchenService {
             throw new BusinessRuleViolationException("Only a kitchen organisation can have kitchens.");
         }
         UUID areaId = coverageService
-                .areaOf(input.postcode().strip())
+                .areaOf(input.postcode().strip(), organisation.market())
                 .orElseThrow(() -> new BusinessRuleViolationException(
                         "This address is in none of our areas yet. Ask us about your area first."));
         Kitchen kitchen = kitchenRepository.save(new Kitchen(organisationId, areaId, input, clock.instant()));

@@ -4,6 +4,8 @@
 
 Poshan AI helps families in Germany plan healthier meals from a curated knowledge base of Indian (mainly South Indian, vegetarian) and European recipes, using ingredients available in German supermarkets and Indian stores. This brief replaces the original master prompt; where they differ, this document and the ADRs in `docs/adr/` win.
 
+This brief describes the family pilot in Germany. The commercial service sells in more than one country, India first: see [ADR 0014](adr/0014-commercial-service.md) and [ADR 0015](adr/0015-markets.md).
+
 ## Pilot
 
 - Ten family groups, onboarded one at a time by the platform operator (the owner). The owner's family is first; the next family joins only after milestone M7.

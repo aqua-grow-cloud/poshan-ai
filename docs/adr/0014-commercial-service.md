@@ -49,6 +49,8 @@ For the commercial service only. In the family pilot they all stand.
 
 Unchanged: adults only, no onboarding of people with food allergies, and no unsupported health claims.
 
+More than one country: see [ADR 0015](0015-markets.md).
+
 ## Alternatives considered
 
 - **A new repository:** a clean start, but sign-in, audit, catalogue, nutrition and the release pipeline would be built

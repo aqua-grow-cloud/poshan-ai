@@ -7641,6 +7641,27 @@
         }
       }
     },
+    "/api/v1/markets" : {
+      "get" : {
+        "tags" : [ "market-controller" ],
+        "operationId" : "markets",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MarketView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/kitchens/{kitchenId}/shopping-list" : {
       "get" : {
         "tags" : [ "kitchen-work-controller" ],
@@ -8328,6 +8349,9 @@
           "organisationName" : {
             "type" : "string"
           },
+          "market" : {
+            "type" : "string"
+          },
           "type" : {
             "type" : "string",
             "enum" : [ "NUTRITIONIST", "KITCHEN", "DELIVERY" ]
@@ -8390,7 +8414,7 @@
             "uniqueItems" : true
           }
         },
-        "required" : [ "documents", "id", "insulatedTransport", "missingDocuments", "organisationId", "organisationName", "status", "type" ]
+        "required" : [ "documents", "id", "insulatedTransport", "market", "missingDocuments", "organisationId", "organisationName", "status", "type" ]
       },
       "ReferenceInput" : {
         "type" : "object",
@@ -9425,6 +9449,9 @@
             "type" : [ "string", "null" ],
             "format" : "uuid"
           },
+          "market" : {
+            "type" : "string"
+          },
           "name" : {
             "type" : "string"
           },
@@ -9536,7 +9563,7 @@
             }
           }
         },
-        "required" : [ "active", "allergens", "category", "cookMinutes", "cuisine", "description", "diets", "ingredientIds", "ingredients", "kitchenIds", "mealId", "missingNutrients", "name", "nutritionSources", "nutritionist", "packaging", "portionG", "prepMinutes", "priceCents", "problems", "recipeId", "taxPercent", "useByDays" ]
+        "required" : [ "active", "allergens", "category", "cookMinutes", "cuisine", "description", "diets", "ingredientIds", "ingredients", "kitchenIds", "market", "mealId", "missingNutrients", "name", "nutritionSources", "nutritionist", "packaging", "portionG", "prepMinutes", "priceCents", "problems", "recipeId", "taxPercent", "useByDays" ]
       },
       "WeightRequest" : {
         "type" : "object",
@@ -9727,6 +9754,9 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "market" : {
+            "type" : "string"
+          },
           "name" : {
             "type" : "string"
           },
@@ -9744,7 +9774,7 @@
             }
           }
         },
-        "required" : [ "id", "name", "postcodes", "status", "timeZone" ]
+        "required" : [ "id", "market", "name", "postcodes", "status", "timeZone" ]
       },
       "PauseRequest" : {
         "type" : "object",
@@ -10445,6 +10475,11 @@
       "ApplyRequest" : {
         "type" : "object",
         "properties" : {
+          "market" : {
+            "type" : "string",
+            "maxLength" : 2,
+            "minLength" : 0
+          },
           "type" : {
             "type" : "string",
             "enum" : [ "NUTRITIONIST", "KITCHEN", "DELIVERY" ]
@@ -10455,7 +10490,7 @@
             "minLength" : 0
           }
         },
-        "required" : [ "name", "type" ]
+        "required" : [ "market", "name", "type" ]
       },
       "OrganisationView" : {
         "type" : "object",
@@ -10463,6 +10498,9 @@
           "id" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "market" : {
+            "type" : "string"
           },
           "type" : {
             "type" : "string",
@@ -10476,7 +10514,7 @@
             "format" : "date-time"
           }
         },
-        "required" : [ "createdAt", "id", "name", "type" ]
+        "required" : [ "createdAt", "id", "market", "name", "type" ]
       },
       "ReasonRequest" : {
         "type" : "object",
@@ -11275,6 +11313,11 @@
       "CreateOrganisationRequest" : {
         "type" : "object",
         "properties" : {
+          "market" : {
+            "type" : "string",
+            "maxLength" : 2,
+            "minLength" : 0
+          },
           "type" : {
             "type" : "string",
             "enum" : [ "NUTRITIONIST", "KITCHEN", "DELIVERY" ]
@@ -11290,7 +11333,7 @@
             "minLength" : 0
           }
         },
-        "required" : [ "name", "ownerEmail", "type" ]
+        "required" : [ "market", "name", "ownerEmail", "type" ]
       },
       "RateRequest" : {
         "type" : "object",
@@ -11373,11 +11416,16 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "market" : {
+            "type" : "string",
+            "maxLength" : 2,
+            "minLength" : 0
+          },
           "meal" : {
             "$ref" : "#/components/schemas/MealInput"
           }
         },
-        "required" : [ "meal", "recipeId" ]
+        "required" : [ "market", "meal", "recipeId" ]
       },
       "ActivateRequest" : {
         "type" : "object",
@@ -12372,9 +12420,9 @@
             "maxLength" : 100,
             "minLength" : 0
           },
-          "timeZone" : {
+          "market" : {
             "type" : "string",
-            "maxLength" : 60,
+            "maxLength" : 2,
             "minLength" : 0
           },
           "postcodes" : {
@@ -12387,7 +12435,7 @@
             "uniqueItems" : true
           }
         },
-        "required" : [ "name", "postcodes", "timeZone" ]
+        "required" : [ "market", "name", "postcodes" ]
       },
       "CellChoice" : {
         "type" : "object",
@@ -13545,6 +13593,9 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "market" : {
+            "type" : "string"
+          },
           "type" : {
             "type" : "string",
             "enum" : [ "NUTRITIONIST", "KITCHEN", "DELIVERY" ]
@@ -13563,7 +13614,7 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "hygieneConfirmed", "id", "mayAcceptWork", "name", "role", "type" ]
+        "required" : [ "hygieneConfirmed", "id", "market", "mayAcceptWork", "name", "role", "type" ]
       },
       "OrganisationDetailView" : {
         "type" : "object",
@@ -13848,11 +13899,17 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "markets" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
           "nutritionist" : {
             "$ref" : "#/components/schemas/NutritionistView"
           }
         },
-        "required" : [ "category", "name", "nutritionist", "recipeId", "servingSizeG" ]
+        "required" : [ "category", "markets", "name", "nutritionist", "recipeId", "servingSizeG" ]
       },
       "FamilySummaryView" : {
         "type" : "object",
@@ -14393,6 +14450,30 @@
           }
         },
         "required" : [ "conflictingIngredients", "recipe" ]
+      },
+      "MarketView" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "timeZone" : {
+            "type" : "string"
+          },
+          "postcodeExample" : {
+            "type" : "string"
+          },
+          "open" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "code", "currency", "name", "open", "postcodeExample", "timeZone" ]
       },
       "BoxLabel" : {
         "type" : "object",

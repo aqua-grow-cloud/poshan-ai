@@ -2,6 +2,7 @@ package com.poshanai.servicearea;
 
 import com.poshanai.identity.AccountView;
 import com.poshanai.identity.UserAccountService;
+import com.poshanai.market.MarketService;
 import com.poshanai.platform.BusinessRuleViolationException;
 import com.poshanai.platform.InvalidInputException;
 import com.poshanai.servicearea.internal.Area;
@@ -10,7 +11,6 @@ import com.poshanai.servicearea.internal.OpeningRequests;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.regex.Pattern;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -21,10 +21,9 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public class CoverageService {
 
-    private static final Pattern POSTCODE = Pattern.compile("\\d{5}");
-
     private final AreaRepository areaRepository;
     private final OpeningRequests openingRequests;
+    private final MarketService marketService;
     private final UserAccountService userAccountService;
 
     /** A question from a person: a postcode without service is counted, without anything about who asked. */
@@ -40,12 +39,12 @@ public class CoverageService {
     @Transactional(readOnly = true)
     public CoverageView check(String postcode) {
         String clean = postcode.strip();
-        if (!POSTCODE.matcher(clean).matches()) {
-            throw new InvalidInputException("A postcode has five digits.");
+        if (marketService.all().stream().noneMatch(market -> market.hasPostcode(clean))) {
+            throw new InvalidInputException("This is not a postcode of a country we work in.");
         }
         return areaRepository
                 .findByPostcode(clean)
-                .filter(area -> area.getStatus() == AreaStatus.OPEN)
+                .filter(area -> area.getStatus() == AreaStatus.OPEN && marketService.isOpen(area.getMarket()))
                 .map(area -> new CoverageView(clean, true, area.getId()))
                 .orElseGet(() -> new CoverageView(clean, false, null));
     }
@@ -54,6 +53,20 @@ public class CoverageService {
     @Transactional(readOnly = true)
     public Optional<UUID> areaOf(String postcode) {
         return areaRepository.findByPostcode(postcode).map(Area::getId);
+    }
+
+    /** The same, for somebody who works in one market only. */
+    @Transactional(readOnly = true)
+    public Optional<UUID> areaOf(String postcode, String market) {
+        return areaRepository
+                .findByPostcode(postcode)
+                .filter(area -> area.getMarket().equals(market))
+                .map(Area::getId);
+    }
+
+    @Transactional(readOnly = true)
+    public String marketOf(UUID areaId) {
+        return areaRepository.findById(areaId).map(Area::getMarket).orElseThrow();
     }
 
     /** For partners choosing where they work: every area that is not closed. */

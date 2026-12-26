@@ -106,7 +106,13 @@ public class Checkout {
         if (area.isEmpty()) {
             blockers.add("Please enter a delivery address in an area where we deliver.");
         }
-        if (area.isEmpty() || plan.isEmpty()) {
+        boolean abroad = area.isPresent()
+                && plan.isPresent()
+                && !coverageService.marketOf(area.get()).equals(plan.get().market());
+        if (abroad) {
+            blockers.add("This plan is sold in another country.");
+        }
+        if (area.isEmpty() || plan.isEmpty() || abroad) {
             return new CheckoutPreview(
                     plan.map(PlanWeek::planName).orElse(""),
                     request.startWeek(),

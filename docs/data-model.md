@@ -101,6 +101,8 @@ Built in migrations `V16` to `V23`. The tables exist in every database and stay 
 | `partner.verification`, `document` | details, bank account and proofs of a partner, and the decision | |
 | `partner.organisation_invitation`, `invitation_kitchen`, `courier_availability` | invited staff; when a courier delivers where | |
 
+Since `V24` `servicearea.area`, `partner.organisation` and `offering.meal` carry `market`, a country code that never changes ([ADR 0015](adr/0015-markets.md)). The default `DE` is only for the release before it.
+
 **Stage 2: content (`V19`)**
 
 | Table | What it holds | Constraints worth knowing |

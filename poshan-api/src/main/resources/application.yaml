@@ -106,6 +106,23 @@ poshan:
     seller: ${POSHAN_SELLER:Seller details are not set}
     # How long the timed jobs of orders and kitchens rest between two runs.
     job-delay: PT1M
+    # The countries we sell in (ADR 0015), by country code. A closed market can be prepared but serves no customers.
+    # Never remove a market that has areas or partners; close it.
+    markets:
+      DE:
+        name: Germany
+        currency: EUR
+        time-zone: Europe/Berlin
+        postcode-pattern: "[0-9]{5}"
+        postcode-example: "70173"
+        open: ${POSHAN_MARKET_DE_OPEN:true}
+      IN:
+        name: India
+        currency: INR
+        time-zone: Asia/Kolkata
+        postcode-pattern: "[1-9][0-9]{5}"
+        postcode-example: "500001"
+        open: ${POSHAN_MARKET_IN_OPEN:false}
 
 server:
   port: 8080

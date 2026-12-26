@@ -15,6 +15,7 @@ const application: Verification = {
   id: 'v1',
   organisationId: 'o2',
   organisationName: 'City Bikes',
+  market: 'DE',
   type: 'DELIVERY',
   kitchenId: null,
   kitchenName: null,
@@ -66,11 +67,13 @@ describe('applying as a partner', () => {
 
     await userEvent.click(await screen.findByRole('radio', { name: /Delivery company/ }))
     await userEvent.type(screen.getByLabelText('Name of the organisation'), ' City Bikes ')
+    expect(screen.getByRole('button', { name: 'Apply' })).toBeDisabled()
+    await userEvent.selectOptions(screen.getByLabelText('Country'), 'Germany')
     worksFor(courier)
     await userEvent.click(screen.getByRole('button', { name: 'Apply' }))
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Approval' })).toBeInTheDocument()
-    expect(sent).toEqual([{ type: 'DELIVERY', name: 'City Bikes' }])
+    expect(sent).toEqual([{ market: 'DE', type: 'DELIVERY', name: 'City Bikes' }])
   })
 
   it('is not part of the family pilot', async () => {
@@ -276,13 +279,15 @@ describe('delivery times', () => {
   it('are chosen per area, window and weekday', async () => {
     worksFor(courier)
     answers('/organisations/areas', [
-      { id: 'a1', name: 'Stuttgart', timeZone: 'Europe/Berlin', status: 'OPEN', postcodes: ['70173'] },
+      { id: 'a2', market: 'IN', name: 'Hyderabad', timeZone: 'Asia/Kolkata', status: 'PREPARING', postcodes: ['500001'] },
+      { id: 'a1', market: 'DE', name: 'Stuttgart', timeZone: 'Europe/Berlin', status: 'OPEN', postcodes: ['70173'] },
     ])
     answers('/organisations/o2/availability', [{ areaId: 'a1', window: 'MORNING', weekday: 'MONDAY' }])
     const sent = recorded('put', '/organisations/o2/availability', [])
     renderAt('/work/o2/times')
 
     const area = await screen.findByRole('group', { name: 'Stuttgart' })
+    expect(screen.queryByRole('group', { name: 'Hyderabad' })).not.toBeInTheDocument()
     expect(within(area).getByRole('checkbox', { name: 'Monday, In the morning' })).toBeChecked()
     await userEvent.click(within(area).getByRole('checkbox', { name: 'Friday, At midday' }))
     await userEvent.click(screen.getByRole('button', { name: 'Save' }))

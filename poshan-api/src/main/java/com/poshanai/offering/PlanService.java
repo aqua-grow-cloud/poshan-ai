@@ -12,6 +12,7 @@ import com.poshanai.offering.internal.PlanRepository;
 import com.poshanai.offering.internal.PlanSlot;
 import com.poshanai.offering.internal.PlanVersion;
 import com.poshanai.offering.internal.PlanVersionRepository;
+import com.poshanai.partner.OrganisationMarketService;
 import com.poshanai.platform.BusinessRuleViolationException;
 import com.poshanai.platform.Ids;
 import com.poshanai.platform.InvalidInputException;
@@ -42,6 +43,7 @@ public class PlanService {
     private final PlanVersionRepository planVersionRepository;
     private final OfferedRecipeRepository offeredRecipeRepository;
     private final MealOfferService mealOfferService;
+    private final OrganisationMarketService organisationMarketService;
     private final AuthorAccessService authorAccessService;
     private final AuditService auditService;
     private final ApplicationEventPublisher applicationEventPublisher;
@@ -182,11 +184,13 @@ public class PlanService {
     }
 
     private boolean mayUse(MealOffer meal, UUID organisationId) {
-        return offeredRecipeRepository
-                .findById(meal.recipeId())
-                .filter(recipe ->
-                        recipe.isShared() || recipe.getOrganisationId().equals(organisationId))
-                .isPresent();
+        // A plan is ordered in one country, so a shared recipe counts only as the meal that is sold there.
+        return meal.market().equals(organisationMarketService.of(organisationId))
+                && offeredRecipeRepository
+                        .findById(meal.recipeId())
+                        .filter(recipe ->
+                                recipe.isShared() || recipe.getOrganisationId().equals(organisationId))
+                        .isPresent();
     }
 
     private Map<UUID, MealOffer> mealsOf(PlanVersion version) {
