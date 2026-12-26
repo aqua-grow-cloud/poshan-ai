@@ -1,0 +1,26 @@
+/** Every word of the pages on which staff plan the week (ADR 0014). */
+export const text = {
+  area: 'Area',
+  noAreas: 'There is no area yet.',
+  portions: (count: number) => `${count} portions`,
+  cooking: {
+    title: 'Who cooks what',
+    numbers: 'This week',
+    allocated: 'Paid portions with a kitchen',
+    of: (some: number, all: number) => `${some} of ${all}`,
+    open: 'Portions without a kitchen',
+    decideBy: 'Cancelled and refunded after',
+    ask: (count: number) => `Ask the kitchens (${count})`,
+    none: 'No work for kitchens in this week.',
+    cookOn: (day: string) => `cooked on ${day}`,
+    answerBy: (moment: string) => `answer by ${moment}`,
+    move: (name: string) => `Move ${name}`,
+    moveShort: 'Move',
+    toKitchen: 'To which kitchen?',
+    free: (count: number) => `${count} portions free`,
+    noOther: 'No other kitchen works in this area.',
+    portions: 'Portions',
+    reason: 'Reason',
+    submit: 'Move the work',
+  },
+} as const
