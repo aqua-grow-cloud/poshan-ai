@@ -4,11 +4,13 @@ import com.poshanai.platform.InvalidInputException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.Month;
 import java.time.ZoneId;
 import java.util.Currency;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
@@ -24,6 +26,11 @@ import java.util.stream.Stream;
  * @param vegetarianMark whether every meal has to be marked as vegetarian or not
  * @param eggsVegetarian whether food with egg counts as vegetarian
  * @param allergens the allergens that have to be named, with their names there; others are shown all the same
+ * @param seller who sells there, as it stands on invoices
+ * @param sellerRegion the state the seller is registered in; null where there are none or as long as it is not known
+ * @param partnerTaxNumber the tax number every partner states
+ * @param partnerSalesTaxNumber the number partners have if they are registered for the tax on sales; it contains the
+ *     other one. Null where there is no such number.
  * @param open whether customers are served; partners and areas can be prepared before
  */
 public record Market(
@@ -34,7 +41,7 @@ public record Market(
         String postcodeName,
         Pattern postcodePattern,
         String postcodeExample,
-        List<String> regions,
+        List<Region> regions,
         AddressForm addressForm,
         BankAccountForm bankAccount,
         int highestPriceCents,
@@ -43,6 +50,11 @@ public record Market(
         boolean vegetarianMark,
         boolean eggsVegetarian,
         Map<String, String> allergens,
+        Tax tax,
+        String seller,
+        Region sellerRegion,
+        NumberRule partnerTaxNumber,
+        NumberRule partnerSalesTaxNumber,
         boolean open) {
 
     /** The postcode as we keep it. Spaces are forgiven: many people write 500 001. */
@@ -59,7 +71,9 @@ public record Market(
         String region = address.region() == null || address.region().isBlank()
                 ? null
                 : address.region().strip();
-        if (regions.isEmpty() ? region != null : region == null || !regions.contains(region)) {
+        if (regions.isEmpty()
+                ? region != null
+                : region == null || region(region).isEmpty()) {
             throw new InvalidInputException(
                     regions.isEmpty()
                             ? "Addresses in " + name + " have no state."
@@ -91,6 +105,44 @@ public record Market(
     public String money(int cents) {
         String amount = "%d.%02d".formatted(Math.abs(cents) / 100, Math.abs(cents) % 100);
         return (cents < 0 ? "-" : "") + currency.getSymbol(Locale.ENGLISH) + amount;
+    }
+
+    public Optional<Region> region(String name) {
+        return regions.stream().filter(region -> region.name().equals(name)).findFirst();
+    }
+
+    /** The taxes on something delivered to this state; null for an address without a state. */
+    public List<String> taxShares(String regionName) {
+        Optional<Region> region = region(regionName);
+        if (region.isPresent()
+                && sellerRegion != null
+                && !sellerRegion.equals(region.get())
+                && !tax.sharesElsewhere().isEmpty()) {
+            return tax.sharesElsewhere();
+        }
+        return region.map(Region::taxShares).orElse(tax.shares());
+    }
+
+    /** What stands before the number of an invoice, for example DE-2027, or IN-26-27 where a tax year spans two. */
+    public String invoiceSeries(LocalDate day) {
+        int year = day.getMonthValue() < tax.yearStart().getValue() ? day.getYear() - 1 : day.getYear();
+        return code + "-"
+                + (tax.yearStart() == Month.JANUARY
+                        ? String.valueOf(year)
+                        : "%02d-%02d".formatted(year % 100, (year + 1) % 100));
+    }
+
+    /** A partner's number for the tax on sales, or null for a partner without one. */
+    public String salesTaxNumber(String input, String taxNumber) {
+        if (partnerSalesTaxNumber == null || input == null || input.isBlank()) {
+            return null;
+        }
+        String number = partnerSalesTaxNumber.check(input);
+        if (!number.contains(taxNumber)) {
+            throw new InvalidInputException("The " + partnerSalesTaxNumber.name() + " has to contain the "
+                    + partnerTaxNumber.name() + ". Please check both.");
+        }
+        return number;
     }
 
     public LocalDate today(Clock clock) {

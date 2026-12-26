@@ -47,6 +47,7 @@ class VerificationController {
     record DetailsRequest(
             @NotBlank @Size(max = 150) String legalName,
             @NotBlank @Size(max = 40) String taxNumber,
+            @Size(max = 30) @Schema(nullable = true) String salesTaxNumber,
             @Size(max = 42) @Schema(nullable = true) String iban,
             @Size(max = 30) @Schema(nullable = true) String accountNumber,
             @Size(max = 20) @Schema(nullable = true) String bankCode,
@@ -84,6 +85,7 @@ class VerificationController {
                 new VerificationDetails(
                         request.legalName(),
                         request.taxNumber(),
+                        request.salesTaxNumber(),
                         request.iban(),
                         request.accountNumber(),
                         request.bankCode(),

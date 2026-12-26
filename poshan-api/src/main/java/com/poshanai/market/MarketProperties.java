@@ -2,12 +2,15 @@ package com.poshanai.market;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
+import java.math.BigDecimal;
 import java.time.Duration;
+import java.time.Month;
 import java.time.ZoneId;
 import java.util.Currency;
 import java.util.List;
@@ -40,6 +43,41 @@ record MarketProperties(@NotEmpty Map<@Pattern(regexp = "[A-Z]{2}") String, @Not
         }
     }
 
+    record Place(@NotBlank String name, @NotBlank String code, List<@NotBlank String> taxShares) {
+
+        Region toRegion() {
+            return new Region(name, code, taxShares);
+        }
+    }
+
+    record Number(@NotBlank String name, @NotNull java.util.regex.Pattern pattern, String looks) {
+
+        NumberRule toRule() {
+            return new NumberRule(name, pattern.pattern(), looks);
+        }
+    }
+
+    record SalesTax(
+            @NotBlank String name,
+            @NotEmpty List<@NotNull @DecimalMin("0") BigDecimal> rates,
+            @NotEmpty List<@NotBlank String> shares,
+            List<@NotBlank String> sharesElsewhere,
+            String serviceCode,
+            String invoiceNote,
+            @NotNull Month yearStart) {
+
+        Tax toTax() {
+            return new Tax(
+                    name,
+                    rates,
+                    shares,
+                    sharesElsewhere == null ? List.of() : sharesElsewhere,
+                    serviceCode,
+                    invoiceNote,
+                    yearStart);
+        }
+    }
+
     record Profile(
             @NotBlank String name,
             @NotNull Currency currency,
@@ -47,7 +85,7 @@ record MarketProperties(@NotEmpty Map<@Pattern(regexp = "[A-Z]{2}") String, @Not
             @NotBlank String postcodeName,
             @NotNull java.util.regex.Pattern postcodePattern,
             @NotBlank String postcodeExample,
-            List<@NotBlank String> regions,
+            List<@NotNull @Valid Place> regions,
             @NotNull AddressForm addressForm,
             @NotNull BankAccountForm bankAccount,
             @Positive int highestPriceCents,
@@ -56,7 +94,48 @@ record MarketProperties(@NotEmpty Map<@Pattern(regexp = "[A-Z]{2}") String, @Not
             @NotNull Boolean vegetarianMark,
             @NotNull Boolean eggsVegetarian,
             @NotEmpty Map<@NotBlank String, @NotBlank String> allergens,
+            @NotNull @Valid SalesTax tax,
+            @NotBlank String seller,
+            String sellerTaxNumber,
+            @NotNull @Valid Number partnerTaxNumber,
+            @Valid Number partnerSalesTaxNumber,
             boolean open) {
+
+        List<Region> toRegions() {
+            return regions == null
+                    ? List.of()
+                    : regions.stream().map(Place::toRegion).toList();
+        }
+
+        private boolean hasSellerTaxNumber() {
+            return sellerTaxNumber != null && !sellerTaxNumber.isBlank();
+        }
+
+        String sellerOnInvoices() {
+            return hasSellerTaxNumber() ? seller + ", " + partnerSalesTaxNumber.name() + " " + sellerTaxNumber : seller;
+        }
+
+        /** The state our own tax number is from; null without a number or where there are no states. */
+        Region sellerRegion() {
+            return hasSellerTaxNumber()
+                    ? toRegions().stream()
+                            .filter(region -> sellerTaxNumber.startsWith(region.code()))
+                            .findFirst()
+                            .orElse(null)
+                    : null;
+        }
+
+        @AssertTrue(message = "needs our own tax number to look like the partners' and to be from a state on the list")
+        boolean isSellerTaxNumberValid() {
+            return !hasSellerTaxNumber()
+                    || partnerSalesTaxNumber != null
+                            && partnerSalesTaxNumber.pattern() != null
+                            && partnerSalesTaxNumber
+                                    .pattern()
+                                    .matcher(sellerTaxNumber)
+                                    .matches()
+                            && (toRegions().isEmpty() || sellerRegion() != null);
+        }
 
         @AssertTrue(message = "needs a payment notice in whole hours")
         boolean isPaymentNoticeInHours() {

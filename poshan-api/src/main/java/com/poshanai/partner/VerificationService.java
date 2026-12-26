@@ -77,7 +77,14 @@ public class VerificationService {
         String foodLicence = verification.getType() == OrganisationType.KITCHEN && market.foodLicence() != null
                 ? market.foodLicence().check(details.foodLicence())
                 : null;
-        verification.describe(details, account, foodLicence, clock.instant());
+        String taxNumber = market.partnerTaxNumber().check(details.taxNumber());
+        verification.describe(
+                details,
+                taxNumber,
+                market.salesTaxNumber(details.salesTaxNumber(), taxNumber),
+                account,
+                foodLicence,
+                clock.instant());
         record(AuditAction.PARTNER_DETAILS_CHANGED, caller, verification, Map.of());
         return toView(verification);
     }
@@ -267,6 +274,7 @@ public class VerificationService {
                 verification.getDecidedAt(),
                 verification.getLegalName(),
                 verification.getTaxNumber(),
+                verification.getSalesTaxNumber(),
                 verification.accountEnding(),
                 verification.getBankCode(),
                 verification.getFoodLicence(),

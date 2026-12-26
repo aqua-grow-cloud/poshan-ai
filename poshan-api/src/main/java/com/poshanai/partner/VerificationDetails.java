@@ -4,6 +4,7 @@ package com.poshanai.partner;
 public record VerificationDetails(
         String legalName,
         String taxNumber,
+        String salesTaxNumber,
         String iban,
         String accountNumber,
         String bankCode,

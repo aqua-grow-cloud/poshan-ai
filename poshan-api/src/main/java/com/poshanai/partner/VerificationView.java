@@ -24,6 +24,7 @@ public record VerificationView(
         @Schema(nullable = true) Instant decidedAt,
         @Schema(nullable = true) String legalName,
         @Schema(nullable = true) String taxNumber,
+        @Schema(nullable = true) String salesTaxNumber,
         @Schema(nullable = true) String accountEnding,
         @Schema(nullable = true) String bankCode,
         @Schema(nullable = true) String foodLicence,

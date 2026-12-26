@@ -52,6 +52,10 @@ public class Charge extends AssignedIdEntity {
     @Column(nullable = false, updatable = false)
     private String recipient;
 
+    /** The state something is delivered to; null where addresses have none. */
+    @Column(updatable = false)
+    private String region;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ChargeStatus status;
@@ -84,6 +88,7 @@ public class Charge extends AssignedIdEntity {
         this.amountCents = order.amountCents();
         this.paymentMethod = order.paymentMethod();
         this.recipient = order.recipient();
+        this.region = order.region();
         this.lines.addAll(order.lines());
         this.status = ChargeStatus.NEW;
         this.createdAt = now;

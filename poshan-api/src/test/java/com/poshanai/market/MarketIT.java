@@ -141,6 +141,7 @@ class MarketIT extends CommercialIntegrationTest {
                         .body())
                 .contains("at most €1000.00");
         dear = mealBody("LUNCH", 150_000, indian);
+        dear.put("taxPercent", 5);
         ok("POST", MEALS, "operator", Map.of("recipeId", recipe, "market", "IN", "meal", dear));
 
         permit("operator", "FINANCE");
@@ -197,6 +198,8 @@ class MarketIT extends CommercialIntegrationTest {
     }
 
     private static Map<String, Object> meal(UUID recipeId, String market, UUID kitchen) {
-        return Map.of("recipeId", recipeId, "market", market, "meal", mealBody("LUNCH", 18_000, kitchen));
+        Map<String, Object> body = mealBody("LUNCH", 18_000, kitchen);
+        body.put("taxPercent", market.equals("IN") ? 5 : 7);
+        return Map.of("recipeId", recipeId, "market", market, "meal", body);
     }
 }

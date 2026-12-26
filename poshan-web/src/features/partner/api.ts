@@ -49,6 +49,7 @@ const verificationSchema = z.object({
   reason: z.string().nullish(),
   legalName: z.string().nullish(),
   taxNumber: z.string().nullish(),
+  salesTaxNumber: z.string().nullish(),
   accountEnding: z.string().nullish(),
   bankCode: z.string().nullish(),
   foodLicence: z.string().nullish(),

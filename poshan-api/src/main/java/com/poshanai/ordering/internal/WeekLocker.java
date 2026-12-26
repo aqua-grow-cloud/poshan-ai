@@ -72,12 +72,14 @@ public class WeekLocker {
         } else if (total == 0) {
             week.lock(true, clock.instant());
         } else {
+            InvoiceAddress invoiceAddress = checkout.invoiceAddress(week.getUserId(), week.getWeek());
             week.owes(chargeService.open(new ChargeOrder(
                     week.getId(),
                     week.getUserId(),
                     coverageService.marketOf(week.getAreaId()),
                     subscription.getPaymentMethod(),
-                    checkout.recipient(week.getUserId(), week.getWeek()),
+                    invoiceAddress.text(),
+                    invoiceAddress.region(),
                     bill)));
             week.lock(false, clock.instant());
             if (!weekClock.paymentNotice(week.getAreaId()).isZero()) {

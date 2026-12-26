@@ -22,7 +22,7 @@ public class InvoiceService {
 
     @Transactional(readOnly = true)
     public List<InvoiceView> mine(AccountView caller) {
-        return invoiceRepository.findByUserIdOrderByNumberDesc(caller.id()).stream()
+        return invoiceRepository.findByUserIdOrderByIssuedAtDescNumberDesc(caller.id()).stream()
                 .map(this::toView)
                 .toList();
     }
@@ -39,14 +39,24 @@ public class InvoiceService {
                         .orElseThrow();
         return new InvoiceView(
                 invoice.getId(),
-                "%08d".formatted(invoice.getNumber()),
+                invoice.fullNumber(),
                 charge.getMarket(),
                 invoice.getKind(),
                 invoice.getIssuedAt(),
                 invoice.getSeller(),
                 charge.getRecipient(),
+                invoice.getPlace(),
+                invoice.getServiceCode(),
+                invoice.getNote(),
+                invoice.getRefundId() == null
+                        ? null
+                        : invoiceRepository
+                                .findByChargeIdAndRefundIdIsNull(charge.getId())
+                                .map(corrected ->
+                                        new InvoiceView.Reference(corrected.fullNumber(), corrected.getIssuedAt()))
+                                .orElse(null),
                 lines,
-                TaxPart.of(lines),
+                TaxPart.of(lines, invoice.taxShareNames()),
                 lines.stream().mapToInt(MoneyLine::amountCents).sum());
     }
 }

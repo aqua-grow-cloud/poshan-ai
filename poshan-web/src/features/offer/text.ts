@@ -101,7 +101,7 @@ export const text = {
     category: 'Kind of meal',
     portion: 'Portion in grams',
     price: (currency: string) => `Price in ${currency}`,
-    tax: 'VAT in percent',
+    tax: (name: string) => (name ? `${name} in percent` : 'Tax in percent'),
     packaging: 'Packaging',
     useBy: 'Days it keeps',
     kitchens: 'Kitchens that can cook it',

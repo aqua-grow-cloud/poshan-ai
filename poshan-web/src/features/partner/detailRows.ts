@@ -9,6 +9,7 @@ export const detailRows = (verification: Verification) =>
   [
     [words.legalName, verification.legalName],
     [words.taxNumber, verification.taxNumber],
+    [words.salesTaxNumber, verification.salesTaxNumber],
     [
       verification.bankCode ? words.accountNumber : words.iban,
       verification.accountEnding ? `•••• ${verification.accountEnding}` : null,

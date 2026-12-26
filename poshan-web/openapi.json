@@ -8293,6 +8293,11 @@
             "maxLength" : 40,
             "minLength" : 0
           },
+          "salesTaxNumber" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 30,
+            "minLength" : 0
+          },
           "iban" : {
             "type" : [ "string", "null" ],
             "maxLength" : 42,
@@ -8414,6 +8419,9 @@
             "type" : [ "string", "null" ]
           },
           "taxNumber" : {
+            "type" : [ "string", "null" ]
+          },
+          "salesTaxNumber" : {
             "type" : [ "string", "null" ]
           },
           "accountEnding" : {
@@ -12716,9 +12724,31 @@
           "taxCents" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "shares" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TaxShare"
+            }
           }
         },
-        "required" : [ "grossCents", "taxCents", "taxPercent" ]
+        "required" : [ "grossCents", "shares", "taxCents", "taxPercent" ]
+      },
+      "TaxShare" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "percent" : {
+            "type" : "number"
+          },
+          "cents" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "cents", "name", "percent" ]
       },
       "SwapRequest" : {
         "type" : "object",
@@ -14518,6 +14548,19 @@
           "recipient" : {
             "type" : "string"
           },
+          "place" : {
+            "type" : [ "string", "null" ]
+          },
+          "serviceCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "note" : {
+            "type" : [ "string", "null" ]
+          },
+          "corrects" : {
+            "type" : "null",
+            "$ref" : "#/components/schemas/Reference"
+          },
           "lines" : {
             "type" : "array",
             "items" : {
@@ -14552,6 +14595,19 @@
           }
         },
         "required" : [ "amountCents", "description", "taxPercent" ]
+      },
+      "Reference" : {
+        "type" : "object",
+        "properties" : {
+          "number" : {
+            "type" : "string"
+          },
+          "issuedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "issuedAt", "number" ]
       },
       "AdaptableRecipeView" : {
         "type" : "object",
@@ -14644,11 +14700,42 @@
               "type" : "string"
             }
           },
+          "taxName" : {
+            "type" : "string"
+          },
+          "taxRates" : {
+            "type" : "array",
+            "items" : {
+              "type" : "number"
+            }
+          },
+          "partnerTaxNumber" : {
+            "$ref" : "#/components/schemas/NumberRule"
+          },
+          "partnerSalesTaxNumber" : {
+            "type" : "null",
+            "$ref" : "#/components/schemas/NumberRule"
+          },
           "open" : {
             "type" : "boolean"
           }
         },
-        "required" : [ "addressForm", "allergens", "bankAccount", "code", "currency", "name", "open", "paymentNoticeHours", "postcodeExample", "postcodeName", "postcodePattern", "regions", "timeZone", "vegetarianMark" ]
+        "required" : [ "addressForm", "allergens", "bankAccount", "code", "currency", "name", "open", "partnerTaxNumber", "paymentNoticeHours", "postcodeExample", "postcodeName", "postcodePattern", "regions", "taxName", "taxRates", "timeZone", "vegetarianMark" ]
+      },
+      "NumberRule" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "pattern" : {
+            "type" : "string"
+          },
+          "looks" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "name", "pattern" ]
       },
       "BoxLabel" : {
         "type" : "object",

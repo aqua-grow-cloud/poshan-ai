@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router'
-import { useFormats, useFormatsOf } from '@/components/market/useFormats'
+import { useFormats, useFormatsOf, useMarket } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
 import { fetchInvoices, type Invoice, invoicesKey } from './api'
 import { CustomerShell } from './CustomerShell'
@@ -57,6 +57,8 @@ export function InvoicePage() {
 
 function InvoiceDetail({ invoice }: { invoice: Invoice }) {
   const { dayOf, money } = useFormats(invoice.market)
+  const { taxName } = useMarket(invoice.market)
+  const { corrects, place, serviceCode, note } = invoice
   return (
     <article className="max-w-2xl space-y-6">
       <h1 className="text-2xl font-semibold">{nameOf(invoice)}</h1>
@@ -65,6 +67,9 @@ function InvoiceDetail({ invoice }: { invoice: Invoice }) {
           [words.date, dayOf(invoice.issuedAt)],
           [words.seller, invoice.seller],
           [words.recipient, invoice.recipient],
+          ...(corrects ? [[words.corrects, words.correctsOf(corrects.number, dayOf(corrects.issuedAt))] as const] : []),
+          ...(place ? [[words.place, place] as const] : []),
+          ...(serviceCode ? [[words.serviceCode, serviceCode] as const] : []),
         ]}
       />
       <table className="w-full text-sm">
@@ -74,7 +79,7 @@ function InvoiceDetail({ invoice }: { invoice: Invoice }) {
               {words.item}
             </th>
             <th scope="col" className="py-2 font-normal">
-              {words.vat}
+              {taxName}
             </th>
             <th scope="col" className="py-2 text-right font-normal">
               {words.amount}
@@ -100,9 +105,16 @@ function InvoiceDetail({ invoice }: { invoice: Invoice }) {
           </tr>
         </tfoot>
       </table>
-      <p className="text-sm text-muted">
-        {invoice.taxes.map((tax) => text.order.tax(tax.taxPercent, money(tax.taxCents))).join(' ')}
-      </p>
+      <section aria-label={words.taxes} className="space-y-2">
+        <h2 className="text-sm font-semibold">{words.taxes}</h2>
+        <Facts
+          rows={invoice.taxes.flatMap((tax) => [
+            [words.net(tax.taxPercent), money(tax.grossCents - tax.taxCents)] as const,
+            ...tax.shares.map((share) => [`${share.percent} % ${share.name}`, money(share.cents)] as const),
+          ])}
+        />
+      </section>
+      {note ? <p className="text-sm">{note}</p> : null}
       <Button variant="outline" className="print:hidden" onClick={() => globalThis.print()}>
         {words.print}
       </Button>

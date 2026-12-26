@@ -29,6 +29,13 @@ import tools.jackson.databind.JsonNode;
             "poshan.commercial.markets.FR.allergens.MILK=Milk",
             "poshan.commercial.markets.FR.vegetarian-mark=false",
             "poshan.commercial.markets.FR.eggs-vegetarian=true",
+            "poshan.commercial.markets.FR.seller=Poshan France",
+            "poshan.commercial.markets.FR.tax.name=VAT",
+            "poshan.commercial.markets.FR.tax.rates=10",
+            "poshan.commercial.markets.FR.tax.shares=VAT",
+            "poshan.commercial.markets.FR.tax.year-start=JANUARY",
+            "poshan.commercial.markets.FR.partner-tax-number.name=tax number",
+            "poshan.commercial.markets.FR.partner-tax-number.pattern=.+",
             "poshan.commercial.markets.FR.open=true"
         })
 class CountryRulesIT extends CommercialIntegrationTest {
@@ -147,6 +154,50 @@ class CountryRulesIT extends CommercialIntegrationTest {
                         .at("/0/address")
                         .asText())
                 .isEqualTo("Flat 4B, Lotus Residency, Road 12, Banjara Hills, Hyderabad, Telangana 500001");
+    }
+
+    @Test
+    void anIndianPartnerStatesPanAndGstin() throws Exception {
+        UUID organisation = organisationIn("IN", "alice", "NUTRITIONIST", "Alice");
+        String path = "/api/v1/verifications/" + verificationOf("alice", organisation, null) + "/details";
+        Map<String, Object> details = indianDetails();
+        details.put("taxNumber", " aapfu 0939f ");
+        details.put("salesTaxNumber", "36 aapfu0939f1zv");
+        JsonNode saved = ok("PUT", path, "alice", details);
+        assertThat(saved.get("taxNumber").asText()).isEqualTo("AAPFU0939F");
+        assertThat(saved.get("salesTaxNumber").asText()).isEqualTo("36AAPFU0939F1ZV");
+
+        details.put("salesTaxNumber", " ");
+        assertThat(ok("PUT", path, "alice", details).get("salesTaxNumber").isNull())
+                .as("small firms have no GSTIN")
+                .isTrue();
+        details.put("salesTaxNumber", "36AAPFU0939F1Z");
+        assertThat(call("PUT", path, "alice", details).body()).contains("GSTIN");
+        details.put("salesTaxNumber", "36AAAAA0000A1ZV");
+        assertThat(call("PUT", path, "alice", details).body()).contains("GSTIN", "PAN");
+        details.put("salesTaxNumber", null);
+        details.put("taxNumber", "99/123/45678");
+        assertThat(call("PUT", path, "alice", details).body()).contains("PAN");
+
+        UUID german = organisationIn("DE", "bob", "NUTRITIONIST", "Bob");
+        String germanPath = "/api/v1/verifications/" + verificationOf("bob", german, null) + "/details";
+        Map<String, Object> germanDetails = details();
+        germanDetails.put("salesTaxNumber", "36AAPFU0939F1ZV");
+        JsonNode kept = ok("PUT", germanPath, "bob", germanDetails);
+        assertThat(kept.get("taxNumber").asText()).isEqualTo("99/123/45678");
+        assertThat(kept.get("salesTaxNumber").isNull()).isTrue();
+    }
+
+    @Test
+    void aMealCarriesATaxRateOfItsCountry() throws Exception {
+        UUID indian = approvedKitchen("carol", organisationIn("IN", "carol", "KITCHEN", "Indian"), "Old", "500001");
+        UUID nutritionist = organisationIn("IN", "alice", "NUTRITIONIST", "Alice Nutrition");
+        approve("alice", nutritionist, null, "NUTRITIONIST");
+        UUID dal = meal("alice", nutritionist, "Dal", "LUNCH", 18_000, indian, ingredient("Test lentils", "VEGAN"));
+        Map<String, Object> body = mealBody("LUNCH", 18_000, indian);
+        HttpResponse<String> refused = call("PUT", "/api/v1/operator/meals/" + dal, "operator", body);
+        assertThat(refused.statusCode()).isEqualTo(400);
+        assertThat(refused.body()).contains("GST", "5 %", "18 %");
     }
 
     @Test

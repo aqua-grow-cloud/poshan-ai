@@ -16,7 +16,7 @@ const invoice: Schemas['InvoiceView'] = {
   seller: 'Poshan GmbH, Stuttgart',
   recipient: 'Alice Example, Herdweg 1, 70173 Stuttgart',
   lines: [{ description: 'Lentils with rice', amountCents: 890, taxPercent: 7 }],
-  taxes: [{ taxPercent: 7, grossCents: 890, taxCents: 58 }],
+  taxes: [{ taxPercent: 7, grossCents: 890, taxCents: 58, shares: [{ name: 'VAT', percent: 7, cents: 58 }] }],
   totalCents: 890,
 }
 
@@ -190,6 +190,48 @@ describe('Card and invoices', () => {
     expect(screen.getByText('Poshan GmbH, Stuttgart')).toBeInTheDocument()
     expect(screen.getByRole('row', { name: 'Lentils with rice 7 % €8.90' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Print or save as PDF' })).toBeInTheDocument()
+    const tax = within(screen.getByRole('region', { name: 'Tax in the total' }))
+    expect(tax.getByText('Before tax, at 7 %').nextSibling).toHaveTextContent('€8.32')
+    expect(tax.getByText('7 % VAT').nextSibling).toHaveTextContent('€0.58')
+    expect(screen.queryByText('Place of supply')).not.toBeInTheDocument()
+  })
+
+  it('shows on an Indian credit note what the law asks for', async () => {
+    answers('/me/invoices', [
+      {
+        ...invoice,
+        market: 'IN',
+        number: 'IN-26-27-0000002',
+        kind: 'CREDIT_NOTE',
+        place: 'Telangana (36)',
+        serviceCode: 'SAC 996331',
+        note: 'Tax is not payable on reverse charge.',
+        corrects: { number: 'IN-26-27-0000001', issuedAt: '2026-12-31T11:00:00Z' },
+        lines: [{ description: 'Dal', amountCents: -10000, taxPercent: 5 }],
+        taxes: [
+          {
+            taxPercent: 5,
+            grossCents: -10000,
+            taxCents: -476,
+            shares: [
+              { name: 'CGST', percent: 2.5, cents: -238 },
+              { name: 'SGST', percent: 2.5, cents: -238 },
+            ],
+          },
+        ],
+        totalCents: -10000,
+      },
+    ])
+    renderAt('/subscription/invoices/inv1')
+    expect(await screen.findByRole('heading', { name: 'Credit note IN-26-27-0000002' })).toBeInTheDocument()
+    expect(screen.getByText('For invoice').nextSibling).toHaveTextContent(/^IN-26-27-0000001 of .*2026/)
+    expect(screen.getByText('Place of supply').nextSibling).toHaveTextContent('Telangana (36)')
+    expect(screen.getByText('SAC 996331')).toBeInTheDocument()
+    expect(screen.getByText('Tax is not payable on reverse charge.')).toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'GST' })).toBeInTheDocument()
+    expect(screen.getByText('Before tax, at 5 %').nextSibling).toHaveTextContent('-₹95.24')
+    expect(screen.getByText('2.5 % CGST').nextSibling).toHaveTextContent('-₹2.38')
+    expect(screen.getByText('2.5 % SGST').nextSibling).toHaveTextContent('-₹2.38')
   })
 })
 

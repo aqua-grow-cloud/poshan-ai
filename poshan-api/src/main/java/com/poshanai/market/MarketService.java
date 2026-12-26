@@ -26,9 +26,7 @@ public class MarketService {
                         entry.getValue().postcodeName(),
                         entry.getValue().postcodePattern(),
                         entry.getValue().postcodeExample(),
-                        entry.getValue().regions() == null
-                                ? List.of()
-                                : List.copyOf(entry.getValue().regions()),
+                        entry.getValue().toRegions(),
                         entry.getValue().addressForm(),
                         entry.getValue().bankAccount(),
                         entry.getValue().highestPriceCents(),
@@ -39,6 +37,13 @@ public class MarketService {
                         entry.getValue().vegetarianMark(),
                         entry.getValue().eggsVegetarian(),
                         Map.copyOf(entry.getValue().allergens()),
+                        entry.getValue().tax().toTax(),
+                        entry.getValue().sellerOnInvoices(),
+                        entry.getValue().sellerRegion(),
+                        entry.getValue().partnerTaxNumber().toRule(),
+                        entry.getValue().partnerSalesTaxNumber() == null
+                                ? null
+                                : entry.getValue().partnerSalesTaxNumber().toRule(),
                         entry.getValue().open()))
                 .sorted(Comparator.comparing(Market::code))
                 .toList();
@@ -58,13 +63,17 @@ public class MarketService {
                         market.postcodeName(),
                         market.postcodePattern().pattern(),
                         market.postcodeExample(),
-                        market.regions(),
+                        market.regions().stream().map(Region::name).toList(),
                         market.addressForm(),
                         market.bankAccount(),
                         market.paymentNotice().toHours(),
                         market.foodLicence(),
                         market.vegetarianMark(),
                         new TreeMap<>(market.allergens()),
+                        market.tax().name(),
+                        market.tax().rates(),
+                        market.partnerTaxNumber(),
+                        market.partnerSalesTaxNumber(),
                         market.open()))
                 .toList();
     }

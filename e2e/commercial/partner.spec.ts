@@ -77,7 +77,8 @@ test('an Indian company enters an account number and an IFSC instead of an IBAN'
   await page.getByRole('button', { name: 'Apply' }).click()
 
   await page.getByLabel('Legal name').fill('Sample Riders')
-  await page.getByLabel('Tax number').fill('Sample')
+  await page.getByLabel('PAN').fill('AAPFU0939F')
+  await page.getByLabel('GSTIN').fill('36AAPFU0939F1ZV')
   await page.getByLabel('Account number', { exact: true }).fill('001234567890')
   await page.getByLabel('Account number again').fill('001234567890')
   await page.getByLabel('IFSC').fill('SBIN0001234')
@@ -86,6 +87,7 @@ test('an Indian company enters an account number and an IFSC instead of an IBAN'
 
   await expect(page.getByText('•••• 7890')).toBeVisible()
   await expect(page.getByText('SBIN0001234', { exact: true })).toBeVisible()
+  await expect(page.getByText('36AAPFU0939F1ZV', { exact: true })).toBeVisible()
   await page.setViewportSize({ width: 320, height: 640 })
   expect(await overflow(page)).toBeLessThanOrEqual(0)
 })

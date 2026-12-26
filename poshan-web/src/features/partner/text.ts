@@ -38,6 +38,8 @@ export const text = {
     details: 'Details',
     legalName: 'Legal name',
     taxNumber: 'Tax number',
+    salesTaxNumber: 'Sales tax number',
+    ifRegistered: (looks: string) => `Only if you are registered. ${looks}`,
     iban: 'IBAN',
     ibanHint: 'We pay you here. After saving, only the last four characters are shown, so enter it again to change details.',
     accountNumber: 'Account number',

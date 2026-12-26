@@ -65,6 +65,19 @@ Decided for the implementation:
     wishes, plans, orders and replaced ingredients all follow it.
   - Allergens carry the names the market prescribes, and the prescribed ones come first. Others that we know, such as
     sesame and mustard in India, are shown all the same: leaving one out could harm somebody.
+- **Tax and invoices are part of a market** (`tax`, `seller`, `partner-tax-number`, `partner-sales-tax-number`). India's
+  come from the [CGST Rules, 2017](https://cbic-gst.gov.in/pdf/01012020-CGST-Rules-2017-Part-A-Rules.pdf), rule 46 for
+  invoices and rule 53 (1A) for credit notes:
+  - A meal can only have a tax rate of its market, and invoices call the tax by its name there.
+  - In India half of the tax goes to the country (CGST) and half to the state (SGST, or UTGST in five union
+    territories). A delivery to another state than the seller's carries IGST instead. Our own state is the one our GSTIN
+    begins with. Both halves are rounded alike, so the tax is always their sum.
+  - **Invoice numbers count per market and tax year**, without gaps: `DE-2027-0000001`, and `IN-26-27-0000001` because
+    India's tax year starts in April. India allows at most 16 characters and wants a number to be unique within the tax
+    year. Invoices from before keep their eight digits.
+  - An invoice keeps the seller, the names of the taxes, the state and the notes as they were on the day of issue. A
+    credit note names the invoice it corrects.
+  - Partners in India state their PAN, and their GSTIN if they are registered. The GSTIN has to contain the PAN.
 
 ## Alternatives considered
 
@@ -74,7 +87,11 @@ Decided for the implementation:
 
 ## Consequences
 
-- Still German everywhere, and to be done in later steps: tax numbers and invoices, legal texts. **India must not be opened before these are done.**
+- Still German everywhere, and to be done in a later step: legal texts. **India must not be opened before these are done.**
+- A tax adviser has to confirm the rates (Germany 7 and 19 %, India 5 and 18 %), the service code 996331 and the rate of
+  the delivery fee, which is the highest of the meals. There is one GSTIN for all of India; with kitchens in a second
+  state we need one there as well, and the settings then have to hold several.
+- What we owe partners is not yet a tax document: nothing is withheld (TDS), and partners send no tax invoices.
 - In India the framework gives the duty to notify, and to let the customer refuse a payment, to the customer's bank. Our
   mail does not replace that. The payment provider for India has to pass the announcement on to the bank; a refusal there
   reaches us as a refused payment. The framework also wants a contact for complaints, which the legal texts have to name.

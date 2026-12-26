@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useNavigate, useParams } from 'react-router'
 import { DietMark } from '@/components/market/DietMark'
 import { useAllergens, useMarkedName } from '@/components/market/food'
-import { useFormats } from '@/components/market/useFormats'
+import { useFormats, useMarket } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
 import { useSession } from '@/features/authentication'
 import { fetchPlan, type Plan } from './api'
@@ -26,6 +26,7 @@ export function CustomerPlanPage() {
 
 function PlanDetail({ plan }: { plan: Plan }) {
   const { money } = useFormats(plan.market)
+  const { taxName } = useMarket(plan.market)
   const navigate = useNavigate()
   const signedIn = useSession().status === 'signed-in'
   const choose = () => {
@@ -47,7 +48,7 @@ function PlanDetail({ plan }: { plan: Plan }) {
             [text.plan.from, date(plan.firstWeek)],
           ]}
         />
-        <p className="text-sm text-muted">{text.plan.priceHint}</p>
+        <p className="text-sm text-muted">{text.plan.priceHint(taxName)}</p>
         <Button size="lg" onClick={choose}>
           {text.plan.choose}
         </Button>
