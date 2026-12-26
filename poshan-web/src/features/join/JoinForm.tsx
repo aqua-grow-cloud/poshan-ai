@@ -8,7 +8,7 @@ import { StatusMessage } from '@/components/ui/status-message'
 import { redirectTo } from '@/utils/navigation'
 import { LOGIN_URL } from '@/features/authentication/api'
 import { join } from './api'
-import { declarationText } from './declaration'
+import { declarationText } from '@/components/profile/declaration'
 
 const formSchema = z
   .object({

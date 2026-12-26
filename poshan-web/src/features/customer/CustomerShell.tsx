@@ -6,6 +6,7 @@ import { cn } from '@/utils/cn'
 import { text } from './text'
 
 const DISCOVER = { to: '/discover', label: text.menu.discover }
+const VISITOR_MENU = [DISCOVER, { to: '/sign-up', label: text.menu.signUp }]
 const CUSTOMER_MENU = [
   { to: '/week', label: text.menu.week },
   DISCOVER,
@@ -22,7 +23,7 @@ export function CustomerShell({ children }: { children: ReactNode }) {
       account={signedIn ? <SignOutButton /> : <SignInButton variant="outline" />}
       navigation={
         <nav aria-label={text.menu.label} className="mx-auto flex max-w-5xl overflow-x-auto px-2 sm:px-1">
-          {(signedIn ? CUSTOMER_MENU : [DISCOVER]).map((entry) => (
+          {(signedIn ? CUSTOMER_MENU : VISITOR_MENU).map((entry) => (
             <NavLink
               key={entry.to}
               to={entry.to}

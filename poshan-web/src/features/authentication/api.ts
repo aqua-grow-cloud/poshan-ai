@@ -7,6 +7,7 @@ const sessionSchema = z.object({
   displayName: z.string().nullable(),
   roles: z.array(z.string()),
   noAllergyDeclaredAt: z.string().nullish(),
+  declarationVersion: z.string().optional(),
   /** Only the commercial service sends the mail that confirms an address. */
   emailVerified: z.boolean().optional(),
 })

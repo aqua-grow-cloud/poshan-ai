@@ -4,6 +4,7 @@ import type { Schemas } from '@/services/api/contract'
 export type Category = Schemas['MealOffer']['category']
 export type Allergen = Schemas['MealOffer']['allergens'][number]
 export type Diet = Schemas['MealOffer']['diets'][number]
+export type Goal = Schemas['DietaryProfile']['goals'][number]
 export type Weekday = Schemas['PlanSlotInput']['weekday']
 
 export const CATEGORY: Record<Category, string> = {
@@ -25,6 +26,13 @@ export const WEEKDAY: Record<Weekday, string> = {
 }
 
 export const DIET: Record<Diet, string> = { VEGETARIAN: 'Vegetarian', VEGAN: 'Vegan' }
+
+export const GOAL: Record<Goal, string> = {
+  HIGH_PROTEIN: 'High in protein',
+  HIGH_FIBRE: 'High in fibre',
+  LOWER_CALORIE: 'Fewer calories',
+  LOWER_CARB: 'Less carbohydrate',
+}
 
 export const ALLERGEN: Record<Allergen, string> = {
   CELERY: 'Celery',

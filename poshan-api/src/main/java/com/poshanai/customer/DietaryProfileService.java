@@ -52,13 +52,9 @@ public class DietaryProfileService {
                         ingredientLookupService.namesOf(wishes.getExcludedIngredientIds()),
                         Set.copyOf(wishes.getCuisines()),
                         Set.copyOf(wishes.getGoals()),
-                        confirmed))
-                .orElseGet(() -> new DietaryProfile(null, List.of(), Set.of(), Set.of(), confirmed));
-    }
-
-    @Transactional(readOnly = true)
-    public boolean isSaved(UUID userId) {
-        return dietaryWishesRepository.findByUserId(userId).isPresent();
+                        confirmed,
+                        true))
+                .orElseGet(() -> new DietaryProfile(null, List.of(), Set.of(), Set.of(), confirmed, false));
     }
 
     @Transactional

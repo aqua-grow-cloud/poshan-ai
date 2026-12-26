@@ -12,6 +12,7 @@ export const alice = {
   displayName: 'Alice Example',
   roles: [] as string[],
   emailVerified: true,
+  declarationVersion: '2026-11-v1',
 }
 
 /** Opens the app at a path, the way a browser would after following a link. */

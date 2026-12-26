@@ -1,7 +1,8 @@
 import { z } from 'zod'
 import { apiCommand, apiRequest } from '@/services/api/client'
 import type { Schemas } from '@/services/api/contract'
-import { ALLERGEN, type Allergen, CATEGORY, type Category, DIET, type Diet, keysOf, WEEKDAY } from './words'
+import { ingredientOptionSchema } from '@/services/api/profile'
+import { ALLERGEN, type Allergen, CATEGORY, type Category, DIET, type Diet, GOAL, keysOf, WEEKDAY } from './words'
 
 const category = z.enum(keysOf(CATEGORY))
 const weekday = z.enum(keysOf(WEEKDAY))
@@ -90,3 +91,59 @@ export const fetchMeals = ({ without, ...filters }: MealFilters, signal?: AbortS
 
 export const fetchMeal = (mealId: string, signal?: AbortSignal) =>
   apiRequest(`/api/v1/menu/meals/${encodeURIComponent(mealId)}`, mealSchema, { signal })
+
+/* ---------- Joining ---------- */
+
+export const fetchTermsVersion = async (signal?: AbortSignal) =>
+  (await apiRequest('/api/v1/registration/terms', z.object({ customerTermsVersion: z.string() }), { signal }))
+    .customerTermsVersion
+
+export const signUp = (form: Schemas['RegisterRequest']) =>
+  apiCommand('/api/v1/registration', { method: 'POST', body: form })
+
+export const confirmEmail = (token: string) =>
+  apiCommand('/api/v1/registration/verify', { method: 'POST', body: { token } })
+
+export const sendConfirmationAgain = () => apiCommand('/api/v1/me/email-verification', { method: 'POST' })
+
+export const declareNoAllergy = (textVersion: string) =>
+  apiCommand('/api/v1/me/consents/no-allergy-declaration', { method: 'POST', body: { textVersion } })
+
+const wishesSchema = z.object({
+  diet: diet.nullish(),
+  excludedIngredients: z.array(ingredientOptionSchema),
+  cuisines: z.array(z.string()),
+  goals: z.array(z.enum(keysOf(GOAL))),
+  noAllergyConfirmed: z.boolean(),
+  saved: z.boolean(),
+}) satisfies z.ZodType<Schemas['DietaryProfile']>
+export type Wishes = z.infer<typeof wishesSchema>
+export const wishesKey = ['dietary-profile'] as const
+
+export const fetchWishes = (signal?: AbortSignal) => apiRequest('/api/v1/me/dietary-profile', wishesSchema, { signal })
+
+export const saveWishes = (wishes: Schemas['DietaryProfileRequest']) =>
+  apiRequest('/api/v1/me/dietary-profile', wishesSchema, { method: 'PUT', body: wishes })
+
+const addressSchema = z.object({
+  recipientName: z.string(),
+  street: z.string(),
+  houseNumber: z.string(),
+  postcode: z.string(),
+  city: z.string(),
+  phone: z.string(),
+  instructions: z.string(),
+  unattendedAllowed: z.boolean(),
+  verified: z.boolean(),
+  covered: z.boolean(),
+  validFromWeek: z.string(),
+}) satisfies z.ZodType<Schemas['AddressView']>
+export type Address = z.infer<typeof addressSchema>
+export const addressesKey = ['addresses'] as const
+
+/** The address in use, then the one that takes over later, if there is one. */
+export const fetchAddresses = (signal?: AbortSignal) =>
+  apiRequest('/api/v1/me/addresses', z.array(addressSchema), { signal })
+
+export const saveAddress = (address: Schemas['AddressRequest']) =>
+  apiRequest('/api/v1/me/addresses', addressSchema, { method: 'PUT', body: address })

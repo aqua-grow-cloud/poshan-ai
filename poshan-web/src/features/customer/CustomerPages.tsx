@@ -1,5 +1,6 @@
 import { SignInButton } from '@/features/authentication'
 import { CustomerShell } from './CustomerShell'
+import { TextLink } from './parts'
 import { text } from './text'
 
 function EmptyPage({ title, empty }: { title: string; empty: string }) {
@@ -21,6 +22,9 @@ export function PleaseSignInPage() {
         <h1 className="text-2xl font-semibold">{text.signIn.title}</h1>
         <p className="text-sm text-muted">{text.signIn.body}</p>
         <SignInButton size="lg" />
+        <p className="text-sm">
+          <TextLink to="/sign-up">{text.signIn.create}</TextLink>
+        </p>
       </section>
     </CustomerShell>
   )

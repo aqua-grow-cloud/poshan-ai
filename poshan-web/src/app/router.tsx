@@ -14,6 +14,10 @@ import { DiscoverPage } from '@/features/customer/DiscoverPage'
 import { CustomerMealPage } from '@/features/customer/MealPage'
 import { CustomerMealsPage } from '@/features/customer/MealsPage'
 import { CustomerPlanPage } from '@/features/customer/PlanPage'
+import { SignUpPage } from '@/features/customer/SignUpPage'
+import { StartPage } from '@/features/customer/StartPage'
+import { TermsPage } from '@/features/customer/TermsPage'
+import { VerifyEmailPage } from '@/features/customer/VerifyEmailPage'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
 import { FamilyPage } from '@/features/family/FamilyPage'
 import { JoinPage } from '@/features/join/JoinPage'
@@ -55,6 +59,10 @@ const routes: RouteObject[] = [
   { path: '/discover/meals', element: commercial(<CustomerMealsPage />) },
   { path: '/discover/meals/:mealId', element: commercial(<CustomerMealPage />) },
   { path: '/discover/plans/:planId', element: commercial(<CustomerPlanPage />) },
+  { path: '/sign-up', element: commercial(<SignUpPage />) },
+  { path: '/terms', element: commercial(<TermsPage />) },
+  { path: '/verify-email', element: commercial(<VerifyEmailPage />) },
+  { path: '/start', element: commercial(customer(<StartPage />)) },
   { path: '/week', element: commercial(customer(<WeekPage />)) },
   { path: '/subscription', element: commercial(customer(<SubscriptionPage />)) },
   // Public: a person with a join link has no account yet.

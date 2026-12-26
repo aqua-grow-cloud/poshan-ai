@@ -1,6 +1,7 @@
 import { type APIResponse, type Browser, expect, type Page, test as setup } from '@playwright/test'
 import { keycloakLogin } from '../tests/helpers'
 import { alice, bob, operator } from '../tests/users'
+import { confirmationMails, newConfirmationToken } from './helpers'
 
 // DEVELOPMENT ONLY. Fills an empty development stack with an open area, its partners and one plan, the way real
 // people would: every step goes through the API and its checks. Numbers and names are invented. Does nothing when the
@@ -9,7 +10,6 @@ import { alice, bob, operator } from '../tests/users'
 
 const PLAN = 'Sample week: vegetarian'
 const POSTCODES = ['70173', '70174', '70176']
-const MAILPIT = process.env.MAILPIT_URL ?? 'http://localhost:8025'
 const DAYS = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY']
 const WINDOWS = ['EVENING_BEFORE', 'MORNING', 'MIDDAY']
 const PASSED = { rights: true, allergens: true, nutrition: true, foodSafety: true, claims: true }
@@ -71,19 +71,9 @@ async function confirmEmail(caller: Caller) {
   if ((await caller.get<{ emailVerified: boolean }>('/me')).emailVerified) {
     return
   }
-  const query = encodeURIComponent(`to:${caller.email} subject:"Confirm your email address"`)
-  const mails = async () =>
-    (await (await fetch(`${MAILPIT}/api/v1/search?query=${query}`)).json()) as { messages: { ID: string }[] }
-  const known = new Set((await mails()).messages.map((mail) => mail.ID))
+  const known = await confirmationMails(caller.email)
   await caller.send('POST', '/me/email-verification')
-
-  let id: string | undefined
-  await expect(async () => {
-    id = (await mails()).messages.find((mail) => !known.has(mail.ID))?.ID
-    expect(id, 'the mail has arrived').toBeTruthy()
-  }).toPass({ timeout: 15_000 })
-  const mail = (await (await fetch(`${MAILPIT}/api/v1/message/${id}`)).json()) as { Text: string }
-  const token = /\/verify-email#(\S+)/.exec(mail.Text)?.[1]
+  const token = await newConfirmationToken(caller.email, known)
   await caller.send('POST', '/registration/verify', { token })
 }
 

@@ -87,7 +87,7 @@ public class Checkout {
             blockers.add("At the moment we cannot cook safely for anyone with a food allergy or coeliac disease."
                     + " Please confirm that nobody who will eat these meals has one.");
         }
-        if (!dietaryProfileService.isSaved(userId)) {
+        if (!wishes.saved()) {
             blockers.add("Please save your dietary profile first.");
         }
         if (subscriptionRepository.existsByUserIdAndStatusNot(userId, SubscriptionStatus.ENDED)) {
