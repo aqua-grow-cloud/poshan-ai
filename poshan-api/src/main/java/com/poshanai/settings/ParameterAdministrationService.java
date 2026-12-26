@@ -6,13 +6,14 @@ import com.poshanai.identity.AccountView;
 import com.poshanai.identity.StaffAccessService;
 import com.poshanai.identity.StaffPermission;
 import com.poshanai.identity.UserAccountService;
+import com.poshanai.market.Market;
 import com.poshanai.market.MarketService;
-import com.poshanai.platform.BusinessRuleViolationException;
 import com.poshanai.platform.InvalidInputException;
 import com.poshanai.platform.ResourceNotFoundException;
 import com.poshanai.settings.internal.ParameterChange;
 import com.poshanai.settings.internal.ParameterChangeRepository;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -20,6 +21,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -33,14 +35,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public class ParameterAdministrationService {
-
-    /** The steps of the weekly clock, which only work in this order. */
-    private static final List<BusinessParameter> WEEKLY_ORDER = List.of(
-            BusinessParameter.WEEKLY_LOCK,
-            BusinessParameter.PAYMENT_RETRY_END,
-            BusinessParameter.KITCHEN_RESPONSE,
-            BusinessParameter.SECOND_ROUND_END,
-            BusinessParameter.FINAL_DECISION);
 
     private final ParameterChangeRepository parameterChangeRepository;
     private final SettingsService settingsService;
@@ -160,12 +154,12 @@ public class ParameterAdministrationService {
 
     /** Checked on the start day and on every later day on which one of the steps moves, wherever the change counts. */
     private void requireOrder(ParameterChange proposed) {
-        if (!WEEKLY_ORDER.contains(proposed.getParameter())) {
+        if (!WeeklySteps.ORDER.contains(proposed.getParameter())) {
             return;
         }
         List<ParameterChange> approved =
                 parameterChangeRepository.findByParameterInAndStatusOrderByEffectiveFromDescDecidedAtDesc(
-                        WEEKLY_ORDER, ChangeStatus.APPROVED);
+                        WeeklySteps.ORDER, ChangeStatus.APPROVED);
         // The proposed change would be the latest decision, so it comes before others that start on the same day.
         List<ParameterChange> all = Stream.concat(Stream.of(proposed), approved.stream())
                 .sorted(Comparator.comparing(ParameterChange::getEffectiveFrom).reversed())
@@ -197,19 +191,18 @@ public class ParameterAdministrationService {
     }
 
     private void requireOrderOn(LocalDate day, ParameterScope scope, List<ParameterChange> changes) {
-        WeekMoment earlier = null;
-        for (BusinessParameter step : WEEKLY_ORDER) {
-            List<ParameterChange> ofStep = changes.stream()
-                    .filter(change -> change.getParameter() == step)
-                    .toList();
-            WeekMoment moment = WeekMoment.parse(
-                    scope.valueFrom(ofStep, day).orElseGet(() -> marketParameters.startOf(step, scope.market())));
-            if (earlier != null && moment.compareTo(earlier) <= 0) {
-                throw new BusinessRuleViolationException(
-                        "The weekly steps would no longer follow each other: " + step + " has to come later.");
-            }
-            earlier = moment;
-        }
+        Optional<Market> market = marketService.all().stream()
+                .filter(candidate -> candidate.code().equals(scope.market()))
+                .findFirst();
+        WeeklySteps.require(
+                step -> scope.valueFrom(
+                                changes.stream()
+                                        .filter(change -> change.getParameter() == step)
+                                        .toList(),
+                                day)
+                        .orElseGet(() -> marketParameters.startOf(step, scope.market())),
+                market.map(Market::name).orElse(""),
+                market.map(Market::paymentNotice).orElse(Duration.ZERO));
     }
 
     private void record(AuditAction action, AccountView caller, ParameterChange change) {

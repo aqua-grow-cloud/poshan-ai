@@ -2,6 +2,7 @@ package com.poshanai.market;
 
 import com.poshanai.platform.InvalidInputException;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Currency;
@@ -17,6 +18,7 @@ import java.util.stream.Stream;
  * @param postcodeName what people there call a postcode, as it stands inside a sentence
  * @param regions the states an address names, or none
  * @param highestPriceCents the most a single meal or piece of work may cost there, against slips of the keyboard
+ * @param paymentNotice how long before an automatic payment a customer has to be told; zero where no notice is due
  * @param open whether customers are served; partners and areas can be prepared before
  */
 public record Market(
@@ -31,6 +33,7 @@ public record Market(
         AddressForm addressForm,
         BankAccountForm bankAccount,
         int highestPriceCents,
+        Duration paymentNotice,
         boolean open) {
 
     /** The postcode as we keep it. Spaces are forgiven: many people write 500 001. */

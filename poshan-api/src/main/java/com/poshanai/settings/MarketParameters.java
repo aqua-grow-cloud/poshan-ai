@@ -2,6 +2,7 @@ package com.poshanai.settings;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import java.time.Duration;
 import java.util.Map;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
@@ -16,15 +17,24 @@ import org.springframework.validation.annotation.Validated;
 @ConfigurationProperties(prefix = "poshan.commercial")
 record MarketParameters(@NotNull Map<String, @Valid Profile> markets) {
 
-    record Profile(@DefaultValue Map<BusinessParameter, @Valid Start> parameters) {}
+    record Profile(
+            String name,
+            @DefaultValue("0h") Duration paymentNotice,
+            @DefaultValue Map<BusinessParameter, @Valid Start> parameters) {}
 
     /** @param max the highest value allowed there; null for the usual one */
     record Start(@Name("default") @NotNull String value, Integer max) {}
 
     MarketParameters {
-        markets.values()
-                .forEach(profile -> profile.parameters()
-                        .forEach((parameter, start) -> parameter.check(start.value(), start.max())));
+        markets.values().forEach(profile -> {
+            profile.parameters().forEach((parameter, start) -> parameter.check(start.value(), start.max()));
+            WeeklySteps.require(
+                    step -> profile.parameters().containsKey(step)
+                            ? profile.parameters().get(step).value()
+                            : step.defaultValue(),
+                    profile.name(),
+                    profile.paymentNotice());
+        });
     }
 
     /** @param market null for the value that counts where a market has none of its own */

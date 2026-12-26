@@ -10,6 +10,7 @@ import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
@@ -28,6 +29,7 @@ public class SubscriptionViews {
     private final ServiceWeekRepository serviceWeekRepository;
     private final ChargeService chargeService;
     private final WeekClock weekClock;
+    private final PaymentHold paymentHold;
     private final CoverageService coverageService;
 
     @Transactional(readOnly = true)
@@ -41,12 +43,17 @@ public class SubscriptionViews {
         PaymentView payment = weeks.stream()
                 .filter(week -> week.getChargeId() != null
                         && !week.isPaidFor()
+                        && !paymentHold.holds(week)
                         && (week.getStatus() == WeekStatus.LOCKED || week.getStatus() == WeekStatus.OPEN))
                 .findFirst()
                 .map(week -> chargeService.view(week.getChargeId()))
                 .map(charge -> new PaymentView(charge.status(), charge.actionUrl()))
                 .orElse(null);
-        LocalDate next = nextChargedWeek(subscription, weeks);
+        Optional<ServiceWeek> held = weeks.stream()
+                .filter(paymentHold::holds)
+                .filter(week -> subscription.runsIn(week.getWeek()))
+                .findFirst();
+        LocalDate next = held.map(ServiceWeek::getWeek).orElseGet(() -> nextChargedWeek(subscription, weeks));
         return new SubscriptionView(
                 subscription.getId(),
                 subscription.getContractNo(),
@@ -63,7 +70,8 @@ public class SubscriptionViews {
                 subscription.getPauseFrom(),
                 subscription.getPauseUntil(),
                 next,
-                next == null ? null : weekClock.lockOf(subscription.getAreaId(), next),
+                held.map(ServiceWeek::getChargeFrom)
+                        .orElseGet(() -> next == null ? null : weekClock.chargeOf(subscription.getAreaId(), next)),
                 payment);
     }
 

@@ -11,9 +11,13 @@ import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.modulith.events.FailedEventPublications;
+import org.springframework.modulith.events.ResubmissionOptions;
 import org.springframework.test.context.TestPropertySource;
 import tools.jackson.databind.JsonNode;
 
@@ -26,6 +30,11 @@ class IndianOrderIT extends OrderingIntegrationTest {
 
     @Autowired
     private StatementService statementService;
+
+    @Autowired
+    private FailedEventPublications failedEventPublications;
+
+    private UUID subscription;
 
     @Override
     protected String market() {
@@ -45,8 +54,8 @@ class IndianOrderIT extends OrderingIntegrationTest {
     @Test
     void anOrderIsPaidInRupeesAndLocksByIndianTime() throws Exception {
         customer("carol");
-        JsonNode subscription = subscribe("carol", "card");
-        assertThat(subscription.get("market").asText()).isEqualTo("IN");
+        JsonNode started = subscribe("carol", "card");
+        assertThat(started.get("market").asText()).isEqualTo("IN");
         assertThat(payments.currencies()).containsExactly("INR");
         assertThat(mailer.await(email("carol"), "confirmed").text()).contains("₹100.00");
         assertThat(ok("GET", "/api/v1/me/invoices", "carol", null)
@@ -59,15 +68,148 @@ class IndianOrderIT extends OrderingIntegrationTest {
         JsonNode week = week("carol", second);
         assertThat(week.get("market").asText()).isEqualTo("IN");
         // Noon in India is half past six in the morning in UTC.
-        assertThat(Instant.parse(week.get("lockAt").asText())).isEqualTo(first.plusDays(3) + "T06:30:00Z");
+        assertThat(Instant.parse(week.get("lockAt").asText())).isEqualTo(first.plusDays(2) + "T06:30:00Z");
         assertThat(mailer.await(email("carol"), "week of " + second).text()).contains("12:00");
 
-        goTo(DayOfWeek.THURSDAY, "12:00");
-        goTo(first.plusDays(3), "11:59");
+        goTo(DayOfWeek.WEDNESDAY, "12:00");
+        goTo(second.minusDays(5), "11:59");
+        assertThat(week("carol", second).get("status").asText()).isEqualTo("OPEN");
+        goTo(second.minusDays(5), "12:00");
+        assertThat(week("carol", second).get("status").asText()).isEqualTo("LOCKED");
+    }
+
+    @Test
+    void customersAreToldADayBeforeEachAutomaticPayment() throws Exception {
+        LocalDate second = lockSecondWeek();
+        LocalDate wednesday = second.minusDays(5);
+        LocalDate thursday = second.minusDays(4);
+
+        String notice = mailer.await(email("carol"), "We will charge").text();
+        String contract =
+                ok("GET", SUBSCRIPTIONS, "carol", null).at("/0/contractNo").asText();
+        assertThat(notice).contains("Poshan AI", "₹100.00", "Thursday", "12:15", contract, "week of " + second);
+        JsonNode subscription = ok("GET", SUBSCRIPTIONS, "carol", null).get(0);
+        assertThat(subscription.get("nextChargedWeek").asText()).isEqualTo(second.toString());
+        assertThat(subscription.get("nextChargeAt").asText()).isEqualTo(thursday + "T06:45:00Z");
+        assertThat(subscription.get("payment").isNull()).isTrue();
+        assertThat(week("carol", second).get("chargeAt").asText()).isEqualTo(thursday + "T06:45:00Z");
+
+        goTo(wednesday, "18:00");
+        goTo(thursday, "12:14");
         assertThat(payments.takenCents()).isEqualTo(10_000);
-        goTo(first.plusDays(3), "12:00");
+        goTo(thursday, "12:15");
         assertThat(payments.takenCents()).isEqualTo(20_000);
         assertThat(mailer.await(email("carol"), "Payment received").text()).contains("₹100.00");
+        goTo(thursday, "13:00");
+        assertThat(payments.takenCents()).isEqualTo(20_000);
+        assertThat(mailer.to(email("carol")).stream()
+                        .filter(mail -> mail.subject().contains("We will charge")))
+                .hasSize(1);
+    }
+
+    @Test
+    void anotherCardDoesNotBringThePaymentForward() throws Exception {
+        LocalDate second = lockSecondWeek();
+        ok("POST", SUBSCRIPTIONS + "/" + subscription + "/payment", "carol", Map.of("paymentMethod", "card"));
+        ok("POST", SUBSCRIPTIONS + "/" + subscription + "/payment", "carol", new HashMap<>());
+
+        assertThat(payments.takenCents()).isEqualTo(10_000);
+        assertThat(week("carol", second).get("status").asText()).isEqualTo("LOCKED");
+    }
+
+    @Test
+    void theDayCountsFromTheMomentTheNoticeLeft() throws Exception {
+        customer("carol");
+        subscribe("carol", "card");
+        weeklyCycle.run();
+        LocalDate second = first.plusWeeks(1);
+        goTo(DayOfWeek.WEDNESDAY, "12:00");
+        mailer.reachable(false);
+        goTo(second.minusDays(5), "12:00");
+        eventually(this::aMailHasFailed);
+        clock.set(at(second.minusDays(5), "14:00"));
+        mailer.reachable(true);
+        failedEventPublications.resubmit(ResubmissionOptions.defaults());
+        awaitNotice();
+
+        goTo(second.minusDays(4), "14:14");
+        assertThat(payments.takenCents()).isEqualTo(10_000);
+        goTo(second.minusDays(4), "14:15");
+        assertThat(payments.takenCents()).isEqualTo(20_000);
+    }
+
+    @Test
+    void withoutANoticeNothingIsChargedAndTheSubscriptionGoesOn() throws Exception {
+        customer("carol");
+        subscribe("carol", "card");
+        weeklyCycle.run();
+        LocalDate second = first.plusWeeks(1);
+        goTo(DayOfWeek.WEDNESDAY, "12:00");
+        mailer.reachable(false);
+        goTo(second.minusDays(5), "12:00");
+        eventually(this::aMailHasFailed);
+        goTo(second.minusDays(4), "17:59");
+        assertThat(week("carol", second).get("status").asText()).isEqualTo("LOCKED");
+        mailer.reachable(true);
+        goTo(second.minusDays(4), "18:00");
+
+        assertThat(week("carol", second).get("status").asText()).isEqualTo("UNPAID");
+        assertThat(payments.takenCents()).isEqualTo(10_000);
+        assertThat(subscriptionStatus("carol")).isEqualTo("ACTIVE");
+        mailer.await(email("carol"), "nothing is charged");
+        // Too late now: a notice would announce a payment that never comes.
+        failedEventPublications.resubmit(ResubmissionOptions.defaults());
+        eventually(() -> count("SELECT count(*) FROM platform.event_publication WHERE completion_date IS NULL") == 0);
+        assertThat(mailer.to(email("carol"))).noneMatch(mail -> mail.subject().contains("We will charge"));
+    }
+
+    @Test
+    void whoeverReportsAnAllergyAfterTheNoticeIsNotCharged() throws Exception {
+        LocalDate second = lockSecondWeek();
+        ok("POST", "/api/v1/me/allergy-report", "carol", null);
+        eventually(() -> subscriptionStatus("carol").equals("ENDED"));
+        int before = payments.calls();
+        goTo(second.minusDays(4), "12:15");
+
+        assertThat(payments.calls()).isEqualTo(before);
+        assertThat(week("carol", second).get("status").asText()).isEqualTo("CANCELLED");
+        assertThat(week("carol", second).get("meals"))
+                .allMatch(meal -> meal.get("status").asText().equals("CANCELLED"));
+    }
+
+    @Test
+    void aRefusedPaymentIsRetriedBetweenTheAnnouncedTimeAndTheEnd() throws Exception {
+        LocalDate thursday = lockSecondWeek().minusDays(4);
+        jdbcTemplate.update("UPDATE payment.charge SET payment_method = 'test-declined' WHERE status = 'NEW'");
+        int before = payments.calls();
+        goTo(thursday, "12:15");
+        goTo(thursday, "14:00");
+        assertThat(payments.calls() - before).isEqualTo(1);
+        goTo(thursday, "14:10");
+        goTo(thursday, "16:05");
+        assertThat(payments.calls() - before).isEqualTo(3);
+        goTo(thursday, "18:00");
+        assertThat(subscriptionStatus("carol")).isEqualTo("PAST_DUE");
+    }
+
+    /** Carol has a subscription, and its second week, the first that is charged by itself, has just been fixed. */
+    private LocalDate lockSecondWeek() throws Exception {
+        customer("carol");
+        subscription = uuid(subscribe("carol", "card"), "id");
+        weeklyCycle.run();
+        goTo(DayOfWeek.WEDNESDAY, "12:00");
+        LocalDate second = first.plusWeeks(1);
+        goTo(second.minusDays(5), "12:00");
+        awaitNotice();
+        return second;
+    }
+
+    private void awaitNotice() throws Exception {
+        eventually(() -> count("SELECT count(*) FROM ordering.service_week WHERE charge_from IS NOT NULL") == 1);
+    }
+
+    private boolean aMailHasFailed() {
+        return count("SELECT count(*) FROM platform.event_publication WHERE status = 'FAILED'") > 0;
     }
 
     @Test
@@ -79,7 +221,7 @@ class IndianOrderIT extends OrderingIntegrationTest {
         LocalDate moved = LocalDate.parse(ok("PUT", "/api/v1/me/addresses", "carol", addressIn("DE", "70173"))
                 .get("validFromWeek")
                 .asText());
-        goTo(DayOfWeek.THURSDAY, "12:00"); // The first week is paid already and looked at again when it locks.
+        goTo(DayOfWeek.WEDNESDAY, "12:00"); // The first week is paid already and looked at again when it locks.
 
         assertThat(ok("GET", "/api/v1/me/subscriptions", "carol", null)
                         .at("/0/market")

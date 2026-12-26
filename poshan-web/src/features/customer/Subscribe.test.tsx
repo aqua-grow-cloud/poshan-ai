@@ -87,7 +87,17 @@ describe('The order page', () => {
     renderAt('/subscribe?plan=p1')
 
     expect(await screen.findByRole('button', { name: 'Order and pay ₹1,690.00' })).toBeInTheDocument()
-    expect(screen.getByText(/renews every week/)).toHaveTextContent('Thursday 7 January at 12:00')
+    const renewal = screen.getByText(/renews every week/)
+    expect(renewal).toHaveTextContent('Thursday 7 January at 12:00')
+    expect(renewal).toHaveTextContent('we email you the amount and the time at least 24 hours before we charge it')
+  })
+
+  it('promises no notice where none is sent', async () => {
+    shop()
+    renderAt('/subscribe?plan=p1')
+
+    expect(await screen.findByText(/renews every week/)).toHaveTextContent('we charge each week when it is fixed')
+    expect(screen.queryByText(/24 hours before/)).not.toBeInTheDocument()
   })
 
   it('does not ask for a price while nothing is chosen', async () => {

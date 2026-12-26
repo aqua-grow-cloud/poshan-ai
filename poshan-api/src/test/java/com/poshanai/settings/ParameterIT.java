@@ -3,6 +3,7 @@ package com.poshanai.settings;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.poshanai.support.CommercialIntegrationTest;
+import java.net.http.HttpResponse;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.HashMap;
@@ -140,7 +141,7 @@ class ParameterIT extends CommercialIntegrationTest {
     @Test
     void theStepsStayInOrderInEveryCountry() throws Exception {
         LocalDate start = LocalDate.now().plusDays(10);
-        approve(in("IN", "WEEKLY_LOCK", "WEDNESDAY 12:00", start));
+        approve(in("IN", "WEEKLY_LOCK", "TUESDAY 12:00", start));
         approve(in("IN", "PAYMENT_RETRY_END", "WEDNESDAY 18:00", start));
         // Fine for Germany, but in India the last try would then come before the lock.
         assertThat(status("POST", CHANGES, "alice", in("DE", "WEEKLY_LOCK", "THURSDAY 17:00", start)))
@@ -150,6 +151,18 @@ class ParameterIT extends CommercialIntegrationTest {
         // A general change reaches countries that keep some of their own steps.
         assertThat(status("POST", CHANGES, "alice", in(null, "KITCHEN_RESPONSE", "THURSDAY 17:00", start)))
                 .isEqualTo(409);
+    }
+
+    @Test
+    void whereANoticeIsDueThePaymentNeedsADayAfterTheLock() throws Exception {
+        LocalDate start = LocalDate.now().plusDays(10);
+        HttpResponse<String> late = call("POST", CHANGES, "alice", in("IN", "WEEKLY_LOCK", "WEDNESDAY 17:01", start));
+        assertThat(late.statusCode()).as(late.body()).isEqualTo(409);
+        assertThat(late.body()).contains("India", "25 hours");
+        assertThat(status("POST", CHANGES, "alice", in("IN", "WEEKLY_LOCK", "WEDNESDAY 17:00", start)))
+                .isEqualTo(201);
+        assertThat(status("POST", CHANGES, "alice", in("DE", "WEEKLY_LOCK", "WEDNESDAY 17:01", start)))
+                .isEqualTo(201);
     }
 
     @Test

@@ -5,11 +5,14 @@ import com.poshanai.ordering.MealReason;
 import com.poshanai.ordering.MealsCancelled;
 import com.poshanai.ordering.MealsDelivered;
 import com.poshanai.ordering.PauseEnding;
+import com.poshanai.ordering.PaymentNoticeService;
 import com.poshanai.ordering.SubscriptionCancelled;
 import com.poshanai.ordering.SubscriptionPaused;
 import com.poshanai.ordering.SubscriptionResumed;
 import com.poshanai.ordering.SubscriptionStarted;
+import com.poshanai.ordering.WeekNotCharged;
 import com.poshanai.ordering.WeekPaid;
+import com.poshanai.ordering.WeekPaymentDue;
 import com.poshanai.ordering.WeekPaymentFailed;
 import com.poshanai.ordering.WeekPlanned;
 import com.poshanai.payment.RefundPaid;
@@ -29,6 +32,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
 class OrderMessages {
 
     private final NotificationService notificationService;
+    private final PaymentNoticeService paymentNoticeService;
     private final MarketFormat marketFormat;
     private final PoshanProperties poshanProperties;
 
@@ -62,6 +66,54 @@ class OrderMessages {
                 """
                 Your meals for the week of %s are planned. You can change them until %s.
                 """.formatted(event.week(), marketFormat.moment(event.market(), event.lockAt())));
+    }
+
+    /** The week is charged only after we have said here that the notice has left. */
+    @Async
+    @TransactionalEventListener
+    void on(WeekPaymentDue event) {
+        paymentNoticeService.timeToAnnounce(event.serviceWeekId()).ifPresent(from -> {
+            String amount = marketFormat.money(event.market(), event.amountCents());
+            boolean sent = send(
+                    event.eventId(),
+                    "WEEK_PAYMENT_DUE",
+                    event.userId(),
+                    "We will charge " + amount + " for the week of " + event.week(),
+                    """
+                    Your next automatic payment:
+
+                    Charged by: Poshan AI
+                    Amount: %s
+                    When: %s, or shortly after
+                    What for: your meals in the week of %s
+                    Contract number: %s
+
+                    You do not have to do anything. This week is fixed. To stop the weeks after it, pause or cancel
+                    your subscription in your account, or cancel without signing in: %s/cancel
+                    """.formatted(
+                                    amount,
+                                    marketFormat.moment(event.market(), from),
+                                    event.week(),
+                                    event.contractNo(),
+                                    poshanProperties.appBaseUrl()));
+            if (sent) {
+                paymentNoticeService.announced(event.serviceWeekId(), from);
+            }
+        });
+    }
+
+    @Async
+    @TransactionalEventListener
+    void on(WeekNotCharged event) {
+        send(
+                event.eventId(),
+                "WEEK_NOT_CHARGED",
+                event.userId(),
+                "No meals in the week of " + event.week() + ", and nothing is charged",
+                """
+                We are sorry: we could not tell you about the payment for the week of %s in time. So nothing is charged,
+                and there are no meals in that week. Your subscription goes on with the week after it.
+                """.formatted(event.week()));
     }
 
     @Async
@@ -189,8 +241,8 @@ class OrderMessages {
                         marketFormat.money(event.market(), event.amountCents()), event.reason()));
     }
 
-    private void send(UUID eventId, String template, UUID recipient, String subject, String text) {
-        notificationService.send(
+    private boolean send(UUID eventId, String template, UUID recipient, String subject, String text) {
+        return notificationService.send(
                 eventId.toString(),
                 template,
                 recipient,

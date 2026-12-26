@@ -9,6 +9,7 @@ import com.poshanai.offering.PlanOfferService;
 import com.poshanai.ordering.internal.CellPlanner;
 import com.poshanai.ordering.internal.CustomerMeal;
 import com.poshanai.ordering.internal.CustomerMealRepository;
+import com.poshanai.ordering.internal.PaymentHold;
 import com.poshanai.ordering.internal.ServiceWeek;
 import com.poshanai.ordering.internal.ServiceWeekRepository;
 import com.poshanai.ordering.internal.Subscription;
@@ -57,6 +58,7 @@ public class WeekService {
     private final OrganisationNames organisationNames;
     private final ChargeService chargeService;
     private final WeekClock weekClock;
+    private final PaymentHold paymentHold;
     private final CoverageService coverageService;
     private final Clock clock;
 
@@ -288,6 +290,7 @@ public class WeekService {
                 week.isPaidFor(),
                 open && clock.instant().isBefore(lock),
                 lock,
+                paymentHold.holds(week) ? week.getChargeFrom() : null,
                 deliveries * week.getDeliveryFeeCents(),
                 total + deliveries * week.getDeliveryFeeCents(),
                 views);

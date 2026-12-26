@@ -48,6 +48,13 @@ Decided for the implementation:
   service, and the customer starts a new one there.
 - **Bank accounts follow the market:** an IBAN, or an account number with the IFSC of the branch. An Indian account
   number has no check digits, so the web app asks for it twice.
+- **Notice before an automatic payment, where the market asks for it** (`payment-notice`; India: 24 hours, from the
+  Reserve Bank's [e-mandate framework of 2026](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13374)). Once a
+  week is fixed we mail the amount, the time, the reason and the contract number. The time counts from when that mail has
+  left, and no charge of a running subscription can pass before it, not even with another card. A notice that cannot be
+  sent in time means no charge: the week is given up and the subscription goes on. The first payment needs no notice,
+  because the customer makes it. India fixes its weeks on Wednesday instead of Thursday, so kitchens keep their time; the
+  settings refuse a last payment try less than 25 hours after that.
 
 ## Alternatives considered
 
@@ -57,8 +64,11 @@ Decided for the implementation:
 
 ## Consequences
 
-- Still German everywhere, and to be done in later steps: notice before automatic payments, food law, tax numbers and
+- Still German everywhere, and to be done in later steps: food law, tax numbers and
   invoices, legal texts. **India must not be opened before these are done.**
+- In India the framework gives the duty to notify, and to let the customer refuse a payment, to the customer's bank. Our
+  mail does not replace that. The payment provider for India has to pass the announcement on to the bank; a refusal there
+  reaches us as a refused payment. The framework also wants a contact for complaints, which the legal texts have to name.
 - Data of people in the EU and in India share a database. Whether that is allowed, and where the servers may stand, has
   to be checked before the EU opens.
 - The configured limits for India (refunds above ₹1,000 need a second person, at most ₹10,000 for a meal) are a first

@@ -12822,6 +12822,10 @@
             "type" : "string",
             "format" : "date-time"
           },
+          "chargeAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
           "deliveryFeeCents" : {
             "type" : "integer",
             "format" : "int32"
@@ -14594,11 +14598,15 @@
             "type" : "string",
             "enum" : [ "IBAN", "ACCOUNT_AND_IFSC" ]
           },
+          "paymentNoticeHours" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
           "open" : {
             "type" : "boolean"
           }
         },
-        "required" : [ "addressForm", "bankAccount", "code", "currency", "name", "open", "postcodeExample", "postcodeName", "postcodePattern", "regions", "timeZone" ]
+        "required" : [ "addressForm", "bankAccount", "code", "currency", "name", "open", "paymentNoticeHours", "postcodeExample", "postcodeName", "postcodePattern", "regions", "timeZone" ]
       },
       "BoxLabel" : {
         "type" : "object",

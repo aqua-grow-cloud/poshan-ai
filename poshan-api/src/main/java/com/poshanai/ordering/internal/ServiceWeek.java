@@ -55,6 +55,10 @@ public class ServiceWeek extends AssignedIdEntity {
     @Column(name = "locked_at")
     private Instant lockedAt;
 
+    /** The time we announced for the payment, where one has to be announced; null until the notice has left. */
+    @Column(name = "charge_from")
+    private Instant chargeFrom;
+
     @Version
     private Long version;
 
@@ -87,6 +91,10 @@ public class ServiceWeek extends AssignedIdEntity {
     public void lock(boolean nothingToPay, Instant now) {
         this.status = nothingToPay ? WeekStatus.PAID : WeekStatus.LOCKED;
         this.lockedAt = now;
+    }
+
+    public void chargeAnnounced(Instant from) {
+        this.chargeFrom = from;
     }
 
     public void paid() {

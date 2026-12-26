@@ -3,6 +3,7 @@ package com.poshanai.ordering.internal;
 import com.poshanai.ordering.MealProgressService;
 import com.poshanai.ordering.MealReason;
 import com.poshanai.ordering.MealStatus;
+import com.poshanai.ordering.WeekNotCharged;
 import com.poshanai.ordering.WeekPaid;
 import com.poshanai.ordering.WeekPaymentFailed;
 import com.poshanai.ordering.WeekStatus;
@@ -11,11 +12,13 @@ import com.poshanai.platform.Ids;
 import com.poshanai.servicearea.CoverageService;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /** The database halves of collecting money for a week. */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class WeekSteps {
@@ -56,6 +59,16 @@ public class WeekSteps {
                 chargeService.view(week.getChargeId()).amountCents()));
     }
 
+    /** The contract ended after this week was fixed, so there is nothing to collect any more. */
+    @Transactional(readOnly = true)
+    public boolean isContractOver(UUID weekId) {
+        ServiceWeek week = serviceWeekRepository.findById(weekId).orElseThrow();
+        return !subscriptionRepository
+                .findById(week.getSubscriptionId())
+                .orElseThrow()
+                .runsIn(week.getWeek());
+    }
+
     /** The money never came: the meals of this week are not cooked, and no other week is charged. */
     @Transactional
     public void unpaid(UUID weekId) {
@@ -63,12 +76,22 @@ public class WeekSteps {
         if (week.getStatus() != WeekStatus.LOCKED) {
             return;
         }
-        week.unpaid();
-        customerMealRepository.findByServiceWeekIdOrderByServiceDateAscCategoryAscPortionNoAsc(weekId).stream()
-                .filter(meal -> meal.getStatus() == MealStatus.SCHEDULED)
-                .forEach(meal -> meal.stop(MealStatus.CANCELLED, MealReason.NOT_PAID));
         Subscription subscription =
                 subscriptionRepository.findById(week.getSubscriptionId()).orElseThrow();
+        boolean over = !subscription.runsIn(week.getWeek());
+        customerMealRepository.findByServiceWeekIdOrderByServiceDateAscCategoryAscPortionNoAsc(weekId).stream()
+                .filter(meal -> meal.getStatus() == MealStatus.SCHEDULED)
+                .forEach(meal -> meal.stop(MealStatus.CANCELLED, over ? MealReason.ENDED : MealReason.NOT_PAID));
+        if (over) {
+            week.cancel();
+            return;
+        }
+        week.unpaid();
+        if (chargeService.view(week.getChargeId()).attempts() == 0) {
+            log.warn("Week {} was given up because its payment could not be announced in time", weekId);
+            applicationEventPublisher.publishEvent(new WeekNotCharged(Ids.newId(), week.getUserId(), week.getWeek()));
+            return;
+        }
         if (subscription.getStatus().isRunning()) {
             subscription.unpaid();
         }

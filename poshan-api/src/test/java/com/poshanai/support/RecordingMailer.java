@@ -13,13 +13,22 @@ import org.springframework.stereotype.Component;
 public class RecordingMailer implements Mailer {
 
     private final List<Mail> sent = new CopyOnWriteArrayList<>();
+    private volatile boolean reachable = true;
 
     @Override
     public void send(Mail mail) {
+        if (!reachable) {
+            throw new IllegalStateException("The mail server does not answer.");
+        }
         sent.add(mail);
     }
 
+    public void reachable(boolean reachable) {
+        this.reachable = reachable;
+    }
+
     public void clear() {
+        reachable = true;
         sent.clear();
     }
 

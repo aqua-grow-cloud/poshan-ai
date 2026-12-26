@@ -23,6 +23,7 @@ public class WeekPayment {
 
     private final ServiceWeekRepository serviceWeekRepository;
     private final WeekSteps weekSteps;
+    private final PaymentHold paymentHold;
     private final ChargeService chargeService;
     private final WeekClock weekClock;
     private final SettingsService settingsService;
@@ -37,6 +38,11 @@ public class WeekPayment {
         ChargeView charge = chargeService.view(week.getChargeId());
         Instant end = weekClock.deadline(BusinessParameter.PAYMENT_RETRY_END, week.getAreaId(), week.getWeek());
         boolean over = !clock.instant().isBefore(end);
+        if (charge.status() == ChargeStatus.NEW
+                && (weekSteps.isContractOver(weekId) || over && paymentHold.holds(week))) {
+            giveUp(week);
+            return;
+        }
         switch (charge.status()) {
             case SUCCEEDED -> weekSteps.paid(weekId);
             case CLOSED -> weekSteps.unpaid(weekId);
@@ -59,9 +65,15 @@ public class WeekPayment {
         }
     }
 
-    /** Whether the payment went through; also used when the customer gives another card. */
+    /**
+     * Whether the payment went through; also used when the customer gives another card. Every charge of a running
+     * subscription passes here, so nothing is taken before the announced time.
+     */
     @Transactional(propagation = Propagation.NEVER)
     public ChargeStatus collectNow(ServiceWeek week) {
+        if (paymentHold.holds(week)) {
+            return chargeService.view(week.getChargeId()).status();
+        }
         ChargeStatus status = chargeService.collect(week.getChargeId());
         if (status == ChargeStatus.SUCCEEDED) {
             weekSteps.paid(week.getId());
@@ -89,10 +101,12 @@ public class WeekPayment {
                 week.getWeek().minusWeeks(1));
     }
 
-    /** The retries are spread evenly over the time between the lock and the end. */
+    /** The retries are spread evenly over the time between the first possible payment and the end. */
     private Instant nextTry(ServiceWeek week, int attempts, Instant end) {
-        Instant lock = weekClock.lockOf(week.getAreaId(), week.getWeek());
-        return lock.plus(
-                Duration.between(lock, end).dividedBy(retries(week) + 1L).multipliedBy(attempts));
+        Instant start = week.getChargeFrom() == null
+                ? weekClock.lockOf(week.getAreaId(), week.getWeek())
+                : week.getChargeFrom();
+        return start.plus(
+                Duration.between(start, end).dividedBy(retries(week) + 1L).multipliedBy(attempts));
     }
 }

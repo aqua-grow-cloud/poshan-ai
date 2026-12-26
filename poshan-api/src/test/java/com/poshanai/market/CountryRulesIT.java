@@ -25,6 +25,7 @@ import tools.jackson.databind.JsonNode;
             "poshan.commercial.markets.FR.address-form=STREET_AND_NUMBER",
             "poshan.commercial.markets.FR.bank-account=IBAN",
             "poshan.commercial.markets.FR.highest-price-cents=100000",
+            "poshan.commercial.markets.FR.payment-notice=0h",
             "poshan.commercial.markets.FR.open=true"
         })
 class CountryRulesIT extends CommercialIntegrationTest {
