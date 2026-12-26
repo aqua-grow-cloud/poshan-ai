@@ -268,6 +268,7 @@ const weekSchema = z.object({
   paid: z.boolean(),
   changeable: z.boolean(),
   lockAt: z.string(),
+  chargeAt: z.string().nullish(),
   deliveryFeeCents: z.number(),
   totalCents: z.number(),
   meals: z.array(weekMealSchema),

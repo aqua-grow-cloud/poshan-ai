@@ -56,6 +56,24 @@ describe('My week', () => {
     expect(screen.getByText(/You can change this week until Thursday 31 December at 12:00/)).toBeInTheDocument()
   })
 
+  it('says when a fixed Indian week is charged, and does not call the payment missing', async () => {
+    answers('/me/subscriptions', [subscription({ market: 'IN' })])
+    showWeek(
+      week({
+        market: 'IN',
+        status: 'LOCKED',
+        changeable: false,
+        lockAt: '2026-12-30T06:30:00Z',
+        chargeAt: '2026-12-31T06:45:00Z',
+        totalCents: 150_000,
+      }),
+    )
+    renderAt(PAGE)
+
+    expect(await screen.findByText('We charge ₹1,500.00 on Thursday 31 December at 12:15 or shortly after.')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /pay/i })).not.toBeInTheDocument()
+  })
+
   it('starts with the first paid week when nothing comes this week', async () => {
     const asked: string[] = []
     answers('/me/subscriptions', [subscription({ startWeek: '2999-01-07' })])

@@ -5157,6 +5157,8 @@ export interface components {
             changeable: boolean;
             /** Format: date-time */
             lockAt: string;
+            /** Format: date-time */
+            chargeAt?: string | null;
             /** Format: int32 */
             deliveryFeeCents: number;
             /** Format: int32 */
@@ -5781,6 +5783,8 @@ export interface components {
             addressForm: "STREET_AND_NUMBER" | "BUILDING_AND_STREET";
             /** @enum {string} */
             bankAccount: "IBAN" | "ACCOUNT_AND_IFSC";
+            /** Format: int64 */
+            paymentNoticeHours: number;
             open: boolean;
         };
         BoxLabel: {

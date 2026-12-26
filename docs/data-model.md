@@ -107,6 +107,8 @@ Since `V25` `payment.charge` carries `market` too: it is the currency of the cha
 
 Since `V26` a postcode counts together with its market: in `servicearea.area_postcode` (a two-column foreign key keeps it in the market of its area), `opening_request` and `postcode_interest`, which takes the place of `postcode_demand`. The old table is no longer read and can be dropped once the release before `V26` is gone. `customer.delivery_address` carries `market` and `region` (the state, where addresses have one), `partner.kitchen` carries `region`. `partner.verification` holds either `iban`, or `account_number` with `bank_code` (the IFSC in India).
 
+Since `V27` `ordering.service_week.charge_from` holds the time announced for an automatic payment. In a market with a payment notice a fixed week without it is not charged.
+
 **Stage 2: content (`V19`)**
 
 | Table | What it holds | Constraints worth knowing |

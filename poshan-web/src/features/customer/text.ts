@@ -184,6 +184,7 @@ export const text = {
     fee: (amount: string) => `(${amount} of it for delivery)`,
     changeUntil: (moment: string) => `You can change this week until ${moment}.`,
     fixed: (moment: string) => `This week is fixed since ${moment} and cannot be changed any more.`,
+    chargedOn: (amount: string, moment: string) => `We charge ${amount} on ${moment} or shortly after.`,
     paidHint: 'This week is already paid. If your changes make it cheaper, we refund the difference when it is fixed.',
     chooseDay: 'Choose a day',
     portion: (number: number) => `portion ${number}`,
@@ -245,8 +246,12 @@ export const text = {
     deliveries: (count: number) => (count === 1 ? '1 delivery' : `${count} deliveries`),
     total: 'Total for the first week',
     tax: (percent: number, amount: string) => `Includes ${percent} % VAT: ${amount}.`,
-    renewal: (moment: string) =>
-      `Your subscription renews every week, and we charge each week when it is fixed. To stop before the second week, pause or cancel under “Subscription” before ${moment}. There is no minimum term.`,
+    renewal: (moment: string, noticeHours: number) =>
+      `Your subscription renews every week, and ${
+        noticeHours > 0
+          ? `once a week is fixed we email you the amount and the time at least ${noticeHours} hours before we charge it`
+          : 'we charge each week when it is fixed'
+      }. To stop before the second week, pause or cancel under “Subscription” before ${moment}. There is no minimum term.`,
     pay: (amount: string) => `Order and pay ${amount}`,
     paying: 'Paying…',
   },

@@ -30,6 +30,7 @@ public class MarketService {
                         entry.getValue().addressForm(),
                         entry.getValue().bankAccount(),
                         entry.getValue().highestPriceCents(),
+                        entry.getValue().paymentNotice(),
                         entry.getValue().open()))
                 .sorted(Comparator.comparing(Market::code))
                 .toList();
@@ -52,6 +53,7 @@ public class MarketService {
                         market.regions(),
                         market.addressForm(),
                         market.bankAccount(),
+                        market.paymentNotice().toHours(),
                         market.open()))
                 .toList();
     }

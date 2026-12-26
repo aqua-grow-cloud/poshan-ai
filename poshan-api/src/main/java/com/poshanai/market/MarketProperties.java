@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
+import java.time.Duration;
 import java.time.ZoneId;
 import java.util.Currency;
 import java.util.List;
@@ -30,7 +31,14 @@ record MarketProperties(@NotEmpty Map<@Pattern(regexp = "[A-Z]{2}") String, @Not
             @NotNull AddressForm addressForm,
             @NotNull BankAccountForm bankAccount,
             @Positive int highestPriceCents,
+            @NotNull Duration paymentNotice,
             boolean open) {
+
+        @AssertTrue(message = "needs a payment notice in whole hours")
+        boolean isPaymentNoticeInHours() {
+            return paymentNotice == null
+                    || !paymentNotice.isNegative() && paymentNotice.equals(Duration.ofHours(paymentNotice.toHours()));
+        }
 
         /** Everything stores and shows money in hundredths. */
         @AssertTrue(message = "needs a currency with two decimal places")

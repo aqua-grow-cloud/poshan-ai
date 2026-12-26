@@ -2,7 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { type ReactNode, useState } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router'
 import { MarketScope } from '@/components/market/MarketScope'
-import { useFormats } from '@/components/market/useFormats'
+import { useFormats, useMarket } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
 import { StatusMessage } from '@/components/ui/status-message'
 import {
@@ -81,6 +81,7 @@ const toggled = <T,>(list: readonly T[], item: T) =>
 
 function OrderForm({ plan, weeks }: { plan: Plan; weeks: string[] }) {
   const { moment, money } = useFormats()
+  const { paymentNoticeHours } = useMarket()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const planDays = keysOf(WEEKDAY).filter((day) => plan.slots.some((slot) => slot.weekday === day))
@@ -216,7 +217,7 @@ function OrderForm({ plan, weeks }: { plan: Plan; weeks: string[] }) {
                   </Notice>
                 ) : null}
                 <PaymentMethods value={method} onChange={setMethod} />
-                <p className="text-sm">{words.renewal(moment(shown.cancelBy))}</p>
+                <p className="text-sm">{words.renewal(moment(shown.cancelBy), paymentNoticeHours)}</p>
                 {pay.isError ? <Notice tone="danger">{pay.error.message}</Notice> : null}
                 <Button
                   size="lg"

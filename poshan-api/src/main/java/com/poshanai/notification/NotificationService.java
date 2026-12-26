@@ -28,14 +28,20 @@ class NotificationService {
         mailer.send(new Mail(email, subject, text));
     }
 
-    /** @param text made only when the mail is really sent, because it may create a secret link */
-    void send(String eventKey, String template, UUID recipient, String subject, Supplier<String> text) {
-        userAccountService.findActive(recipient).ifPresent(account -> {
-            if (messageLog.wasSent(eventKey, template, recipient)) {
-                return;
-            }
-            mailer.send(new Mail(account.email(), subject, text.get()));
-            messageLog.markSent(eventKey, template, recipient);
-        });
+    /**
+     * @param text made only when the mail is really sent, because it may create a secret link
+     * @return whether the message has left, now or before; false for somebody who has no active account any more
+     */
+    boolean send(String eventKey, String template, UUID recipient, String subject, Supplier<String> text) {
+        return userAccountService
+                .findActive(recipient)
+                .map(account -> {
+                    if (!messageLog.wasSent(eventKey, template, recipient)) {
+                        mailer.send(new Mail(account.email(), subject, text.get()));
+                        messageLog.markSent(eventKey, template, recipient);
+                    }
+                    return true;
+                })
+                .orElse(false);
     }
 }

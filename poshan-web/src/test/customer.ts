@@ -196,6 +196,7 @@ export function week(changes: Partial<Schemas['WeekView']> = {}): Schemas['WeekV
     paid: false,
     changeable: true,
     lockAt: '2026-12-31T11:00:00Z',
+    chargeAt: null,
     deliveryFeeCents: 250,
     totalCents: 1690,
     meals: [weekMeal({ id: 'm0', category: 'BREAKFAST', name: 'Oats with yoghurt', priceCents: 550, details: oats }), weekMeal()],

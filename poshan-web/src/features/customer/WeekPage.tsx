@@ -118,6 +118,7 @@ function WeekDays({ week, problems }: { week: Week; problems: ProblemReport[] })
           <span className="text-muted">{words.fee(money(week.deliveryFeeCents))}</span>
         </p>
         <p>{week.changeable ? words.changeUntil(moment(week.lockAt)) : words.fixed(moment(week.lockAt))}</p>
+        {week.chargeAt ? <p>{words.chargedOn(money(week.totalCents), moment(week.chargeAt))}</p> : null}
         {week.paid && week.changeable ? <p className="text-muted">{words.paidHint}</p> : null}
       </div>
       {/* On a phone one day at a time; from tablet size on, the whole week. */}

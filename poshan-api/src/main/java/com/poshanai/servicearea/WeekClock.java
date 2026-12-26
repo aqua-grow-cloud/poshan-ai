@@ -1,5 +1,6 @@
 package com.poshanai.servicearea;
 
+import com.poshanai.market.MarketService;
 import com.poshanai.platform.ResourceNotFoundException;
 import com.poshanai.servicearea.internal.Area;
 import com.poshanai.servicearea.internal.AreaRepository;
@@ -8,6 +9,7 @@ import com.poshanai.settings.SettingsService;
 import com.poshanai.settings.TimeRange;
 import java.time.Clock;
 import java.time.DayOfWeek;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -28,6 +30,7 @@ public class WeekClock {
 
     private final AreaRepository areaRepository;
     private final SettingsService settingsService;
+    private final MarketService marketService;
     private final Clock clock;
 
     /** When this step of the preparation for a service week happens. */
@@ -44,6 +47,18 @@ public class WeekClock {
     @Transactional(readOnly = true)
     public Instant lockOf(UUID areaId, LocalDate serviceWeek) {
         return deadline(BusinessParameter.WEEKLY_LOCK, areaId, serviceWeek);
+    }
+
+    /** How long before an automatic payment customers there have to be told; zero where no notice is due. */
+    @Transactional(readOnly = true)
+    public Duration paymentNotice(UUID areaId) {
+        return marketService.require(find(areaId).getMarket()).paymentNotice();
+    }
+
+    /** The earliest moment at which this week can be charged. */
+    @Transactional(readOnly = true)
+    public Instant chargeOf(UUID areaId, LocalDate serviceWeek) {
+        return lockOf(areaId, serviceWeek).plus(paymentNotice(areaId));
     }
 
     @Transactional(readOnly = true)
@@ -80,9 +95,12 @@ public class WeekClock {
 
     @Transactional(readOnly = true)
     public ZoneId zoneOf(UUID areaId) {
+        return find(areaId).zone();
+    }
+
+    private Area find(UUID areaId) {
         return areaRepository
                 .findById(areaId)
-                .map(Area::zone)
                 .orElseThrow(() -> new ResourceNotFoundException("This area does not exist."));
     }
 

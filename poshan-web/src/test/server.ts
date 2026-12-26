@@ -13,6 +13,7 @@ export const germany: Schemas['MarketView'] = {
   regions: [],
   addressForm: 'STREET_AND_NUMBER',
   bankAccount: 'IBAN',
+  paymentNoticeHours: 0,
   open: true,
 }
 export const india: Schemas['MarketView'] = {
@@ -26,6 +27,7 @@ export const india: Schemas['MarketView'] = {
   regions: ['Karnataka', 'Telangana'],
   addressForm: 'BUILDING_AND_STREET',
   bankAccount: 'ACCOUNT_AND_IFSC',
+  paymentNoticeHours: 24,
   open: false,
 }
 

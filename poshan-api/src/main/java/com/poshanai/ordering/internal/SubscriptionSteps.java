@@ -87,7 +87,7 @@ public class SubscriptionSteps {
 
     private void remindOfPauseEnd(Subscription subscription) {
         LocalDate until = subscription.getPauseUntil();
-        Instant charge = weekClock.lockOf(subscription.getAreaId(), until);
+        Instant charge = weekClock.chargeOf(subscription.getAreaId(), until);
         if (!subscription.isPauseReminded() && !clock.instant().isBefore(charge.minus(Duration.ofDays(REMIND_DAYS)))) {
             subscription.pauseEndAnnounced();
             applicationEventPublisher.publishEvent(new PauseEnding(

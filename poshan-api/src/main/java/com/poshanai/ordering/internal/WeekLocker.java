@@ -1,11 +1,13 @@
 package com.poshanai.ordering.internal;
 
 import com.poshanai.ordering.SubscriptionStatus;
+import com.poshanai.ordering.WeekPaymentDue;
 import com.poshanai.ordering.WeekStatus;
 import com.poshanai.payment.ChargeOrder;
 import com.poshanai.payment.ChargeService;
 import com.poshanai.payment.MoneyLine;
 import com.poshanai.payment.RefundService;
+import com.poshanai.platform.Ids;
 import com.poshanai.servicearea.CoverageService;
 import com.poshanai.servicearea.WeekClock;
 import java.math.BigDecimal;
@@ -15,6 +17,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,6 +36,7 @@ public class WeekLocker {
     private final ChargeService chargeService;
     private final RefundService refundService;
     private final Checkout checkout;
+    private final ApplicationEventPublisher applicationEventPublisher;
     private final Clock clock;
 
     @Transactional
@@ -76,6 +80,16 @@ public class WeekLocker {
                     checkout.recipient(week.getUserId(), week.getWeek()),
                     bill)));
             week.lock(false, clock.instant());
+            if (!weekClock.paymentNotice(week.getAreaId()).isZero()) {
+                applicationEventPublisher.publishEvent(new WeekPaymentDue(
+                        Ids.newId(),
+                        week.getId(),
+                        week.getUserId(),
+                        coverageService.marketOf(week.getAreaId()),
+                        subscription.getContractNo(),
+                        week.getWeek(),
+                        total));
+            }
         }
     }
 

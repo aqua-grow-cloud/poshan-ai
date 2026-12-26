@@ -120,6 +120,7 @@ poshan:
         address-form: STREET_AND_NUMBER
         bank-account: IBAN
         highest-price-cents: 100000
+        payment-notice: 0h
         open: ${POSHAN_MARKET_DE_OPEN:true}
       IN:
         name: India
@@ -169,8 +170,12 @@ poshan:
           - West Bengal
         bank-account: ACCOUNT_AND_IFSC
         highest-price-cents: 1000000
+        # E-mandate framework of the Reserve Bank of India: at least a day before each automatic payment. The week is
+        # fixed a day earlier than elsewhere, so that the kitchens still have the same time.
+        payment-notice: 24h
         open: ${POSHAN_MARKET_IN_OPEN:false}
         parameters:
+          WEEKLY_LOCK: { default: "WEDNESDAY 12:00" }
           DELIVERY_FEE_CENTS: { default: "0", max: 100000 }
           REFUND_SECOND_APPROVAL_CENTS: { default: "100000", max: 10000000 }
 

@@ -96,7 +96,7 @@ public class SubscriptionChanges {
                 coverageService.marketOf(area),
                 from,
                 until,
-                weekClock.lockOf(area, until)));
+                weekClock.chargeOf(area, until)));
         return subscription;
     }
 
@@ -123,7 +123,7 @@ public class SubscriptionChanges {
                 subscription.getUserId(),
                 coverageService.marketOf(subscription.getAreaId()),
                 week,
-                weekClock.lockOf(subscription.getAreaId(), week)));
+                weekClock.chargeOf(subscription.getAreaId(), week)));
         return subscription;
     }
 
