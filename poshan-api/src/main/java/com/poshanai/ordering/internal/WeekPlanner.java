@@ -176,12 +176,13 @@ public class WeekPlanner {
                 : cellPlanner.canServe(current, meal.getServiceDate(), week.getAreaId(), wishes);
     }
 
-    /** Follows the address of that week. False when we cannot deliver there. */
+    /** Follows the address of that week, but never into another country: the plan is sold and paid in this one. */
     private boolean useAddress(Subscription subscription, ServiceWeek week) {
         Optional<UUID> area = addressStore
                 .forWeek(subscription.getUserId(), week.getWeek())
                 .filter(address -> address.verified() && address.covered())
-                .flatMap(address -> coverageService.areaOf(address.postcode()));
+                .filter(address -> address.market().equals(coverageService.marketOf(subscription.getAreaId())))
+                .flatMap(address -> coverageService.areaOf(address.market(), address.postcode()));
         area.ifPresent(id -> {
             week.deliverIn(id);
             subscription.moveTo(id);

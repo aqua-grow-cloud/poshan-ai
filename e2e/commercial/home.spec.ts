@@ -60,7 +60,7 @@ test('the operator starts in the staff area', async ({ page }) => {
 })
 
 test('anybody can read the sample plan and its meals', async ({ request }) => {
-  const plans = (await (await request.get('/api/v1/menu/plans?postcode=70173')).json()) as { name: string }[]
+  const plans = (await (await request.get('/api/v1/menu/plans?market=DE&postcode=70173')).json()) as { name: string }[]
 
   expect(plans.map((plan) => plan.name)).toContain('Sample week: vegetarian')
 })

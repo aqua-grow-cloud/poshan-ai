@@ -17,6 +17,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.stream.Collectors;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -49,8 +50,8 @@ public class Area extends AssignedIdEntity {
 
     @ElementCollection
     @CollectionTable(schema = "servicearea", name = "area_postcode", joinColumns = @JoinColumn(name = "area_id"))
-    @Column(name = "postcode", nullable = false)
-    private Set<String> postcodes = new HashSet<>();
+    @Getter(AccessLevel.NONE)
+    private Set<AreaPostcode> postcodes = new HashSet<>();
 
     @Version
     private Long version;
@@ -61,15 +62,23 @@ public class Area extends AssignedIdEntity {
         this.name = name;
         this.timeZone = timeZone.getId();
         this.status = AreaStatus.PREPARING;
-        this.postcodes.addAll(postcodes);
+        this.postcodes.addAll(inMarket(postcodes));
         this.createdAt = now;
         this.updatedAt = now;
     }
 
     public void replacePostcodes(Set<String> newPostcodes, Instant now) {
-        this.postcodes.retainAll(newPostcodes);
-        this.postcodes.addAll(newPostcodes);
+        this.postcodes.retainAll(inMarket(newPostcodes));
+        this.postcodes.addAll(inMarket(newPostcodes));
         this.updatedAt = now;
+    }
+
+    public Set<String> getPostcodes() {
+        return postcodes.stream().map(AreaPostcode::postcode).collect(Collectors.toSet());
+    }
+
+    private Set<AreaPostcode> inMarket(Set<String> codes) {
+        return codes.stream().map(code -> new AreaPostcode(market, code)).collect(Collectors.toSet());
     }
 
     public void open(Instant now) {

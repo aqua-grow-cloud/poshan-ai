@@ -88,11 +88,14 @@ export function plan(changes: Partial<Schemas['MenuPlanView']> = {}): Schemas['M
 }
 
 export const address: Schemas['AddressView'] = {
+  market: 'DE',
   recipientName: 'Alice Example',
   street: 'Herdweg',
   houseNumber: '1',
   postcode: '70173',
   city: 'Stuttgart',
+  region: null,
+  lines: ['Herdweg 1', '70173 Stuttgart'],
   phone: '+49 711 1234567',
   instructions: '',
   unattendedAllowed: false,

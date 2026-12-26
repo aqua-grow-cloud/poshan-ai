@@ -24,7 +24,8 @@ const application: Verification = {
   decidedAt: null,
   legalName: null,
   taxNumber: null,
-  ibanEnding: null,
+  accountEnding: null,
+  bankCode: null,
   publicTitle: null,
   qualification: null,
   issuer: null,
@@ -46,7 +47,7 @@ const filled: Verification = {
   ...application,
   legalName: 'City Bikes GmbH',
   taxNumber: '99/123/45678',
-  ibanEnding: '3000',
+  accountEnding: '3000',
   vehicle: 'BICYCLE',
   documents: [paper],
 }
@@ -111,6 +112,8 @@ describe('the approval page', () => {
           legalName: 'City Bikes GmbH',
           taxNumber: '99/123/45678',
           iban: 'DE89370400440532013000',
+          accountNumber: null,
+          bankCode: null,
           publicTitle: null,
           qualification: null,
           issuer: null,
@@ -119,6 +122,41 @@ describe('the approval page', () => {
         },
       ]),
     )
+  })
+
+  it('asks an Indian partner for the account number, twice, and the IFSC', async () => {
+    worksFor({ ...courier, market: 'IN' })
+    answers('/organisations/o2/verifications', [{ ...application, market: 'IN', legalName: 'City Bikes', taxNumber: '1' }])
+    const sent = recorded('put', '/verifications/v1/details', filled)
+    renderAt('/work/o2/approval')
+
+    await userEvent.type(await screen.findByLabelText('Account number'), '001234567890')
+    await userEvent.type(screen.getByLabelText('Account number again'), '001234567809')
+    await userEvent.type(screen.getByLabelText('IFSC'), 'SBIN0001234')
+    expect(screen.queryByLabelText('IBAN')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Save details' }))
+    expect(screen.getByText('The two account numbers are not the same.')).toBeInTheDocument()
+    expect(sent).toEqual([])
+
+    await userEvent.clear(screen.getByLabelText('Account number again'))
+    await userEvent.type(screen.getByLabelText('Account number again'), '001234567890')
+    await userEvent.click(screen.getByRole('button', { name: 'Save details' }))
+    await waitFor(() =>
+      expect(sent).toEqual([
+        expect.objectContaining({ iban: null, accountNumber: '001234567890', bankCode: 'SBIN0001234' }),
+      ]),
+    )
+  })
+
+  it('shows a saved Indian account by its last digits and its IFSC', async () => {
+    worksFor({ ...courier, market: 'IN' })
+    answers('/organisations/o2/verifications', [
+      { ...filled, market: 'IN', status: 'SUBMITTED', accountEnding: '7890', bankCode: 'SBIN0001234' },
+    ])
+    renderAt('/work/o2/approval')
+
+    expect(await screen.findByText('•••• 7890')).toBeInTheDocument()
+    expect(screen.getByText('SBIN0001234')).toBeInTheDocument()
   })
 
   it('uploads a document with its dates', async () => {
@@ -202,9 +240,9 @@ describe('kitchens', () => {
     for (const [label, value] of [
       ['Name', 'East'],
       ['Street', 'Hauptstrasse'],
-      ['Number', '5'],
+      ['House number', '5'],
       ['Postcode', '70174'],
-      ['Town', 'Stuttgart'],
+      ['City', 'Stuttgart'],
       ['Phone', '0711 1'],
     ] as const) {
       await userEvent.type(screen.getByLabelText(label), value)
@@ -220,6 +258,7 @@ describe('kitchens', () => {
           houseNumber: '5',
           postcode: '70174',
           city: 'Stuttgart',
+          region: null,
           phone: '0711 1',
           facilities: null,
           allergens: ['MILK'],

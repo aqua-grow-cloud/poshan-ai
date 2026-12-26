@@ -17,6 +17,7 @@ export const text = {
     submit: 'Create area',
     demand: 'Where people wait for us',
     noDemand: 'Nobody has asked yet.',
+    country: 'Country',
     postcode: 'Postcode',
     requests: 'Requests',
   },

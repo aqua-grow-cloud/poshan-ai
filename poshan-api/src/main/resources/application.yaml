@@ -114,8 +114,11 @@ poshan:
         name: Germany
         currency: EUR
         time-zone: Europe/Berlin
+        postcode-name: postcode
         postcode-pattern: "[0-9]{5}"
         postcode-example: "70173"
+        address-form: STREET_AND_NUMBER
+        bank-account: IBAN
         highest-price-cents: 100000
         open: ${POSHAN_MARKET_DE_OPEN:true}
       IN:
@@ -123,7 +126,48 @@ poshan:
         currency: INR
         time-zone: Asia/Kolkata
         postcode-pattern: "[1-9][0-9]{5}"
+        postcode-name: PIN code
         postcode-example: "500001"
+        address-form: BUILDING_AND_STREET
+        # The states and union territories.
+        regions:
+          - Andaman and Nicobar Islands
+          - Andhra Pradesh
+          - Arunachal Pradesh
+          - Assam
+          - Bihar
+          - Chandigarh
+          - Chhattisgarh
+          - Dadra and Nagar Haveli and Daman and Diu
+          - Delhi
+          - Goa
+          - Gujarat
+          - Haryana
+          - Himachal Pradesh
+          - Jammu and Kashmir
+          - Jharkhand
+          - Karnataka
+          - Kerala
+          - Ladakh
+          - Lakshadweep
+          - Madhya Pradesh
+          - Maharashtra
+          - Manipur
+          - Meghalaya
+          - Mizoram
+          - Nagaland
+          - Odisha
+          - Puducherry
+          - Punjab
+          - Rajasthan
+          - Sikkim
+          - Tamil Nadu
+          - Telangana
+          - Tripura
+          - Uttar Pradesh
+          - Uttarakhand
+          - West Bengal
+        bank-account: ACCOUNT_AND_IFSC
         highest-price-cents: 1000000
         open: ${POSHAN_MARKET_IN_OPEN:false}
         parameters:

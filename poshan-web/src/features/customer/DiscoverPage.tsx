@@ -1,31 +1,36 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 import { useSearchParams } from 'react-router'
+import { isPostcodeOf, postcodeHelp, postcodeKeys } from '@/components/market/address'
 import { useFormats } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
+import type { Market } from '@/services/api/markets'
 import { SignInButton, useSession } from '@/features/authentication'
 import { askToBeTold, fetchCoverage, fetchPlans, type Plan } from './api'
+import { CountryChoice } from './CountryChoice'
 import { CustomerShell } from './CustomerShell'
 import { DiscoverTabs } from './DiscoverTabs'
 import { amount } from '@/components/words/format'
 import { card, Facts, input, Loaded, Notice, TextLink } from '@/components/ui/parts'
 import { text } from './text'
+import { useCountry } from './useCountry'
 import { CATEGORY, DIET, listed } from '@/components/words/words'
 
 /** Does the kitchen reach me, and which plans are there? Works without an account. */
 export function DiscoverPage() {
+  const { country } = useCountry()
   const [params, setParams] = useSearchParams()
   const postcode = params.get('postcode') ?? ''
   const coverage = useQuery({
-    queryKey: ['coverage', postcode],
-    queryFn: ({ signal }) => fetchCoverage(postcode, signal),
+    queryKey: ['coverage', country.code, postcode],
+    queryFn: ({ signal }) => fetchCoverage(country.code, postcode, signal),
     enabled: postcode !== '',
     // Every question is counted as interest in that postcode, so do not ask again without a reason.
     staleTime: Number.POSITIVE_INFINITY,
   })
   const plans = useQuery({
-    queryKey: ['plans', postcode],
-    queryFn: ({ signal }) => fetchPlans(postcode, signal),
+    queryKey: ['plans', country.code, postcode],
+    queryFn: ({ signal }) => fetchPlans(country.code, postcode, signal),
     enabled: postcode === '' || coverage.data?.covered === true,
   })
 
@@ -33,8 +38,15 @@ export function DiscoverPage() {
     <CustomerShell>
       <div className="space-y-6">
         <h1 className="text-2xl font-semibold">{text.discover.title}</h1>
+        {/* A postcode of one country says nothing in another. */}
+        <CountryChoice onChosen={() => setParams({})} />
         <DiscoverTabs />
-        <PostcodeForm key={postcode} initial={postcode} onCheck={(checked) => setParams({ postcode: checked })} />
+        <PostcodeForm
+          key={`${country.code} ${postcode}`}
+          country={country}
+          initial={postcode}
+          onCheck={(checked) => setParams({ postcode: checked })}
+        />
         {postcode === '' ? (
           <PlanList query={plans} />
         ) : (
@@ -46,7 +58,7 @@ export function DiscoverPage() {
                   <PlanList query={plans} />
                 </>
               ) : (
-                <NotCovered postcode={postcode} />
+                <NotCovered market={country.code} postcode={postcode} />
               )
             }
           </Loaded>
@@ -56,13 +68,15 @@ export function DiscoverPage() {
   )
 }
 
-function PostcodeForm({ initial, onCheck }: { initial: string; onCheck: (postcode: string) => void }) {
+type PostcodeFormProps = { country: Market; initial: string; onCheck: (postcode: string) => void }
+
+function PostcodeForm({ country, initial, onCheck }: PostcodeFormProps) {
   const [value, setValue] = useState(initial)
   const [invalid, setInvalid] = useState(false)
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    const valid = /^\d{5}$/.test(value.trim())
+    const valid = isPostcodeOf(country, value)
     setInvalid(!valid)
     if (valid) {
       onCheck(value.trim())
@@ -72,15 +86,15 @@ function PostcodeForm({ initial, onCheck }: { initial: string; onCheck: (postcod
   return (
     <form onSubmit={submit} className="space-y-1" noValidate>
       <label htmlFor="postcode" className="text-sm font-medium">
-        {text.discover.postcode}
+        {text.discover.postcode(country.postcodeName)}
       </label>
       <div className="flex gap-2">
         <input
           id="postcode"
           className={`${input} w-32`}
-          inputMode="numeric"
+          inputMode={postcodeKeys(country)}
           autoComplete="postal-code"
-          maxLength={5}
+          maxLength={10}
           value={value}
           onChange={(event) => setValue(event.target.value)}
           aria-invalid={invalid || undefined}
@@ -92,16 +106,16 @@ function PostcodeForm({ initial, onCheck }: { initial: string; onCheck: (postcod
       </div>
       {invalid ? (
         <p id="postcode-error" role="alert" className="text-sm text-danger">
-          {text.discover.postcodeInvalid}
+          {postcodeHelp(country)}
         </p>
       ) : null}
     </form>
   )
 }
 
-function NotCovered({ postcode }: { postcode: string }) {
+function NotCovered({ market, postcode }: { market: string; postcode: string }) {
   const signedIn = useSession().status === 'signed-in'
-  const ask = useMutation({ mutationFn: () => askToBeTold(postcode) })
+  const ask = useMutation({ mutationFn: () => askToBeTold(market, postcode) })
 
   return (
     <div className={`${card} space-y-3`}>

@@ -3,6 +3,7 @@ import { commonText } from '@/components/words/commonText'
 /** Every word of the customer screens, in one place so that another language can be added (ADR 0014). */
 export const text = {
   common: commonText,
+  country: 'Country',
   menu: { label: 'Main', signUp: 'Create account', week: 'My week', discover: 'Discover', subscription: 'Subscription', account: 'Account' },
   home: {
     title: 'A week of meals, cooked and delivered near you',
@@ -22,9 +23,8 @@ export const text = {
     title: 'Discover',
     plansTab: 'Weekly plans',
     mealsTab: 'All meals',
-    postcode: 'Your postcode',
+    postcode: (name: string) => `Your ${name}`,
     check: 'Check',
-    postcodeInvalid: 'A postcode has five digits.',
     covered: (postcode: string) => `We deliver to ${postcode}.`,
     notCovered: (postcode: string) => `We do not deliver to ${postcode} yet.`,
     signInToBeTold: 'Sign in and we will tell you when we do.',
@@ -151,16 +151,16 @@ export const text = {
   address: {
     title: 'Delivery address',
     recipient: 'Name on the door',
-    street: 'Street',
-    houseNumber: 'House number',
-    postcode: 'Postcode',
-    city: 'City',
     phone: 'Phone',
     phoneHint: 'For the driver, if they cannot find you.',
     instructions: 'Note for the driver (optional)',
-    instructionsHint: 'For example the floor or the back door.',
+    instructionsHint: {
+      STREET_AND_NUMBER: 'For example the floor or the back door.',
+      BUILDING_AND_STREET: 'For example a landmark nearby.',
+    },
     unattended: 'The driver may leave the meals at my door when I am not there.',
     missing: 'Please fill this in.',
+    regionMissing: 'Please choose.',
     save: 'Save address',
     change: 'Change address',
     add: 'Add address',

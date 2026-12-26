@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
+import { useMarket } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
 import { Field, SelectField } from '@/components/ui/input'
 import { card, Checkbox, Facts, Loaded, Notice, TextLink } from '@/components/ui/parts'
@@ -101,12 +102,17 @@ function Application({ application }: { application: Verification }) {
 
 function DetailsForm({ application }: { application: Verification }) {
   const { id, organisationId, type } = application
+  const hasIban = useMarket(application.market).bankAccount === 'IBAN'
+  const [differs, setDiffers] = useState(false)
   const [vehicle, setVehicle] = useState(application.vehicle ?? 'BICYCLE')
   const [insulated, setInsulated] = useState(application.insulatedTransport)
   const [values, setValues] = useState({
     legalName: application.legalName ?? '',
     taxNumber: application.taxNumber ?? '',
     iban: '',
+    accountNumber: '',
+    accountAgain: '',
+    bankCode: '',
     publicTitle: application.publicTitle ?? '',
     qualification: application.qualification ?? '',
     issuer: application.issuer ?? '',
@@ -127,10 +133,17 @@ function DetailsForm({ application }: { application: Verification }) {
 
   function submit(event: FormEvent) {
     event.preventDefault()
+    const isTypo = !hasIban && values.accountNumber.trim() !== values.accountAgain.trim()
+    setDiffers(isTypo)
+    if (isTypo) {
+      return
+    }
     save.mutate({
       legalName: values.legalName.trim(),
       taxNumber: values.taxNumber.trim(),
-      iban: values.iban.trim(),
+      iban: hasIban ? values.iban.trim() : null,
+      accountNumber: hasIban ? null : values.accountNumber.trim(),
+      bankCode: hasIban ? null : values.bankCode.trim(),
       publicTitle: nutritionist ? values.publicTitle.trim() : null,
       qualification: nutritionist ? values.qualification.trim() : null,
       issuer: nutritionist ? values.issuer.trim() : null,
@@ -144,7 +157,21 @@ function DetailsForm({ application }: { application: Verification }) {
       <h3 className="font-medium">{words.details}</h3>
       <Field {...field('legalName', 150)} />
       <Field {...field('taxNumber', 40)} />
-      <Field {...field('iban', 42)} hint={words.ibanHint} autoComplete="off" />
+      {hasIban ? (
+        <Field {...field('iban', 42)} hint={words.ibanHint} autoComplete="off" />
+      ) : (
+        <>
+          <Field {...field('accountNumber', 30)} hint={words.accountHint} inputMode="numeric" autoComplete="off" />
+          {/* Unlike an IBAN, an account number has no check digits that would find a typing error. */}
+          <Field
+            {...field('accountAgain', 30)}
+            inputMode="numeric"
+            autoComplete="off"
+            error={differs ? words.accountsDiffer : undefined}
+          />
+          <Field {...field('bankCode', 20)} hint={words.bankCodeHint} autoComplete="off" />
+        </>
+      )}
       {nutritionist ? (
         <>
           <Field {...field('publicTitle', 100)} />

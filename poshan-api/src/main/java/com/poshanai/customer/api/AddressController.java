@@ -4,6 +4,7 @@ import com.poshanai.customer.AddressInput;
 import com.poshanai.customer.AddressService;
 import com.poshanai.customer.AddressView;
 import com.poshanai.identity.api.CallerAccounts;
+import com.poshanai.market.PostalAddress;
 import com.poshanai.platform.ConditionalOnCommercial;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
@@ -25,11 +26,13 @@ import org.springframework.web.bind.annotation.RestController;
 class AddressController {
 
     record AddressRequest(
+            @NotBlank @Size(max = 2) String market,
             @NotBlank @Size(max = 100) String recipientName,
             @NotBlank @Size(max = 120) String street,
-            @NotBlank @Size(max = 20) String houseNumber,
+            @NotBlank @Size(max = 80) String houseNumber,
             @NotBlank @Size(max = 10) String postcode,
             @NotBlank @Size(max = 80) String city,
+            @Size(max = 80) @Schema(nullable = true) String region,
             @NotBlank @Size(max = 30) String phone,
             @Size(max = 300) @Schema(nullable = true) String instructions,
             boolean unattendedAllowed) {
@@ -53,11 +56,14 @@ class AddressController {
         return addressService.save(
                 callerAccounts.of(authentication),
                 new AddressInput(
+                        request.market(),
                         request.recipientName(),
-                        request.street(),
-                        request.houseNumber(),
-                        request.postcode(),
-                        request.city(),
+                        new PostalAddress(
+                                request.street(),
+                                request.houseNumber(),
+                                request.postcode(),
+                                request.city(),
+                                request.region()),
                         request.phone(),
                         request.instructions(),
                         request.unattendedAllowed()));

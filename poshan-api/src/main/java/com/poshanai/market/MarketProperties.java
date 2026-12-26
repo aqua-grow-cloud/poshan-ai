@@ -9,6 +9,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import java.time.ZoneId;
 import java.util.Currency;
+import java.util.List;
 import java.util.Map;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
@@ -22,8 +23,12 @@ record MarketProperties(@NotEmpty Map<@Pattern(regexp = "[A-Z]{2}") String, @Not
             @NotBlank String name,
             @NotNull Currency currency,
             @NotNull ZoneId timeZone,
+            @NotBlank String postcodeName,
             @NotNull java.util.regex.Pattern postcodePattern,
             @NotBlank String postcodeExample,
+            List<@NotBlank String> regions,
+            @NotNull AddressForm addressForm,
+            @NotNull BankAccountForm bankAccount,
             @Positive int highestPriceCents,
             boolean open) {
 

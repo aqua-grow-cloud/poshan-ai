@@ -99,7 +99,7 @@ public class PackingService {
                 box.getCode(),
                 box.getFirstName(),
                 kitchen.name(),
-                kitchen.street() + " " + kitchen.houseNumber() + ", " + kitchen.postcode() + " " + kitchen.city(),
+                kitchen.address(),
                 kitchen.allergens(),
                 packedOn,
                 box.getServiceDate(),

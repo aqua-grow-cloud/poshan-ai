@@ -23,8 +23,8 @@ class ServiceAreaIT extends CommercialIntegrationTest {
     @Test
     void anAreaOpensOnlyWhenEnoughPartnersServeEveryWindow() throws Exception {
         UUID area = area("Stuttgart", "70173", "70174");
-        assertThat(get("/api/v1/coverage?postcode=70173").body()).contains("\"covered\":false");
-        ok("POST", "/api/v1/coverage/requests", "dave", Map.of("postcode", "70173"));
+        assertThat(get("/api/v1/coverage?market=DE&postcode=70173").body()).contains("\"covered\":false");
+        ok("POST", "/api/v1/coverage/requests", "dave", Map.of("market", "DE", "postcode", "70173"));
         assertThat(status("POST", AREAS + "/" + area + "/open", "operator", null))
                 .isEqualTo(409);
 
@@ -39,24 +39,25 @@ class ServiceAreaIT extends CommercialIntegrationTest {
         availableAlways("carol", approvedOrganisation("carol", "DELIVERY", "Bike Two"), area);
         ok("POST", AREAS + "/" + area + "/open", "operator", null);
 
-        assertThat(get("/api/v1/coverage?postcode=70173").body()).contains("\"covered\":true");
+        assertThat(get("/api/v1/coverage?market=DE&postcode=70173").body()).contains("\"covered\":true");
         assertThat(mailer.await("dave@poshan.test", "now deliver").text()).contains("Stuttgart");
         assertThat(audited("AREA_OPENED", area)).isEqualTo(1);
 
         ok("POST", AREAS + "/" + area + "/close", "operator", null);
-        assertThat(get("/api/v1/coverage?postcode=70173").body()).contains("\"covered\":false");
+        assertThat(get("/api/v1/coverage?market=DE&postcode=70173").body()).contains("\"covered\":false");
     }
 
     @Test
     void askingForAClosedPostcodeIsCountedWithoutAnythingAboutThePerson() throws Exception {
         area("Stuttgart", "70173");
-        get("/api/v1/coverage?postcode=10115");
-        get("/api/v1/coverage?postcode=10115");
+        get("/api/v1/coverage?market=DE&postcode=10115");
+        get("/api/v1/coverage?market=DE&postcode=10115");
 
         JsonNode demand = ok("GET", AREAS + "/demand", "operator", null);
         assertThat(demand.get(0).get("postcode").asText()).isEqualTo("10115");
+        assertThat(demand.get(0).get("market").asText()).isEqualTo("DE");
         assertThat(demand.get(0).get("requests").asInt()).isEqualTo(2);
-        assertThat(get("/api/v1/coverage?postcode=1011").statusCode()).isEqualTo(400);
+        assertThat(get("/api/v1/coverage?market=DE&postcode=1011").statusCode()).isEqualTo(400);
     }
 
     @Test

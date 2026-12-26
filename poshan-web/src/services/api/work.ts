@@ -31,10 +31,7 @@ export type MyOrganisation = z.infer<typeof myOrganisationSchema>
 const kitchenSchema = z.object({
   id: z.string(),
   name: z.string(),
-  street: z.string(),
-  houseNumber: z.string(),
-  postcode: z.string(),
-  city: z.string(),
+  address: z.string(),
 })
 export type Kitchen = z.infer<typeof kitchenSchema>
 

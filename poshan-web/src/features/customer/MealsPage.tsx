@@ -2,22 +2,25 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useDeferredValue, useState } from 'react'
 import { useFormatsOf } from '@/components/market/useFormats'
 import { fetchMeals, type MealFilters } from './api'
+import { CountryChoice } from './CountryChoice'
 import { CustomerShell } from './CustomerShell'
 import { DiscoverTabs } from './DiscoverTabs'
 import { amount } from '@/components/words/format'
 import { card, input, Loaded, TextLink } from '@/components/ui/parts'
 import { text } from './text'
+import { useCountry } from './useCountry'
 import { ALLERGEN, CATEGORY, DIET, keysOf, listed } from '@/components/words/words'
 
 const NO_FILTERS: MealFilters = { text: '', category: '', diet: '', without: [], maxKcal: '' }
 
 export function CustomerMealsPage() {
   const formats = useFormatsOf()
+  const { country } = useCountry()
   const [filters, setFilters] = useState(NO_FILTERS)
   const asked = useDeferredValue(filters)
   const meals = useQuery({
-    queryKey: ['meals', asked],
-    queryFn: ({ signal }) => fetchMeals(asked, signal),
+    queryKey: ['meals', country.code, asked],
+    queryFn: ({ signal }) => fetchMeals(country.code, asked, signal),
     placeholderData: keepPreviousData,
   })
   const change = (part: Partial<MealFilters>) => setFilters((current) => ({ ...current, ...part }))
@@ -26,6 +29,7 @@ export function CustomerMealsPage() {
     <CustomerShell>
       <div className="space-y-6">
         <h1 className="text-2xl font-semibold">{text.discover.title}</h1>
+        <CountryChoice />
         <DiscoverTabs />
         <form role="search" onSubmit={(event) => event.preventDefault()} className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-4">

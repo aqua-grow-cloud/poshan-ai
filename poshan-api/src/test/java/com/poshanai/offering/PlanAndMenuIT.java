@@ -36,7 +36,7 @@ class PlanAndMenuIT extends CommercialIntegrationTest {
     }
 
     private JsonNode menu(String query) throws Exception {
-        HttpResponse<String> response = get(MEALS + query);
+        HttpResponse<String> response = get(MEALS + "?market=DE" + query.replace('?', '&'));
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
         return json(response);
     }
@@ -71,11 +71,14 @@ class PlanAndMenuIT extends CommercialIntegrationTest {
         meal("Chicken", "DINNER", 1200, chicken);
         String profile = "/api/v1/me/dietary-profile";
         ok("PUT", profile, "carol", profile("VEGETARIAN"));
-        assertThat(ok("GET", MEALS, "carol", null).get("meals")).hasSize(2);
+        assertThat(ok("GET", MEALS + "?market=DE", "carol", null).get("meals")).hasSize(2);
         ok("PUT", profile, "carol", profile("VEGETARIAN", ghee));
-        assertThat(ok("GET", MEALS, "carol", null).at("/meals/0/name").asText()).isEqualTo("Dal");
+        assertThat(ok("GET", MEALS + "?market=DE", "carol", null)
+                        .at("/meals/0/name")
+                        .asText())
+                .isEqualTo("Dal");
         // Nobody else's view changes.
-        assertThat(ok("GET", MEALS, "dave", null).get("meals")).hasSize(3);
+        assertThat(ok("GET", MEALS + "?market=DE", "dave", null).get("meals")).hasSize(3);
     }
 
     private static Map<String, Object> profile(String diet, UUID... excluded) {
@@ -163,15 +166,15 @@ class PlanAndMenuIT extends CommercialIntegrationTest {
         UUID dal = meal("Dal", "LUNCH", 900, lentils);
         UUID planId = uuid(publishedPlan("Lentil week", Map.of("LUNCH", dal)), "planId");
         String plans = "/api/v1/menu/plans";
-        JsonNode found = json(get(plans + "?postcode=70173"));
+        JsonNode found = json(get(plans + "?market=DE&postcode=70173"));
         assertThat(found.at("/0/planId").asText()).isEqualTo(planId.toString());
         assertThat(found.at("/0/weeklyPriceCents").asInt()).isEqualTo(6300);
         assertThat(found.at("/0/nutritionist/title").asText()).isEqualTo("Dietitian");
         assertThat(found.at("/0/dailyNutrition/0/total/kcal").asDouble()).isEqualTo(294.0);
-        assertThat(json(get(plans + "?postcode=10115"))).isEmpty();
+        assertThat(json(get(plans + "?market=DE&postcode=10115"))).isEmpty();
 
         jdbcTemplate.update("DELETE FROM offering.meal_kitchen");
-        assertThat(json(get(plans + "?postcode=70173"))).isEmpty();
+        assertThat(json(get(plans + "?market=DE&postcode=70173"))).isEmpty();
     }
 
     @Test
@@ -240,6 +243,6 @@ class PlanAndMenuIT extends CommercialIntegrationTest {
         permit("dave", "RECALL");
         ok("POST", "/api/v1/operator/recipe-versions/" + version + "/safety-block", "dave", Map.of("reason", "Glass"));
         assertThat(menu("").get("meals")).isEmpty();
-        assertThat(json(get("/api/v1/menu/plans"))).isEmpty();
+        assertThat(json(get("/api/v1/menu/plans?market=DE"))).isEmpty();
     }
 }

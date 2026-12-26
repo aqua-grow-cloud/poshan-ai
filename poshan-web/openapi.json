@@ -7200,6 +7200,13 @@
         "tags" : [ "menu-controller" ],
         "operationId" : "menuPlans",
         "parameters" : [ {
+          "name" : "market",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
           "name" : "postcode",
           "in" : "query",
           "required" : false,
@@ -7256,6 +7263,13 @@
         "tags" : [ "menu-controller" ],
         "operationId" : "menuMeals",
         "parameters" : [ {
+          "name" : "market",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
           "name" : "text",
           "in" : "query",
           "required" : false,
@@ -7966,6 +7980,13 @@
         "tags" : [ "coverage-controller" ],
         "operationId" : "checkCoverage",
         "parameters" : [ {
+          "name" : "market",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
           "name" : "postcode",
           "in" : "query",
           "required" : true,
@@ -8273,8 +8294,18 @@
             "minLength" : 0
           },
           "iban" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "maxLength" : 42,
+            "minLength" : 0
+          },
+          "accountNumber" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 30,
+            "minLength" : 0
+          },
+          "bankCode" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 20,
             "minLength" : 0
           },
           "publicTitle" : {
@@ -8300,7 +8331,7 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "iban", "legalName", "taxNumber" ]
+        "required" : [ "legalName", "taxNumber" ]
       },
       "DocumentView" : {
         "type" : "object",
@@ -8380,7 +8411,10 @@
           "taxNumber" : {
             "type" : [ "string", "null" ]
           },
-          "ibanEnding" : {
+          "accountEnding" : {
+            "type" : [ "string", "null" ]
+          },
+          "bankCode" : {
             "type" : [ "string", "null" ]
           },
           "publicTitle" : {
@@ -8988,17 +9022,11 @@
           "recipientName" : {
             "type" : "string"
           },
-          "street" : {
-            "type" : "string"
-          },
-          "houseNumber" : {
-            "type" : "string"
-          },
-          "postcode" : {
-            "type" : "string"
-          },
-          "city" : {
-            "type" : "string"
+          "lines" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
           },
           "phone" : {
             "type" : "string"
@@ -9010,7 +9038,7 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "city", "houseNumber", "instructions", "phone", "postcode", "recipientName", "street", "unattendedAllowed" ]
+        "required" : [ "instructions", "lines", "phone", "recipientName", "unattendedAllowed" ]
       },
       "RunView" : {
         "type" : "object",
@@ -10157,6 +10185,11 @@
       "AddressRequest" : {
         "type" : "object",
         "properties" : {
+          "market" : {
+            "type" : "string",
+            "maxLength" : 2,
+            "minLength" : 0
+          },
           "recipientName" : {
             "type" : "string",
             "maxLength" : 100,
@@ -10169,7 +10202,7 @@
           },
           "houseNumber" : {
             "type" : "string",
-            "maxLength" : 20,
+            "maxLength" : 80,
             "minLength" : 0
           },
           "postcode" : {
@@ -10179,6 +10212,11 @@
           },
           "city" : {
             "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "region" : {
+            "type" : [ "string", "null" ],
             "maxLength" : 80,
             "minLength" : 0
           },
@@ -10196,11 +10234,14 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "city", "houseNumber", "phone", "postcode", "recipientName", "street" ]
+        "required" : [ "city", "houseNumber", "market", "phone", "postcode", "recipientName", "street" ]
       },
       "AddressView" : {
         "type" : "object",
         "properties" : {
+          "market" : {
+            "type" : "string"
+          },
           "recipientName" : {
             "type" : "string"
           },
@@ -10215,6 +10256,15 @@
           },
           "city" : {
             "type" : "string"
+          },
+          "region" : {
+            "type" : [ "string", "null" ]
+          },
+          "lines" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
           },
           "phone" : {
             "type" : "string"
@@ -10236,7 +10286,7 @@
             "format" : "date"
           }
         },
-        "required" : [ "city", "covered", "houseNumber", "instructions", "phone", "postcode", "recipientName", "street", "unattendedAllowed", "validFromWeek", "verified" ]
+        "required" : [ "city", "covered", "houseNumber", "instructions", "lines", "market", "phone", "postcode", "recipientName", "street", "unattendedAllowed", "validFromWeek", "verified" ]
       },
       "CategoryLimit" : {
         "type" : "object",
@@ -10569,7 +10619,7 @@
           },
           "houseNumber" : {
             "type" : "string",
-            "maxLength" : 20,
+            "maxLength" : 80,
             "minLength" : 0
           },
           "postcode" : {
@@ -10579,6 +10629,11 @@
           },
           "city" : {
             "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "region" : {
+            "type" : [ "string", "null" ],
             "maxLength" : 80,
             "minLength" : 0
           },
@@ -10617,16 +10672,7 @@
           "name" : {
             "type" : "string"
           },
-          "street" : {
-            "type" : "string"
-          },
-          "houseNumber" : {
-            "type" : "string"
-          },
-          "postcode" : {
-            "type" : "string"
-          },
-          "city" : {
+          "address" : {
             "type" : "string"
           },
           "phone" : {
@@ -10647,7 +10693,7 @@
             "uniqueItems" : true
           }
         },
-        "required" : [ "allergens", "areaId", "city", "facilities", "houseNumber", "id", "name", "organisationId", "phone", "postcode", "street" ]
+        "required" : [ "address", "allergens", "areaId", "facilities", "id", "name", "organisationId", "phone" ]
       },
       "InviteRequest" : {
         "type" : "object",
@@ -13338,13 +13384,18 @@
       "OpeningRequest" : {
         "type" : "object",
         "properties" : {
+          "market" : {
+            "type" : "string",
+            "maxLength" : 2,
+            "minLength" : 0
+          },
           "postcode" : {
             "type" : "string",
             "maxLength" : 10,
             "minLength" : 0
           }
         },
-        "required" : [ "postcode" ]
+        "required" : [ "market", "postcode" ]
       },
       "WithdrawRequest" : {
         "type" : "object",
@@ -14278,6 +14329,9 @@
       "PostcodeDemandView" : {
         "type" : "object",
         "properties" : {
+          "market" : {
+            "type" : "string"
+          },
           "postcode" : {
             "type" : "string"
           },
@@ -14286,7 +14340,7 @@
             "format" : "int64"
           }
         },
-        "required" : [ "postcode", "requests" ]
+        "required" : [ "market", "postcode", "requests" ]
       },
       "MenuPlanView" : {
         "type" : "object",
@@ -14517,14 +14571,34 @@
           "timeZone" : {
             "type" : "string"
           },
+          "postcodeName" : {
+            "type" : "string"
+          },
+          "postcodePattern" : {
+            "type" : "string"
+          },
           "postcodeExample" : {
             "type" : "string"
+          },
+          "regions" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "addressForm" : {
+            "type" : "string",
+            "enum" : [ "STREET_AND_NUMBER", "BUILDING_AND_STREET" ]
+          },
+          "bankAccount" : {
+            "type" : "string",
+            "enum" : [ "IBAN", "ACCOUNT_AND_IFSC" ]
           },
           "open" : {
             "type" : "boolean"
           }
         },
-        "required" : [ "code", "currency", "name", "open", "postcodeExample", "timeZone" ]
+        "required" : [ "addressForm", "bankAccount", "code", "currency", "name", "open", "postcodeExample", "postcodeName", "postcodePattern", "regions", "timeZone" ]
       },
       "BoxLabel" : {
         "type" : "object",
@@ -14608,6 +14682,9 @@
       "CoverageView" : {
         "type" : "object",
         "properties" : {
+          "market" : {
+            "type" : "string"
+          },
           "postcode" : {
             "type" : "string"
           },
@@ -14619,7 +14696,7 @@
             "format" : "uuid"
           }
         },
-        "required" : [ "covered", "postcode" ]
+        "required" : [ "covered", "market", "postcode" ]
       }
     }
   }

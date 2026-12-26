@@ -80,12 +80,13 @@ function Place({ organisationId, run, stop }: { organisationId: string; run: Run
   if (!stop.address) {
     return <span className="font-medium">{stop.postcode}</span>
   }
+  const [first, ...others] = stop.address.lines
   return (
     <>
       <TextLink to={`/work/${organisationId}/runs/${run.id}/stops/${stop.id}`} className="font-medium">
-        {`${stop.address.street} ${stop.address.houseNumber}`}
+        {first}
       </TextLink>{' '}
-      {`${stop.address.postcode} ${stop.address.city}`}
+      {others.join(', ')}
     </>
   )
 }

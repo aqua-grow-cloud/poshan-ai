@@ -95,7 +95,7 @@ Built in migrations `V16` to `V23`. The tables exist in every database and stay 
 | `identity.staff_permission` | what a member of staff may do (`OPERATIONS`, `CONTENT_REVIEW`, `FINANCE`, `SUPPORT`, `CONFIGURATION`, `RECALL`, `AUDIT`) | |
 | `notification.message` | which message was sent to whom, so each is sent once | |
 | `settings.parameter_change` | history of every business parameter, with start date and area | proposed and decided by two different people |
-| `servicearea.area`, `area_postcode`, `postcode_demand`, `opening_request` | where we deliver, and where people asked for it | |
+| `servicearea.area`, `area_postcode`, `postcode_interest`, `opening_request` | where we deliver, and where people asked for it | |
 | `customer.delivery_address` | address by the week from which it applies | personal data |
 | `partner.kitchen`, `kitchen_allergen`, `membership_kitchen` | a kitchen, what it handles, who works there | |
 | `partner.verification`, `document` | details, bank account and proofs of a partner, and the decision | |
@@ -104,6 +104,8 @@ Built in migrations `V16` to `V23`. The tables exist in every database and stay 
 Since `V24` `servicearea.area`, `partner.organisation` and `offering.meal` carry `market`, a country code that never changes ([ADR 0015](adr/0015-markets.md)). The default `DE` is only for the release before it.
 
 Since `V25` `payment.charge` carries `market` too: it is the currency of the charge, its refunds and its invoices. `settings.parameter_change.market` says in which country a change counts; it is empty when it counts everywhere. The migration gives a change for an area the country of that area, and an amount for everywhere to Germany, because an amount needs a currency.
+
+Since `V26` a postcode counts together with its market: in `servicearea.area_postcode` (a two-column foreign key keeps it in the market of its area), `opening_request` and `postcode_interest`, which takes the place of `postcode_demand`. The old table is no longer read and can be dropped once the release before `V26` is gone. `customer.delivery_address` carries `market` and `region` (the state, where addresses have one), `partner.kitchen` carries `region`. `partner.verification` holds either `iban`, or `account_number` with `bank_code` (the IFSC in India).
 
 **Stage 2: content (`V19`)**
 

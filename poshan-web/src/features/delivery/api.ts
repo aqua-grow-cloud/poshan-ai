@@ -65,10 +65,7 @@ const stopSchema = z.object({
   address: z
     .object({
       recipientName: z.string(),
-      street: z.string(),
-      houseNumber: z.string(),
-      postcode: z.string(),
-      city: z.string(),
+      lines: z.array(z.string()),
       phone: words,
       instructions: words,
       unattendedAllowed: z.boolean(),

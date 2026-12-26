@@ -35,6 +35,7 @@ class MenuController {
     @GetMapping("/meals")
     MenuMealsView menuMeals(
             Authentication authentication,
+            @RequestParam String market,
             @RequestParam(required = false) String text,
             @RequestParam(required = false) MealCategory category,
             @RequestParam(required = false) DietTag diet,
@@ -45,6 +46,7 @@ class MenuController {
             @RequestParam(required = false) UUID nutritionistId) {
         return menuService.meals(
                 authentication == null ? null : callerAccounts.of(authentication),
+                market,
                 new MenuCriteria(text, category, diet, cuisine, without, maxKcal, maxMinutes, nutritionistId));
     }
 
@@ -54,8 +56,8 @@ class MenuController {
     }
 
     @GetMapping("/plans")
-    List<MenuPlanView> menuPlans(@RequestParam(required = false) String postcode) {
-        return menuService.plans(postcode);
+    List<MenuPlanView> menuPlans(@RequestParam String market, @RequestParam(required = false) String postcode) {
+        return menuService.plans(market, postcode);
     }
 
     @GetMapping("/plans/{planId}")

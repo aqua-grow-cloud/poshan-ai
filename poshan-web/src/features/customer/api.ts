@@ -56,7 +56,7 @@ const planSchema = z.object({
 })
 export type Plan = z.infer<typeof planSchema>
 
-const coverageSchema = z.object({ postcode: z.string(), covered: z.boolean() })
+const coverageSchema = z.object({ market: z.string(), postcode: z.string(), covered: z.boolean() })
 
 export type MealFilters = {
   text: string
@@ -69,20 +69,20 @@ export type MealFilters = {
 const query = (values: Record<string, string>) =>
   new URLSearchParams(Object.entries(values).filter(([, value]) => value !== '')).toString()
 
-export const fetchCoverage = (postcode: string, signal?: AbortSignal) =>
-  apiRequest(`/api/v1/coverage?${query({ postcode })}`, coverageSchema, { signal })
+export const fetchCoverage = (market: string, postcode: string, signal?: AbortSignal) =>
+  apiRequest(`/api/v1/coverage?${query({ market, postcode })}`, coverageSchema, { signal })
 
-export const askToBeTold = (postcode: string) =>
-  apiCommand('/api/v1/coverage/requests', { method: 'POST', body: { postcode } })
+export const askToBeTold = (market: string, postcode: string) =>
+  apiCommand('/api/v1/coverage/requests', { method: 'POST', body: { market, postcode } })
 
-export const fetchPlans = (postcode: string, signal?: AbortSignal) =>
-  apiRequest(`/api/v1/menu/plans?${query({ postcode })}`, z.array(planSchema), { signal })
+export const fetchPlans = (market: string, postcode: string, signal?: AbortSignal) =>
+  apiRequest(`/api/v1/menu/plans?${query({ market, postcode })}`, z.array(planSchema), { signal })
 
 export const fetchPlan = (planId: string, signal?: AbortSignal) =>
   apiRequest(`/api/v1/menu/plans/${encodeURIComponent(planId)}`, planSchema, { signal })
 
-export const fetchMeals = ({ without, ...filters }: MealFilters, signal?: AbortSignal) => {
-  const params = new URLSearchParams(query(filters))
+export const fetchMeals = (market: string, { without, ...filters }: MealFilters, signal?: AbortSignal) => {
+  const params = new URLSearchParams(query({ market, ...filters }))
   without.forEach((allergen) => params.append('without', allergen))
   return apiRequest(
     `/api/v1/menu/meals?${params}`,
@@ -128,11 +128,14 @@ export const saveWishes = (wishes: Schemas['DietaryProfileRequest']) =>
   apiRequest('/api/v1/me/dietary-profile', wishesSchema, { method: 'PUT', body: wishes })
 
 const addressSchema = z.object({
+  market: z.string(),
   recipientName: z.string(),
   street: z.string(),
   houseNumber: z.string(),
   postcode: z.string(),
   city: z.string(),
+  region: z.string().nullish(),
+  lines: z.array(z.string()),
   phone: z.string(),
   instructions: z.string(),
   unattendedAllowed: z.boolean(),

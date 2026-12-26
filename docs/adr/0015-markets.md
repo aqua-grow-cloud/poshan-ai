@@ -37,6 +37,17 @@ Decided for the implementation:
   then the market's configured default, then the general default. An amount cannot be set for everywhere. Each market
   can have its own defaults and highest values, and has a highest price for meals and partner rates.
 - **The list of markets is public**, because a visitor needs the currency to read a price.
+- **Addresses follow the market.** Its configuration says what a postcode looks like and is called, which states there
+  are, and which of the known forms an address has: street and number, or building and street with a state. The server
+  checks an address and writes its lines, in one place; everybody else shows those lines.
+- **A postcode counts together with its market**, so two countries can both have a 70173. Whoever asks about a postcode,
+  plans or meals names the country.
+- **Visitors choose their country** on the pages that show plans, once more than one is open. Until they do, it is the
+  one their device's clock belongs to, else the first. The choice stays in the browser; saving an address sets it.
+- **A subscription stays in its country.** After a move abroad its weeks are left out, as for any address without
+  service, and the customer starts a new one there.
+- **Bank accounts follow the market:** an IBAN, or an account number with the IFSC of the branch. An Indian account
+  number has no check digits, so the web app asks for it twice.
 
 ## Alternatives considered
 
@@ -46,11 +57,8 @@ Decided for the implementation:
 
 ## Consequences
 
-- Still German everywhere, and to be done in later steps: the address form and the visitor's choice of country, notice
-  before automatic payments, bank details, food law, tax and invoices, legal texts. **India must not be opened before
-  these are done.**
-- A postcode still belongs to one area across all markets. German and Indian ones differ in length; a second country
-  with five digits needs the market in that key first.
+- Still German everywhere, and to be done in later steps: notice before automatic payments, food law, tax numbers and
+  invoices, legal texts. **India must not be opened before these are done.**
 - Data of people in the EU and in India share a database. Whether that is allowed, and where the servers may stand, has
   to be checked before the EU opens.
 - The configured limits for India (refunds above ₹1,000 need a second person, at most ₹10,000 for a meal) are a first

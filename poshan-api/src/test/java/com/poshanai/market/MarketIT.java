@@ -26,6 +26,12 @@ class MarketIT extends CommercialIntegrationTest {
         assertThat(markets.at("/1/currency").asText()).isEqualTo("INR");
         assertThat(markets.at("/1/timeZone").asText()).isEqualTo("Asia/Kolkata");
         assertThat(markets.at("/1/open").asBoolean()).isFalse();
+        assertThat(markets.at("/0/addressForm").asText()).isEqualTo("STREET_AND_NUMBER");
+        assertThat(markets.at("/0/regions")).isEmpty();
+        assertThat(markets.at("/0/bankAccount").asText()).isEqualTo("IBAN");
+        assertThat(markets.at("/1/postcodeName").asText()).isEqualTo("PIN code");
+        assertThat(markets.at("/1/regions")).hasSize(36);
+        assertThat(markets.at("/1/bankAccount").asText()).isEqualTo("ACCOUNT_AND_IFSC");
     }
 
     @Test
@@ -51,7 +57,7 @@ class MarketIT extends CommercialIntegrationTest {
         assertThat(refused.body()).contains("India is not open");
 
         openAnyway(area);
-        assertThat(get("/api/v1/coverage?postcode=500001").body()).contains("\"covered\":false");
+        assertThat(get("/api/v1/coverage?market=IN&postcode=500001").body()).contains("\"covered\":false");
     }
 
     @Test
@@ -64,7 +70,8 @@ class MarketIT extends CommercialIntegrationTest {
                         .asText())
                 .isEqualTo("IN");
         kitchen("alice", kitchens, "Here", "500001");
-        assertThat(kitchenIn(kitchens, "70173")).isEqualTo(409);
+        assertThat(kitchenIn(kitchens, "70173")).isEqualTo(400); // Served, but no PIN code.
+        assertThat(kitchenIn(kitchens, "560001")).isEqualTo(409); // A PIN code, but not served.
 
         UUID couriers = organisationIn("IN", "bob", "DELIVERY", "Bikes");
         availableAlways("bob", couriers, hyderabad);
@@ -168,18 +175,9 @@ class MarketIT extends CommercialIntegrationTest {
     }
 
     private int kitchenIn(UUID organisationId, String postcode) throws Exception {
-        return status(
-                "POST",
-                "/api/v1/organisations/" + organisationId + "/kitchens",
-                "alice",
-                Map.of(
-                        "name", "There",
-                        "street", "Herdweg",
-                        "houseNumber", "1",
-                        "postcode", postcode,
-                        "city", "Stuttgart",
-                        "phone", "+49 711 1234567",
-                        "allergens", List.of()));
+        Map<String, Object> kitchen = place("IN", postcode);
+        kitchen.putAll(Map.of("name", "There", "phone", "+91 98480 22338", "allergens", List.of()));
+        return status("POST", "/api/v1/organisations/" + organisationId + "/kitchens", "alice", kitchen);
     }
 
     private List<String> sellableIn() throws Exception {
