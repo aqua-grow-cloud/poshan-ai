@@ -7,6 +7,15 @@ poshan:
     enabled: true
     address-lookup: fake
     payment-provider: fake
+    # India is open here only, with an invented seller, so that its sample data can be tried. Everywhere else it stays
+    # closed until its legal texts are final (ADR 0015).
+    markets:
+      IN:
+        open: ${POSHAN_MARKET_IN_OPEN:true}
+        seller: ${POSHAN_MARKET_IN_SELLER:Poshan Foods (sample), Main Road, Chebrole, Andhra Pradesh 534406}
+        seller-tax-number: ${POSHAN_MARKET_IN_GSTIN:37AAPFU0939F1ZV}
+        food-licence:
+          own: ${POSHAN_MARKET_IN_FOOD_LICENCE:10012345000999}
   keycloak:
     admin-client-secret: poshan-admin-dev-only
 

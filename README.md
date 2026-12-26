@@ -31,7 +31,8 @@ Open http://localhost:5173 and sign in with one of the development users defined
 `keycloak/dev/dev-users.yaml`. They exist only in development stacks.
 
 Development runs the **commercial service** ([ADR 0014](docs/adr/0014-commercial-service.md)): the start page is its public
-home page. `make sample-data` adds sample plans and meals. For the family pilot, start the API with
+home page. `make sample-data` adds sample plans and meals in Germany (postcode 70173) and in
+India (PIN code 534406); India is open to customers in development only. For the family pilot, start the API with
 `POSHAN_COMMERCIAL_ENABLED=false make api-run`.
 
 | Service | URL |
