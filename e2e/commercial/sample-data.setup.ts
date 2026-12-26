@@ -1,15 +1,15 @@
-import { expect, test as setup } from '@playwright/test'
+import { type APIRequestContext, type Browser, expect, test as setup } from '@playwright/test'
 import { alice, bob, operator } from '../tests/users'
+import { type Country, GERMANY, INDIA } from './sample-countries'
 import { type Caller, type Id, confirmationMails, newConfirmationToken, signedIn } from './helpers'
 
-// DEVELOPMENT ONLY. Fills an empty development stack with an open area, its partners and one plan, the way real
+// DEVELOPMENT ONLY. Fills an empty development stack with an open area in each country, its partners and plans, the way real
 // people would: every step goes through the API and its checks. Numbers and names are invented. Does nothing when the
-// plan is already there. Alice is the nutritionist, Bob runs the kitchens, each has a delivery company, and the
+// plans of a country are already there. Alice is the nutritionist, Bob runs the kitchens, each has a delivery company, and the
 // operator checks them.
 
-const PLAN = 'Sample week: vegetarian'
-const POSTCODES = ['70173', '70174', '70176']
 const DAYS = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY']
+const CATEGORIES = ['BREAKFAST', 'LUNCH', 'DINNER']
 const WINDOWS = ['EVENING_BEFORE', 'MORNING', 'MIDDAY']
 const PASSED = { rights: true, allergens: true, nutrition: true, foodSafety: true, claims: true }
 
@@ -27,16 +27,21 @@ async function confirmEmail(caller: Caller) {
 type Verification = { id: string; kitchenId: string | null; documents: Id[] }
 
 /** An application with every document, checked and approved by the operator. */
-async function approve(owner: Caller, staff: Caller, organisationId: string, kitchenId: string | null, papers: string[]) {
+async function approve(
+  { market, details }: Country,
+  owner: Caller,
+  staff: Caller,
+  organisationId: string,
+  kitchenId: string | null,
+  papers: string[],
+) {
   const mine = () => owner.get<Verification[]>(`/organisations/${organisationId}/verifications`)
   const verification = (await mine()).find((item) => (item.kitchenId ?? null) === kitchenId)
   expect(verification, 'the application exists').toBeTruthy()
   const path = `/verifications/${verification?.id}`
 
   await owner.send('PUT', `${path}/details`, {
-    legalName: 'Sample GmbH',
-    taxNumber: '99/123/45678',
-    iban: 'DE89370400440532013000', // the well-known example number
+    ...details,
     publicTitle: 'Dietitian (sample)',
     qualification: 'State-certified dietitian',
     issuer: 'Sample authority',
@@ -46,7 +51,7 @@ async function approve(owner: Caller, staff: Caller, organisationId: string, kit
   for (const paper of papers) {
     await owner.upload(`${path}/documents?type=${paper}&issuedOn=2026-01-01`)
   }
-  const { partnerTerms } = await owner.get<{ partnerTerms: { version: string } }>('/markets/DE/legal')
+  const { partnerTerms } = await owner.get<{ partnerTerms: { version: string } }>(`/markets/${market}/legal`)
   await owner.send('POST', `${path}/submit`, { termsVersion: partnerTerms.version })
 
   const submitted = (await mine()).find((item) => item.id === verification?.id)
@@ -62,29 +67,11 @@ const dateIn = (days: number) => new Date(Date.now() + days * 86_400_000).toISOS
 /** The Monday after next: next week may be locked already. */
 const firstWeek = () => dateIn(14 - ((new Date().getUTCDay() + 6) % 7))
 
-// Per 100 g: protein, carbohydrate, fat, fibre.
-const INGREDIENTS = [
-  { name: 'Sample oats', dietClass: 'VEGAN', values: [13, 59, 7, 10], allergens: ['CEREALS_CONTAINING_GLUTEN'] },
-  { name: 'Sample lentils', dietClass: 'VEGAN', values: [24, 50, 2, 17], allergens: [] },
-  { name: 'Sample rice', dietClass: 'VEGAN', values: [7, 78, 1, 1], allergens: [] },
-  { name: 'Sample yoghurt', dietClass: 'VEGETARIAN', values: [4, 5, 4, 0], allergens: ['MILK'] },
-  { name: 'Sample vegetables', dietClass: 'VEGAN', values: [2, 6, 0, 3], allergens: [] },
-]
-
-const MEALS = [
-  { name: 'Oats with yoghurt', category: 'BREAKFAST', priceCents: 550, parts: { 'Sample oats': 60, 'Sample yoghurt': 240 } },
-  { name: 'Oats with vegetables', category: 'BREAKFAST', priceCents: 520, parts: { 'Sample oats': 80, 'Sample vegetables': 220 } },
-  { name: 'Lentils with rice', category: 'LUNCH', priceCents: 890, parts: { 'Sample lentils': 90, 'Sample rice': 80, 'Sample vegetables': 130 } },
-  { name: 'Rice with vegetables', category: 'LUNCH', priceCents: 850, parts: { 'Sample rice': 100, 'Sample vegetables': 200 } },
-  { name: 'Lentil stew', category: 'DINNER', priceCents: 950, parts: { 'Sample lentils': 100, 'Sample vegetables': 200 } },
-  { name: 'Rice with yoghurt', category: 'DINNER', priceCents: 920, parts: { 'Sample rice': 90, 'Sample yoghurt': 210 } },
-]
-
-async function ingredients(staff: Caller): Promise<Map<string, string>> {
+async function ingredients({ ingredients: wantedOnes }: Country, staff: Caller): Promise<Map<string, string>> {
   const key = (name: string) => name.toLowerCase().replaceAll(' ', '-')
   const list = () => staff.get<{ id: string; key: string; name: string; status: string }[]>('/operator/ingredients')
   const known = new Set((await list()).map((item) => item.key))
-  const missing = INGREDIENTS.filter((item) => !known.has(key(item.name)))
+  const missing = wantedOnes.filter((item) => !known.has(key(item.name)))
   if (missing.length > 0) {
     await staff.send('POST', '/operator/catalogue/import', {
       formatVersion: 1,
@@ -110,7 +97,7 @@ async function ingredients(staff: Caller): Promise<Map<string, string>> {
       recipes: [],
     })
   }
-  const wanted = new Set(INGREDIENTS.map((item) => key(item.name)))
+  const wanted = new Set(wantedOnes.map((item) => key(item.name)))
   const mine = async (status: string) =>
     (await list()).filter((item) => wanted.has(item.key) && item.status === status).map((item) => item.id)
   for (const [from, to] of [
@@ -134,8 +121,15 @@ async function publish(author: Caller, staff: Caller, kind: 'RECIPE' | 'PLAN', i
   await author.send('POST', `/content/${kind}/${id}/publication`, week ? { firstWeek: week } : {})
 }
 
-setup('sample plans and meals', async ({ browser, request }) => {
-  setup.setTimeout(180_000)
+for (const country of [GERMANY, INDIA]) {
+  setup(`sample plans and meals: ${country.market}`, async ({ browser, request }) => {
+    setup.setTimeout(180_000)
+    await fill(country, browser, request)
+  })
+}
+
+async function fill(country: Country, browser: Browser, request: APIRequestContext) {
+  const { market, postcodes } = country
   const staff = await signedIn(browser, operator)
   await confirmEmail(staff)
   // Also when the sample data is older than a permission.
@@ -144,9 +138,9 @@ setup('sample plans and meals', async ({ browser, request }) => {
     await staff.send('POST', '/operator/permissions', { email: staff.email, permission })
   }
 
-  const postcode = POSTCODES[0]
-  const plans = (await (await request.get(`/api/v1/menu/plans?market=DE&postcode=${postcode}`)).json()) as { name: string }[]
-  if (plans.some((plan) => plan.name === PLAN)) {
+  const [postcode] = postcodes
+  const plans = (await (await request.get(`/api/v1/menu/plans?market=${market}&postcode=${postcode}`)).json()) as { name: string }[]
+  if (plans.some((plan) => plan.name === country.plans.at(-1)?.name)) {
     return
   }
 
@@ -156,33 +150,30 @@ setup('sample plans and meals', async ({ browser, request }) => {
     await confirmEmail(person)
   }
 
-  const areas = await staff.get<{ id: string; status: string; postcodes: string[] }[]>('/operator/areas')
+  const areas = await staff.get<{ id: string; status: string; market: string; postcodes: string[] }[]>('/operator/areas')
   const area =
-    areas.find((item) => item.postcodes.includes(postcode ?? '')) ??
+    areas.find((item) => item.market === market && item.postcodes.includes(postcode)) ??
     (await staff.send<{ id: string; status: string }>('POST', '/operator/areas', {
-      name: 'Stuttgart centre (sample)',
-      market: 'DE',
-      postcodes: POSTCODES,
+      name: country.area,
+      market,
+      postcodes,
     }))
 
-  const practice = await nutritionist.send('POST', '/organisations', { market: 'DE', type: 'NUTRITIONIST', name: 'Sample Nutrition' })
-  await approve(nutritionist, staff, practice.id, null, ['QUALIFICATION'])
+  const practice = await nutritionist.send('POST', '/organisations', { market, type: 'NUTRITIONIST', name: country.practice })
+  await approve(country, nutritionist, staff, practice.id, null, ['QUALIFICATION'])
 
-  const kitchens = await cook.send('POST', '/organisations', { market: 'DE', type: 'KITCHEN', name: 'Sample Kitchens' })
+  const kitchens = await cook.send('POST', '/organisations', { market, type: 'KITCHEN', name: country.kitchenCompany })
   const rate = (kind: string, amountCents: number) => ({ kind, amountCents, validFrom: dateIn(0) })
-  await staff.send('POST', `/operator/organisations/${kitchens.id}/rates`, rate('PORTION_COOKED', 400))
+  await staff.send('POST', `/operator/organisations/${kitchens.id}/rates`, rate('PORTION_COOKED', country.cookedCents))
   const kitchenIds: string[] = []
-  for (const name of ['Sample Kitchen North', 'Sample Kitchen South']) {
+  for (const name of country.kitchens) {
     const kitchen = await cook.send('POST', `/organisations/${kitchens.id}/kitchens`, {
       name,
-      street: 'Herdweg',
-      houseNumber: '1',
+      ...country.kitchenAddress,
       postcode,
-      city: 'Stuttgart',
-      phone: '+49 711 1234567',
-      allergens: ['MILK', 'CEREALS_CONTAINING_GLUTEN'],
+      allergens: country.allergens,
     })
-    await approve(cook, staff, kitchens.id, kitchen.id, [
+    await approve(country, cook, staff, kitchens.id, kitchen.id, [
       'FOOD_BUSINESS_REGISTRATION',
       'HYGIENE_PLAN',
       'INSURANCE',
@@ -191,7 +182,7 @@ setup('sample plans and meals', async ({ browser, request }) => {
     await cook.send('PUT', `/kitchens/${kitchen.id}/setup`, {
       dailyPortions: 200,
       hours: DAYS.map((weekday) => ({ weekday, opens: '07:00', closes: '18:00' })),
-      categories: ['BREAKFAST', 'LUNCH', 'DINNER'].map((category) => ({ category })),
+      categories: CATEGORIES.map((category) => ({ category })),
       cuisines: [],
       diets: ['VEGAN', 'VEGETARIAN'],
       days: [],
@@ -200,11 +191,11 @@ setup('sample plans and meals', async ({ browser, request }) => {
   }
 
   for (const [owner, name] of [
-    [nutritionist, 'Sample Couriers East'],
-    [cook, 'Sample Couriers West'],
+    [nutritionist, country.couriers[0]],
+    [cook, country.couriers[1]],
   ] as const) {
-    const courier = await owner.send('POST', '/organisations', { market: 'DE', type: 'DELIVERY', name })
-    await approve(owner, staff, courier.id, null, ['IDENTITY', 'INSURANCE', 'COOLING_EQUIPMENT'])
+    const courier = await owner.send('POST', '/organisations', { market, type: 'DELIVERY', name })
+    await approve(country, owner, staff, courier.id, null, ['IDENTITY', 'INSURANCE', 'COOLING_EQUIPMENT'])
     await owner.send('PUT', `/organisations/${courier.id}/availability`, {
       slots: WINDOWS.flatMap((window) => DAYS.map((weekday) => ({ areaId: area.id, window, weekday }))),
     })
@@ -213,9 +204,9 @@ setup('sample plans and meals', async ({ browser, request }) => {
     await staff.send('POST', `/operator/areas/${area.id}/open`)
   }
 
-  const ingredientIds = await ingredients(staff)
-  const mealIds: string[] = []
-  for (const { name, category, priceCents, parts } of MEALS) {
+  const ingredientIds = await ingredients(country, staff)
+  const mealIds = new Map<string, string>()
+  for (const { name, category, priceCents, parts } of country.meals) {
     const recipe = await nutritionist.send<{ id: string; recipeId: string }>(
       'POST',
       `/organisations/${practice.id}/recipes`,
@@ -223,7 +214,7 @@ setup('sample plans and meals', async ({ browser, request }) => {
         name,
         description: 'A sample meal for development.',
         category,
-        cuisine: 'Sample',
+        cuisine: country.cuisine,
         prepMinutes: 10,
         cookMinutes: 20,
         servings: 1,
@@ -255,30 +246,34 @@ setup('sample plans and meals', async ({ browser, request }) => {
     await publish(nutritionist, staff, 'RECIPE', recipe.id)
     const { mealId } = await staff.send<{ mealId: string }>('POST', '/operator/meals', {
       recipeId: recipe.recipeId,
-      market: 'DE',
-      meal: { category, portionG: 300, packaging: 'Reusable bowl', useByDays: 2, priceCents, taxPercent: 7, kitchenIds },
+      market,
+      meal: { category, portionG: 300, packaging: 'Reusable bowl', useByDays: 2, priceCents, taxPercent: country.taxPercent, kitchenIds },
     })
     await staff.send('POST', `/operator/meals/${mealId}/activation`, { active: true })
-    mealIds.push(mealId)
+    mealIds.set(name, mealId)
   }
 
-  // Each category has two meals; they take turns, and the other one is always offered as a swap.
-  const slots = DAYS.flatMap((weekday, day) =>
-    MEALS.map(({ category }, index) => ({
-      week: 1,
-      weekday,
-      category,
-      option: (index + day) % 2,
-      mealId: mealIds[index],
-    })),
-  )
-  const plan = await nutritionist.send('POST', `/organisations/${practice.id}/plans`, {
-    name: PLAN,
-    goal: 'Varied vegetarian food',
-    description: 'A sample week with breakfast, lunch and dinner on every day.',
-    weeks: 1,
-    categories: ['BREAKFAST', 'LUNCH', 'DINNER'],
-    slots,
-  })
-  await publish(nutritionist, staff, 'PLAN', plan.id, firstWeek())
-})
+  for (const { name, goal, meals } of country.plans) {
+    const slots = CATEGORIES.flatMap((category) => {
+      const taking = country.meals.filter((meal) => meal.category === category && meals.includes(meal.name))
+      return DAYS.flatMap((weekday, day) =>
+        taking.map((meal, index) => ({
+          week: 1,
+          weekday,
+          category,
+          option: (index + day) % taking.length,
+          mealId: mealIds.get(meal.name),
+        })),
+      )
+    })
+    const plan = await nutritionist.send('POST', `/organisations/${practice.id}/plans`, {
+      name,
+      goal,
+      description: 'A sample week with breakfast, lunch and dinner on every day.',
+      weeks: 1,
+      categories: CATEGORIES,
+      slots,
+    })
+    await publish(nutritionist, staff, 'PLAN', plan.id, firstWeek())
+  }
+}
