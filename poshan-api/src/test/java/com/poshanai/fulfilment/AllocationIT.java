@@ -167,4 +167,27 @@ class AllocationIT extends FulfilmentIntegrationTest {
         assertThat(response.statusCode()).isEqualTo(409);
         assertThat(response.body()).contains("full");
     }
+
+    @Test
+    void theOperatorSeesWhichKitchenCanTakeAnUrgentCase() throws Exception {
+        kitchenCanCook("bob", kitchen, 100, "VEGAN");
+        jdbcTemplate.update("DELETE FROM offering.meal_kitchen WHERE meal_id = ?", dinner);
+        allocate();
+        String url = caseUrl(cases().get(0));
+        assertThat(uuid(cases().get(0), "areaId")).isEqualTo(area);
+
+        JsonNode options = ok("GET", url + "/kitchens", "operator", null);
+        assertThat(options).hasSize(1);
+        assertThat(uuid(options.get(0), "kitchenId")).isEqualTo(kitchen);
+        assertThat(options.at("/0/brokenRules").toString()).contains("is not one of the kitchens for this meal");
+
+        jdbcTemplate.update("INSERT INTO offering.meal_kitchen (meal_id, kitchen_id) VALUES (?, ?)", dinner, kitchen);
+        options = ok("GET", url + "/kitchens", "operator", null);
+        assertThat(options.at("/0/brokenRules")).isEmpty();
+        assertThat(options.at("/0/freePortions").asInt()).isPositive();
+        ok("POST", url + "/reassignment", "operator", Map.of("kitchenId", kitchen, "reason", "It can after all"));
+        assertThat(ok("GET", url, "operator", null).at("/summary/meals").asInt())
+                .isEqualTo(1);
+        assertThat(status("GET", url + "/kitchens", "bob", null)).isEqualTo(403);
+    }
 }

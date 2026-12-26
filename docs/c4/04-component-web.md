@@ -23,6 +23,7 @@ C4Component
         Component(kitchen, "features/kitchen", "Commercial", "Kitchens answer proposals, cook, shop, pack boxes, print labels and hand over")
         Component(delivery, "features/delivery", "Commercial", "Delivery companies answer offers and drive runs; proof is kept on the phone without a connection")
         Component(runPlanning, "features/planning", "Commercial", "Staff assign meals to kitchens and runs to delivery companies")
+        Component(control, "features/control", "Commercial", "Staff handle urgent cases, complaints, refunds, cancellations, partner pay and recalls, and see daily figures and the audit log")
         Component(service, "components/service", "Commercial", "Asks the API which service this installation is and picks the screens")
         Component(recipes, "features/recipes", "[planned M3]", "Browse and view recipes, operator review")
 
@@ -51,6 +52,8 @@ C4Component
     Rel(delivery, apiClient, "uses")
     Rel(app, runPlanning, "routes to, commercial service only")
     Rel(runPlanning, apiClient, "uses")
+    Rel(app, control, "routes to, commercial service only")
+    Rel(control, apiClient, "uses")
     Rel(delivery, auth, "reads session")
     Rel(service, apiClient, "GET /api/v1/version")
     Rel(customer, auth, "reads session")

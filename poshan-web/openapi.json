@@ -6818,6 +6818,36 @@
         }
       }
     },
+    "/api/v1/operator/cases/{caseId}/kitchens" : {
+      "get" : {
+        "tags" : [ "allocation-controller" ],
+        "operationId" : "caseKitchens",
+        "parameters" : [ {
+          "name" : "caseId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/KitchenOption"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/operator/cancellations" : {
       "get" : {
         "tags" : [ "operator-order-controller" ],
@@ -6930,7 +6960,7 @@
                 "schema" : {
                   "type" : "array",
                   "items" : {
-                    "$ref" : "#/components/schemas/AuditEntryView"
+                    "$ref" : "#/components/schemas/AuditSearchView"
                   }
                 }
               }
@@ -6997,6 +7027,90 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/AreaReadinessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/areas/{areaId}/figures" : {
+      "get" : {
+        "tags" : [ "operator-order-controller" ],
+        "operationId" : "mealFigures",
+        "parameters" : [ {
+          "name" : "areaId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "from",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MealFigures"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operator/areas/{areaId}/figures/{day}/meals" : {
+      "get" : {
+        "tags" : [ "operator-order-controller" ],
+        "operationId" : "mealsBehindFigures",
+        "parameters" : [ {
+          "name" : "areaId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "day",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MealRecordView"
+                  }
                 }
               }
             }
@@ -10614,6 +10728,13 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "organisationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "organisation" : {
+            "type" : "string"
+          },
           "kind" : {
             "type" : "string",
             "enum" : [ "PORTION_COOKED", "BOX_DELIVERED", "PORTION_CONTENT", "DEDUCTION" ]
@@ -10644,7 +10765,7 @@
             "format" : "uuid"
           }
         },
-        "required" : [ "amountCents", "day", "description", "id", "kind", "status" ]
+        "required" : [ "amountCents", "day", "description", "id", "kind", "organisation", "organisationId", "status" ]
       },
       "RejectOfferRequest" : {
         "type" : "object",
@@ -11989,6 +12110,10 @@
           "cause" : {
             "type" : "string"
           },
+          "areaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
           "week" : {
             "type" : "string",
             "format" : "date"
@@ -12013,7 +12138,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "cause", "critical", "deadline", "id", "kind", "meals", "minutesLeft", "unsettledMeals", "week" ]
+        "required" : [ "areaId", "cause", "critical", "deadline", "id", "kind", "meals", "minutesLeft", "unsettledMeals", "week" ]
       },
       "SubstituteView" : {
         "type" : "object",
@@ -13858,29 +13983,6 @@
         },
         "required" : [ "author", "id", "kind", "overdue", "submittedAt", "title" ]
       },
-      "OpenCancellation" : {
-        "type" : "object",
-        "properties" : {
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "name" : {
-            "type" : "string"
-          },
-          "email" : {
-            "type" : "string"
-          },
-          "contractNo" : {
-            "type" : "string"
-          },
-          "receivedAt" : {
-            "type" : "string",
-            "format" : "date-time"
-          }
-        },
-        "required" : [ "contractNo", "email", "id", "name", "receivedAt" ]
-      },
       "KitchenOption" : {
         "type" : "object",
         "properties" : {
@@ -13904,7 +14006,30 @@
         },
         "required" : [ "brokenRules", "freePortions", "kitchenId", "name" ]
       },
-      "AuditEntryView" : {
+      "OpenCancellation" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "contractNo" : {
+            "type" : "string"
+          },
+          "receivedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "contractNo", "email", "id", "name", "receivedAt" ]
+      },
+      "AuditSearchView" : {
         "type" : "object",
         "properties" : {
           "id" : {
@@ -13921,6 +14046,9 @@
           "actorUserId" : {
             "type" : [ "string", "null" ],
             "format" : "uuid"
+          },
+          "actor" : {
+            "type" : [ "string", "null" ]
           },
           "organisationId" : {
             "type" : [ "string", "null" ],
@@ -13956,6 +14084,91 @@
           }
         },
         "required" : [ "missing", "ready" ]
+      },
+      "MealFigures" : {
+        "type" : "object",
+        "properties" : {
+          "day" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "kitchenId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "kitchen" : {
+            "type" : [ "string", "null" ]
+          },
+          "confirmed" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "waiting" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "accepted" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "packed" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "onTheWay" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "delivered" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "failed" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "cancelled" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "accepted", "cancelled", "confirmed", "day", "delivered", "failed", "onTheWay", "packed", "waiting" ]
+      },
+      "MealRecordView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "category" : {
+            "type" : "string",
+            "enum" : [ "BREAKFAST", "MORNING_DRINK", "LUNCH", "AFTERNOON_SNACK", "DINNER" ]
+          },
+          "window" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "EVENING_BEFORE", "MORNING", "MIDDAY" ]
+          },
+          "kitchenId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "kitchen" : {
+            "type" : [ "string", "null" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "SCHEDULED", "SKIPPED", "ASSIGNED", "ACCEPTED", "IN_PREPARATION", "PACKED", "OUT_FOR_DELIVERY", "DELIVERED", "FAILED", "CANCELLED" ]
+          },
+          "reason" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "CUSTOMER", "WISHES", "NOT_AVAILABLE", "NO_WINDOW", "NO_ADDRESS", "NOT_PAID", "ENDED", "SAFETY", "NO_KITCHEN", "KITCHEN_FAILED", "NO_COURIER", "DELIVERY_FAILED", "CUSTOMER_ABSENT" ]
+          }
+        },
+        "required" : [ "category", "id", "name", "status" ]
       },
       "PostcodeDemandView" : {
         "type" : "object",

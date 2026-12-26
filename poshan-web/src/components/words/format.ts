@@ -13,6 +13,7 @@ const dayFormat = (options: Intl.DateTimeFormatOptions) => {
   return (day: string) => format.format(new Date(`${day}T00:00:00Z`))
 }
 export const date = dayFormat({ day: 'numeric', month: 'long', year: 'numeric' })
+export const month = dayFormat({ month: 'long', year: 'numeric' })
 export const weekdayAndDate = dayFormat({ weekday: 'long', day: 'numeric', month: 'long' })
 
 const timeFormat = new Intl.DateTimeFormat(LOCALE, { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit' })

@@ -10,6 +10,7 @@ public record CaseView(
         CaseKind kind,
         boolean critical,
         String cause,
+        UUID areaId,
         LocalDate week,
         Instant deadline,
         long minutesLeft,

@@ -9,14 +9,6 @@ const operator = '/api/v1/operator'
 const id = encodeURIComponent
 const words = z.string().nullish()
 
-const areaSchema = z.object({ id: z.string(), name: z.string() })
-export type Area = z.infer<typeof areaSchema>
-export const areas = {
-  queryKey: ['areas'] as const,
-  queryFn: ({ signal }: { signal: AbortSignal }) =>
-    apiRequest('/api/v1/organisations/areas', z.array(areaSchema), { signal }),
-}
-
 // Who cooks what
 const batchSchema = z.object({
   id: z.string(),

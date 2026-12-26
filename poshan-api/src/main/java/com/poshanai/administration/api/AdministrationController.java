@@ -1,8 +1,8 @@
 package com.poshanai.administration.api;
 
 import com.poshanai.administration.AuditSearchService;
+import com.poshanai.administration.AuditSearchView;
 import com.poshanai.audit.AuditCriteria;
-import com.poshanai.audit.AuditEntryView;
 import com.poshanai.identity.StaffAccessService;
 import com.poshanai.identity.StaffMemberView;
 import com.poshanai.identity.StaffPermission;
@@ -66,7 +66,7 @@ class AdministrationController {
     }
 
     @GetMapping("/operator/audit")
-    List<AuditEntryView> searchAuditLog(
+    List<AuditSearchView> searchAuditLog(
             Authentication authentication,
             @RequestParam(required = false) UUID targetId,
             @RequestParam(required = false) UUID actorUserId,

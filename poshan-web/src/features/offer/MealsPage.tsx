@@ -20,7 +20,7 @@ import {
   type OfferedMeal,
   type SellableRecipe,
 } from './api'
-import { cents } from './cents'
+import { cents } from '@/components/words/cents'
 import { text } from './text'
 
 const words = text.meals

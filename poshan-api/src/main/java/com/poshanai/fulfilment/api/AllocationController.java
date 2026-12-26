@@ -87,6 +87,11 @@ class AllocationController {
         return caseService.detail(callerAccounts.of(authentication), caseId);
     }
 
+    @GetMapping("/cases/{caseId}/kitchens")
+    List<KitchenOption> caseKitchens(Authentication authentication, @PathVariable UUID caseId) {
+        return caseService.kitchens(callerAccounts.of(authentication), caseId);
+    }
+
     @GetMapping("/cases/{caseId}/photo")
     ResponseEntity<byte[]> casePhoto(Authentication authentication, @PathVariable UUID caseId) {
         ProblemPhoto photo = caseService.photo(callerAccounts.of(authentication), caseId);

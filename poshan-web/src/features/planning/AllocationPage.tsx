@@ -3,6 +3,7 @@ import { type FormEvent, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/input'
 import { card, Checkbox, Facts, Loaded } from '@/components/ui/parts'
+import { AreaWeek } from '@/components/work/AreaWeek'
 import { Failure } from '@/components/work/Failure'
 import { StaffShell } from '@/components/work/StaffShell'
 import { useAction } from '@/components/work/useAction'
@@ -19,7 +20,6 @@ import {
   moveWork,
   type PlannedBatch,
 } from './api'
-import { AreaWeek } from './AreaWeek'
 import { text } from './text'
 
 const words = text.cooking

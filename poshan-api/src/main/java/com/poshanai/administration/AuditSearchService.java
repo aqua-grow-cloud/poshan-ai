@@ -12,6 +12,9 @@ import com.poshanai.identity.UserAccountService;
 import com.poshanai.platform.InvalidInputException;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
+import java.util.stream.Collectors;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -28,7 +31,7 @@ public class AuditSearchService {
     private final UserAccountService userAccountService;
 
     @Transactional
-    public List<AuditEntryView> search(AccountView caller, AuditCriteria criteria, String purpose) {
+    public List<AuditSearchView> search(AccountView caller, AuditCriteria criteria, String purpose) {
         staffAccessService.require(caller, StaffPermission.AUDIT);
         boolean aboutPerson = criteria.actorUserId() != null
                 || criteria.targetId() != null
@@ -44,6 +47,10 @@ public class AuditSearchService {
                 "audit_event",
                 criteria.targetId() != null ? criteria.targetId() : criteria.actorUserId(),
                 Map.of("purpose", purpose == null ? "" : purpose.strip(), "entries", String.valueOf(entries.size())));
-        return entries;
+        Map<UUID, String> names = userAccountService.displayNames(entries.stream()
+                .map(AuditEntryView::actorUserId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet()));
+        return entries.stream().map(entry -> AuditSearchView.of(entry, names)).toList();
     }
 }

@@ -125,6 +125,8 @@ async function ingredients(staff: Caller): Promise<Map<string, string>> {
   return new Map((await list()).filter((item) => wanted.has(item.key)).map((item) => [item.name, item.id]))
 }
 
+const PERMISSIONS = ['CONFIGURATION', 'OPERATIONS', 'FINANCE', 'CONTENT_REVIEW', 'SUPPORT', 'RECALL', 'AUDIT']
+
 /** Submitted by the author, reviewed by the operator, published by the author. */
 async function publish(author: Caller, staff: Caller, kind: 'RECIPE' | 'PLAN', id: string, week?: string) {
   await author.send('POST', `/content/${kind}/${id}/submission`)
@@ -134,6 +136,14 @@ async function publish(author: Caller, staff: Caller, kind: 'RECIPE' | 'PLAN', i
 
 setup('sample plans and meals', async ({ browser, request }) => {
   setup.setTimeout(180_000)
+  const staff = await signedIn(browser, operator)
+  await confirmEmail(staff)
+  // Also when the sample data is older than a permission.
+  const given = await staff.get<string[]>('/me/permissions')
+  for (const permission of PERMISSIONS.filter((item) => !given.includes(item))) {
+    await staff.send('POST', '/operator/permissions', { email: staff.email, permission })
+  }
+
   const postcode = POSTCODES[0]
   const plans = (await (await request.get(`/api/v1/menu/plans?postcode=${postcode}`)).json()) as { name: string }[]
   if (plans.some((plan) => plan.name === PLAN)) {
@@ -142,12 +152,8 @@ setup('sample plans and meals', async ({ browser, request }) => {
 
   const nutritionist = await signedIn(browser, alice)
   const cook = await signedIn(browser, bob)
-  const staff = await signedIn(browser, operator)
-  for (const person of [nutritionist, cook, staff]) {
+  for (const person of [nutritionist, cook]) {
     await confirmEmail(person)
-  }
-  for (const permission of ['CONFIGURATION', 'OPERATIONS', 'FINANCE', 'CONTENT_REVIEW']) {
-    await staff.send('POST', '/operator/permissions', { email: staff.email, permission })
   }
 
   const areas = await staff.get<{ id: string; status: string; postcodes: string[] }[]>('/operator/areas')

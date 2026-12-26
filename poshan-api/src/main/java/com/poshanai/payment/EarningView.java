@@ -6,6 +6,8 @@ import java.util.UUID;
 
 public record EarningView(
         UUID id,
+        UUID organisationId,
+        String organisation,
         EarningKind kind,
         LocalDate day,
         String description,

@@ -61,6 +61,7 @@ class AdministrationIT extends CommercialIntegrationTest {
 
         assertThat(history).hasSize(1);
         assertThat(history.get(0).get("action").asText()).isEqualTo("AREA_CREATED");
+        assertThat(history.get(0).get("actor").asText()).isEqualTo(displayName("operator"));
         assertThat(count(
                         "SELECT count(*) FROM audit.audit_event WHERE action = 'AUDIT_SEARCHED' AND actor_user_id = ?"
                                 + " AND metadata->>'purpose' = 'complaint'",
@@ -71,5 +72,10 @@ class AdministrationIT extends CommercialIntegrationTest {
 
     private static Map<String, Object> permission(String user) {
         return Map.of("email", email(user), "permission", "AUDIT");
+    }
+
+    private String displayName(String user) throws Exception {
+        return jdbcTemplate.queryForObject(
+                "SELECT display_name FROM identity.user_account WHERE id = ?", String.class, userId(user));
     }
 }

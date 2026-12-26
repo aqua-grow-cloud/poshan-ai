@@ -406,5 +406,6 @@ it('keeps every page to the permission it needs', async () => {
   answers('/me/permissions', ['SUPPORT'])
   renderAt('/staff/areas')
   expect(await screen.findByRole('alert')).toHaveTextContent('You do not have the permission for this')
-  expect(within(screen.getByRole('navigation', { name: 'Work' })).getAllByRole('link')).toHaveLength(1)
+  const menu = within(screen.getByRole('navigation', { name: 'Work' }))
+  expect(menu.getAllByRole('link').map((link) => link.textContent)).toEqual(['Overview', 'Complaints'])
 })

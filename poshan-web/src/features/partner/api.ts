@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { apiCommand, apiRequest } from '@/services/api/client'
 import type { Schemas } from '@/services/api/contract'
+import { earningSchema, statementSchema } from '@/services/api/pay'
 import { organisationPath, organisationRoleSchema, organisationTypeSchema } from '@/services/api/work'
 
 type Values<T extends string> = readonly [T, ...T[]]
@@ -175,3 +176,16 @@ export const checkDocument = (verificationId: string, documentId: string, body: 
   )
 export const decide = (verificationId: string, body: Schemas['DecisionRequest']) =>
   apiCommand(`/api/v1/operator/verifications/${encodeURIComponent(verificationId)}/decision`, { method: 'POST', body })
+
+// Pay
+const organisation = (organisationId: string) => `/api/v1/organisations/${encodeURIComponent(organisationId)}`
+export const payKey = (organisationId: string) => ['work', organisationId, 'pay'] as const
+export const fetchStatements = (organisationId: string, signal?: AbortSignal) =>
+  apiRequest(`${organisation(organisationId)}/statements`, z.array(statementSchema), { signal })
+export const fetchEarnings = (organisationId: string, month: string, signal?: AbortSignal) =>
+  apiRequest(`${organisation(organisationId)}/earnings?month=${month}`, z.array(earningSchema), { signal })
+export const disputeEarning = (organisationId: string, earningId: string, note: string) =>
+  apiCommand(`${organisation(organisationId)}/earnings/${encodeURIComponent(earningId)}/dispute`, {
+    method: 'POST',
+    body: { note },
+  })

@@ -43,7 +43,8 @@ public class RunCases {
                 run.getWeek(),
                 run.getKitchenId(),
                 critical,
-                "Run " + run.getCode() + ", " + stops.size() + " boxes from " + kitchen + ": " + cause,
+                "Run " + run.getCode() + ", " + (stops.size() == 1 ? "1 box" : stops.size() + " boxes") + " from "
+                        + kitchen + ": " + cause,
                 kind == CaseKind.DELIVERY_LATE ? run.getWindowTo() : runLimits.latestStart(run, stops.size()),
                 runMeals.mealsOf(stops)));
     }

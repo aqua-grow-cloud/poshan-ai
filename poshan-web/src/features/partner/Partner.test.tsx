@@ -411,3 +411,61 @@ describe('checking partners', () => {
     expect(screen.queryByRole('link', { name: 'Partners' })).not.toBeInTheDocument()
   })
 })
+
+describe('the pay page', () => {
+  const earning: Schemas['EarningView'] = {
+    id: 'e1',
+    organisationId: 'o1',
+    organisation: 'Curry Leaf Kitchens',
+    kind: 'PORTION_COOKED',
+    day: '2027-01-05',
+    description: 'Dal with rice',
+    amountCents: 400,
+    status: 'OPEN',
+    dispute: null,
+    answer: null,
+    statementId: null,
+  }
+  beforeEach(() => {
+    answers('/organisations/o1/statements', [
+      {
+        id: 's1',
+        organisationId: 'o1',
+        organisation: 'Curry Leaf Kitchens',
+        month: '2026-12-01',
+        status: 'PAID',
+        totalCents: 40000,
+        lines: [{ kind: 'PORTION_COOKED', description: 'Oats', quantity: 100, unitCents: 400, totalCents: 40000 }],
+        payable: true,
+        paidOn: '2027-01-05',
+        bankReference: 'TX-1',
+      },
+    ])
+    answers('/organisations/o1/earnings', [
+      earning,
+      { ...earning, id: 'e2', description: 'Stew', status: 'DISPUTED', dispute: 'It was two' },
+    ])
+  })
+
+  it('shows an owner what was paid, and takes an objection to one line', async () => {
+    worksFor(kitchenOwner)
+    const sent = recorded('post', '/organisations/o1/earnings/e1/dispute', earning)
+    renderAt('/work/o1/pay')
+    await userEvent.click(await screen.findByText('December 2026'))
+    expect(screen.getByText('Paid on 5 January 2027, reference TX-1')).toBeInTheDocument()
+    expect(await screen.findByText('Not agreed yet: It was two')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'I disagree: Stew' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'I disagree: Dal with rice' }))
+    await userEvent.type(screen.getByLabelText('What is wrong?'), 'It was two portions')
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }))
+    await waitFor(() => expect(sent).toEqual([{ note: 'It was two portions' }]))
+  })
+
+  it('is not for the staff of a partner', async () => {
+    worksFor(kitchen)
+    renderAt('/work/o1/pay')
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(screen.queryByText('December 2026')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Pay' })).not.toBeInTheDocument()
+  })
+})

@@ -6,6 +6,7 @@ import com.poshanai.identity.AccountView;
 import com.poshanai.identity.StaffAccessService;
 import com.poshanai.identity.StaffPermission;
 import com.poshanai.partner.OrganisationAccessService;
+import com.poshanai.partner.OrganisationNames;
 import com.poshanai.payment.internal.Earning;
 import com.poshanai.payment.internal.EarningRepository;
 import com.poshanai.payment.internal.StatementRepository;
@@ -32,6 +33,7 @@ public class EarningService {
     private final EarningRepository earningRepository;
     private final StatementRepository statementRepository;
     private final OrganisationAccessService organisationAccessService;
+    private final OrganisationNames organisationNames;
     private final StaffAccessService staffAccessService;
     private final AuditService auditService;
     private final Clock clock;
@@ -69,7 +71,7 @@ public class EarningService {
     public List<EarningView> disputed(AccountView caller) {
         staffAccessService.require(caller, StaffPermission.FINANCE);
         return earningRepository.findByStatusOrderByDay(EarningStatus.DISPUTED).stream()
-                .map(EarningService::toView)
+                .map(this::toView)
                 .toList();
     }
 
@@ -147,13 +149,15 @@ public class EarningService {
                 .findByOrganisationIdAndDayBetweenOrderByDayAscCreatedAtAsc(
                         organisationId, month.atDay(1), month.atEndOfMonth())
                 .stream()
-                .map(EarningService::toView)
+                .map(this::toView)
                 .toList();
     }
 
-    private static EarningView toView(Earning earning) {
+    private EarningView toView(Earning earning) {
         return new EarningView(
                 earning.getId(),
+                earning.getOrganisationId(),
+                organisationNames.of(earning.getOrganisationId()),
                 earning.getKind(),
                 earning.getDay(),
                 earning.getDescription(),
