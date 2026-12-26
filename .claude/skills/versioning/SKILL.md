@@ -83,8 +83,9 @@ Below `1.0.0` breaking changes are allowed and bump MINOR. `1.0.0` is reserved f
 
 Nothing here is done by hand; this is what to expect and what to tell the owner.
 
-1. Merging ordinary pull requests to `main` runs prepare → build → tests. **No images are built and
-   nothing is deployed.**
+1. Merging ordinary pull requests to `main` runs prepare → build → tests, once for every merge. **No images
+   are built and nothing is deployed.** Only the run of the newest commit on `main` goes on to step 2 or 3, so
+   a version is never tagged before its own tests passed.
 2. After each merge, release-please opens or updates one pull request, **"chore(main): release X.Y.Z"**,
    containing the computed version and the generated `CHANGELOG.md` entry. Breaking changes are listed
    first. It shows no CI run of its own; that is expected (GitHub does not start workflows on
