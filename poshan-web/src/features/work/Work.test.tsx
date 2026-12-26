@@ -1,67 +1,14 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { HttpResponse, http } from 'msw'
+import { http } from 'msw'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Schemas } from '@/services/api/contract'
 import { answers, customerHas } from '@/test/customer'
 import { alice, commercialService, problem, renderAt, signedInAs, signedOut } from '@/test/render'
 import { server } from '@/test/server'
+import { courier, kitchen, operator, recorded, worksFor } from '@/test/work'
 
 vi.mock('@/utils/navigation', () => ({ redirectTo: vi.fn() }))
-
-type Organisation = Schemas['MyOrganisationView']
-const kitchen: Organisation = {
-  id: 'o1',
-  type: 'KITCHEN',
-  name: 'Curry Leaf Kitchens',
-  role: 'STAFF',
-  mayAcceptWork: false,
-  hygieneConfirmed: true,
-}
-const courier: Organisation = { ...kitchen, id: 'o2', type: 'DELIVERY', name: 'City Bikes', role: 'OWNER', mayAcceptWork: true }
-const operator = { ...alice, roles: ['PLATFORM_OPERATOR'] }
-
-/** An organisation with one kitchen and two people. */
-function worksFor(...organisations: Organisation[]) {
-  answers('/organisations', organisations)
-  for (const { id, type, name } of organisations) {
-    answers(`/organisations/${id}`, {
-      organisation: { id, type, name, createdAt: '2026-12-01T10:00:00Z' },
-      members: [
-        { userId: 'u1', displayName: 'Alice Example', role: 'STAFF', joinedAt: '2026-12-01T10:00:00Z' },
-        { userId: 'u2', displayName: 'Bob Example', role: 'OWNER', joinedAt: '2026-12-01T10:00:00Z' },
-      ],
-    })
-    answers(`/organisations/${id}/kitchens`, type === 'KITCHEN' ? [kitchenView] : [])
-  }
-}
-
-const kitchenView: Schemas['KitchenView'] = {
-  id: 'k1',
-  organisationId: 'o1',
-  name: 'West',
-  street: 'Herdweg',
-  houseNumber: '1',
-  postcode: '70173',
-  city: 'Stuttgart',
-  phone: '+49 711 1234567',
-  facilities: '',
-  areaId: 'a1',
-  allergens: [],
-}
-
-/** Remembers what was sent to an address and answers without a body. */
-function recorded(method: 'post' | 'put', path: string) {
-  const sent: unknown[] = []
-  server.use(
-    http[method](`*/api/v1${path}`, async ({ request }) => {
-      const body = await request.text()
-      sent.push(body ? JSON.parse(body) : null)
-      return new HttpResponse(null, { status: 204 })
-    }),
-  )
-  return sent
-}
 
 beforeEach(() => {
   sessionStorage.clear()

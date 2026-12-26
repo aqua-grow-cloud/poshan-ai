@@ -33,6 +33,13 @@ import { PlanPage } from '@/features/plan/PlanPage'
 import { ProfilePage } from '@/features/profile/ProfilePage'
 import { RecipePage } from '@/features/recipes/RecipePage'
 import { RecipesPage } from '@/features/recipes/RecipesPage'
+import { ApplyPage } from '@/features/partner/ApplyPage'
+import { ApprovalPage } from '@/features/partner/ApprovalPage'
+import { KitchenSetupPage } from '@/features/partner/KitchenSetupPage'
+import { KitchensPage } from '@/features/partner/KitchensPage'
+import { PartnerChecksPage } from '@/features/partner/PartnerChecksPage'
+import { TeamPage } from '@/features/partner/TeamPage'
+import { TimesPage } from '@/features/partner/TimesPage'
 import { AreasPage } from '@/features/work/AreasPage'
 import { InvitationPage } from '@/features/work/InvitationPage'
 import { OrganisationPage } from '@/features/work/OrganisationPage'
@@ -85,6 +92,13 @@ const routes: RouteObject[] = [
   { path: '/work/:organisationId', element: commercial(customer(<OrganisationPage />)) },
   { path: '/staff', element: commercial(customer(<StaffPage />)) },
   { path: '/staff/permissions', element: commercial(customer(<StaffPermissionsPage />)) },
+  { path: '/partner/apply', element: commercial(customer(<ApplyPage />)) },
+  { path: '/work/:organisationId/approval', element: commercial(customer(<ApprovalPage />)) },
+  { path: '/work/:organisationId/kitchens', element: commercial(customer(<KitchensPage />)) },
+  { path: '/work/:organisationId/kitchens/:kitchenId', element: commercial(customer(<KitchenSetupPage />)) },
+  { path: '/work/:organisationId/times', element: commercial(customer(<TimesPage />)) },
+  { path: '/work/:organisationId/team', element: commercial(customer(<TeamPage />)) },
+  { path: '/staff/partners', element: commercial(customer(<PartnerChecksPage />)) },
   { path: '/organisation-invitation', element: commercial(<InvitationPage />) },
   // Public: a person with a join link has no account yet.
   { path: '/join/:token', element: <JoinPage /> },

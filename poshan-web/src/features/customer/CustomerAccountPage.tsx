@@ -7,11 +7,11 @@ import { AddressForm } from './AddressForm'
 import { AllergySection } from './AllergySection'
 import { type Address, addressesKey, fetchAddresses, fetchWishes, type Wishes, wishesKey } from './api'
 import { CustomerShell } from './CustomerShell'
-import { date } from './format'
+import { date } from '@/components/words/format'
 import { card, Facts, Loaded, TextLink } from '@/components/ui/parts'
 import { text } from './text'
 import { WishesForm } from './WishesForm'
-import { DIET, GOAL, listed } from './words'
+import { DIET, GOAL, listed } from '@/components/words/words'
 
 export function CustomerAccountPage() {
   const state = useSession()
@@ -46,6 +46,9 @@ export function CustomerAccountPage() {
             {text.account.work}
           </TextLink>
         ) : null}
+        <TextLink to="/partner/apply" className="block text-sm">
+          {text.account.partner}
+        </TextLink>
         {emailVerified ? (
           <>
             <Loaded query={wishes}>

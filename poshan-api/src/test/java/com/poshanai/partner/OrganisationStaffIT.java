@@ -89,6 +89,29 @@ class OrganisationStaffIT extends CommercialIntegrationTest {
         assertThat(ok("GET", "/api/v1/organisations", "carol", null)).isEmpty();
     }
 
+    @Test
+    void onlyAnOwnerSeesWhatColleaguesMayDo() throws Exception {
+        invite("bob", Set.of(west));
+        accept("bob", tokenFor("bob"));
+        ok("POST", path("/hygiene-confirmation"), "bob", null);
+
+        JsonNode team = ok("GET", path("/members"), "alice", null);
+        assertThat(team).hasSize(2);
+        JsonNode alice = team.get(0);
+        assertThat(alice.get("role").asString()).isEqualTo("OWNER");
+        assertThat(alice.get("mayAcceptWork").asBoolean()).isTrue();
+        assertThat(alice.get("hygieneConfirmed").asBoolean()).isFalse();
+        JsonNode bob = team.get(1);
+        assertThat(uuid(bob, "userId")).isEqualTo(userId("bob"));
+        assertThat(bob.get("mayAcceptWork").asBoolean()).isFalse();
+        assertThat(bob.get("hygieneConfirmed").asBoolean()).isTrue();
+        assertThat(bob.get("kitchenIds")).hasSize(1);
+        assertThat(bob.get("kitchenIds").get(0).asString()).isEqualTo(west.toString());
+
+        assertThat(status("GET", path("/members"), "bob", null)).isEqualTo(403);
+        assertThat(status("GET", path("/members"), "carol", null)).isEqualTo(404);
+    }
+
     private void assertOwnRights(String user, boolean mayAcceptWork, boolean hygieneConfirmed) throws Exception {
         JsonNode mine = ok("GET", "/api/v1/organisations", user, null);
         assertThat(mine).hasSize(1);

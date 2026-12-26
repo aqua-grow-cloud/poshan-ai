@@ -1,7 +1,7 @@
 import type { Meal } from './api'
-import { amount, NUTRIENTS } from './format'
+import { amount, NUTRIENTS } from '@/components/words/format'
 import { text } from './text'
-import { ALLERGEN, listed } from './words'
+import { ALLERGEN, listed } from '@/components/words/words'
 
 /** What is in a meal: allergens first, then nutrition and ingredients. */
 export function MealFacts({ meal }: { meal: Meal }) {

@@ -27,6 +27,22 @@ const myOrganisationSchema = z.object({
 }) satisfies z.ZodType<Schemas['MyOrganisationView']>
 export type MyOrganisation = z.infer<typeof myOrganisationSchema>
 
+const kitchenSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  street: z.string(),
+  houseNumber: z.string(),
+  postcode: z.string(),
+  city: z.string(),
+})
+export type Kitchen = z.infer<typeof kitchenSchema>
+
+export const organisationPath = (id: string) => `/api/v1/organisations/${encodeURIComponent(id)}`
+export const kitchensKey = (organisationId: string) => ['organisation', organisationId, 'kitchens'] as const
+/** The kitchens of the organisation that the caller works in. */
+export const fetchKitchens = (organisationId: string, signal?: AbortSignal) =>
+  apiRequest(`${organisationPath(organisationId)}/kitchens`, z.array(kitchenSchema), { signal })
+
 /** Where somebody works, and what they may do for the platform itself. Empty for a customer. */
 export type Work = { organisations: MyOrganisation[]; permissions: StaffPermission[] }
 

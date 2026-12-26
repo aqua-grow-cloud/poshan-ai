@@ -6,7 +6,7 @@ import { fetchCuisines } from '@/services/api/profile'
 import { saveWishes, type Wishes, wishesKey } from './api'
 import { Checkbox, Notice } from '@/components/ui/parts'
 import { text } from './text'
-import { DIET, GOAL, keysOf } from './words'
+import { DIET, GOAL, keysOf } from '@/components/words/words'
 
 const words = text.wishes
 const toggled = <T,>(list: readonly T[], item: T) =>

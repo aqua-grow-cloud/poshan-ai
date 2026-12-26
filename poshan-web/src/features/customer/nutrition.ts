@@ -1,6 +1,6 @@
 import type { WeekMeal } from './api'
-import { NUTRIENTS } from './format'
-import { CATEGORY, keysOf } from './words'
+import { NUTRIENTS } from '@/components/words/format'
+import { CATEGORY, keysOf } from '@/components/words/words'
 
 /** A sum or average, and the meals whose value nobody knows. Null when no value is known at all. */
 export type Total = { value: number | null; missing: string[] }

@@ -50,6 +50,25 @@ public class OrganisationStaffService {
     private final Clock clock;
 
     @Transactional(readOnly = true)
+    public List<ColleagueView> colleagues(AccountView caller, UUID organisationId) {
+        organisationAccessService.requireOwner(caller, organisationId);
+        List<OrganisationMembership> memberships =
+                organisationMembershipRepository.findByOrganisationIdAndStatusOrderByJoinedAt(
+                        organisationId, OrganisationMembershipStatus.ACTIVE);
+        Map<UUID, String> names = userAccountService.displayNames(
+                memberships.stream().map(OrganisationMembership::getUserId).toList());
+        return memberships.stream()
+                .map(membership -> new ColleagueView(
+                        membership.getUserId(),
+                        names.getOrDefault(membership.getUserId(), ""),
+                        membership.getRole(),
+                        membership.isOwner() || membership.isMayAcceptWork(),
+                        membership.getHygieneConfirmedAt() != null,
+                        Set.copyOf(membership.getKitchenIds())))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
     public List<OrganisationInvitationView> openInvitations(AccountView caller, UUID organisationId) {
         organisationAccessService.requireOwner(caller, organisationId);
         return organisationInvitationRepository

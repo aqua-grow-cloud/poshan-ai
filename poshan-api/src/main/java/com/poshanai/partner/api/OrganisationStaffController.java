@@ -1,6 +1,7 @@
 package com.poshanai.partner.api;
 
 import com.poshanai.identity.api.CallerAccounts;
+import com.poshanai.partner.ColleagueView;
 import com.poshanai.partner.OrganisationInvitationView;
 import com.poshanai.partner.OrganisationRole;
 import com.poshanai.partner.OrganisationStaffService;
@@ -52,6 +53,12 @@ class OrganisationStaffController {
 
     private final CallerAccounts callerAccounts;
     private final OrganisationStaffService organisationStaffService;
+
+    /** What everybody may do, for the owners. */
+    @GetMapping("/{organisationId}/members")
+    List<ColleagueView> colleagues(Authentication authentication, @PathVariable UUID organisationId) {
+        return organisationStaffService.colleagues(callerAccounts.of(authentication), organisationId);
+    }
 
     @GetMapping("/{organisationId}/invitations")
     List<OrganisationInvitationView> openOrganisationInvitations(

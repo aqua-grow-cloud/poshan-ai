@@ -5936,6 +5936,36 @@
         }
       }
     },
+    "/api/v1/organisations/{organisationId}/members" : {
+      "get" : {
+        "tags" : [ "organisation-staff-controller" ],
+        "operationId" : "colleagues",
+        "parameters" : [ {
+          "name" : "organisationId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ColleagueView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/organisations/{organisationId}/earnings" : {
       "get" : {
         "tags" : [ "earning-controller" ],
@@ -13355,6 +13385,37 @@
           }
         },
         "required" : [ "displayName", "joinedAt", "role", "userId" ]
+      },
+      "ColleagueView" : {
+        "type" : "object",
+        "properties" : {
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "OWNER", "STAFF" ]
+          },
+          "mayAcceptWork" : {
+            "type" : "boolean"
+          },
+          "hygieneConfirmed" : {
+            "type" : "boolean"
+          },
+          "kitchenIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "displayName", "hygieneConfirmed", "kitchenIds", "mayAcceptWork", "role", "userId" ]
       },
       "OfferView" : {
         "type" : "object",

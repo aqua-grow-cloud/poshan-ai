@@ -3,10 +3,10 @@ import { useDeferredValue, useState } from 'react'
 import { fetchMeals, type MealFilters } from './api'
 import { CustomerShell } from './CustomerShell'
 import { DiscoverTabs } from './DiscoverTabs'
-import { amount, money } from './format'
+import { amount, money } from '@/components/words/format'
 import { card, input, Loaded, TextLink } from '@/components/ui/parts'
 import { text } from './text'
-import { ALLERGEN, CATEGORY, DIET, keysOf, listed } from './words'
+import { ALLERGEN, CATEGORY, DIET, keysOf, listed } from '@/components/words/words'
 
 const NO_FILTERS: MealFilters = { text: '', category: '', diet: '', without: [], maxKcal: '' }
 

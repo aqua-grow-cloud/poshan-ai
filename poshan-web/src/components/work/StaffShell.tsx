@@ -1,0 +1,42 @@
+import type { ReactNode } from 'react'
+import { Loaded } from '@/components/ui/parts'
+import { useSession } from '@/features/authentication'
+import type { StaffPermission } from '@/services/api/work'
+import { isOperator } from './access'
+import { Refused } from './OrganisationShell'
+import { useWork } from './useWork'
+import { menuText } from './words'
+import { WorkShell } from './WorkShell'
+
+const ENTRIES: { to: string; label: string; needs: StaffPermission }[] = [
+  { to: '/staff/partners', label: menuText.partners, needs: 'OPERATIONS' },
+]
+
+/** A page of the platform's staff. The menu shows what the person may do; the server checks every request again. */
+export function StaffShell({ needs, children }: { needs?: StaffPermission; children: ReactNode }) {
+  const state = useSession()
+  const work = useWork()
+  const operator = state.status === 'signed-in' && isOperator(state.session)
+  const may = (permission: StaffPermission) => work.data?.permissions.includes(permission) ?? false
+  const menu = [
+    { to: '/staff', label: menuText.overview, end: true },
+    ...ENTRIES.filter((entry) => may(entry.needs)),
+    ...(operator
+      ? [
+          { to: '/staff/permissions', label: menuText.permissions },
+          { to: '/operator/catalogue', label: menuText.catalogue },
+        ]
+      : []),
+  ]
+  return (
+    <WorkShell menu={menu}>
+      {needs ? (
+        <Loaded query={work}>
+          {() => (may(needs) ? children : <Refused title={menuText.noPermission} hint={menuText.noPermissionHint} />)}
+        </Loaded>
+      ) : (
+        children
+      )}
+    </WorkShell>
+  )
+}

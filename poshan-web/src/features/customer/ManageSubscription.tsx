@@ -11,7 +11,7 @@ import {
   subscriptionsKey,
   weekKey,
 } from './api'
-import { date } from './format'
+import { date } from '@/components/words/format'
 import { usePayment } from './payment'
 import { type PaymentMethod, PaymentMethods } from './PaymentMethods'
 import { card, input, Loaded, Notice, TextLink } from '@/components/ui/parts'

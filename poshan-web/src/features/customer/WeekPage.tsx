@@ -15,7 +15,7 @@ import {
   weekKey,
 } from './api'
 import { CustomerShell } from './CustomerShell'
-import { date, moment, money, time, weekdayAndDate } from './format'
+import { date, moment, money, time, weekdayAndDate } from '@/components/words/format'
 import { MealRow } from './MealRow'
 import { DayNutrition, WeekNutrition } from './NutritionTotals'
 import { card, Loaded, Notice, TextLink } from '@/components/ui/parts'
@@ -23,7 +23,7 @@ import { NoSubscription } from './SubscriptionPage'
 import { text } from './text'
 import { useMealChange } from './useMealChange'
 import { addDays, mondayOf, today } from './weekDates'
-import { keysOf, WEEKDAY } from './words'
+import { keysOf, WEEKDAY } from '@/components/words/words'
 
 const words = text.week
 

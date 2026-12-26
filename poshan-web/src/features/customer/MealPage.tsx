@@ -2,11 +2,11 @@ import { useQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router'
 import { fetchMeal } from './api'
 import { CustomerShell } from './CustomerShell'
-import { money } from './format'
+import { money } from '@/components/words/format'
 import { MealFacts } from './MealFacts'
 import { Facts, Loaded } from '@/components/ui/parts'
 import { text } from './text'
-import { CATEGORY, DIET, listed } from './words'
+import { CATEGORY, DIET, listed } from '@/components/words/words'
 
 export function CustomerMealPage() {
   const { mealId = '' } = useParams()
