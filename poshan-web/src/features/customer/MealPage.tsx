@@ -4,7 +4,7 @@ import { fetchMeal } from './api'
 import { CustomerShell } from './CustomerShell'
 import { money } from './format'
 import { MealFacts } from './MealFacts'
-import { Facts, Loaded } from './parts'
+import { Facts, Loaded } from '@/components/ui/parts'
 import { text } from './text'
 import { CATEGORY, DIET, listed } from './words'
 

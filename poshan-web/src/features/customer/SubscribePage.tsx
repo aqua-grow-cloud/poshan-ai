@@ -20,7 +20,7 @@ import { CustomerShell } from './CustomerShell'
 import { date, moment, money, weekdayAndDate } from './format'
 import { goToBank } from './payment'
 import { type PaymentMethod, PaymentMethods } from './PaymentMethods'
-import { card, Checkbox, Facts, input, Loaded, Notice, TextLink } from './parts'
+import { card, Checkbox, Facts, input, Loaded, Notice, TextLink } from '@/components/ui/parts'
 import { text } from './text'
 import { ALLERGEN, CATEGORY, keysOf, listed, REASON, WEEKDAY, type Weekday, WINDOW } from './words'
 

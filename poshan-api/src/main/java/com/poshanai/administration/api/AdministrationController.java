@@ -4,6 +4,7 @@ import com.poshanai.administration.AuditSearchService;
 import com.poshanai.audit.AuditCriteria;
 import com.poshanai.audit.AuditEntryView;
 import com.poshanai.identity.StaffAccessService;
+import com.poshanai.identity.StaffMemberView;
 import com.poshanai.identity.StaffPermission;
 import com.poshanai.identity.api.CallerAccounts;
 import com.poshanai.platform.ConditionalOnCommercial;
@@ -45,6 +46,11 @@ class AdministrationController {
     Set<StaffPermission> myPermissions(Authentication authentication) {
         return staffAccessService.permissionsOf(
                 callerAccounts.of(authentication).id());
+    }
+
+    @GetMapping("/operator/permissions")
+    List<StaffMemberView> staffPermissions(Authentication authentication) {
+        return staffAccessService.staff(callerAccounts.of(authentication));
     }
 
     @PostMapping("/operator/permissions")

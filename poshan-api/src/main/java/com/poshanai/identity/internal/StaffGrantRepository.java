@@ -16,6 +16,9 @@ public interface StaffGrantRepository extends Repository<StaffGrant, UUID> {
 
     Optional<StaffGrant> findByUserIdAndPermission(UUID userId, StaffPermission permission);
 
+    /** Everybody's: for the platform operator only. */
+    List<StaffGrant> findAll();
+
     List<StaffGrant> findByUserId(UUID userId);
 
     List<StaffGrant> findByPermission(StaffPermission permission);

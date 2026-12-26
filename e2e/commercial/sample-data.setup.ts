@@ -1,7 +1,6 @@
-import { type APIResponse, type Browser, expect, type Page, test as setup } from '@playwright/test'
-import { keycloakLogin } from '../tests/helpers'
+import { expect, test as setup } from '@playwright/test'
 import { alice, bob, operator } from '../tests/users'
-import { confirmationMails, newConfirmationToken } from './helpers'
+import { type Caller, type Id, confirmationMails, newConfirmationToken, signedIn } from './helpers'
 
 // DEVELOPMENT ONLY. Fills an empty development stack with an open area, its partners and one plan, the way real
 // people would: every step goes through the API and its checks. Numbers and names are invented. Does nothing when the
@@ -13,58 +12,6 @@ const POSTCODES = ['70173', '70174', '70176']
 const DAYS = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY']
 const WINDOWS = ['EVENING_BEFORE', 'MORNING', 'MIDDAY']
 const PASSED = { rights: true, allergens: true, nutrition: true, foodSafety: true, claims: true }
-
-type Id = { id: string }
-
-/** Calls the API as the person who is signed in on a page. */
-class Caller {
-  constructor(
-    readonly page: Page,
-    readonly email: string,
-  ) {}
-
-  async get<T>(path: string): Promise<T> {
-    return this.read<T>('GET', path, await this.page.request.get(`/api/v1${path}`))
-  }
-
-  async send<T = Id>(method: 'POST' | 'PUT', path: string, data?: object): Promise<T> {
-    const options = { method, headers: await this.csrf(), ...(data ? { data } : {}) }
-    return this.read<T>(method, path, await this.page.request.fetch(`/api/v1${path}`, options))
-  }
-
-  async upload(path: string): Promise<void> {
-    const file = { name: 'sample.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.7 sample') }
-    const response = await this.page.request.post(`/api/v1${path}`, {
-      headers: await this.csrf(),
-      multipart: { file },
-    })
-    await this.read('POST', path, response)
-  }
-
-  private async csrf() {
-    const cookies = await this.page.context().cookies()
-    const token = cookies.find((cookie) => cookie.name === 'XSRF-TOKEN')?.value ?? ''
-    return { 'X-XSRF-TOKEN': decodeURIComponent(token) }
-  }
-
-  private async read<T>(method: string, path: string, response: APIResponse): Promise<T> {
-    const body = await response.text()
-    expect(response.ok(), `${method} ${path} answered ${response.status()}: ${body}`).toBe(true)
-    return (body ? JSON.parse(body) : null) as T
-  }
-}
-
-async function signedIn(browser: Browser, user: { email: string; password: string }): Promise<Caller> {
-  const page = await (await browser.newContext()).newPage()
-  await page.goto('/')
-  await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page).toHaveURL(keycloakLogin)
-  await page.locator('#username').fill(user.email)
-  await page.locator('#password').fill(user.password)
-  await page.getByRole('button', { name: 'Sign In' }).click()
-  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible()
-  return new Caller(page, user.email)
-}
 
 /** Confirms the address with the link from the mail, like everybody else. */
 async function confirmEmail(caller: Caller) {

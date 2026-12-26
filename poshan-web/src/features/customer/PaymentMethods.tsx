@@ -1,4 +1,4 @@
-import { Checkbox } from './parts'
+import { Checkbox } from '@/components/ui/parts'
 import { text } from './text'
 
 /** The stand-in for a payment provider's card form, which takes its place once a provider is chosen. */

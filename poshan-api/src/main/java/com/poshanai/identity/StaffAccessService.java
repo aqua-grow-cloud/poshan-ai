@@ -8,6 +8,7 @@ import com.poshanai.platform.InvalidInputException;
 import com.poshanai.platform.OperationNotAllowedException;
 import java.time.Clock;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -50,6 +51,22 @@ public class StaffAccessService {
     public List<UUID> holdersOf(StaffPermission permission) {
         return staffGrantRepository.findByPermission(permission).stream()
                 .map(StaffGrant::getUserId)
+                .toList();
+    }
+
+    /** Everybody who has a permission, by name. */
+    @Transactional(readOnly = true)
+    public List<StaffMemberView> staff(AccountView caller) {
+        requireOperator(caller);
+        Map<UUID, Set<StaffPermission>> permissions = new HashMap<>();
+        for (StaffGrant grant : staffGrantRepository.findAll()) {
+            permissions
+                    .computeIfAbsent(grant.getUserId(), user -> EnumSet.noneOf(StaffPermission.class))
+                    .add(grant.getPermission());
+        }
+        return userAccountService.accounts(permissions.keySet()).stream()
+                .map(account -> new StaffMemberView(
+                        account.id(), account.displayName(), account.email(), permissions.get(account.id())))
                 .toList();
     }
 

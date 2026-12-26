@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import type { Subscription } from './api'
 import { type PaymentMethod, PaymentMethods } from './PaymentMethods'
-import { card, Notice } from './parts'
+import { card, Notice } from '@/components/ui/parts'
 import { goToBank, usePayment } from './payment'
 import { text } from './text'
 

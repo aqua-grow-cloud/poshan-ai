@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { fetchTermsVersion } from './api'
 import { CustomerShell } from './CustomerShell'
-import { Loaded } from './parts'
+import { Loaded } from '@/components/ui/parts'
 import { customerTerms } from './terms'
 import { text } from './text'
 

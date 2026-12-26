@@ -8,7 +8,7 @@ import { Field } from '@/components/ui/input'
 import { cancelContract, fetchReceipt, type Receipt } from './api'
 import { CustomerShell } from './CustomerShell'
 import { date, momentWithYear } from './format'
-import { card, Facts, Loaded, Notice } from './parts'
+import { card, Facts, Loaded, Notice } from '@/components/ui/parts'
 import { text } from './text'
 import { addDays } from './weekDates'
 

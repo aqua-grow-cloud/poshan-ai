@@ -17,6 +17,8 @@ test('a visitor sees the public home page and what works without an account', as
 
 test('a customer signs in, moves through the menu with the keyboard and sees their account', async ({ page }) => {
   await signIn(page, alice)
+  // Alice also works for sample companies, so she chooses where to go first.
+  await page.getByRole('link', { name: 'My meals' }).click()
   await expect(page.getByRole('heading', { name: 'My week' })).toBeVisible()
 
   const menu = page.getByRole('navigation', { name: 'Main' })
@@ -41,6 +43,9 @@ test('nothing is wider than a small phone', async ({ page }) => {
   expect(await overflow(page)).toBeLessThanOrEqual(0)
 
   await signIn(page, alice)
+  await expect(page.getByRole('list', { name: 'Your areas' })).toBeVisible()
+  expect(await overflow(page)).toBeLessThanOrEqual(0)
+  await page.getByRole('link', { name: 'My meals' }).click()
   await expect(page.getByRole('heading', { name: 'My week' })).toBeVisible()
   expect(await overflow(page)).toBeLessThanOrEqual(0)
   await page.getByRole('link', { name: 'Account' }).click()
@@ -48,10 +53,10 @@ test('nothing is wider than a small phone', async ({ page }) => {
   expect(await overflow(page)).toBeLessThanOrEqual(0)
 })
 
-test('the operator still reaches the staff pages', async ({ page }) => {
+test('the operator starts in the staff area', async ({ page }) => {
   await signIn(page, operator)
 
-  await expect(page.getByText('as platform operator')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Platform staff' })).toBeVisible()
 })
 
 test('anybody can read the sample plan and its meals', async ({ request }) => {

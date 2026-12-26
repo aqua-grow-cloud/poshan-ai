@@ -8,7 +8,7 @@ import { StatusMessage } from '@/components/ui/status-message'
 import { SignInButton } from '@/features/authentication'
 import { fetchTermsVersion, signUp } from './api'
 import { CustomerShell } from './CustomerShell'
-import { Checkbox, Loaded, Notice, TextLink } from './parts'
+import { Checkbox, Loaded, Notice, TextLink } from '@/components/ui/parts'
 import { customerTerms } from './terms'
 import { text } from './text'
 

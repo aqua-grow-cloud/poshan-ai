@@ -18,7 +18,7 @@ import {
 } from './api'
 import { chosenPlan } from './chosenPlan'
 import { CustomerShell } from './CustomerShell'
-import { card, Checkbox, Loaded, Notice, TextLink } from './parts'
+import { card, Checkbox, Loaded, Notice, TextLink } from '@/components/ui/parts'
 import { text } from './text'
 import { WishesForm } from './WishesForm'
 

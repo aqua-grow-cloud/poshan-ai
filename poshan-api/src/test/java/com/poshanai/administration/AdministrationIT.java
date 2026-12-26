@@ -25,6 +25,22 @@ class AdministrationIT extends CommercialIntegrationTest {
     }
 
     @Test
+    void onlyTheOperatorSeesWhoMayDoWhat() throws Exception {
+        permit("bob", "FINANCE");
+        permit("alice", "SUPPORT", "AUDIT");
+
+        JsonNode staff = ok("GET", "/api/v1/operator/permissions", "operator", null);
+
+        assertThat(staff).hasSize(2);
+        assertThat(staff.get(0).get("email").asText()).isEqualTo(email("alice"));
+        assertThat(uuid(staff.get(0), "userId")).isEqualTo(userId("alice"));
+        assertThat(staff.get(0).get("name").asText()).isNotBlank();
+        assertThat(staff.get(0).get("permissions").toString()).isEqualTo("[\"SUPPORT\",\"AUDIT\"]");
+        assertThat(staff.get(1).get("permissions").toString()).isEqualTo("[\"FINANCE\"]");
+        assertThat(status("GET", "/api/v1/operator/permissions", "alice", null)).isEqualTo(403);
+    }
+
+    @Test
     void anUnconfirmedEmailGetsNoRights() throws Exception {
         jdbcTemplate.update(
                 "UPDATE identity.user_account SET email_verified_at = NULL WHERE email = 'bob@poshan.test'");

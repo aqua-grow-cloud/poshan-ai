@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { fetchSubscriptions, type Subscription, subscriptionsKey } from './api'
 import { CustomerShell } from './CustomerShell'
 import { usePayment } from './payment'
-import { card, Loaded, Notice, TextLink } from './parts'
+import { card, Loaded, Notice, TextLink } from '@/components/ui/parts'
 import { text } from './text'
 
 /** Where the fake payment provider sends people. A real provider has its own page, and this one goes. */

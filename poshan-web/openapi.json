@@ -2858,6 +2858,25 @@
       }
     },
     "/api/v1/operator/permissions" : {
+      "get" : {
+        "tags" : [ "administration-controller" ],
+        "operationId" : "staffPermissions",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/StaffMemberView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
       "post" : {
         "tags" : [ "administration-controller" ],
         "operationId" : "grantPermission",
@@ -13291,9 +13310,15 @@
           "role" : {
             "type" : "string",
             "enum" : [ "OWNER", "STAFF" ]
+          },
+          "mayAcceptWork" : {
+            "type" : "boolean"
+          },
+          "hygieneConfirmed" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "id", "name", "role", "type" ]
+        "required" : [ "hygieneConfirmed", "id", "mayAcceptWork", "name", "role", "type" ]
       },
       "OrganisationDetailView" : {
         "type" : "object",
@@ -13488,6 +13513,30 @@
           }
         },
         "required" : [ "cuisine", "id", "key", "kind", "name", "servings", "status", "totalMinutes" ]
+      },
+      "StaffMemberView" : {
+        "type" : "object",
+        "properties" : {
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "permissions" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "OPERATIONS", "CONTENT_REVIEW", "FINANCE", "SUPPORT", "CONFIGURATION", "RECALL", "AUDIT" ]
+            },
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "email", "name", "permissions", "userId" ]
       },
       "ParameterView" : {
         "type" : "object",

@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { fetchInvoices, type Invoice, invoicesKey } from './api'
 import { CustomerShell } from './CustomerShell'
 import { dayOf, money } from './format'
-import { card, Facts, Loaded, TextLink } from './parts'
+import { card, Facts, Loaded, TextLink } from '@/components/ui/parts'
 import { text } from './text'
 
 const words = text.invoices

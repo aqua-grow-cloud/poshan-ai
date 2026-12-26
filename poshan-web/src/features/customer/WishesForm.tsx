@@ -4,7 +4,7 @@ import { IngredientPicker } from '@/components/profile/IngredientPicker'
 import { Button } from '@/components/ui/button'
 import { fetchCuisines } from '@/services/api/profile'
 import { saveWishes, type Wishes, wishesKey } from './api'
-import { Checkbox, Notice } from './parts'
+import { Checkbox, Notice } from '@/components/ui/parts'
 import { text } from './text'
 import { DIET, GOAL, keysOf } from './words'
 

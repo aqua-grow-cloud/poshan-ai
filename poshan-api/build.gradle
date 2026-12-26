@@ -14,6 +14,13 @@ java {
     }
 }
 
+// Help for browser tests, such as a clock that can be moved. Only bootRun loads it: it is never in the jar.
+sourceSets {
+    dev {
+        compileClasspath += sourceSets.main.output + configurations.compileClasspath
+    }
+}
+
 repositories {
     mavenCentral()
 }
@@ -77,6 +84,14 @@ tasks.named('test') {
     testLogging {
         events 'passed', 'failed', 'skipped'
     }
+}
+
+tasks.named('bootRun') {
+    classpath += sourceSets.dev.output
+}
+
+tasks.named('check') {
+    dependsOn 'devClasses'
 }
 
 // The product version comes from the git tag at release time (docs/adr/0008), not from this file,

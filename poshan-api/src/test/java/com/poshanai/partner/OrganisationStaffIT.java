@@ -72,6 +72,31 @@ class OrganisationStaffIT extends CommercialIntegrationTest {
     }
 
     @Test
+    void aColleagueSeesTheirOwnRights() throws Exception {
+        invite("bob", Set.of(west));
+        accept("bob", tokenFor("bob"));
+        assertOwnRights("bob", false, false);
+
+        ok("POST", path("/hygiene-confirmation"), "bob", null);
+        ok(
+                "PUT",
+                path("/members/" + userId("bob") + "/access"),
+                "alice",
+                Map.of("mayAcceptWork", true, "kitchenIds", List.of(west)));
+        assertOwnRights("bob", true, true);
+        // An owner may always accept work, without being given the right.
+        assertOwnRights("alice", true, false);
+        assertThat(ok("GET", "/api/v1/organisations", "carol", null)).isEmpty();
+    }
+
+    private void assertOwnRights(String user, boolean mayAcceptWork, boolean hygieneConfirmed) throws Exception {
+        JsonNode mine = ok("GET", "/api/v1/organisations", user, null);
+        assertThat(mine).hasSize(1);
+        assertThat(mine.get(0).get("mayAcceptWork").asBoolean()).isEqualTo(mayAcceptWork);
+        assertThat(mine.get(0).get("hygieneConfirmed").asBoolean()).isEqualTo(hygieneConfirmed);
+    }
+
+    @Test
     void anInvitationEndsAfterSevenDaysOrWhenWithdrawn() throws Exception {
         invite("bob", Set.of(west));
         String token = tokenFor("bob");

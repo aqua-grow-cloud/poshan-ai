@@ -1,6 +1,6 @@
 import { SignInButton } from '@/features/authentication'
 import { CustomerShell } from './CustomerShell'
-import { TextLink } from './parts'
+import { TextLink } from '@/components/ui/parts'
 import { text } from './text'
 
 export function PleaseSignInPage() {

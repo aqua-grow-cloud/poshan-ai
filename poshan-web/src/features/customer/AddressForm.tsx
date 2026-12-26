@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/input'
 import { type Address, addressesKey, saveAddress } from './api'
-import { Checkbox, Notice } from './parts'
+import { Checkbox, Notice } from '@/components/ui/parts'
 import { text } from './text'
 
 const words = text.address
