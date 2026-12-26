@@ -74,14 +74,14 @@ export const GERMANY: Country = {
 
 const VEGETARIAN_BREAKFASTS = ['Idli with sambar', 'Vegetable upma']
 
-/** Chebrole and the villages around it, in the post district of Eluru. India is open in development only. */
+/** Chebrole and the villages around it, in the district of Eluru. India is open in development only. */
 export const INDIA: Country = {
   market: 'IN',
-  area: 'West Godavari (sample)',
+  area: 'Eluru (sample)',
   postcodes: ['534406'],
-  practice: 'West Godavari Nutrition (sample)',
-  kitchenCompany: 'West Godavari Kitchens (sample)',
-  kitchens: ['West Godavari Kitchen 1 (sample)', 'West Godavari Kitchen 2 (sample)'],
+  practice: 'Eluru Nutrition (sample)',
+  kitchenCompany: 'Eluru Kitchens (sample)',
+  kitchens: ['Eluru Kitchen 1 (sample)', 'Eluru Kitchen 2 (sample)'],
   kitchenAddress: {
     street: 'Main Road',
     houseNumber: 'Door 1-1',
@@ -90,9 +90,9 @@ export const INDIA: Country = {
     phone: '+91 90000 00001',
   },
   allergens: ['MILK', 'CEREALS_CONTAINING_GLUTEN', 'EGGS'],
-  couriers: ['West Godavari Riders East (sample)', 'West Godavari Riders West (sample)'],
+  couriers: ['Eluru Riders East (sample)', 'Eluru Riders West (sample)'],
   details: {
-    legalName: 'West Godavari Foods (sample)',
+    legalName: 'Eluru Foods (sample)',
     taxNumber: 'AAPFU0939F', // the well-known example PAN
     salesTaxNumber: '37AAPFU0939F1ZV',
     accountNumber: '001234567890',
