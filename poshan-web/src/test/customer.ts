@@ -160,7 +160,7 @@ export function preview(changes: Partial<Schemas['CheckoutPreview']> = {}): Sche
     deliveries: 1,
     deliveryFeeCents: 250,
     totalCents: 1690,
-    taxes: [{ taxPercent: 7, grossCents: 1690, taxCents: 111 }],
+    taxes: [{ taxPercent: 7, grossCents: 1690, taxCents: 111, shares: [{ name: 'VAT', percent: 7, cents: 111 }] }],
     renewsWeekly: true,
     cancelBy: '2027-01-07T11:00:00Z',
     blockers: [],

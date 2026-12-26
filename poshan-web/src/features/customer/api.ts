@@ -158,6 +158,9 @@ export const saveAddress = (address: Schemas['AddressRequest']) =>
 const window = z.enum(keysOf(WINDOW))
 const reason = z.enum(keysOf(REASON))
 const taxPart = z.object({ taxPercent: z.number(), grossCents: z.number(), taxCents: z.number() })
+const invoiceTax = taxPart.extend({
+  shares: z.array(z.object({ name: z.string(), percent: z.number(), cents: z.number() })),
+})
 
 const previewSchema = z.object({
   planName: z.string(),
@@ -329,8 +332,15 @@ const invoiceSchema = z.object({
   issuedAt: z.string(),
   seller: z.string(),
   recipient: z.string(),
+  place: z.string().nullish(),
+  serviceCode: z.string().nullish(),
+  note: z.string().nullish(),
+  corrects: z
+    .object({ number: z.string(), issuedAt: z.string() })
+    .nullish()
+    .transform((invoice) => invoice ?? undefined),
   lines: z.array(z.object({ description: z.string(), amountCents: z.number(), taxPercent: z.number() })),
-  taxes: z.array(taxPart),
+  taxes: z.array(invoiceTax),
   totalCents: z.number(),
 }) satisfies z.ZodType<Schemas['InvoiceView']>
 export type Invoice = z.infer<typeof invoiceSchema>

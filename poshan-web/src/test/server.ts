@@ -17,6 +17,9 @@ export const germany: Schemas['MarketView'] = {
   paymentNoticeHours: 0,
   vegetarianMark: false,
   allergens: ALLERGEN,
+  taxName: 'VAT',
+  taxRates: [7, 19],
+  partnerTaxNumber: { name: 'tax number', pattern: '.{1,40}' },
   open: true,
 }
 export const india: Schemas['MarketView'] = {
@@ -40,6 +43,10 @@ export const india: Schemas['MarketView'] = {
   },
   vegetarianMark: true,
   allergens: { MILK: 'Milk', EGGS: 'Egg', PEANUTS: 'Nut (peanuts)', SOYBEANS: 'Soy' },
+  taxName: 'GST',
+  taxRates: [5, 18],
+  partnerTaxNumber: { name: 'PAN', pattern: '[A-Z]{5}[0-9]{4}[A-Z]', looks: 'five letters, four digits and a letter' },
+  partnerSalesTaxNumber: { name: 'GSTIN', pattern: '[0-9A-Z]{15}', looks: 'two digits for the state, the PAN' },
   open: false,
 }
 

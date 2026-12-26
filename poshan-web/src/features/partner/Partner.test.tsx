@@ -111,6 +111,7 @@ describe('the approval page', () => {
         {
           legalName: 'City Bikes GmbH',
           taxNumber: '99/123/45678',
+          salesTaxNumber: null,
           iban: 'DE89370400440532013000',
           accountNumber: null,
           bankCode: null,
@@ -160,12 +161,20 @@ describe('the approval page', () => {
     expect(screen.getByText('14 digits')).toBeInTheDocument()
     await userEvent.type(number, '10012345000123')
     await userEvent.type(screen.getByLabelText('Legal name'), 'West Kitchens')
-    await userEvent.type(screen.getByLabelText('Tax number'), '1')
+    await userEvent.type(screen.getByLabelText('PAN'), 'AAPFU0939F')
+    expect(screen.getByLabelText('GSTIN')).not.toBeRequired()
+    await userEvent.type(screen.getByLabelText('GSTIN'), '36AAPFU0939F1ZV')
     await userEvent.type(screen.getByLabelText('Account number'), '001234567890')
     await userEvent.type(screen.getByLabelText('Account number again'), '001234567890')
     await userEvent.type(screen.getByLabelText('IFSC'), 'SBIN0001234')
     await userEvent.click(screen.getByRole('button', { name: 'Save details' }))
-    await waitFor(() => expect(sent).toEqual([expect.objectContaining({ foodLicence: '10012345000123' })]))
+    await waitFor(() => expect(sent).toEqual([
+        expect.objectContaining({
+          foodLicence: '10012345000123',
+          taxNumber: 'AAPFU0939F',
+          salesTaxNumber: '36AAPFU0939F1ZV',
+        }),
+      ]))
   })
 
   it('shows a saved Indian account by its last digits and its IFSC', async () => {

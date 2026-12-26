@@ -1,6 +1,7 @@
 package com.poshanai.market;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
@@ -12,6 +13,9 @@ import java.util.Map;
  * @param foodLicence the licence number food has to carry; null where none is asked for
  * @param vegetarianMark whether every meal is marked as vegetarian or not
  * @param allergens the allergens that have to be named, with their names there; others are shown all the same
+ * @param taxRates the rates a meal can have, the usual one first
+ * @param partnerTaxNumber the tax number every partner states
+ * @param partnerSalesTaxNumber the number of partners who are registered for the tax on sales; null where none is known
  */
 public record MarketView(
         String code,
@@ -28,4 +32,8 @@ public record MarketView(
         @Schema(nullable = true) FoodLicence foodLicence,
         boolean vegetarianMark,
         Map<String, String> allergens,
+        String taxName,
+        List<BigDecimal> taxRates,
+        NumberRule partnerTaxNumber,
+        @Schema(nullable = true) NumberRule partnerSalesTaxNumber,
         boolean open) {}

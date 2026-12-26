@@ -22,7 +22,12 @@ import org.springframework.test.context.TestPropertySource;
 import tools.jackson.databind.JsonNode;
 
 /** The same service in India: rupees and Indian time from the order to the invoice. */
-@TestPropertySource(properties = "poshan.commercial.markets.IN.open=true")
+@TestPropertySource(
+        properties = {
+            "poshan.commercial.markets.IN.open=true",
+            "poshan.commercial.markets.IN.seller=Poshan Foods, Road 1, Hyderabad, Telangana 500001",
+            "poshan.commercial.markets.IN.seller-tax-number=36AAPFU0939F1ZV"
+        })
 class IndianOrderIT extends OrderingIntegrationTest {
 
     @Autowired
@@ -49,6 +54,27 @@ class IndianOrderIT extends OrderingIntegrationTest {
     @Override
     protected ZoneId zone() {
         return ZoneId.of("Asia/Kolkata");
+    }
+
+    @Test
+    void anInvoiceHasEverythingAnIndianTaxInvoiceNeeds() throws Exception {
+        customer("carol");
+        subscribe("carol", "card");
+        JsonNode invoice = ok("GET", "/api/v1/me/invoices", "carol", null).get(0);
+        assertThat(invoice.get("number").asText())
+                .matches("IN-\\d\\d-\\d\\d-\\d{7}")
+                .hasSizeLessThanOrEqualTo(16);
+        assertThat(invoice.get("seller").asText())
+                .isEqualTo("Poshan Foods, Road 1, Hyderabad, Telangana 500001, GSTIN 36AAPFU0939F1ZV");
+        assertThat(invoice.get("place").asText()).isEqualTo("Telangana (36)");
+        assertThat(invoice.get("serviceCode").asText()).isEqualTo("SAC 996331");
+        assertThat(invoice.get("note").asText()).contains("reverse charge");
+        // 5 % contained in 100 rupees, in two equal halves.
+        JsonNode tax = invoice.at("/taxes/0");
+        assertThat(tax.get("taxCents").asInt()).isEqualTo(476);
+        assertThat(tax.get("shares").toString())
+                .isEqualTo("[{\"name\":\"CGST\",\"percent\":2.5,\"cents\":238},"
+                        + "{\"name\":\"SGST\",\"percent\":2.5,\"cents\":238}]");
     }
 
     @Test

@@ -269,6 +269,8 @@ public abstract class CommercialIntegrationTest extends IntegrationTest {
         details.put("accountNumber", "001234567890");
         details.put("bankCode", "SBIN0001234");
         details.put("foodLicence", "10012345000123");
+        details.put("taxNumber", "AAPFU0939F");
+        details.put("salesTaxNumber", "36AAPFU0939F1ZV");
         return details;
     }
 
@@ -526,18 +528,14 @@ public abstract class CommercialIntegrationTest extends IntegrationTest {
             throws Exception {
         JsonNode version = publishedRecipe(author, organisationId, recipeBody(name, category, of));
         permit("operator", "OPERATIONS");
+        Map<String, Object> body = mealBody(category, priceCents, kitchen);
+        body.put("taxPercent", marketOf(kitchen).equals("IN") ? 5 : 7);
         UUID meal = uuid(
                 ok(
                         "POST",
                         "/api/v1/operator/meals",
                         "operator",
-                        Map.of(
-                                "recipeId",
-                                uuid(version, "recipeId"),
-                                "market",
-                                marketOf(kitchen),
-                                "meal",
-                                mealBody(category, priceCents, kitchen))),
+                        Map.of("recipeId", uuid(version, "recipeId"), "market", marketOf(kitchen), "meal", body)),
                 "mealId");
         ok("POST", "/api/v1/operator/meals/" + meal + "/activation", "operator", Map.of("active", true));
         return meal;

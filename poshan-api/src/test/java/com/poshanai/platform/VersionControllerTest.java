@@ -24,7 +24,7 @@ class VersionControllerTest {
         when(properties.build()).thenReturn(new PoshanProperties.Build("dev", "unknown"));
         when(properties.commercial())
                 .thenReturn(new Commercial(
-                        enabled, "a@b.test", AddressLookup.DISABLED, paymentProvider, "Seller", Duration.ofMinutes(1)));
+                        enabled, "a@b.test", AddressLookup.DISABLED, paymentProvider, Duration.ofMinutes(1)));
         return new VersionController(properties).version().beta();
     }
 }

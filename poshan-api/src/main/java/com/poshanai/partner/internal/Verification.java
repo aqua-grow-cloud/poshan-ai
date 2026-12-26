@@ -45,6 +45,10 @@ public class Verification extends AssignedIdEntity {
     @Column(name = "tax_number")
     private String taxNumber;
 
+    /** Null for a partner who is not registered for the tax on sales, or where there is no such number. */
+    @Column(name = "sales_tax_number")
+    private String salesTaxNumber;
+
     private String iban;
 
     @Column(name = "account_number")
@@ -96,12 +100,19 @@ public class Verification extends AssignedIdEntity {
     }
 
     /** What was checked stays as it was checked: details change only before the check or when more was asked for. */
-    public void describe(VerificationDetails details, BankAccount account, String foodLicence, Instant now) {
+    public void describe(
+            VerificationDetails details,
+            String taxNumber,
+            String salesTaxNumber,
+            BankAccount account,
+            String foodLicence,
+            Instant now) {
         if (status != VerificationStatus.DRAFT && status != VerificationStatus.MORE_NEEDED) {
             throw new BusinessRuleViolationException("These details are being checked or have been checked already.");
         }
         this.legalName = details.legalName();
-        this.taxNumber = details.taxNumber();
+        this.taxNumber = taxNumber;
+        this.salesTaxNumber = salesTaxNumber;
         this.iban = account.iban();
         this.accountNumber = account.accountNumber();
         this.bankCode = account.bankCode();

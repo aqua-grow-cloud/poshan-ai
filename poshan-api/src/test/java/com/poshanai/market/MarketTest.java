@@ -4,7 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.poshanai.platform.InvalidInputException;
+import java.math.BigDecimal;
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.Month;
 import java.time.ZoneId;
 import java.util.Currency;
 import java.util.List;
@@ -18,6 +21,9 @@ class MarketTest {
 
     private static final PostalAddress FLAT =
             new PostalAddress("Road 12, Banjara Hills", "Flat 4B, Lotus Residency", "500034", "Hyderabad", "Telangana");
+
+    private static final Region TELANGANA = new Region("Telangana", "36", null);
+    private static final Region LADAKH = new Region("Ladakh", "38", List.of("CGST", "UTGST"));
 
     private final Market german = market("EUR", AddressForm.STREET_AND_NUMBER);
     private final Market indian = market("INR", AddressForm.BUILDING_AND_STREET);
@@ -56,7 +62,31 @@ class MarketTest {
                 .isInstanceOf(InvalidInputException.class);
     }
 
+    @Test
+    void invoiceNumbersStartAgainWithTheTaxYear() {
+        assertThat(german.invoiceSeries(LocalDate.of(2026, 12, 31))).isEqualTo("DE-2026");
+        assertThat(german.invoiceSeries(LocalDate.of(2027, 1, 1))).isEqualTo("DE-2027");
+        assertThat(indian.invoiceSeries(LocalDate.of(2027, 3, 31))).isEqualTo("IN-26-27");
+        assertThat(indian.invoiceSeries(LocalDate.of(2027, 4, 1))).isEqualTo("IN-27-28");
+        assertThat(indian.invoiceSeries(LocalDate.of(2099, 4, 1))).isEqualTo("IN-99-00");
+    }
+
+    @Test
+    void theTaxesDependOnTheStateOfTheSellerAndTheCustomer() {
+        Market fromTelangana = market("INR", AddressForm.BUILDING_AND_STREET, TELANGANA);
+        assertThat(fromTelangana.taxShares("Telangana")).containsExactly("CGST", "SGST");
+        assertThat(fromTelangana.taxShares("Goa")).containsExactly("IGST");
+        assertThat(market("INR", AddressForm.BUILDING_AND_STREET, LADAKH).taxShares("Ladakh"))
+                .containsExactly("CGST", "UTGST");
+        assertThat(indian.taxShares("Goa")).as("our own state is not known yet").containsExactly("CGST", "SGST");
+        assertThat(german.taxShares(null)).containsExactly("VAT");
+    }
+
     private static Market market(String currency, AddressForm form) {
+        return market(currency, form, null);
+    }
+
+    private static Market market(String currency, AddressForm form, Region sellerRegion) {
         boolean india = form == AddressForm.BUILDING_AND_STREET;
         return new Market(
                 india ? "IN" : "DE",
@@ -66,7 +96,7 @@ class MarketTest {
                 india ? "PIN code" : "postcode",
                 Pattern.compile(india ? "[1-9][0-9]{5}" : "[0-9]{5}"),
                 india ? "500001" : "70173",
-                india ? List.of("Goa", "Telangana") : List.of(),
+                india ? List.of(new Region("Goa", "30", null), TELANGANA, LADAKH) : List.of(),
                 form,
                 india ? BankAccountForm.ACCOUNT_AND_IFSC : BankAccountForm.IBAN,
                 1_000,
@@ -75,6 +105,27 @@ class MarketTest {
                 india,
                 !india,
                 Map.of("MILK", "Milk"),
+                india
+                        ? new Tax(
+                                "GST",
+                                List.of(BigDecimal.valueOf(5)),
+                                List.of("CGST", "SGST"),
+                                List.of("IGST"),
+                                "SAC 1",
+                                null,
+                                Month.APRIL)
+                        : new Tax(
+                                "VAT",
+                                List.of(BigDecimal.valueOf(7)),
+                                List.of("VAT"),
+                                List.of(),
+                                null,
+                                null,
+                                Month.JANUARY),
+                "Seller",
+                sellerRegion,
+                new NumberRule("tax number", ".+", null),
+                null,
                 true);
     }
 }

@@ -6,6 +6,7 @@ import com.poshanai.customer.AddressStore;
 import com.poshanai.customer.AddressView;
 import com.poshanai.customer.DietaryProfile;
 import com.poshanai.customer.DietaryProfileService;
+import com.poshanai.market.MarketService;
 import com.poshanai.offering.MealOffer;
 import com.poshanai.offering.MealOfferService;
 import com.poshanai.offering.PlanCell;
@@ -76,6 +77,7 @@ public class Checkout {
     private final WeekClock weekClock;
     private final SettingsService settingsService;
     private final ChargeService chargeService;
+    private final MarketService marketService;
     private final ObjectProvider<AreaCapacity> areaCapacity;
     private final AuditService auditService;
     private final ApplicationEventPublisher applicationEventPublisher;
@@ -157,7 +159,14 @@ public class Checkout {
                 deliveries,
                 feeCents,
                 mealsCents + feeCents,
-                taxes(ordered, request.portions(), feeCents),
+                taxes(
+                        ordered,
+                        request.portions(),
+                        feeCents,
+                        marketService
+                                .require(plan.get().market())
+                                .taxShares(invoiceAddress(userId, request.startWeek())
+                                        .region())),
                 true,
                 weekClock.lockOf(areaId, request.startWeek().plusWeeks(1)),
                 blockers,
@@ -207,12 +216,14 @@ public class Checkout {
                 meals.add(customerMealRepository.save(meal));
             }
         }
+        InvoiceAddress invoiceAddress = invoiceAddress(userId, request.startWeek());
         week.owes(chargeService.open(new ChargeOrder(
                 week.getId(),
                 userId,
                 coverageService.marketOf(week.getAreaId()),
                 paymentMethod,
-                recipient(userId, request.startWeek()),
+                invoiceAddress.text(),
+                invoiceAddress.region(),
                 WeekPlanner.bill(meals, week.getDeliveryFeeCents()))));
         return subscription.getId();
     }
@@ -266,11 +277,12 @@ public class Checkout {
     }
 
     /** Who the invoice is for. */
-    public String recipient(UUID userId, LocalDate week) {
+    InvoiceAddress invoiceAddress(UUID userId, LocalDate week) {
         return addressStore
                 .forWeek(userId, week)
-                .map(address -> address.recipientName() + ", " + String.join(", ", address.lines()))
-                .orElse("");
+                .map(address -> new InvoiceAddress(
+                        address.recipientName() + ", " + String.join(", ", address.lines()), address.region()))
+                .orElse(new InvoiceAddress("", null));
     }
 
     private ServiceWeek firstWeek(Subscription subscription) {
@@ -366,7 +378,7 @@ public class Checkout {
                                         List.of(MealStatus.SKIPPED, MealStatus.CANCELLED, MealStatus.FAILED))));
     }
 
-    private static List<TaxPart> taxes(List<CheckoutCell> ordered, int portions, int feeCents) {
+    private static List<TaxPart> taxes(List<CheckoutCell> ordered, int portions, int feeCents, List<String> shares) {
         List<MoneyLine> lines = new ArrayList<>();
         ordered.forEach(cell -> lines.add(new MoneyLine(
                 "", cell.meal().priceCents() * portions, cell.meal().taxPercent())));
@@ -377,7 +389,7 @@ public class Checkout {
                     .orElse(BigDecimal.ZERO);
             lines.add(new MoneyLine("", feeCents, rate));
         }
-        return TaxPart.of(lines);
+        return TaxPart.of(lines, shares);
     }
 
     private static String newContractNo() {

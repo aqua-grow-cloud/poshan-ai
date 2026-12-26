@@ -343,6 +343,7 @@ function CellChoice({ cell, onChoose }: { cell: Cell; onChoose: (mealId: string 
 
 function Price({ preview }: { preview: Preview }) {
   const { money } = useFormats()
+  const { taxName } = useMarket()
   return (
     <section aria-label={words.price} className={`${card} space-y-2`}>
       <h2 className="text-xl font-semibold">{words.price}</h2>
@@ -354,7 +355,7 @@ function Price({ preview }: { preview: Preview }) {
         ]}
       />
       <p className="text-xs text-muted">
-        {preview.taxes.map((tax) => words.tax(tax.taxPercent, money(tax.taxCents))).join(' ')}
+        {preview.taxes.map((tax) => words.tax(taxName, tax.taxPercent, money(tax.taxCents))).join(' ')}
       </p>
     </section>
   )

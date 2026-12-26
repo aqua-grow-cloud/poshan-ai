@@ -2,6 +2,8 @@ import { z } from 'zod'
 import { apiRequest } from './client'
 import type { Schemas } from './contract'
 
+const numberRule = z.object({ name: z.string(), pattern: z.string(), looks: z.string().nullish() })
+
 const marketSchema = z.object({
   code: z.string(),
   name: z.string(),
@@ -20,6 +22,10 @@ const marketSchema = z.object({
     .transform((licence) => licence ?? undefined),
   vegetarianMark: z.boolean(),
   allergens: z.record(z.string(), z.string()),
+  taxName: z.string(),
+  taxRates: z.array(z.number()),
+  partnerTaxNumber: numberRule,
+  partnerSalesTaxNumber: numberRule.nullish().transform((rule) => rule ?? undefined),
   open: z.boolean(),
 }) satisfies z.ZodType<Schemas['MarketView']>
 export type Market = z.infer<typeof marketSchema>

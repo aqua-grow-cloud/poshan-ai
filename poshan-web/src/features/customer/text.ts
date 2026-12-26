@@ -47,7 +47,8 @@ export const text = {
     choose: 'Choose this plan',
     see: (name: string) => `See ${name}`,
     week: (week: number) => `Week ${week}`,
-    priceHint: 'The price is for every meal on every day, including VAT. You can choose fewer days and meals.',
+    priceHint: (tax: string) =>
+      `The price is for every meal on every day, including ${tax}. You can choose fewer days and meals.`,
     swaps: (names: string) => `Or swap for: ${names}`,
     dayTotal: 'All meals of the day.',
   },
@@ -245,7 +246,7 @@ export const text = {
     mealsPrice: 'Meals',
     deliveries: (count: number) => (count === 1 ? '1 delivery' : `${count} deliveries`),
     total: 'Total for the first week',
-    tax: (percent: number, amount: string) => `Includes ${percent} % VAT: ${amount}.`,
+    tax: (name: string, percent: number, amount: string) => `Includes ${percent} % ${name}: ${amount}.`,
     renewal: (moment: string, noticeHours: number) =>
       `Your subscription renews every week, and ${
         noticeHours > 0
@@ -311,9 +312,14 @@ export const text = {
     seller: 'From',
     recipient: 'To',
     item: 'Item',
-    vat: 'VAT',
     amount: 'Amount',
     total: 'Total',
+    corrects: 'For invoice',
+    correctsOf: (number: string, day: string) => `${number} of ${day}`,
+    place: 'Place of supply',
+    serviceCode: 'Kind of service',
+    taxes: 'Tax in the total',
+    net: (percent: number) => `Before tax, at ${percent} %`,
     print: 'Print or save as PDF',
   },
   cancel: {

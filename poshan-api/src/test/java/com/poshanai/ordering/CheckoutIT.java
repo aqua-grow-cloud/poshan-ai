@@ -53,6 +53,9 @@ class CheckoutIT extends OrderingIntegrationTest {
         assertThat(invoice.get("lines")).hasSize(10);
         assertThat(invoice.get("totalCents").asInt()).isEqualTo(10_000);
         assertThat(invoice.at("/taxes/0/taxCents").asInt()).isEqualTo(654);
+        assertThat(invoice.at("/taxes/0/shares/0/name").asText()).isEqualTo("VAT");
+        assertThat(invoice.get("number").asText()).matches("DE-\\d{4}-\\d{7}");
+        assertThat(invoice.get("place").isNull()).isTrue();
         assertThat(ok("GET", "/api/v1/me/invoices", "dave", null)).isEmpty();
     }
 

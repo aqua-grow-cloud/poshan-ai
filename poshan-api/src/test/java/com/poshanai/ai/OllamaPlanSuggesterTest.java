@@ -84,7 +84,6 @@ class OllamaPlanSuggesterTest {
                         "x@poshan.test",
                         PoshanProperties.Commercial.AddressLookup.DISABLED,
                         PoshanProperties.Commercial.PaymentProvider.DISABLED,
-                        "unused",
                         java.time.Duration.ofMinutes(1)));
         return new OllamaPlanSuggester(properties, jsonMapper);
     }

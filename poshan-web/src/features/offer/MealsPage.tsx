@@ -65,7 +65,7 @@ function Meals() {
 type MealCardProps = { meal: OfferedMeal; kitchens: KitchenChoice[]; market: Market | undefined }
 
 function MealCard({ meal, kitchens, market }: MealCardProps) {
-  const { currency, money } = useFormats(meal.market)
+  const { money } = useFormats(meal.market)
   const [changing, setChanging] = useState(false)
   const change = useAction((body: MealValues) => changeMeal(meal.mealId, body), [mealsKey], () => setChanging(false))
   const activate = useAction((active: boolean) => activateMeal(meal.mealId, active), [mealsKey])
@@ -114,7 +114,7 @@ function MealCard({ meal, kitchens, market }: MealCardProps) {
         <MealForm
           prefix={meal.mealId}
           initial={meal}
-          currency={currency}
+          market={market}
           kitchens={kitchens}
           pending={change.isPending}
           submitLabel={words.save}
@@ -159,7 +159,7 @@ function NewMeal({ recipes, kitchens, markets: known }: NewMealProps) {
           key={`${recipeId}-${market?.code}`}
           prefix="new"
           initial={recipe ? { category: recipe.category, portionG: recipe.servingSizeG } : {}}
-          currency={market?.currency ?? ''}
+          market={market}
           kitchens={kitchens.filter((item) => item.market === market?.code)}
           pending={create.isPending || !recipe || !market}
           submitLabel={words.submit}
@@ -176,7 +176,7 @@ function NewMeal({ recipes, kitchens, markets: known }: NewMealProps) {
 type MealFormProps = {
   prefix: string
   initial: Partial<MealValues>
-  currency: string
+  market: Market | undefined
   kitchens: KitchenChoice[]
   pending: boolean
   submitLabel: string
@@ -185,19 +185,21 @@ type MealFormProps = {
   onSubmit: (values: MealValues) => void
 }
 
-function MealForm({ prefix, initial, currency, kitchens, pending, submitLabel, children, onCancel, onSubmit }: MealFormProps) {
+function MealForm({ prefix, initial, market, kitchens, pending, submitLabel, children, onCancel, onSubmit }: MealFormProps) {
   const [category, setCategory] = useState(initial.category ?? 'LUNCH')
   const [values, setValues] = useState({
     portion: String(initial.portionG ?? ''),
     price: initial.priceCents === undefined ? '' : String(initial.priceCents / 100),
-    tax: String(initial.taxPercent ?? 7),
+    tax: String(initial.taxPercent ?? market?.taxRates[0] ?? ''),
     packaging: initial.packaging ?? '',
     useBy: String(initial.useByDays ?? 2),
   })
+  // A rate from before the list stays visible; the server asks for a valid one.
+  const rates = [...new Set([...(initial.taxPercent === undefined ? [] : [initial.taxPercent]), ...(market?.taxRates ?? [])])]
   const [kitchenIds, setKitchenIds] = useState(initial.kitchenIds ?? [])
   const field = (key: keyof typeof values) => ({
     id: `${prefix}-${key}`,
-    label: key === 'price' ? words.price(currency) : words[key],
+    label: key === 'price' ? words.price(market?.currency ?? '') : key === 'tax' ? words.tax(market?.taxName ?? '') : words[key],
     required: true,
     value: values[key],
     onChange: (event: { target: { value: string } }) => setValues({ ...values, [key]: event.target.value }),
@@ -227,7 +229,7 @@ function MealForm({ prefix, initial, currency, kitchens, pending, submitLabel, c
           options={keysOf(CATEGORY).map((key) => [key, CATEGORY[key]])}
         />
         <Field {...field('price')} type="number" min={0} step="0.01" />
-        <Field {...field('tax')} type="number" min={0} max={100} step="0.1" />
+        <SelectField {...field('tax')} options={rates.map((rate) => [String(rate), `${rate} %`])} />
         <Field {...field('portion')} type="number" min={1} max={3000} />
         <Field {...field('useBy')} type="number" min={0} max={60} />
         <Field {...field('packaging')} maxLength={100} />

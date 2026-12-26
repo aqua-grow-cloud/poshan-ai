@@ -100,9 +100,12 @@ function Application({ application }: { application: Verification }) {
   )
 }
 
+const capitalised = (words: string) => words.charAt(0).toUpperCase() + words.slice(1)
+
 function DetailsForm({ application }: { application: Verification }) {
   const { id, organisationId, type } = application
   const market = useMarket(application.market)
+  const { partnerTaxNumber: taxNumber, partnerSalesTaxNumber: salesTaxNumber } = market
   const hasIban = market.bankAccount === 'IBAN'
   const foodLicence = type === 'KITCHEN' ? market.foodLicence : null
   const [differs, setDiffers] = useState(false)
@@ -111,6 +114,7 @@ function DetailsForm({ application }: { application: Verification }) {
   const [values, setValues] = useState({
     legalName: application.legalName ?? '',
     taxNumber: application.taxNumber ?? '',
+    salesTaxNumber: application.salesTaxNumber ?? '',
     iban: '',
     accountNumber: '',
     accountAgain: '',
@@ -144,6 +148,7 @@ function DetailsForm({ application }: { application: Verification }) {
     save.mutate({
       legalName: values.legalName.trim(),
       taxNumber: values.taxNumber.trim(),
+      salesTaxNumber: salesTaxNumber ? values.salesTaxNumber.trim() || null : null,
       iban: hasIban ? values.iban.trim() : null,
       accountNumber: hasIban ? null : values.accountNumber.trim(),
       bankCode: hasIban ? null : values.bankCode.trim(),
@@ -160,7 +165,15 @@ function DetailsForm({ application }: { application: Verification }) {
     <form onSubmit={submit} aria-label={words.details} className="max-w-xl space-y-3">
       <h3 className="font-medium">{words.details}</h3>
       <Field {...field('legalName', 150)} />
-      <Field {...field('taxNumber', 40)} />
+      <Field {...field('taxNumber', 40)} label={capitalised(taxNumber.name)} hint={taxNumber.looks ? capitalised(taxNumber.looks) : undefined} />
+      {salesTaxNumber ? (
+        <Field
+          {...field('salesTaxNumber', 30)}
+          label={salesTaxNumber.name}
+          required={false}
+          hint={words.ifRegistered(capitalised(salesTaxNumber.looks ?? ''))}
+        />
+      ) : null}
       {foodLicence ? (
         <Field {...field('foodLicence', 30)} label={foodLicence.name} hint={foodLicence.looks} inputMode="numeric" />
       ) : null}

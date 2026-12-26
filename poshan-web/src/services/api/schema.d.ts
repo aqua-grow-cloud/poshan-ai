@@ -3691,6 +3691,7 @@ export interface components {
         DetailsRequest: {
             legalName: string;
             taxNumber: string;
+            salesTaxNumber?: string | null;
             iban?: string | null;
             accountNumber?: string | null;
             bankCode?: string | null;
@@ -3736,6 +3737,7 @@ export interface components {
             decidedAt?: string | null;
             legalName?: string | null;
             taxNumber?: string | null;
+            salesTaxNumber?: string | null;
             accountEnding?: string | null;
             bankCode?: string | null;
             foodLicence?: string | null;
@@ -5111,6 +5113,13 @@ export interface components {
             grossCents: number;
             /** Format: int32 */
             taxCents: number;
+            shares: components["schemas"]["TaxShare"][];
+        };
+        TaxShare: {
+            name: string;
+            percent: number;
+            /** Format: int32 */
+            cents: number;
         };
         SwapRequest: {
             /** Format: uuid */
@@ -5757,6 +5766,10 @@ export interface components {
             issuedAt: string;
             seller: string;
             recipient: string;
+            place?: string | null;
+            serviceCode?: string | null;
+            note?: string | null;
+            corrects?: components["schemas"]["Reference"];
             lines: components["schemas"]["MoneyLine"][];
             taxes: components["schemas"]["TaxPart"][];
             /** Format: int32 */
@@ -5767,6 +5780,11 @@ export interface components {
             /** Format: int32 */
             amountCents: number;
             taxPercent: number;
+        };
+        Reference: {
+            number: string;
+            /** Format: date-time */
+            issuedAt: string;
         };
         AdaptableRecipeView: {
             recipe: components["schemas"]["RecipeCardView"];
@@ -5799,7 +5817,16 @@ export interface components {
             allergens: {
                 [key: string]: string;
             };
+            taxName: string;
+            taxRates: number[];
+            partnerTaxNumber: components["schemas"]["NumberRule"];
+            partnerSalesTaxNumber?: components["schemas"]["NumberRule"];
             open: boolean;
+        };
+        NumberRule: {
+            name: string;
+            pattern: string;
+            looks?: string | null;
         };
         BoxLabel: {
             code: string;

@@ -30,7 +30,6 @@ public record PoshanProperties(
             @NotBlank String mailFrom,
             @NotNull AddressLookup addressLookup,
             @NotNull PaymentProvider paymentProvider,
-            @NotBlank String seller,
             @NotNull Duration jobDelay) {
 
         /** Who takes the money: nobody (nothing can be ordered) or a stand-in that only pretends to. */

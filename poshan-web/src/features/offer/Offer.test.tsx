@@ -265,6 +265,16 @@ describe('meals', () => {
     ])
   })
 
+  it('offers the tax rates of the country, the usual one first', async () => {
+    renderAt('/staff/meals')
+    const form = within(await screen.findByRole('region', { name: 'New meal' }))
+    await userEvent.selectOptions(form.getByLabelText('Recipe'), 'Poha')
+    await userEvent.selectOptions(form.getByLabelText('Country'), 'Germany')
+    const tax = form.getByLabelText('VAT in percent')
+    expect(tax).toHaveValue('7')
+    expect(within(tax).getAllByRole('option').map((option) => option.textContent)).toEqual(['7 %', '19 %'])
+  })
+
   it('makes a meal from a recipe, with a price in euros', async () => {
     const sent = recorded('post', '/operator/meals', dal)
     renderAt('/staff/meals')

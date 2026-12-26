@@ -53,6 +53,7 @@ class RefundIT extends OrderingIntegrationTest {
         mealProgressService.cancel(ids, MealReason.NO_KITCHEN);
         mealProgressService.cancel(ids, MealReason.NO_KITCHEN);
         assertThat(count("SELECT count(*) FROM payment.refund")).isEqualTo(1);
+        jdbcTemplate.update("UPDATE payment.invoice SET tax_shares = 'Old VAT'");
         payments.reachable(false);
         refundService.payOut();
         assertThat(payments.returnedCents()).isZero();
@@ -64,6 +65,14 @@ class RefundIT extends OrderingIntegrationTest {
         JsonNode note = ok("GET", "/api/v1/me/invoices", "carol", null).get(0);
         assertThat(note.get("kind").asText()).isEqualTo("CREDIT_NOTE");
         assertThat(note.get("totalCents").asInt()).isEqualTo(-900);
+        JsonNode invoice = ok("GET", "/api/v1/me/invoices", "carol", null).get(1);
+        assertThat(note.at("/taxes/0/shares/0/name").asText())
+                .as("a credit note takes back the taxes its invoice named")
+                .isEqualTo("Old VAT");
+        assertThat(note.at("/corrects/number").asText())
+                .isEqualTo(invoice.get("number").asText());
+        assertThat(counted(note)).as("no gap between two papers").isEqualTo(counted(invoice) + 1);
+        assertThat(note.at("/corrects/issuedAt")).isEqualTo(invoice.get("issuedAt"));
     }
 
     @Test
@@ -137,5 +146,10 @@ class RefundIT extends OrderingIntegrationTest {
         ok("POST", decision, "operator", Map.of("approve", true));
         refundService.payOut();
         assertThat(payments.returnedCents()).isEqualTo(6_000);
+    }
+
+    private static int counted(JsonNode invoice) {
+        String number = invoice.get("number").asText();
+        return Integer.parseInt(number.substring(number.lastIndexOf('-') + 1));
     }
 }
