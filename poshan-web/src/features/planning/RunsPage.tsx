@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/input'
 import { card, Checkbox, Loaded, Notice } from '@/components/ui/parts'
+import { AreaWeek } from '@/components/work/AreaWeek'
 import { Failure } from '@/components/work/Failure'
 import { StaffShell } from '@/components/work/StaffShell'
 import { useAction } from '@/components/work/useAction'
@@ -22,7 +23,6 @@ import {
   runsKey,
   takeRunBack,
 } from './api'
-import { AreaWeek } from './AreaWeek'
 import { OFFER_STATUS, text } from './text'
 
 const words = text.runs

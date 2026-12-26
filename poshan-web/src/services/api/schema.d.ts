@@ -2916,6 +2916,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/operator/cases/{caseId}/kitchens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["caseKitchens"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/operator/cancellations": {
         parameters: {
             query?: never;
@@ -2988,6 +3004,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["areaReadiness"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/areas/{areaId}/figures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["mealFigures"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/operator/areas/{areaId}/figures/{day}/meals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["mealsBehindFigures"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4406,6 +4454,9 @@ export interface components {
         EarningView: {
             /** Format: uuid */
             id: string;
+            /** Format: uuid */
+            organisationId: string;
+            organisation: string;
             /** @enum {string} */
             kind: "PORTION_COOKED" | "BOX_DELIVERED" | "PORTION_CONTENT" | "DEDUCTION";
             /** Format: date */
@@ -4859,6 +4910,8 @@ export interface components {
             kind: "NO_KITCHEN" | "KITCHEN_PROBLEM" | "KITCHEN_NOT_ALLOWED" | "NO_COURIER" | "PICKUP_LATE" | "BOX_MISSING" | "COURIER_BREAKDOWN" | "DELIVERY_LATE";
             critical: boolean;
             cause: string;
+            /** Format: uuid */
+            areaId: string;
             /** Format: date */
             week: string;
             /** Format: date-time */
@@ -5517,6 +5570,14 @@ export interface components {
             submittedAt: string;
             overdue: boolean;
         };
+        KitchenOption: {
+            /** Format: uuid */
+            kitchenId: string;
+            name: string;
+            /** Format: int32 */
+            freePortions: number;
+            brokenRules: string[];
+        };
         OpenCancellation: {
             /** Format: uuid */
             id: string;
@@ -5526,15 +5587,7 @@ export interface components {
             /** Format: date-time */
             receivedAt: string;
         };
-        KitchenOption: {
-            /** Format: uuid */
-            kitchenId: string;
-            name: string;
-            /** Format: int32 */
-            freePortions: number;
-            brokenRules: string[];
-        };
-        AuditEntryView: {
+        AuditSearchView: {
             /** Format: uuid */
             id: string;
             /** Format: date-time */
@@ -5542,6 +5595,7 @@ export interface components {
             action: string;
             /** Format: uuid */
             actorUserId?: string | null;
+            actor?: string | null;
             /** Format: uuid */
             organisationId?: string | null;
             targetType: string;
@@ -5554,6 +5608,45 @@ export interface components {
         AreaReadinessResponse: {
             ready: boolean;
             missing: string[];
+        };
+        MealFigures: {
+            /** Format: date */
+            day: string;
+            /** Format: uuid */
+            kitchenId?: string | null;
+            kitchen?: string | null;
+            /** Format: int64 */
+            confirmed: number;
+            /** Format: int64 */
+            waiting: number;
+            /** Format: int64 */
+            accepted: number;
+            /** Format: int64 */
+            packed: number;
+            /** Format: int64 */
+            onTheWay: number;
+            /** Format: int64 */
+            delivered: number;
+            /** Format: int64 */
+            failed: number;
+            /** Format: int64 */
+            cancelled: number;
+        };
+        MealRecordView: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            category: "BREAKFAST" | "MORNING_DRINK" | "LUNCH" | "AFTERNOON_SNACK" | "DINNER";
+            /** @enum {string|null} */
+            window?: "EVENING_BEFORE" | "MORNING" | "MIDDAY" | null;
+            /** Format: uuid */
+            kitchenId?: string | null;
+            kitchen?: string | null;
+            /** @enum {string} */
+            status: "SCHEDULED" | "SKIPPED" | "ASSIGNED" | "ACCEPTED" | "IN_PREPARATION" | "PACKED" | "OUT_FOR_DELIVERY" | "DELIVERED" | "FAILED" | "CANCELLED";
+            /** @enum {string|null} */
+            reason?: "CUSTOMER" | "WISHES" | "NOT_AVAILABLE" | "NO_WINDOW" | "NO_ADDRESS" | "NOT_PAID" | "ENDED" | "SAFETY" | "NO_KITCHEN" | "KITCHEN_FAILED" | "NO_COURIER" | "DELIVERY_FAILED" | "CUSTOMER_ABSENT" | null;
         };
         PostcodeDemandView: {
             postcode: string;
@@ -10765,6 +10858,28 @@ export interface operations {
             };
         };
     };
+    caseKitchens: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                caseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["KitchenOption"][];
+                };
+            };
+        };
+    };
     openCancellations: {
         parameters: {
             query?: never;
@@ -10829,7 +10944,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["AuditEntryView"][];
+                    "*/*": components["schemas"]["AuditSearchView"][];
                 };
             };
         };
@@ -10875,6 +10990,54 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AreaReadinessResponse"];
+                };
+            };
+        };
+    };
+    mealFigures: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path: {
+                areaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MealFigures"][];
+                };
+            };
+        };
+    };
+    mealsBehindFigures: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                areaId: string;
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MealRecordView"][];
                 };
             };
         };

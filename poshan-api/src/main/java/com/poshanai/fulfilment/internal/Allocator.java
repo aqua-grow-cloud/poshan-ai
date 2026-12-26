@@ -1,6 +1,7 @@
 package com.poshanai.fulfilment.internal;
 
 import com.poshanai.fulfilment.CaseKind;
+import com.poshanai.fulfilment.KitchenOption;
 import com.poshanai.offering.MealCategory;
 import com.poshanai.offering.MealOffer;
 import com.poshanai.offering.MealOfferService;
@@ -23,6 +24,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -121,15 +123,7 @@ public class Allocator {
                     .filter(other -> other.getKitchen().id().equals(kitchenId))
                     .findFirst()
                     .orElseThrow(() -> new ResourceNotFoundException("This kitchen does not exist in this area."));
-            List<String> broken = ofDay.stream()
-                    .map(ConfirmedMeal::mealId)
-                    .distinct()
-                    .flatMap(mealId -> load.brokenRules(offers.get(mealId)).stream())
-                    .distinct()
-                    .collect(Collectors.toCollection(ArrayList::new));
-            if (broken.isEmpty()) {
-                load.lackOfRoom(categories(ofDay)).ifPresent(broken::add);
-            }
+            List<String> broken = obstacles(load, ofDay, offers);
             if (!broken.isEmpty()) {
                 throw new BusinessRuleViolationException(
                         load.getKitchen().name() + " " + String.join(", ", broken) + ".");
@@ -143,6 +137,48 @@ public class Allocator {
             workSender.propose(batches, null);
         }
         return batches;
+    }
+
+    /** Every kitchen of the area, with what speaks against giving it all of these meals. */
+    public List<KitchenOption> options(List<ConfirmedMeal> meals, UUID areaId) {
+        Map<UUID, MealOffer> offers = offers(meals);
+        Map<UUID, KitchenOption> options = new LinkedHashMap<>();
+        meals.stream()
+                .collect(Collectors.groupingBy(ConfirmedMeal::serviceDate, TreeMap::new, Collectors.toList()))
+                .forEach((date, ofDay) -> kitchenLoads
+                        .inArea(areaId, FulfilmentClock.productionDate(date))
+                        .forEach(load -> options.merge(
+                                load.getKitchen().id(),
+                                new KitchenOption(
+                                        load.getKitchen().id(),
+                                        load.getKitchen().name(),
+                                        Math.max(0, load.free()),
+                                        obstacles(load, ofDay, offers)),
+                                Allocator::both)));
+        return List.copyOf(options.values());
+    }
+
+    private static KitchenOption both(KitchenOption one, KitchenOption other) {
+        return new KitchenOption(
+                one.kitchenId(),
+                one.name(),
+                Math.min(one.freePortions(), other.freePortions()),
+                Stream.concat(one.brokenRules().stream(), other.brokenRules().stream())
+                        .distinct()
+                        .toList());
+    }
+
+    private static List<String> obstacles(KitchenLoad load, List<ConfirmedMeal> ofDay, Map<UUID, MealOffer> offers) {
+        List<String> broken = ofDay.stream()
+                .map(ConfirmedMeal::mealId)
+                .distinct()
+                .flatMap(mealId -> load.brokenRules(offers.get(mealId)).stream())
+                .distinct()
+                .collect(Collectors.toCollection(ArrayList::new));
+        if (broken.isEmpty()) {
+            load.lackOfRoom(categories(ofDay)).ifPresent(broken::add);
+        }
+        return broken;
     }
 
     /** Paid meals that nobody cooks and that can still be saved. */

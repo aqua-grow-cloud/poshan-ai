@@ -1,5 +1,6 @@
 import { type Browser, expect, type Page, test } from '@playwright/test'
 import { alice, bob, operator } from '../tests/users'
+import { handleWhatCameAfter } from './after-delivery'
 import { Caller, getStarted, type Id, moveClock, newCustomer, openOrder, overflow, signedIn, signUp } from './helpers'
 
 // Two customers pay for a Wednesday; no other test orders for that day. The test then moves the clock of the server
@@ -319,4 +320,14 @@ test('a paid meal goes from the kitchen to the door', async ({ browser }) => {
     const arrived = paid?.meals.filter((meal) => meal.date === deliveryDay && meal.status === 'DELIVERED')
     expect(arrived).toHaveLength(2)
   }
+
+  // What staff do about it afterwards.
+  for (const { boxCode } of runs.flatMap((run) => run.stops)) {
+    const [meal] = await staff.get<{ email: string }[]>(`/operator/trace/boxes/${boxCode}`)
+    if (first && area && meal?.email === first.email) {
+      await handleWhatCameAfter({ staff: planning, customer: first, areaId: area.id, day: deliveryDay, boxCode })
+      return
+    }
+  }
+  throw new Error('The box of the first customer was not found.')
 })

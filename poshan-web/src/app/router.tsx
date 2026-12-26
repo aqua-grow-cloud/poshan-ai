@@ -1,4 +1,13 @@
 import type { ReactNode } from 'react'
+import { AuditPage } from '@/features/control/AuditPage'
+import { CasePage } from '@/features/control/CasePage'
+import { CasesPage } from '@/features/control/CasesPage'
+import { FiguresPage } from '@/features/control/FiguresPage'
+import { PartnerPayPage } from '@/features/control/PartnerPayPage'
+import { RecallPage } from '@/features/control/RecallPage'
+import { RefundsPage } from '@/features/control/RefundsPage'
+import { SupportPage } from '@/features/control/SupportPage'
+import { PayPage } from '@/features/partner/PayPage'
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 import { SessionGate } from '@/features/authentication'
 import { ServiceGate } from '@/components/service/ServiceGate'
@@ -118,6 +127,7 @@ const routes: RouteObject[] = [
   { path: '/work/:organisationId/kitchens/:kitchenId', element: commercial(customer(<KitchenSetupPage />)) },
   { path: '/work/:organisationId/times', element: commercial(customer(<TimesPage />)) },
   { path: '/work/:organisationId/team', element: commercial(customer(<TeamPage />)) },
+  { path: '/work/:organisationId/pay', element: commercial(customer(<PayPage />)) },
   { path: '/staff/partners', element: commercial(customer(<PartnerChecksPage />)) },
   { path: '/staff/areas', element: commercial(customer(<OfferAreasPage />)) },
   { path: '/staff/content', element: commercial(customer(<ContentPage />)) },
@@ -125,6 +135,14 @@ const routes: RouteObject[] = [
   { path: '/staff/meals', element: commercial(customer(<OfferMealsPage />)) },
   { path: '/staff/rates', element: commercial(customer(<RatesPage />)) },
   { path: '/staff/settings', element: commercial(customer(<SettingsPage />)) },
+  { path: '/staff/figures', element: commercial(customer(<FiguresPage />)) },
+  { path: '/staff/cases', element: commercial(customer(<CasesPage />)) },
+  { path: '/staff/cases/:caseId', element: commercial(customer(<CasePage />)) },
+  { path: '/staff/support', element: commercial(customer(<SupportPage />)) },
+  { path: '/staff/refunds', element: commercial(customer(<RefundsPage />)) },
+  { path: '/staff/pay', element: commercial(customer(<PartnerPayPage />)) },
+  { path: '/staff/recall', element: commercial(customer(<RecallPage />)) },
+  { path: '/staff/audit', element: commercial(customer(<AuditPage />)) },
   { path: '/work/:organisationId/proposals', element: commercial(customer(<ProposalsPage />)) },
   { path: '/work/:organisationId/cooking', element: commercial(customer(<CookingPage />)) },
   { path: '/work/:organisationId/cooking/:day/:batchId', element: commercial(customer(<BatchPage />)) },

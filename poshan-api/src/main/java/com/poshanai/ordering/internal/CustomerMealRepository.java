@@ -43,5 +43,19 @@ public interface CustomerMealRepository extends Repository<CustomerMeal, UUID> {
             @Param("day") LocalDate day,
             @Param("statuses") Collection<MealStatus> statuses);
 
+    /** Meals of paid weeks. What a customer left out before the week was fixed was never promised. */
+    @Query("select new com.poshanai.ordering.internal.MealCount(m.serviceDate, m.kitchenId, m.status, count(m))"
+            + " from CustomerMeal m, ServiceWeek w where w.id = m.serviceWeekId and w.areaId = :areaId"
+            + " and w.status = com.poshanai.ordering.WeekStatus.PAID and m.serviceDate between :from and :to"
+            + " and m.status <> com.poshanai.ordering.MealStatus.SKIPPED"
+            + " group by m.serviceDate, m.kitchenId, m.status order by m.serviceDate, m.kitchenId")
+    List<MealCount> countPaid(@Param("areaId") UUID areaId, @Param("from") LocalDate from, @Param("to") LocalDate to);
+
+    /** The same meals as {@link #countPaid}, one by one. */
+    @Query("select m from CustomerMeal m, ServiceWeek w where w.id = m.serviceWeekId and w.areaId = :areaId"
+            + " and w.status = com.poshanai.ordering.WeekStatus.PAID and m.serviceDate = :day"
+            + " and m.status <> com.poshanai.ordering.MealStatus.SKIPPED order by m.name, m.id")
+    List<CustomerMeal> findPaid(@Param("areaId") UUID areaId, @Param("day") LocalDate day);
+
     void deleteByServiceWeekId(UUID serviceWeekId);
 }

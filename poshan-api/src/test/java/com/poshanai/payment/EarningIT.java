@@ -82,6 +82,11 @@ class EarningIT extends DeliveryIntegrationTest {
                 .isEqualTo("PAID");
         assertThat(status("POST", url + "/payment", "operator", transfer)).isEqualTo(409);
 
+        JsonNode disputed = ok("GET", "/api/v1/operator/disputed-earnings", "operator", null);
+        assertThat(disputed).hasSize(1);
+        assertThat(uuid(disputed.get(0), "organisationId")).isEqualTo(kitchenOrganisation);
+        assertThat(disputed.at("/0/organisation").asText())
+                .isEqualTo(statement.get("organisation").asText());
         String decision = "/api/v1/operator/disputed-earnings/" + uuid(line, "id") + "/decision";
         ok("POST", decision, "operator", Map.of("amountCents", 800, "answer", "You are right"));
         clock.set(at(first.plusMonths(2).withDayOfMonth(1), "06:00"));

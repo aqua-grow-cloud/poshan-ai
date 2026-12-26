@@ -3,8 +3,11 @@ package com.poshanai.ordering.api;
 import com.poshanai.identity.api.CallerAccounts;
 import com.poshanai.ordering.CancellationReceipt;
 import com.poshanai.ordering.CancellationService;
+import com.poshanai.ordering.MealFigures;
+import com.poshanai.ordering.MealFiguresService;
 import com.poshanai.ordering.MealProblemService;
 import com.poshanai.ordering.MealProblemView;
+import com.poshanai.ordering.MealRecordView;
 import com.poshanai.ordering.OpenCancellation;
 import com.poshanai.ordering.OpenPaymentView;
 import com.poshanai.ordering.PaymentExceptionService;
@@ -17,6 +20,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +33,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -49,6 +54,22 @@ class OperatorOrderController {
     private final MealProblemService mealProblemService;
     private final CancellationService cancellationService;
     private final PaymentExceptionService paymentExceptionService;
+    private final MealFiguresService mealFiguresService;
+
+    @GetMapping("/areas/{areaId}/figures")
+    List<MealFigures> mealFigures(
+            Authentication authentication,
+            @PathVariable UUID areaId,
+            @RequestParam LocalDate from,
+            @RequestParam LocalDate to) {
+        return mealFiguresService.ofDays(callerAccounts.of(authentication), areaId, from, to);
+    }
+
+    @GetMapping("/areas/{areaId}/figures/{day}/meals")
+    List<MealRecordView> mealsBehindFigures(
+            Authentication authentication, @PathVariable UUID areaId, @PathVariable LocalDate day) {
+        return mealFiguresService.mealsOf(callerAccounts.of(authentication), areaId, day);
+    }
 
     @GetMapping("/meal-problems")
     List<MealProblemView> openMealProblems(Authentication authentication) {

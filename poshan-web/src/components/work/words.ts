@@ -1,4 +1,5 @@
 import type { Schemas } from '@/services/api/contract'
+import type { MealStatus, Reason } from '@/components/words/words'
 import type { MyOrganisation, StaffPermission } from '@/services/api/work'
 
 export const ORGANISATION_TYPE: Record<MyOrganisation['type'], string> = {
@@ -63,6 +64,14 @@ export const menuText = {
   rates: 'Partner rates',
   areas: 'Areas',
   settings: 'Settings',
+  figures: 'Daily figures',
+  cases: 'Urgent cases',
+  support: 'Complaints',
+  refunds: 'Refunds',
+  pay: 'Partner pay',
+  recall: 'Recalls',
+  audit: 'Audit log',
+  myPay: 'Pay',
   approval: 'Approval',
   proposals: 'Proposals',
   cook: 'Cooking',
@@ -116,8 +125,57 @@ export const STOP_STATUS: Record<Schemas['StopView']['status'], string> = {
   CANCELLED: 'Cancelled',
 }
 
+/** The state of a meal, as staff call it. */
+export const STAFF_MEAL_STATUS: Record<MealStatus, string> = {
+  SCHEDULED: 'No kitchen yet',
+  SKIPPED: 'Skipped',
+  ASSIGNED: 'Kitchen asked',
+  ACCEPTED: 'Accepted',
+  IN_PREPARATION: 'Being cooked',
+  PACKED: 'Packed',
+  OUT_FOR_DELIVERY: 'On the way',
+  DELIVERED: 'Delivered',
+  FAILED: 'Failed',
+  CANCELLED: 'Cancelled',
+}
+
+export const STAFF_MEAL_REASON: Record<Reason, string> = {
+  CUSTOMER: 'The customer left it out',
+  WISHES: 'It does not fit the wishes',
+  NOT_AVAILABLE: 'Not on offer any more',
+  NO_WINDOW: 'No delivery time fits',
+  NO_ADDRESS: 'No address',
+  NOT_PAID: 'Not paid',
+  ENDED: 'The subscription ended',
+  SAFETY: 'Stopped for safety',
+  NO_KITCHEN: 'No kitchen found',
+  KITCHEN_FAILED: 'The kitchen could not cook it',
+  NO_COURIER: 'No delivery company found',
+  DELIVERY_FAILED: 'The delivery failed',
+  CUSTOMER_ABSENT: 'Nobody was there',
+}
+
+/** What a partner is paid for, or loses. */
+export const EARNING_KIND: Record<Schemas['EarningView']['kind'], string> = {
+  PORTION_COOKED: 'Cooked',
+  BOX_DELIVERED: 'Delivered',
+  PORTION_CONTENT: 'Recipe or plan',
+  DEDUCTION: 'Deduction',
+}
+
+export const STATEMENT_STATUS: Record<Schemas['StatementView']['status'], string> = {
+  DRAFT: 'Not approved yet',
+  APPROVED: 'Approved, not paid yet',
+  PAID: 'Paid',
+}
+
 /** Words that several work areas use. */
 export const workText = {
+  disputed: 'Not agreed yet',
+  wasDisputed: 'Not agreed at first',
+  answered: 'Our answer',
+  area: 'Area',
+  noAreas: 'There is no area yet.',
   lastWeek: 'Week before',
   nextWeek: 'Next week',
   dayBefore: 'Day before',

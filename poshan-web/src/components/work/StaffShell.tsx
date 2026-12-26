@@ -9,14 +9,21 @@ import { menuText } from './words'
 import { WorkShell } from './WorkShell'
 
 const ENTRIES: { to: string; label: string; needs: StaffPermission }[] = [
+  { to: '/staff/figures', label: menuText.figures, needs: 'OPERATIONS' },
+  { to: '/staff/cases', label: menuText.cases, needs: 'OPERATIONS' },
   { to: '/staff/cooking', label: menuText.cooking, needs: 'OPERATIONS' },
   { to: '/staff/runs', label: menuText.runs, needs: 'OPERATIONS' },
+  { to: '/staff/support', label: menuText.support, needs: 'SUPPORT' },
+  { to: '/staff/refunds', label: menuText.refunds, needs: 'FINANCE' },
+  { to: '/staff/pay', label: menuText.pay, needs: 'FINANCE' },
+  { to: '/staff/recall', label: menuText.recall, needs: 'RECALL' },
   { to: '/staff/partners', label: menuText.partners, needs: 'OPERATIONS' },
   { to: '/staff/meals', label: menuText.meals, needs: 'OPERATIONS' },
   { to: '/staff/content', label: menuText.content, needs: 'CONTENT_REVIEW' },
   { to: '/staff/rates', label: menuText.rates, needs: 'FINANCE' },
   { to: '/staff/areas', label: menuText.areas, needs: 'CONFIGURATION' },
   { to: '/staff/settings', label: menuText.settings, needs: 'CONFIGURATION' },
+  { to: '/staff/audit', label: menuText.audit, needs: 'AUDIT' },
 ]
 
 /** A page of the platform's staff. The menu shows what the person may do; the server checks every request again. */

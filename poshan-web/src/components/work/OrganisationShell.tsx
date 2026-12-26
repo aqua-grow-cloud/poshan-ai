@@ -68,6 +68,7 @@ function menuOf({ id, type, role, mayAcceptWork }: MyOrganisation) {
     ...daily,
     ...(type === 'KITCHEN' ? [{ to: `${base}/kitchens`, label: menuText.kitchens }] : []),
     ...(type === 'DELIVERY' ? [{ to: `${base}/times`, label: menuText.times }] : []),
+    { to: `${base}/pay`, label: menuText.myPay },
     { to: `${base}/team`, label: menuText.team },
     { to: `${base}/approval`, label: menuText.approval },
   ]

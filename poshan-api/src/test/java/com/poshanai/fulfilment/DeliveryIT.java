@@ -320,4 +320,62 @@ class DeliveryIT extends DeliveryIntegrationTest {
         assertThat(changed.at("/stops/0/expectedAt").asText())
                 .isEqualTo(at(first, "11:10").toString());
     }
+
+    private JsonNode figures(String user, Object from, Object to) throws Exception {
+        return ok("GET", figuresUrl() + "?from=" + from + "&to=" + to, user, null);
+    }
+
+    private String figuresUrl() {
+        return "/api/v1/operator/areas/" + area + "/figures";
+    }
+
+    @Test
+    void theFiguresOfADayEqualTheRecordsBehindThem() throws Exception {
+        String url = runOnTheWay();
+        JsonNode before = figures("operator", first, first);
+        assertThat(before).hasSize(1);
+        int confirmed = before.at("/0/confirmed").asInt();
+        assertThat(confirmed).isPositive();
+        assertThat(before.at("/0/onTheWay").asInt()).isEqualTo(confirmed);
+        assertThat(uuid(before.get(0), "kitchenId")).isEqualTo(kitchen);
+        assertThat(before.at("/0/kitchen").asText()).isNotBlank();
+
+        JsonNode run = myRun("dave", courier, 0);
+        clock.set(at(first, "11:10"));
+        assertThat(hand(url, stopOf("carol", run), codeOf("carol")).statusCode())
+                .isEqualTo(200);
+        uploadTo("dave", stop(url, stopOf("alice", run)) + "/failure?reason=DAMAGED&note=Fell", "image/png", PNG);
+
+        JsonNode after = figures("operator", first, first).get(0);
+        JsonNode records = ok("GET", figuresUrl() + "/" + first + "/meals", "operator", null);
+        assertThat(after.get("confirmed").asInt()).isEqualTo(confirmed).isEqualTo(records.size());
+        assertThat(after.get("delivered").asInt()).isPositive().isEqualTo(withStatus(records, "DELIVERED"));
+        assertThat(after.get("failed").asInt()).isPositive().isEqualTo(withStatus(records, "FAILED"));
+        assertThat(after.get("delivered").asInt() + after.get("failed").asInt()).isEqualTo(confirmed);
+        // Nobody needs to know here whose meal it is.
+        assertThat(records.toString()).doesNotContain("Carol", userId("carol").toString());
+    }
+
+    private static int withStatus(JsonNode records, String status) {
+        int count = 0;
+        for (JsonNode meal : records) {
+            count += meal.get("status").asText().equals(status) ? 1 : 0;
+        }
+        return count;
+    }
+
+    @Test
+    void onlyOperationsSeesTheFiguresAndOnlyOfOneMonthAtOnce() throws Exception {
+        String month = "?from=" + first + "&to=" + first.plusDays(30);
+        assertThat(status("GET", figuresUrl() + month, "bob", null)).isEqualTo(403);
+        assertThat(status("GET", figuresUrl() + "/" + first + "/meals", "bob", null))
+                .isEqualTo(403);
+        assertThat(status("GET", figuresUrl() + month, "operator", null)).isEqualTo(200);
+        assertThat(status("GET", figuresUrl() + "?from=" + first + "&to=" + first.plusDays(31), "operator", null))
+                .isEqualTo(400);
+        assertThat(status("GET", figuresUrl() + "?from=" + first + "&to=" + first.minusDays(1), "operator", null))
+                .isEqualTo(400);
+        assertThat(ok("GET", "/api/v1/operator/areas/" + UUID.randomUUID() + "/figures" + month, "operator", null))
+                .isEmpty();
+    }
 }

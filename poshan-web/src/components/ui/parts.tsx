@@ -55,10 +55,14 @@ export const TextLink = ({ className, ...props }: LinkProps) => (
   <Link className={cn('text-primary underline underline-offset-4 hover:no-underline', className)} {...props} />
 )
 
+/** An action inside a text, where a full button would be too loud. */
+export const textButton =
+  'text-left text-primary underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-primary'
+
 /** The main menu of an area, below the header line. */
 export function MainMenu({ label, entries }: { label: string; entries: readonly { to: string; label: string; end?: boolean }[] }) {
   return (
-    <nav aria-label={label} className="mx-auto flex max-w-5xl overflow-x-auto print:hidden px-2 sm:px-1">
+    <nav aria-label={label} className="mx-auto flex max-w-5xl overflow-x-auto lg:flex-wrap print:hidden px-2 sm:px-1">
       {entries.map((entry) => (
         <NavLink
           key={entry.to}

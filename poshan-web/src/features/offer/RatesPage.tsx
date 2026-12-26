@@ -8,7 +8,7 @@ import { StaffShell } from '@/components/work/StaffShell'
 import { useAction } from '@/components/work/useAction'
 import { date, money } from '@/components/words/format'
 import { fetchRates, type Partner, partners, type RateKind, ratesKey, setRate } from './api'
-import { cents } from './cents'
+import { cents } from '@/components/words/cents'
 import { text } from './text'
 
 const words = text.rates

@@ -109,7 +109,7 @@ access control.
 | * | `/api/v1/organisations/{id}/recipes`, `/plans`, `/references`, `/api/v1/recipe-versions/**`, `/plan-versions/**`, `/content/**` | members of the nutritionist | Write recipes and plans, submit, publish |
 | * | `/api/v1/organisations/{id}/delivery-offers/**`, `/runs/**` | members of the courier; a stop's address only for its driver | Answer offers, collect, drive, deliver |
 | * | `/api/v1/kitchens/{id}/**` | members of that kitchen | Setup, proposals, cooking, packing, handover |
-| * | `/api/v1/operator/**` (areas, parameters, permissions, verifications, content, meals, refunds, allocation, cases, runs, trace, recalls, statements, audit) | platform operator with the matching staff permission | Run the service |
+| * | `/api/v1/operator/**` (areas, figures, parameters, permissions, verifications, content, meals, refunds, allocation, cases, runs, trace, recalls, statements, audit) | platform operator with the matching staff permission | Run the service |
 | GET | `/oauth2/authorization/keycloak` | none | Starts login |
 | POST | `/logout` | session + CSRF | Ends the session, returns the Keycloak logout URL |
 | GET | `/actuator/health`, `/liveness`, `/readiness` | none | Health, no details |

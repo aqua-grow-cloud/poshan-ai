@@ -81,6 +81,14 @@ public class CaseService {
         return detail(workCaseRepository.findById(caseId).orElseThrow(CaseService::unknown));
     }
 
+    /** Who could cook the meals of this case that have no outcome yet. */
+    @Transactional(readOnly = true)
+    public List<KitchenOption> kitchens(AccountView caller, UUID caseId) {
+        staffAccessService.require(caller, StaffPermission.OPERATIONS);
+        WorkCase workCase = workCaseRepository.findById(caseId).orElseThrow(CaseService::unknown);
+        return allocator.options(caseOutcomes.unsettled(workCase), workCase.getAreaId());
+    }
+
     @Transactional(readOnly = true)
     public ProblemPhoto photo(AccountView caller, UUID caseId) {
         staffAccessService.require(caller, StaffPermission.OPERATIONS);
@@ -246,6 +254,7 @@ public class CaseService {
                 workCase.getKind(),
                 workCase.isCritical(),
                 workCase.getCause(),
+                workCase.getAreaId(),
                 workCase.getWeek(),
                 workCase.getDeadline(),
                 Duration.between(clock.instant(), workCase.getDeadline()).toMinutes(),

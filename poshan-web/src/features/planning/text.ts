@@ -11,8 +11,6 @@ export const OFFER_STATUS: Record<Schemas['RunOfferView']['status'], string> = {
 
 /** Every word of the pages on which staff plan the week (ADR 0014). */
 export const text = {
-  area: 'Area',
-  noAreas: 'There is no area yet.',
   portions,
   runs: {
     title: 'Runs',
