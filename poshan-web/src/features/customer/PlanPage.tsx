@@ -26,7 +26,7 @@ function PlanDetail({ plan }: { plan: Plan }) {
   const signedIn = useSession().status === 'signed-in'
   const choose = () => {
     chosenPlan.set(plan.planId)
-    void navigate(signedIn ? '/start' : '/sign-up')
+    void navigate(signedIn ? `/subscribe?plan=${plan.planId}` : '/sign-up')
   }
   const weeks = [...new Set(plan.slots.map((slot) => slot.week))].sort((a, b) => a - b)
   return (

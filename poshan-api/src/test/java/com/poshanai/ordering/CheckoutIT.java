@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.poshanai.support.OrderingIntegrationTest;
 import java.net.http.HttpResponse;
+import java.time.DayOfWeek;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -126,6 +127,21 @@ class CheckoutIT extends OrderingIntegrationTest {
         clock.set(at(first.minusDays(4), "12:00"));
         assertThat(trySubscribe("carol", order(), 10_000, "card").statusCode()).isEqualTo(409);
         assertThat(payments.calls()).isZero();
+    }
+
+    @Test
+    void theOpenWeeksMoveOnWhenOneIsLocked() throws Exception {
+        String startWeeks = SUBSCRIPTIONS + "/start-weeks";
+        assertThat(ok("GET", startWeeks, "carol", null)).isEmpty(); // Without an address nobody knows the clock.
+
+        customer("carol");
+        assertThat(ok("GET", startWeeks, "carol", null).toString())
+                .isEqualTo("[\"%s\",\"%s\",\"%s\"]".formatted(first, first.plusWeeks(1), first.plusWeeks(2)));
+
+        goTo(DayOfWeek.THURSDAY, "12:00");
+        assertThat(ok("GET", startWeeks, "carol", null).get(0).asText())
+                .isEqualTo(first.plusWeeks(1).toString());
+        assertThat(get(startWeeks).statusCode()).isEqualTo(401);
     }
 
     @Test

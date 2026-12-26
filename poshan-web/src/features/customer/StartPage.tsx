@@ -156,7 +156,7 @@ function Ready() {
       <p className="text-sm text-muted">{words.readyHint}</p>
       {plan.data ? (
         <Button asChild size="lg">
-          <Link to={`/discover/plans/${plan.data.planId}`}>{words.goOn(plan.data.name)}</Link>
+          <Link to={`/subscribe?plan=${plan.data.planId}`}>{words.goOn(plan.data.name)}</Link>
         </Button>
       ) : (
         <TextLink to="/discover">{text.home.discover}</TextLink>

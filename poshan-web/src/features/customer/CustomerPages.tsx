@@ -13,7 +13,6 @@ function EmptyPage({ title, empty }: { title: string; empty: string }) {
 }
 
 export const WeekPage = () => <EmptyPage {...text.week} />
-export const SubscriptionPage = () => <EmptyPage {...text.subscription} />
 
 export function PleaseSignInPage() {
   return (

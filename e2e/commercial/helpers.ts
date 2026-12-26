@@ -65,3 +65,15 @@ export async function getStarted(page: Page) {
   await page.getByRole('button', { name: 'Save address' }).click()
   await expect(page.getByRole('heading', { name: 'You are ready' })).toBeVisible()
 }
+
+/** Opens the order page of the sample plan, for these days only. */
+export async function openOrder(page: Page, days: string[]) {
+  await page.goto('/discover')
+  await page.getByRole('article', { name: 'Sample week: vegetarian' }).getByRole('link').click()
+  await page.getByRole('button', { name: 'Choose this plan' }).click()
+  await expect(page.getByRole('heading', { name: 'Your order' })).toBeVisible()
+  for (const day of ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']) {
+    await page.getByRole('checkbox', { name: day }).setChecked(days.includes(day))
+  }
+  await expect(page.getByRole('button', { name: /Order and pay/ })).toBeEnabled()
+}

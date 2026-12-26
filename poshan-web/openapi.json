@@ -7146,6 +7146,28 @@
         }
       }
     },
+    "/api/v1/me/subscriptions/start-weeks" : {
+      "get" : {
+        "tags" : [ "subscription-controller" ],
+        "operationId" : "startWeeks",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "type" : "string",
+                    "format" : "date"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/permissions" : {
       "get" : {
         "tags" : [ "administration-controller" ],
