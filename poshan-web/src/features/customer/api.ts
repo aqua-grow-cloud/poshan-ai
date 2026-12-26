@@ -303,3 +303,44 @@ export function reportProblem(mealId: string, description: string, photo: File |
   }
   return apiCommand(`${mealPath(mealId)}/problem`, { method: 'POST', body })
 }
+
+/* ---------- Managing ---------- */
+
+export const pauseSubscription = (subscriptionId: string, from: string, until: string) =>
+  apiCommand(`${SUBSCRIPTIONS}/${subscriptionId}/pause`, { method: 'PUT', body: { from, until } })
+export const endPause = (subscriptionId: string) =>
+  apiCommand(`${SUBSCRIPTIONS}/${subscriptionId}/pause`, { method: 'DELETE' })
+export const cancelSubscription = (subscriptionId: string) =>
+  apiCommand(`${SUBSCRIPTIONS}/${subscriptionId}/cancellation`, { method: 'POST' })
+
+const invoiceSchema = z.object({
+  id: z.string(),
+  number: z.string(),
+  kind: z.enum(['INVOICE', 'CREDIT_NOTE']),
+  issuedAt: z.string(),
+  seller: z.string(),
+  recipient: z.string(),
+  lines: z.array(z.object({ description: z.string(), amountCents: z.number(), taxPercent: z.number() })),
+  taxes: z.array(taxPart),
+  totalCents: z.number(),
+}) satisfies z.ZodType<Schemas['InvoiceView']>
+export type Invoice = z.infer<typeof invoiceSchema>
+export const invoicesKey = ['invoices'] as const
+export const fetchInvoices = (signal?: AbortSignal) =>
+  apiRequest('/api/v1/me/invoices', z.array(invoiceSchema), { signal })
+
+export const reportAllergy = () => apiCommand('/api/v1/me/allergy-report', { method: 'POST' })
+
+const receiptSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  contractNo: z.string(),
+  receivedAt: z.string(),
+  status: z.enum(['APPLIED', 'IN_CHECK', 'REFUSED']),
+  endWeek: z.string().nullish(),
+})
+export type Receipt = z.infer<typeof receiptSchema>
+export const cancelContract = (request: Schemas['CancellationRequest']) =>
+  apiRequest('/api/v1/cancellations', receiptSchema, { method: 'POST', body: request })
+export const fetchReceipt = (id: string, signal?: AbortSignal) =>
+  apiRequest(`/api/v1/cancellations/${encodeURIComponent(id)}`, receiptSchema, { signal })

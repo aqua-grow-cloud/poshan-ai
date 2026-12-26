@@ -3,6 +3,7 @@ package com.poshanai.ordering.internal;
 import com.poshanai.customer.AddressStore;
 import com.poshanai.customer.DietaryProfile;
 import com.poshanai.customer.DietaryProfileService;
+import com.poshanai.offering.MealCategory;
 import com.poshanai.offering.MealOffer;
 import com.poshanai.offering.MealOfferService;
 import com.poshanai.offering.PlanCell;
@@ -22,6 +23,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -102,7 +104,7 @@ public class WeekPlanner {
                 meals.stream().filter(meal -> meal.getStatus().isOrdered()).toList();
         List<MoneyLine> lines = new ArrayList<>();
         ordered.forEach(meal -> lines.add(new MoneyLine(
-                meal.getName() + ", " + meal.getServiceDate() + ", " + meal.getCategory(),
+                meal.getName() + ", " + meal.getServiceDate() + ", " + inWords(meal.getCategory()),
                 meal.getPriceCents(),
                 meal.getTaxPercent())));
         long deliveries = ordered.stream()
@@ -114,6 +116,10 @@ public class WeekPlanner {
                     "Delivery, " + deliveries + " times", (int) deliveries * feePerDelivery, feeTax(ordered)));
         }
         return lines;
+    }
+
+    private static String inWords(MealCategory category) {
+        return category.name().toLowerCase(Locale.ROOT).replace('_', ' ');
     }
 
     /**

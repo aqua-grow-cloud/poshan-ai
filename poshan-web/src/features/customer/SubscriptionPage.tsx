@@ -2,9 +2,12 @@ import { useQuery } from '@tanstack/react-query'
 import { fetchSubscriptions, type Subscription, subscriptionsKey } from './api'
 import { CustomerShell } from './CustomerShell'
 import { date, moment } from './format'
+import { InvoiceList } from './Invoices'
+import { ManageSubscription } from './ManageSubscription'
 import { OpenPayment } from './OpenPayment'
 import { card, Facts, Loaded, TextLink } from './parts'
 import { text } from './text'
+import { addDays } from './weekDates'
 import { CATEGORY, listed, WEEKDAY, WINDOW } from './words'
 
 const words = text.subscription
@@ -18,7 +21,12 @@ export function SubscriptionPage() {
         <Loaded query={subscriptions}>
           {(all) => {
             const current = all.find((subscription) => subscription.status !== 'ENDED')
-            return current ? <Current subscription={current} /> : <NoSubscription />
+            return (
+              <>
+                {current ? <Current subscription={current} /> : <NoSubscription />}
+                {all.length > 0 ? <InvoiceList /> : null}
+              </>
+            )
           }}
         </Loaded>
       </div>
@@ -52,12 +60,14 @@ function Current({ subscription }: { subscription: Subscription }) {
             [text.order.windows, listed(WINDOW, subscription.windows)],
             [text.order.portions, subscription.portions],
             [text.order.startWeek, date(subscription.startWeek)],
+            ...(subscription.endWeek ? [[words.lastDay, date(addDays(subscription.endWeek, -1))] as const] : []),
             ...(subscription.nextChargedWeek && subscription.nextChargeAt
               ? [[words.nextCharge, words.nextChargeAt(moment(subscription.nextChargeAt), date(subscription.nextChargedWeek))] as const]
               : []),
           ]}
         />
       </section>
+      {subscription.status === 'PENDING_PAYMENT' ? null : <ManageSubscription subscription={subscription} />}
     </>
   )
 }
