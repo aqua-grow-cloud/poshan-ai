@@ -1,3 +1,4 @@
+import { portions } from '@/components/words/format'
 import type { Schemas } from '@/services/api/contract'
 
 type ProblemReason = 'INGREDIENT' | 'EQUIPMENT' | 'STAFF' | 'QUALITY' | 'OTHER'
@@ -18,7 +19,7 @@ export const BOX_STATUS: Record<Schemas['BoxView']['status'], string> = {
 
 /** Every word of the kitchen's pages (ADR 0014). */
 export const text = {
-  portions: (count: number) => `${count} portions`,
+  portions,
   eaten: (day: string) => `for ${day}`,
   proposals: {
     title: 'Proposals',
@@ -34,7 +35,7 @@ export const text = {
     noAllergens: 'none',
     answerBy: 'Answer by',
     wanted: 'Portions you can cook',
-    accept: (count: number) => `Accept ${count} portions`,
+    accept: (count: number) => `Accept ${portions(count)}`,
     reason: 'Reason, if you refuse',
     refuse: 'Refuse',
     ingredients: 'Ingredients for all portions',

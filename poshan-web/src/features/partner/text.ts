@@ -1,3 +1,4 @@
+import { portions } from '@/components/words/format'
 /** Every word of the partner pages (ADR 0014). */
 export const text = {
   save: 'Save',
@@ -78,7 +79,7 @@ export const text = {
     addDay: 'Add day',
     removeDay: (day: string) => `Remove ${day}`,
     booked: 'Already accepted',
-    bookedOn: (day: string, portions: number) => `${day}: ${portions} portions`,
+    bookedOn: (day: string, count: number) => `${day}: ${portions(count)}`,
   },
   times: {
     title: 'Delivery times',

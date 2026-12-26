@@ -1,11 +1,18 @@
-import { type FormEvent, lazy, Suspense, useRef, useState } from 'react'
+import { type FormEvent, lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/input'
 import { Notice } from '@/components/ui/parts'
+import type CameraPicture from './Camera'
 import { workText } from './words'
 
 // Reading pictures needs a library that only people with a camera have to load.
-const Camera = lazy(() => import('./Camera'))
+// Without a connection it may not be there; typing still works.
+const Camera = lazy<typeof CameraPicture>(() => import('./Camera').catch(() => ({ default: NoCamera })))
+
+function NoCamera({ onRefused }: { onRefused: () => void }) {
+  useEffect(onRefused, [onRefused])
+  return <></>
+}
 
 type ScanFieldProps = { label: string; disabled?: boolean; onScan: (code: string) => void }
 
