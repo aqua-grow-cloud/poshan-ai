@@ -161,14 +161,14 @@ setup('sample plans and meals', async ({ browser, request }) => {
     areas.find((item) => item.postcodes.includes(postcode ?? '')) ??
     (await staff.send<{ id: string; status: string }>('POST', '/operator/areas', {
       name: 'Stuttgart centre (sample)',
-      timeZone: 'Europe/Berlin',
+      market: 'DE',
       postcodes: POSTCODES,
     }))
 
-  const practice = await nutritionist.send('POST', '/organisations', { type: 'NUTRITIONIST', name: 'Sample Nutrition' })
+  const practice = await nutritionist.send('POST', '/organisations', { market: 'DE', type: 'NUTRITIONIST', name: 'Sample Nutrition' })
   await approve(nutritionist, staff, practice.id, null, ['QUALIFICATION'])
 
-  const kitchens = await cook.send('POST', '/organisations', { type: 'KITCHEN', name: 'Sample Kitchens' })
+  const kitchens = await cook.send('POST', '/organisations', { market: 'DE', type: 'KITCHEN', name: 'Sample Kitchens' })
   const rate = (kind: string, amountCents: number) => ({ kind, amountCents, validFrom: dateIn(0) })
   await staff.send('POST', `/operator/organisations/${kitchens.id}/rates`, rate('PORTION_COOKED', 400))
   const kitchenIds: string[] = []
@@ -203,7 +203,7 @@ setup('sample plans and meals', async ({ browser, request }) => {
     [nutritionist, 'Sample Couriers East'],
     [cook, 'Sample Couriers West'],
   ] as const) {
-    const courier = await owner.send('POST', '/organisations', { type: 'DELIVERY', name })
+    const courier = await owner.send('POST', '/organisations', { market: 'DE', type: 'DELIVERY', name })
     await approve(owner, staff, courier.id, null, ['IDENTITY', 'INSURANCE', 'COOLING_EQUIPMENT'])
     await owner.send('PUT', `/organisations/${courier.id}/availability`, {
       slots: WINDOWS.flatMap((window) => DAYS.map((weekday) => ({ areaId: area.id, window, weekday }))),
@@ -255,6 +255,7 @@ setup('sample plans and meals', async ({ browser, request }) => {
     await publish(nutritionist, staff, 'RECIPE', recipe.id)
     const { mealId } = await staff.send<{ mealId: string }>('POST', '/operator/meals', {
       recipeId: recipe.recipeId,
+      market: 'DE',
       meal: { category, portionG: 300, packaging: 'Reusable bowl', useByDays: 2, priceCents, taxPercent: 7, kitchenIds },
     })
     await staff.send('POST', `/operator/meals/${mealId}/activation`, { active: true })

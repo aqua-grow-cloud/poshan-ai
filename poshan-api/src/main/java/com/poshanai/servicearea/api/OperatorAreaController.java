@@ -32,7 +32,7 @@ class OperatorAreaController {
 
     record CreateAreaRequest(
             @NotBlank @Size(max = 100) String name,
-            @NotBlank @Size(max = 60) String timeZone,
+            @NotBlank @Size(max = 2) String market,
             @NotEmpty @Size(max = 2000) Set<String> postcodes) {}
 
     record PostcodesRequest(@NotEmpty @Size(max = 2000) Set<String> postcodes) {}
@@ -56,7 +56,7 @@ class OperatorAreaController {
     @ResponseStatus(HttpStatus.CREATED)
     AreaView createArea(Authentication authentication, @Valid @RequestBody CreateAreaRequest request) {
         return areaAdministrationService.create(
-                callerAccounts.of(authentication), request.name(), request.timeZone(), request.postcodes());
+                callerAccounts.of(authentication), request.market(), request.name(), request.postcodes());
     }
 
     @PutMapping("/{areaId}/postcodes")

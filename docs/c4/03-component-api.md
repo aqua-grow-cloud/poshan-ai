@@ -36,6 +36,7 @@ flowchart TB
             customer["<b>customer</b><br/>Addresses, dietary profile<br/><i>stage 1, 2</i>"]:::built
             partner["<b>partner</b><br/>Partner organisations, members, documents<br/><i>stage 0, 1</i>"]:::built
             servicearea["<b>servicearea</b><br/>Areas, postcodes, weekly clock<br/><i>stage 1</i>"]:::built
+            market["<b>market</b><br/>Countries we sell in<br/><i>ADR 0015</i>"]:::built
             settings["<b>settings</b><br/>Business parameters<br/><i>stage 1</i>"]:::built
             administration["<b>administration</b><br/>Staff permissions, audit search<br/><i>stage 1</i>"]:::built
         end
@@ -71,11 +72,11 @@ flowchart TB
     notification --> fulfilment & ordering & offering & payment & partner & servicearea & identity
     fulfilment --> ordering & offering & payment & customer & partner & catalogue & servicearea & settings & identity
     ordering --> offering & payment & customer & partner & servicearea & settings & identity
-    offering --> customer & partner & catalogue & nutrition & servicearea & settings & identity
+    offering --> customer & partner & catalogue & nutrition & servicearea & market & settings & identity
     payment --> partner & identity
     customer --> catalogue & servicearea & identity
-    partner --> servicearea & settings & identity
-    servicearea --> settings & identity
+    partner --> servicearea & market & settings & identity
+    servicearea --> market & settings & identity
     settings --> identity
     administration --> identity
     identity -.->|records| audit

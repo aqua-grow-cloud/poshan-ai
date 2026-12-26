@@ -14,6 +14,7 @@ test('a delivery company applies, is approved and says when it drives', async ({
   await page.goto('/partner/apply')
   await page.getByRole('radio', { name: /Delivery company/ }).check()
   await page.getByLabel('Name of the organisation').fill(company)
+  await page.getByLabel('Country').selectOption('Germany')
   await page.getByRole('button', { name: 'Apply' }).click()
 
   await expect(page.getByRole('heading', { level: 1, name: 'Approval' })).toBeVisible()

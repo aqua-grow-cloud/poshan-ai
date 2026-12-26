@@ -3,6 +3,7 @@ package com.poshanai.partner;
 import com.poshanai.audit.AuditAction;
 import com.poshanai.audit.AuditService;
 import com.poshanai.identity.UserAccountService;
+import com.poshanai.market.MarketService;
 import com.poshanai.partner.internal.Organisation;
 import com.poshanai.partner.internal.OrganisationMembership;
 import com.poshanai.partner.internal.OrganisationMembershipRepository;
@@ -31,6 +32,7 @@ class OrganisationService {
     private final OrganisationMembershipRepository organisationMembershipRepository;
     private final VerificationRepository verificationRepository;
     private final UserAccountService userAccountService;
+    private final MarketService marketService;
     private final AuditService auditService;
     private final Clock clock;
 
@@ -68,10 +70,11 @@ class OrganisationService {
 
     /** An organisation starts with its owner, so there is never one that nobody can act for. */
     @Transactional
-    OrganisationView create(OrganisationType type, String name, UUID ownerUserId, UUID actorUserId) {
+    OrganisationView create(String marketCode, OrganisationType type, String name, UUID ownerUserId, UUID actorUserId) {
+        String market = marketService.require(marketCode).code();
         Instant now = clock.instant();
         Organisation organisation =
-                organisationRepository.save(Organisation.create(type, name.strip(), actorUserId, now));
+                organisationRepository.save(Organisation.create(market, type, name.strip(), actorUserId, now));
         organisationMembershipRepository.save(
                 OrganisationMembership.activeMember(organisation.getId(), ownerUserId, OrganisationRole.OWNER, now));
         if (type != OrganisationType.KITCHEN) {
@@ -84,7 +87,7 @@ class OrganisationService {
                 null,
                 "organisation",
                 organisation.getId(),
-                Map.of("type", type.name(), "ownerUserId", ownerUserId.toString()));
+                Map.of("market", market, "type", type.name(), "ownerUserId", ownerUserId.toString()));
         return toView(organisation);
     }
 
@@ -136,6 +139,10 @@ class OrganisationService {
 
     private static OrganisationView toView(Organisation organisation) {
         return new OrganisationView(
-                organisation.getId(), organisation.getType(), organisation.getName(), organisation.getCreatedAt());
+                organisation.getId(),
+                organisation.getMarket(),
+                organisation.getType(),
+                organisation.getName(),
+                organisation.getCreatedAt());
     }
 }

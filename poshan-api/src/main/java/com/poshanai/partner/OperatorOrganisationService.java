@@ -34,9 +34,10 @@ public class OperatorOrganisationService {
         return organisationService.detail(organisationId);
     }
 
-    public OrganisationView create(AccountView caller, OrganisationType type, String name, String ownerEmail) {
+    public OrganisationView create(
+            AccountView caller, String market, OrganisationType type, String name, String ownerEmail) {
         organisationAccessService.requireOperator(caller);
-        return organisationService.create(type, name, accountOf(ownerEmail), caller.id());
+        return organisationService.create(market, type, name, accountOf(ownerEmail), caller.id());
     }
 
     public void addMember(AccountView caller, UUID organisationId, String email, OrganisationRole role) {

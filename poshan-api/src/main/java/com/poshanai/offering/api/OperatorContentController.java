@@ -55,7 +55,9 @@ class OperatorContentController {
     record BlockRequest(@NotBlank @Size(max = 1000) String reason) {}
 
     record CreateMealRequest(
-            @NotNull UUID recipeId, @NotNull @Valid MealInput meal) {}
+            @NotNull UUID recipeId,
+            @NotBlank @Size(max = 2) String market,
+            @NotNull @Valid MealInput meal) {}
 
     record ActivateRequest(@NotNull Boolean active) {}
 
@@ -128,7 +130,8 @@ class OperatorContentController {
     @PostMapping("/meals")
     @ResponseStatus(HttpStatus.CREATED)
     MealOffer createMeal(Authentication authentication, @Valid @RequestBody CreateMealRequest request) {
-        return mealAdministrationService.create(callerAccounts.of(authentication), request.recipeId(), request.meal());
+        return mealAdministrationService.create(
+                callerAccounts.of(authentication), request.recipeId(), request.market(), request.meal());
     }
 
     @PutMapping("/meals/{mealId}")

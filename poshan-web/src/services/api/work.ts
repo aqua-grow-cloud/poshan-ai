@@ -19,6 +19,7 @@ export const organisationRoleSchema = z.enum(['OWNER', 'STAFF'])
 
 const myOrganisationSchema = z.object({
   id: z.string(),
+  market: z.string(),
   type: organisationTypeSchema,
   name: z.string(),
   role: organisationRoleSchema,

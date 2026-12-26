@@ -12,6 +12,7 @@ vi.mock('@/utils/navigation', () => ({ redirectTo: vi.fn() }))
 const areas: Schemas['AreaView'][] = ['Stuttgart', 'Munich'].map((name, index) => ({
   id: `a${index + 1}`,
   name,
+  market: 'DE',
   timeZone: 'Europe/Berlin',
   status: 'OPEN',
   postcodes: [],

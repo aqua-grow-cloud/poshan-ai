@@ -110,14 +110,16 @@ class PlanAndMenuIT extends CommercialIntegrationTest {
     void onlyThePlatformSetsPricesAndOnlySellableMealsGoLive() throws Exception {
         JsonNode version = publishedRecipe("alice", nutritionist, recipeBody("Dal", "LUNCH", lentils));
         Map<String, Object> create =
-                Map.of("recipeId", uuid(version, "recipeId"), "meal", mealBody("LUNCH", 900, kitchen));
+                Map.of("recipeId", uuid(version, "recipeId"), "market", "DE", "meal", mealBody("LUNCH", 900, kitchen));
         assertThat(status("POST", "/api/v1/operator/meals", "alice", create)).isEqualTo(403);
         String ready = "/api/v1/operator/meals/recipes";
         assertThat(status("GET", ready, "alice", null)).isEqualTo(403);
         permit("operator", "OPERATIONS");
         assertThat(ok("GET", ready, "operator", null).toString()).contains("\"name\":\"Dal\"");
         UUID meal = uuid(ok("POST", "/api/v1/operator/meals", "operator", create), "mealId");
-        assertThat(ok("GET", ready, "operator", null)).isEmpty();
+        // Still possible in the other market.
+        assertThat(ok("GET", ready, "operator", null).at("/0/markets").toString())
+                .isEqualTo("[\"IN\"]");
         assertThat(menu("").get("meals")).isEmpty();
 
         Map<String, Object> tooLong = mealBody("LUNCH", 900, kitchen);

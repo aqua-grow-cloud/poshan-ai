@@ -41,6 +41,7 @@ const verificationSchema = z.object({
   id: z.string(),
   organisationId: z.string(),
   organisationName: z.string(),
+  market: z.string(),
   type: organisationTypeSchema,
   kitchenId: z.string().nullish(),
   kitchenName: z.string().nullish(),
@@ -114,12 +115,15 @@ const slotSchema = z.object({ areaId: z.string(), window: windowSchema, weekday:
 >
 export type Slot = z.infer<typeof slotSchema>
 export const timesKey = (organisationId: string) => ['organisation', organisationId, 'times'] as const
-export async function fetchTimes(organisationId: string, signal?: AbortSignal) {
+/** Only the areas of the partner's own country: it cannot work in others. */
+export async function fetchTimes(organisationId: string, market: string, signal?: AbortSignal) {
   const [areas, slots] = await Promise.all([
-    apiRequest('/api/v1/organisations/areas', z.array(z.object({ id: z.string(), name: z.string() })), { signal }),
+    apiRequest('/api/v1/organisations/areas', z.array(z.object({ id: z.string(), name: z.string(), market: z.string() })), {
+      signal,
+    }),
     apiRequest(`${organisationPath(organisationId)}/availability`, z.array(slotSchema), { signal }),
   ])
-  return { areas, slots }
+  return { areas: areas.filter((area) => area.market === market), slots }
 }
 export const saveTimes = (organisationId: string, slots: Slot[]) =>
   apiCommand(`${organisationPath(organisationId)}/availability`, { method: 'PUT', body: { slots } })

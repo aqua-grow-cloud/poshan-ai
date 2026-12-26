@@ -44,6 +44,7 @@ import org.springframework.web.bind.annotation.RestController;
 class PartnerSetupController {
 
     record ApplyRequest(
+            @NotBlank @Size(max = 2) String market,
             @NotNull OrganisationType type,
             @NotBlank @Size(max = 100) String name) {}
 
@@ -73,7 +74,8 @@ class PartnerSetupController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     OrganisationView applyAsPartner(Authentication authentication, @Valid @RequestBody ApplyRequest request) {
-        return partnerOrganisationService.apply(callerAccounts.of(authentication), request.type(), request.name());
+        return partnerOrganisationService.apply(
+                callerAccounts.of(authentication), request.market(), request.type(), request.name());
     }
 
     /** The areas a partner can choose from. */

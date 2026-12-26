@@ -1,0 +1,26 @@
+package com.poshanai.market;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import java.time.ZoneId;
+import java.util.Currency;
+import java.util.Map;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.validation.annotation.Validated;
+
+/** The markets under {@code poshan.commercial.markets}, by country code. A mistake here stops the start. */
+@Validated
+@ConfigurationProperties(prefix = "poshan.commercial")
+record MarketProperties(@NotEmpty Map<@Pattern(regexp = "[A-Z]{2}") String, @NotNull @Valid Profile> markets) {
+
+    record Profile(
+            @NotBlank String name,
+            @NotNull Currency currency,
+            @NotNull ZoneId timeZone,
+            @NotNull java.util.regex.Pattern postcodePattern,
+            @NotBlank String postcodeExample,
+            boolean open) {}
+}

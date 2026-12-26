@@ -20,6 +20,7 @@ beforeEach(() => {
 describe('areas', () => {
   const area: Schemas['AreaView'] = {
     id: 'a1',
+    market: 'DE',
     name: 'Stuttgart',
     timeZone: 'Europe/Berlin',
     status: 'PREPARING',
@@ -75,12 +76,25 @@ describe('areas', () => {
     await waitFor(() => expect(changed).toEqual([{ postcodes: ['70173', '70176'] }]))
 
     const form = screen.getByRole('form', { name: 'New area' })
-    await userEvent.type(within(form).getByLabelText('Name'), 'Munich')
-    await userEvent.type(within(form).getByLabelText('Postcodes'), '80331 80331 80333')
+    await userEvent.type(within(form).getByLabelText('Name'), 'Hyderabad')
+    await userEvent.selectOptions(within(form).getByLabelText('Country'), 'India (not open for customers yet)')
+    expect(within(form).getByText('Like 500001, separated by spaces or commas.')).toBeInTheDocument()
+    await userEvent.type(within(form).getByLabelText('Postcodes'), '500001 500001 500003')
     await userEvent.click(within(form).getByRole('button', { name: 'Create area' }))
     await waitFor(() =>
-      expect(created).toEqual([{ name: 'Munich', timeZone: 'Europe/Berlin', postcodes: ['80331', '80333'] }]),
+      expect(created).toEqual([{ name: 'Hyderabad', market: 'IN', postcodes: ['500001', '500003'] }]),
     )
+  })
+
+  it('creates no area before a country is chosen', async () => {
+    const created = recorded('post', '/operator/areas', area)
+    renderAt('/staff/areas')
+    const form = await screen.findByRole('form', { name: 'New area' })
+    expect(within(form).getByLabelText('Country')).toBeRequired()
+    await userEvent.type(within(form).getByLabelText('Name'), 'Munich')
+    await userEvent.type(within(form).getByLabelText('Postcodes'), '80331')
+    await userEvent.click(within(form).getByRole('button', { name: 'Create area' }))
+    expect(created).toHaveLength(0)
   })
 })
 
@@ -242,11 +256,12 @@ describe('meals', () => {
     answers('/me/permissions', ['OPERATIONS'])
     answers('/operator/meals', [dal])
     answers('/operator/meals/recipes', [
-      { recipeId: 'r9', name: 'Poha', category: 'BREAKFAST', servingSizeG: 250, nutritionist: dal.nutritionist },
+      { recipeId: 'r9', name: 'Poha', category: 'BREAKFAST', servingSizeG: 250, markets: ['DE', 'IN'], nutritionist: dal.nutritionist },
     ])
     answers('/operator/verifications', [
-      { id: 'v1', organisationId: 'o1', organisationName: 'Curry Leaf', type: 'KITCHEN', kitchenId: 'k1', kitchenName: 'West', status: 'APPROVED', insulatedTransport: false, documents: [], missingDocuments: [] },
-      { id: 'v2', organisationId: 'o2', organisationName: 'Bikes', type: 'DELIVERY', kitchenId: null, kitchenName: null, status: 'APPROVED', insulatedTransport: true, documents: [], missingDocuments: [] },
+      { id: 'v1', organisationId: 'o1', organisationName: 'Curry Leaf', market: 'DE', type: 'KITCHEN', kitchenId: 'k1', kitchenName: 'West', status: 'APPROVED', insulatedTransport: false, documents: [], missingDocuments: [] },
+      { id: 'v2', organisationId: 'o2', organisationName: 'Bikes', market: 'DE', type: 'DELIVERY', kitchenId: null, kitchenName: null, status: 'APPROVED', insulatedTransport: true, documents: [], missingDocuments: [] },
+      { id: 'v3', organisationId: 'o3', organisationName: 'Deccan', market: 'IN', type: 'KITCHEN', kitchenId: 'k3', kitchenName: 'Old City', status: 'APPROVED', insulatedTransport: false, documents: [], missingDocuments: [] },
     ])
   })
 
@@ -256,8 +271,9 @@ describe('meals', () => {
 
     const form = await screen.findByRole('region', { name: 'New meal' })
     await userEvent.selectOptions(within(form).getByLabelText('Recipe'), 'Poha')
+    await userEvent.selectOptions(within(form).getByLabelText('Country'), 'Germany')
     expect(within(form).getByLabelText('Portion in grams')).toHaveValue(250)
-    await userEvent.type(within(form).getByLabelText('Price in euros'), '5.55')
+    await userEvent.type(within(form).getByLabelText('Price in EUR'), '5.55')
     await userEvent.type(within(form).getByLabelText('Packaging'), 'Bowl')
     await userEvent.click(within(form).getByLabelText('Curry Leaf: West'))
     expect(within(form).queryByLabelText(/Bikes/)).not.toBeInTheDocument()
@@ -267,6 +283,7 @@ describe('meals', () => {
       expect(sent).toEqual([
         {
           recipeId: 'r9',
+          market: 'DE',
           meal: {
             category: 'BREAKFAST',
             portionG: 250,
@@ -281,6 +298,20 @@ describe('meals', () => {
     )
   })
 
+  it('offers only the kitchens and the currency of the chosen country', async () => {
+    answers('/operator/meals', [meal({ mealId: 'poha', name: 'Poha', market: 'IN', priceCents: 18000 })])
+    renderAt('/staff/meals')
+
+    const form = await screen.findByRole('region', { name: 'New meal' })
+    await userEvent.selectOptions(within(form).getByLabelText('Recipe'), 'Poha')
+    expect(within(form).getByRole('button', { name: 'Create meal' })).toBeDisabled()
+    await userEvent.selectOptions(within(form).getByLabelText('Country'), 'India (not open for customers yet)')
+    expect(within(form).getByLabelText('Price in INR')).toBeInTheDocument()
+    expect(within(form).getByLabelText('Deccan: Old City')).toBeInTheDocument()
+    expect(within(form).queryByLabelText('Curry Leaf: West')).not.toBeInTheDocument()
+    expect(screen.getByText('India · Lunch · ₹180.00 · On sale')).toBeInTheDocument()
+  })
+
   it('changes a price and says why a meal cannot be sold', async () => {
     const changed = recorded('put', '/operator/meals/dal', dal)
     renderAt('/staff/meals')
@@ -289,7 +320,7 @@ describe('meals', () => {
     expect(within(card).queryByText('It is not active')).not.toBeInTheDocument()
 
     await userEvent.click(within(card).getByRole('button', { name: 'Change' }))
-    const price = within(card).getByLabelText('Price in euros')
+    const price = within(card).getByLabelText('Price in EUR')
     expect(price).toHaveValue(8.9)
     await userEvent.clear(price)
     await userEvent.type(price, '9.35')

@@ -5,13 +5,14 @@ import { Field } from '@/components/ui/input'
 import { card, Loaded } from '@/components/ui/parts'
 import { ConfirmButton } from '@/components/work/ConfirmButton'
 import { Failure } from '@/components/work/Failure'
+import { MarketField } from '@/components/work/MarketField'
 import { StaffShell } from '@/components/work/StaffShell'
 import { useAction } from '@/components/work/useAction'
+import { type Market, markets } from '@/services/api/markets'
 import { type Area, areasKey, createArea, fetchAreas, fetchDemand, fetchReadiness, savePostcodes, switchArea } from './api'
 import { text } from './text'
 
 const words = text.areas
-const TIME_ZONE = 'Europe/Berlin'
 
 /** Each postcode once, however they were separated. */
 const postcodesIn = (value: string) => [...new Set(value.split(/[\s,;]+/).filter(Boolean))]
@@ -21,7 +22,6 @@ export function AreasPage() {
     <StaffShell needs="CONFIGURATION">
       <h1 className="text-2xl font-semibold">{words.title}</h1>
       <Areas />
-      <NewArea />
       <Demand />
     </StaffShell>
   )
@@ -29,10 +29,26 @@ export function AreasPage() {
 
 function Areas() {
   const areas = useQuery({ queryKey: areasKey, queryFn: ({ signal }) => fetchAreas(signal) })
-  return <Loaded query={areas}>{(items) => items.map((item) => <AreaCard key={item.id} area={item} />)}</Loaded>
+  const countries = useQuery(markets)
+  return (
+    <Loaded query={countries}>
+      {(known) => (
+        <>
+          <Loaded query={areas}>
+            {(items) =>
+              items.map((item) => (
+                <AreaCard key={item.id} area={item} market={known.find(({ code }) => code === item.market)} />
+              ))
+            }
+          </Loaded>
+          <NewArea markets={known} />
+        </>
+      )}
+    </Loaded>
+  )
 }
 
-function AreaCard({ area }: { area: Area }) {
+function AreaCard({ area, market }: { area: Area; market: Market | undefined }) {
   const { id, name, status } = area
   const [postcodes, setPostcodes] = useState(area.postcodes.join(' '))
   const isOpen = status === 'OPEN'
@@ -48,7 +64,7 @@ function AreaCard({ area }: { area: Area }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold">{name}</h2>
-          <p className="text-sm text-muted">{words.status[status]}</p>
+          <p className="text-sm text-muted">{[market?.name ?? area.market, words.status[status]].join(' · ')}</p>
         </div>
         {isOpen ? (
           <ConfirmButton
@@ -85,7 +101,7 @@ function AreaCard({ area }: { area: Area }) {
       <Field
         id={`${id}-postcodes`}
         label={words.postcodes}
-        hint={words.postcodesHint}
+        hint={market ? words.postcodesLike(market.postcodeExample) : words.postcodesHint}
         value={postcodes}
         onChange={(event) => setPostcodes(event.target.value)}
       />
@@ -97,7 +113,8 @@ function AreaCard({ area }: { area: Area }) {
   )
 }
 
-function NewArea() {
+function NewArea({ markets: known }: { markets: Market[] }) {
+  const [market, setMarket] = useState('')
   const [name, setName] = useState('')
   const [postcodes, setPostcodes] = useState('')
   const create = useAction(createArea, [areasKey], () => {
@@ -105,18 +122,21 @@ function NewArea() {
     setPostcodes('')
   })
 
+  const example = known.find(({ code }) => code === market)?.postcodeExample
+
   function submit(event: FormEvent) {
     event.preventDefault()
-    create.mutate({ name: name.trim(), timeZone: TIME_ZONE, postcodes: postcodesIn(postcodes) })
+    create.mutate({ name: name.trim(), market, postcodes: postcodesIn(postcodes) })
   }
 
   return (
     <form onSubmit={submit} aria-label={words.create} className={`${card} space-y-3`}>
       <h2 className="text-lg font-semibold">{words.create}</h2>
+      <MarketField markets={known} value={market} onChange={setMarket} />
       <Field label={words.name} required maxLength={100} value={name} onChange={(event) => setName(event.target.value)} />
       <Field
         label={words.postcodes}
-        hint={words.postcodesHint}
+        hint={example ? words.postcodesLike(example) : words.postcodesHint}
         required
         value={postcodes}
         onChange={(event) => setPostcodes(event.target.value)}
