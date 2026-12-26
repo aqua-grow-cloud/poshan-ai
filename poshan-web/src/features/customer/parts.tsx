@@ -1,5 +1,5 @@
 import type { UseQueryResult } from '@tanstack/react-query'
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { Link, type LinkProps } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { StatusMessage } from '@/components/ui/status-message'
@@ -66,5 +66,27 @@ export function Facts({ rows }: { rows: readonly (readonly [string, ReactNode])[
         </div>
       ))}
     </dl>
+  )
+}
+
+/** A tick box, or a radio button, with a label that is easy to hit with a finger. */
+export function Checkbox({
+  label,
+  error,
+  type = 'checkbox',
+  ...props
+}: ComponentProps<'input'> & { label: ReactNode; error?: string | undefined }) {
+  return (
+    <div>
+      <label className="flex min-h-10 items-start gap-2 py-2 text-sm">
+        <input type={type} className="mt-0.5 size-4 shrink-0" aria-invalid={error ? true : undefined} {...props} />
+        <span>{label}</span>
+      </label>
+      {error ? (
+        <p role="alert" className="text-xs text-danger">
+          {error}
+        </p>
+      ) : null}
+    </div>
   )
 }

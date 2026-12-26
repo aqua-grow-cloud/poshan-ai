@@ -4141,6 +4141,7 @@ export interface components {
             cuisines: string[];
             goals: ("HIGH_PROTEIN" | "HIGH_FIBRE" | "LOWER_CALORIE" | "LOWER_CARB")[];
             noAllergyConfirmed: boolean;
+            saved: boolean;
         };
         AddressRequest: {
             recipientName: string;

@@ -7,7 +7,7 @@ test('a visitor sees the public home page and what works without an account', as
   await page.goto('/')
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('A week of meals, cooked and delivered near you')
-  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveText(['Discover'])
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link')).toHaveText(['Discover', 'Create account'])
   await page.getByRole('link', { name: 'Discover plans' }).click()
   await expect(page.getByRole('heading', { name: 'Discover' })).toBeVisible()
 

@@ -1,5 +1,6 @@
 import { Navigate } from 'react-router'
 import { SessionGate, useSession } from '@/features/authentication'
+import { chosenPlan } from '@/features/customer/chosenPlan'
 import { HomePage } from '@/features/customer/HomePage'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
 
@@ -14,6 +15,13 @@ export function CommercialStart() {
 
 function OwnStart() {
   const state = useSession()
-  const operator = state.status === 'signed-in' && state.session.roles.includes('PLATFORM_OPERATOR')
-  return operator ? <DashboardPage /> : <Navigate to="/week" replace />
+  if (state.status !== 'signed-in') {
+    return null
+  }
+  if (state.session.roles.includes('PLATFORM_OPERATOR')) {
+    return <DashboardPage />
+  }
+  // Signing in always comes back here, so this is where a new customer goes on.
+  const unfinished = !state.session.emailVerified || chosenPlan.get() !== null
+  return <Navigate to={unfinished ? '/start' : '/week'} replace />
 }

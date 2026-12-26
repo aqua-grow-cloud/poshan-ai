@@ -2,10 +2,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 import { SignedInShell } from '@/components/layout/SignedInShell'
 import { Button } from '@/components/ui/button'
+import { IngredientPicker } from '@/components/profile/IngredientPicker'
 import { AccountTabs } from '@/features/account/AccountTabs'
 import { StatusMessage } from '@/components/ui/status-message'
-import type { Diet, FoodProfile, IngredientOption } from '@/services/api/profile'
-import { fetchCuisines, fetchProfile, saveProfile, searchIngredients } from './api'
+import { type Diet, fetchCuisines, type FoodProfile, type IngredientOption } from '@/services/api/profile'
+import { fetchProfile, saveProfile } from './api'
 
 const DIETS: { value: Diet; label: string }[] = [
   { value: 'ANY', label: 'I eat anything' },
@@ -51,12 +52,8 @@ function ProfileForm({ initial }: { initial: FoodProfile }) {
   const [minutes, setMinutes] = useState(initial.maxCookingMinutes ? String(initial.maxCookingMinutes) : '')
   const [chosenCuisines, setChosenCuisines] = useState<string[]>(initial.cuisines)
   const [excluded, setExcluded] = useState<IngredientOption[]>(initial.excludedIngredients)
-  const [search, setSearch] = useState('')
-  const matches = useQuery({
-    queryKey: ['ingredient-search', search],
-    queryFn: ({ signal }) => searchIngredients(search.trim(), signal),
-    enabled: search.trim().length >= 2,
-  })
+  // A new key empties the search field of the picker.
+  const [pickerRound, setPickerRound] = useState(0)
   const save = useMutation({
     mutationFn: saveProfile,
     onSuccess: (saved) => queryClient.setQueryData(['profile'], saved),
@@ -77,16 +74,12 @@ function ProfileForm({ initial }: { initial: FoodProfile }) {
     setMinutes('')
     setChosenCuisines([])
     setExcluded([])
-    setSearch('')
+    setPickerRound((round) => round + 1)
     save.reset()
   }
 
   const toggleCuisine = (cuisine: string) =>
     setChosenCuisines((current) => (current.includes(cuisine) ? current.filter((item) => item !== cuisine) : [...current, cuisine]))
-  const exclude = (option: IngredientOption) => {
-    setExcluded((current) => (current.some((item) => item.id === option.id) ? current : [...current, option]))
-    setSearch('')
-  }
 
   return (
     <form onSubmit={submit} className="max-w-xl space-y-6" aria-label="Food preferences">
@@ -130,50 +123,7 @@ function ProfileForm({ initial }: { initial: FoodProfile }) {
         <p className="text-xs text-muted">Leave all unticked to see every cuisine.</p>
       </fieldset>
 
-      <section aria-label="Ingredients I avoid" className="space-y-2">
-        <h2 className="text-sm font-medium">Ingredients I avoid</h2>
-        {excluded.length > 0 ? (
-          <ul className="flex flex-wrap gap-2">
-            {excluded.map((item) => (
-              <li key={item.id} className="flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-sm">
-                {item.name}
-                <button type="button" aria-label={`Remove ${item.name}`} className="text-muted hover:text-foreground" onClick={() => setExcluded((current) => current.filter((other) => other.id !== item.id))}>
-                  ×
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-sm text-muted">Nothing excluded.</p>
-        )}
-        <div className="space-y-1">
-          <label htmlFor="ingredient-search" className="text-xs text-muted">
-            Search ingredients to avoid
-          </label>
-          <input id="ingredient-search" className={`${inputClass} w-full`} value={search} onChange={(e) => setSearch(e.target.value)} />
-        </div>
-        {search.trim().length >= 2 ? (
-          matches.isPending ? (
-            <p className="text-sm text-muted">Searching…</p>
-          ) : matches.isError ? (
-            <p role="alert" className="text-sm text-danger">
-              {matches.error.message}
-            </p>
-          ) : matches.data.length === 0 ? (
-            <p className="text-sm text-muted">No ingredient matches.</p>
-          ) : (
-            <ul className="divide-y divide-border rounded-xl border border-border bg-surface">
-              {matches.data.map((option) => (
-                <li key={option.id}>
-                  <button type="button" className="w-full p-2 text-left text-sm hover:bg-background" onClick={() => exclude(option)}>
-                    Avoid {option.name}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )
-        ) : null}
-      </section>
+      <IngredientPicker key={pickerRound} chosen={excluded} onChange={setExcluded} />
 
       {save.isError ? (
         <p role="alert" className="rounded-md border border-danger/40 p-3 text-sm text-danger">

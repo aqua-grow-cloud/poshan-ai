@@ -84,3 +84,35 @@ export function plan(changes: Partial<Schemas['MenuPlanView']> = {}): Schemas['M
     ...changes,
   }
 }
+
+export const address: Schemas['AddressView'] = {
+  recipientName: 'Alice Example',
+  street: 'Herdweg',
+  houseNumber: '1',
+  postcode: '70173',
+  city: 'Stuttgart',
+  phone: '+49 711 1234567',
+  instructions: '',
+  unattendedAllowed: false,
+  verified: true,
+  covered: true,
+  validFromWeek: '2026-12-21',
+}
+
+/** What a customer has told us so far; everything unless told otherwise. */
+export function customerHas({
+  wishes = true,
+  noAllergy = true,
+  addresses = [address],
+}: { wishes?: boolean; noAllergy?: boolean; addresses?: Schemas['AddressView'][] } = {}) {
+  answers('/me/dietary-profile', {
+    diet: null,
+    excludedIngredients: [],
+    cuisines: [],
+    goals: [],
+    noAllergyConfirmed: noAllergy,
+    saved: wishes,
+  })
+  answers('/me/addresses', addresses)
+  answers('/cuisines', ['Sample'])
+}

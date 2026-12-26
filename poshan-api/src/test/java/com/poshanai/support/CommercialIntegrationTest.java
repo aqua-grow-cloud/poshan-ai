@@ -9,6 +9,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.DayOfWeek;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
@@ -40,7 +41,16 @@ public abstract class CommercialIntegrationTest extends IntegrationTest {
     protected static final String IBAN = "DE89370400440532013000";
     protected static final byte[] PDF = "%PDF-1.7 test".getBytes(StandardCharsets.UTF_8);
 
-    private static final Map<String, String> TOKENS = new ConcurrentHashMap<>();
+    /** Shorter than the five minutes a token is valid: a whole test run can take longer than that. */
+    private static final Duration TOKEN_USE = Duration.ofMinutes(3);
+
+    private record Token(String value, long issuedAt) {
+        boolean isFresh() {
+            return System.nanoTime() - issuedAt < TOKEN_USE.toNanos();
+        }
+    }
+
+    private static final Map<String, Token> TOKENS = new ConcurrentHashMap<>();
 
     @Autowired
     protected JdbcTemplate jdbcTemplate;
@@ -120,13 +130,17 @@ public abstract class CommercialIntegrationTest extends IntegrationTest {
     }
 
     protected String token(String user) {
-        return TOKENS.computeIfAbsent(user, name -> {
-            try {
-                return accessToken(REALM, name, name + "-test-only");
-            } catch (Exception e) {
-                throw new IllegalStateException(e);
-            }
-        });
+        return TOKENS.compute(user, (name, known) -> {
+                    if (known != null && known.isFresh()) {
+                        return known;
+                    }
+                    try {
+                        return new Token(accessToken(REALM, name, name + "-test-only"), System.nanoTime());
+                    } catch (Exception e) {
+                        throw new IllegalStateException(e);
+                    }
+                })
+                .value();
     }
 
     protected static String email(String user) {

@@ -1,6 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
-import { useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
+import { Button } from '@/components/ui/button'
+import { useSession } from '@/features/authentication'
 import { fetchPlan, type Plan } from './api'
+import { chosenPlan } from './chosenPlan'
 import { CustomerShell } from './CustomerShell'
 import { amount, date, money, NUTRIENTS } from './format'
 import { card, Facts, Loaded, TextLink } from './parts'
@@ -19,6 +22,12 @@ export function CustomerPlanPage() {
 }
 
 function PlanDetail({ plan }: { plan: Plan }) {
+  const navigate = useNavigate()
+  const signedIn = useSession().status === 'signed-in'
+  const choose = () => {
+    chosenPlan.set(plan.planId)
+    void navigate(signedIn ? '/start' : '/sign-up')
+  }
   const weeks = [...new Set(plan.slots.map((slot) => slot.week))].sort((a, b) => a - b)
   return (
     <div className="space-y-8">
@@ -35,6 +44,9 @@ function PlanDetail({ plan }: { plan: Plan }) {
           ]}
         />
         <p className="text-sm text-muted">{text.plan.priceHint}</p>
+        <Button size="lg" onClick={choose}>
+          {text.plan.choose}
+        </Button>
       </div>
       {weeks.map((week) => (
         <section key={week} className="space-y-3">

@@ -9842,9 +9842,12 @@
           },
           "noAllergyConfirmed" : {
             "type" : "boolean"
+          },
+          "saved" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "cuisines", "excludedIngredients", "goals", "noAllergyConfirmed" ]
+        "required" : [ "cuisines", "excludedIngredients", "goals", "noAllergyConfirmed", "saved" ]
       },
       "AddressRequest" : {
         "type" : "object",

@@ -8,13 +8,17 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-/** @param diet null for no restriction */
+/**
+ * @param diet null for no restriction
+ * @param saved whether the customer has answered at all; somebody without wishes has saved an empty profile
+ */
 public record DietaryProfile(
         @Schema(nullable = true) DietTag diet,
         List<IngredientOptionView> excludedIngredients,
         Set<String> cuisines,
         Set<NutritionGoal> goals,
-        boolean noAllergyConfirmed) {
+        boolean noAllergyConfirmed,
+        boolean saved) {
 
     public Set<UUID> excludedIds() {
         return excludedIngredients.stream().map(IngredientOptionView::id).collect(Collectors.toSet());
