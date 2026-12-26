@@ -50,11 +50,13 @@ test('every step of staff can be found again in the audit log', async ({ page })
   await page.getByRole('button', { name: 'Search', exact: true }).click()
   await expect(entries.first().getByText('Audit searched')).toBeVisible()
   await entries.first().getByRole('button').first().click()
-  await page.getByLabel('Why do you search?').fill('A test')
+  // Searches are recorded for good, so every run gives its own reason.
+  const reason = `Test ${Date.now()}`
+  await page.getByLabel('Why do you search?').fill(reason)
   await page.getByRole('button', { name: 'Search', exact: true }).click()
-  await expect(page.getByText('purpose: A test')).toHaveCount(0)
+  await expect(page.getByText(`purpose: ${reason}`)).toHaveCount(0)
   await page.getByRole('button', { name: 'Search', exact: true }).click()
-  await expect(page.getByText('purpose: A test').first()).toBeVisible()
+  await expect(page.getByText(`purpose: ${reason}`).first()).toBeVisible()
 })
 
 test('the pages for what goes wrong fit a narrow screen', async ({ page }) => {

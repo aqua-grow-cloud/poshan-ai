@@ -70,7 +70,7 @@ access control.
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
 | GET | `/api/v1/me` | session or bearer | Login id, email, display name, roles of the caller; whether the email is confirmed (commercial service) |
-| GET | `/api/v1/version` | none | Version and commit, and whether this installation is the commercial service: the web app picks its screens by it |
+| GET | `/api/v1/version` | none | Version and commit, and whether this installation is the commercial service: the web app picks its screens by it; and whether it is a beta, where payments are only pretended |
 | GET | `/api/v1/openapi` | session or bearer | OpenAPI description |
 | GET | `/api/v1/family` | session or bearer | The caller's family and role (404 if none yet) |
 | GET, DELETE | `/api/v1/family/members[/{userId}]` | family admin | List members; remove one (never the last admin) |

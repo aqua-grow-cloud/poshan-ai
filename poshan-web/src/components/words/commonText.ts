@@ -1,5 +1,7 @@
 /** Words that every part of the commercial service uses. */
 export const commonText = {
+  beta: 'Beta',
+  betaHint: 'No money is taken and no food is delivered.',
   loading: 'Loading…',
   failed: 'This could not be loaded',
   failedHint: 'Check your connection and try again.',

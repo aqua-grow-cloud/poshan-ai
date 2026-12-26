@@ -31,7 +31,8 @@ class PlatformIT extends IntegrationTest {
         HttpResponse<String> response = get("/api/v1/version");
 
         assertThat(response.statusCode()).isEqualTo(200);
-        assertThat(response.body()).isEqualTo("{\"version\":\"dev\",\"commit\":\"unknown\",\"commercial\":false}");
+        assertThat(response.body())
+                .isEqualTo("{\"version\":\"dev\",\"commit\":\"unknown\",\"commercial\":false,\"beta\":false}");
     }
 
     @Test

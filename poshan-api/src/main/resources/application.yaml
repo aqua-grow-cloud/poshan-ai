@@ -94,13 +94,13 @@ poshan:
     daily-limit: 5
     max-repeats: 2
     timeout-seconds: ${POSHAN_AI_TIMEOUT_SECONDS:60}
-  # The commercial service (ADR 0014). Off in the family pilot; on only in its own deployment.
+  # The commercial service (ADR 0014). Off unless an installation switches it on.
   commercial:
     enabled: ${POSHAN_COMMERCIAL_ENABLED:false}
     mail-from: ${POSHAN_MAIL_FROM:no-reply@poshan.localhost}
-    # No address service has been chosen yet: "fake" accepts every well-formed address and is for development only.
+    # No address service has been chosen yet: "fake" accepts every well-formed address: development and Beta only.
     address-lookup: ${POSHAN_ADDRESS_LOOKUP:disabled}
-    # No payment provider has been chosen yet: "fake" takes no money but says it did, and is for development only.
+    # No payment provider has been chosen yet: "fake" takes no money but says it did: development and Beta only.
     payment-provider: ${POSHAN_PAYMENT_PROVIDER:disabled}
     # Who sells, as it stands on invoices: company name, address and tax number, in one line.
     seller: ${POSHAN_SELLER:Seller details are not set}

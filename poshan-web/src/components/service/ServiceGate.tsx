@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { LoadingScreen, UnreachableScreen } from '@/components/layout/ConnectionStates'
-import { fetchIsCommercial, versionQueryKey } from '@/services/api/version'
+import { installation } from '@/services/api/version'
 
 type ServiceGateProps = {
   /** Shown where the commercial service is switched on. */
@@ -15,11 +15,7 @@ type ServiceGateProps = {
  * screen: where the commercial service is switched off, its addresses do not exist on the server either.
  */
 export function ServiceGate({ commercial, family }: ServiceGateProps) {
-  const { data, isPending, refetch } = useQuery({
-    queryKey: versionQueryKey,
-    queryFn: ({ signal }) => fetchIsCommercial(signal),
-    staleTime: Number.POSITIVE_INFINITY,
-  })
+  const { data, isPending, refetch } = useQuery(installation)
 
   if (isPending) {
     return <LoadingScreen>Opening Poshan AI.</LoadingScreen>
@@ -27,5 +23,5 @@ export function ServiceGate({ commercial, family }: ServiceGateProps) {
   if (data === undefined) {
     return <UnreachableScreen onRetry={() => void refetch()} />
   }
-  return data ? commercial : family
+  return data.commercial ? commercial : family
 }

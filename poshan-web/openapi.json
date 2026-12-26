@@ -13415,9 +13415,12 @@
           },
           "commercial" : {
             "type" : "boolean"
+          },
+          "beta" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "commercial", "commit", "version" ]
+        "required" : [ "beta", "commercial", "commit", "version" ]
       },
       "TermsResponse" : {
         "type" : "object",
