@@ -1,4 +1,4 @@
-# ADR 0014: The commercial service shares the pilot's code and runs on its own
+# ADR 0014: The commercial service shares the pilot's code
 
 Status: accepted (2026-12-25)
 
@@ -21,8 +21,10 @@ Decided for the implementation:
 - **One switch, off by default.** `poshan.commercial.enabled` (`POSHAN_COMMERCIAL_ENABLED`). Controllers and timed
   jobs of the commercial service carry `@ConditionalOnCommercial`; with the switch off their addresses answer 404
   and no scheduler starts. Its tables exist in every database, empty in the pilot, so there is one migration history.
-- **Its own deployment.** The commercial service gets its own installation, database and Keycloak realm. No customer
-  or partner shares a database with a pilot family. This deployment does not exist yet.
+- **The existing installation, as a Beta** (owner, 2026-12-26; replaces "its own deployment"). app.poshan.online is a
+  proof of concept without customers, so the commercial service is switched on there instead of in a second
+  installation. While payments are only pretended, every page says that it is a Beta. The family screens are not shown
+  there any more; their data stays. Decide again about a separate installation before the first real customer.
 - **An organisation is a tenant** (module `partner`), as a family is in the pilot: a nutritionist, a kitchen or a
   delivery company. A person can work for several, so the organisation id comes from the request, and counts only
   after `OrganisationAccessService.requireMember` has matched it with the caller's own membership. Another tenant's
@@ -52,7 +54,7 @@ Unchanged: adults only, no onboarding of people with food allergies, and no unsu
 - **A new repository:** a clean start, but sign-in, audit, catalogue, nutrition and the release pipeline would be built
   and maintained twice.
 - **One installation for both:** fewer things to run, but the pilot's private data and paying customers' data would
-  share a database and a login.
+  share a database and a login. Chosen for the Beta, where there are no customers yet.
 - **A message broker** (Kafka, RabbitMQ) for events, or a job library (Quartz, JobRunr): each is another system to
   run or a larger dependency. Postgres already gives the guarantees that are needed now.
 

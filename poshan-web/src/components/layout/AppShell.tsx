@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { BetaNotice } from '@/components/service/BetaNotice'
 import { APP_VERSION } from '@/utils/version'
 
 type AppShellProps = {
@@ -15,6 +16,7 @@ export function AppShell({ account, navigation, footer, children }: AppShellProp
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="border-b border-border bg-surface">
+        <BetaNotice />
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
           <div>
             <p className="text-lg font-semibold text-primary">Poshan AI</p>

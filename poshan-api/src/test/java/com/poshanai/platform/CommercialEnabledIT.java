@@ -14,6 +14,11 @@ class CommercialEnabledIT extends CommercialIntegrationTest {
     }
 
     @Test
+    void whereNoMoneyMovesTheServiceSaysThatItIsABeta() throws Exception {
+        assertThat(json(get("/api/v1/version")).get("beta").asBoolean()).isTrue();
+    }
+
+    @Test
     void aSignedInPersonSeesWhetherTheirEmailIsConfirmed() throws Exception {
         assertThat(ok("GET", "/api/v1/me", "alice", null).get("emailVerified").asBoolean())
                 .isTrue();

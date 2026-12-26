@@ -5361,6 +5361,7 @@ export interface components {
             version: string;
             commit: string;
             commercial: boolean;
+            beta: boolean;
         };
         TermsResponse: {
             customerTermsVersion: string;
