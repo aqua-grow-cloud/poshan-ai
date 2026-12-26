@@ -84,6 +84,7 @@ export const text = {
   },
   signUp: {
     title: 'Create an account',
+    haveAccount: 'Already have an account? Sign in instead. Signing up again does not change your password.',
     firstName: 'First name',
     firstNameMissing: 'Enter your first name.',
     lastName: 'Last name',
@@ -104,6 +105,7 @@ export const text = {
     submit: 'Create my account',
     done: 'Check your email',
     doneHint: 'We have sent you an email. Open the link in it to confirm your address, then sign in.',
+    doneHaveAccount: 'Did you already have an account? Your password has not changed: sign in with the one you had.',
   },
   terms: { title: 'Terms', version: (version: string) => `Version ${version}` },
   verify: {

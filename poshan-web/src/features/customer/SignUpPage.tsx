@@ -65,10 +65,11 @@ function SignUpForm({ termsVersion }: { termsVersion: string }) {
   })
 
   if (create.isSuccess) {
-    // The same words whether or not the address already has an account; the mail tells its owner.
+    // The same words whether or not the address already has an account, so they must be true for both.
     return (
       <StatusMessage title={words.done} action={<SignInButton size="lg" />}>
-        {words.doneHint}
+        <p>{words.doneHint}</p>
+        <p className="mt-2">{words.doneHaveAccount}</p>
       </StatusMessage>
     )
   }
@@ -80,6 +81,10 @@ function SignUpForm({ termsVersion }: { termsVersion: string }) {
       noValidate
     >
       <h1 className="text-2xl font-semibold">{words.title}</h1>
+      <div className="space-y-3 text-sm text-muted">
+        <p>{words.haveAccount}</p>
+        <SignInButton variant="outline" />
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={words.firstName} autoComplete="given-name" error={errors.firstName?.message} {...register('firstName')} />
         <Field label={words.lastName} autoComplete="family-name" error={errors.lastName?.message} {...register('lastName')} />
