@@ -147,6 +147,7 @@ function NewArea({ markets: known }: { markets: Market[] }) {
 }
 
 function Demand() {
+  const markets = useMarkets()
   const demand = useQuery({ queryKey: [...areasKey, 'demand'], queryFn: ({ signal }) => fetchDemand(signal) })
   return (
     <section className={card}>
@@ -159,13 +160,15 @@ function Demand() {
             <table className="mt-2 text-left text-sm">
               <thead>
                 <tr>
+                  <th className="pr-8 font-medium">{words.country}</th>
                   <th className="pr-8 font-medium">{words.postcode}</th>
                   <th className="font-medium">{words.requests}</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((row) => (
-                  <tr key={row.postcode}>
+                  <tr key={`${row.market} ${row.postcode}`}>
+                    <td className="pr-8">{markets.find(({ code }) => code === row.market)?.name ?? row.market}</td>
                     <td className="pr-8">{row.postcode}</td>
                     <td>{row.requests}</td>
                   </tr>

@@ -46,9 +46,7 @@ function Organisation({ organisation }: { organisation: MyOrganisation }) {
                   {kitchens.map((kitchen) => (
                     <li key={kitchen.id}>
                       <span className="font-medium">{kitchen.name}</span>
-                      <span className="block text-muted">
-                        {`${kitchen.street} ${kitchen.houseNumber}, ${kitchen.postcode} ${kitchen.city}`}
-                      </span>
+                      <span className="block text-muted">{kitchen.address}</span>
                     </li>
                   ))}
                 </ul>

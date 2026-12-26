@@ -92,8 +92,11 @@ function Address({ stop }: { stop: Stop }) {
         <>
           <address className="text-lg not-italic">
             <strong className="block">{address.recipientName}</strong>
-            <span className="block">{`${address.street} ${address.houseNumber}`}</span>
-            <span className="block">{`${address.postcode} ${address.city}`}</span>
+            {address.lines.map((line) => (
+              <span key={line} className="block">
+                {line}
+              </span>
+            ))}
           </address>
           {address.instructions ? (
             <div>

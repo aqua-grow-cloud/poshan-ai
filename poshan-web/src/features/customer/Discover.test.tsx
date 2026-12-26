@@ -50,15 +50,15 @@ describe('Discover', () => {
     expect(screen.queryByText(/28.80/)).not.toBeInTheDocument()
   })
 
-  it('asks the server only about a postcode of five digits', async () => {
+  it('asks the server only about a postcode that can exist', async () => {
     renderAt('/discover')
     await check('701')
 
-    expect(await screen.findByText('A postcode has five digits.')).toBeInTheDocument()
+    expect(await screen.findByText('A postcode in Germany looks like 70173.')).toBeInTheDocument()
   })
 
   it('says that we deliver and shows only the plans for that postcode', async () => {
-    answers('/coverage', { postcode: '70173', covered: true, areaId: 'a1' })
+    answers('/coverage', { market: 'DE', postcode: '70173', covered: true, areaId: 'a1' })
     server.use(
       http.get('*/api/v1/menu/plans', ({ request }) =>
         HttpResponse.json(new URL(request.url).searchParams.get('postcode') === '70173' ? [plan({ name: 'Local week' })] : []),
@@ -72,7 +72,7 @@ describe('Discover', () => {
   })
 
   it('offers no plan where we do not deliver, and asks a visitor to sign in to be told', async () => {
-    answers('/coverage', { postcode: '10115', covered: false, areaId: null })
+    answers('/coverage', { market: 'DE', postcode: '10115', covered: false, areaId: null })
     renderAt('/discover?postcode=10115')
 
     expect(await screen.findByText('We do not deliver to 10115 yet.')).toBeInTheDocument()
@@ -83,7 +83,7 @@ describe('Discover', () => {
 
   it('remembers a customer who wants to be told when the area opens', async () => {
     signedInAs(alice)
-    answers('/coverage', { postcode: '10115', covered: false, areaId: null })
+    answers('/coverage', { market: 'DE', postcode: '10115', covered: false, areaId: null })
     let asked: unknown
     server.use(
       http.post('*/api/v1/coverage/requests', async ({ request }) => {
@@ -95,7 +95,7 @@ describe('Discover', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Tell me when you deliver here' }))
 
     expect(await screen.findByText('We will send you an email when we deliver to 10115.')).toBeInTheDocument()
-    expect(asked).toEqual({ postcode: '10115' })
+    expect(asked).toEqual({ market: 'DE', postcode: '10115' })
   })
 
   it('says so when plans cannot be loaded', async () => {

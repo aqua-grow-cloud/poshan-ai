@@ -1,6 +1,7 @@
 package com.poshanai.partner.api;
 
 import com.poshanai.identity.api.CallerAccounts;
+import com.poshanai.market.PostalAddress;
 import com.poshanai.partner.CourierAvailabilityService;
 import com.poshanai.partner.CourierSlot;
 import com.poshanai.partner.HandledAllergen;
@@ -51,9 +52,10 @@ class PartnerSetupController {
     record KitchenRequest(
             @NotBlank @Size(max = 100) String name,
             @NotBlank @Size(max = 120) String street,
-            @NotBlank @Size(max = 20) String houseNumber,
+            @NotBlank @Size(max = 80) String houseNumber,
             @NotBlank @Size(max = 10) String postcode,
             @NotBlank @Size(max = 80) String city,
+            @Size(max = 80) @Schema(nullable = true) String region,
             @NotBlank @Size(max = 30) String phone,
             @Size(max = 1000) @Schema(nullable = true) String facilities,
             @NotNull Set<HandledAllergen> allergens) {}
@@ -100,10 +102,12 @@ class PartnerSetupController {
                 organisationId,
                 new NewKitchen(
                         request.name(),
-                        request.street(),
-                        request.houseNumber(),
-                        request.postcode(),
-                        request.city(),
+                        new PostalAddress(
+                                request.street(),
+                                request.houseNumber(),
+                                request.postcode(),
+                                request.city(),
+                                request.region()),
                         request.phone(),
                         request.facilities(),
                         request.allergens()));

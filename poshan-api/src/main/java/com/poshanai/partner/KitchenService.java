@@ -3,6 +3,8 @@ package com.poshanai.partner;
 import com.poshanai.audit.AuditAction;
 import com.poshanai.audit.AuditService;
 import com.poshanai.identity.AccountView;
+import com.poshanai.market.Market;
+import com.poshanai.market.MarketService;
 import com.poshanai.partner.internal.Kitchen;
 import com.poshanai.partner.internal.KitchenRepository;
 import com.poshanai.partner.internal.OrganisationMembershipRepository;
@@ -34,6 +36,7 @@ public class KitchenService {
     private final OrganisationMembershipRepository organisationMembershipRepository;
     private final OrganisationAccessService organisationAccessService;
     private final CoverageService coverageService;
+    private final MarketService marketService;
     private final AuditService auditService;
     private final Clock clock;
 
@@ -43,11 +46,17 @@ public class KitchenService {
         if (organisation.type() != OrganisationType.KITCHEN) {
             throw new BusinessRuleViolationException("Only a kitchen organisation can have kitchens.");
         }
+        NewKitchen checked = new NewKitchen(
+                input.name(),
+                marketService.require(organisation.market()).check(input.place()),
+                input.phone(),
+                input.facilities(),
+                input.allergens());
         UUID areaId = coverageService
-                .areaOf(input.postcode().strip(), organisation.market())
+                .areaOf(organisation.market(), checked.place().postcode())
                 .orElseThrow(() -> new BusinessRuleViolationException(
                         "This address is in none of our areas yet. Ask us about your area first."));
-        Kitchen kitchen = kitchenRepository.save(new Kitchen(organisationId, areaId, input, clock.instant()));
+        Kitchen kitchen = kitchenRepository.save(new Kitchen(organisationId, areaId, checked, clock.instant()));
         verificationRepository.save(
                 new Verification(organisationId, kitchen.getId(), OrganisationType.KITCHEN, clock.instant()));
         auditService.recordForOrganisation(
@@ -61,7 +70,7 @@ public class KitchenService {
         organisationAccessService.requireMember(caller, organisationId);
         return kitchenRepository.findByOrganisationIdOrderByName(organisationId).stream()
                 .filter(kitchen -> access(caller, kitchen).isPresent())
-                .map(KitchenService::toView)
+                .map(this::toView)
                 .toList();
     }
 
@@ -76,13 +85,13 @@ public class KitchenService {
 
     @Transactional(readOnly = true)
     public Optional<KitchenView> find(UUID kitchenId) {
-        return kitchenRepository.findById(kitchenId).map(KitchenService::toView);
+        return kitchenRepository.findById(kitchenId).map(this::toView);
     }
 
     @Transactional(readOnly = true)
     public List<KitchenView> inArea(UUID areaId) {
         return kitchenRepository.findByAreaIdOrderByName(areaId).stream()
-                .map(KitchenService::toView)
+                .map(this::toView)
                 .toList();
     }
 
@@ -107,15 +116,13 @@ public class KitchenService {
                         membership.getHygieneConfirmedAt() != null));
     }
 
-    private static KitchenView toView(Kitchen kitchen) {
+    private KitchenView toView(Kitchen kitchen) {
+        Market market = marketService.require(coverageService.marketOf(kitchen.getAreaId()));
         return new KitchenView(
                 kitchen.getId(),
                 kitchen.getOrganisationId(),
                 kitchen.getName(),
-                kitchen.getStreet(),
-                kitchen.getHouseNumber(),
-                kitchen.getPostcode(),
-                kitchen.getCity(),
+                String.join(", ", market.lines(kitchen.place())),
                 kitchen.getPhone(),
                 kitchen.getFacilities(),
                 kitchen.getAreaId(),

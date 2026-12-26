@@ -4,6 +4,7 @@ import com.poshanai.audit.AuditAction;
 import com.poshanai.audit.AuditService;
 import com.poshanai.customer.internal.DeliveryAddress;
 import com.poshanai.customer.internal.DeliveryAddressRepository;
+import com.poshanai.market.MarketService;
 import com.poshanai.servicearea.CoverageService;
 import com.poshanai.servicearea.CoverageView;
 import com.poshanai.servicearea.WeekClock;
@@ -25,6 +26,7 @@ public class AddressStore {
 
     private final DeliveryAddressRepository deliveryAddressRepository;
     private final CoverageService coverageService;
+    private final MarketService marketService;
     private final WeekClock weekClock;
     private final AuditService auditService;
     private final Clock clock;
@@ -79,7 +81,7 @@ public class AddressStore {
         }
         // The week is locked by the clock of the area we deliver to now, not of the one the customer moves to.
         return coverageService
-                .areaOf(earlier.getLast().getPostcode())
+                .areaOf(earlier.getLast().getMarket(), earlier.getLast().getPostcode())
                 .or(() -> Optional.ofNullable(newCoverage.areaId()))
                 .map(weekClock::firstOpenWeek)
                 .orElse(thisWeek);
@@ -87,16 +89,21 @@ public class AddressStore {
 
     private AddressView toView(DeliveryAddress address) {
         return new AddressView(
+                address.getMarket(),
                 address.getRecipientName(),
                 address.getStreet(),
                 address.getHouseNumber(),
                 address.getPostcode(),
                 address.getCity(),
+                address.getRegion(),
+                marketService.require(address.getMarket()).lines(address.place()),
                 address.getPhone(),
                 address.getInstructions(),
                 address.isUnattendedAllowed(),
                 address.isVerified(),
-                coverageService.check(address.getPostcode()).covered(),
+                coverageService
+                        .check(address.getMarket(), address.getPostcode())
+                        .covered(),
                 address.getValidFromWeek());
     }
 }

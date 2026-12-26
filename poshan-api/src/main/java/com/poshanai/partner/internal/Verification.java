@@ -47,6 +47,12 @@ public class Verification extends AssignedIdEntity {
 
     private String iban;
 
+    @Column(name = "account_number")
+    private String accountNumber;
+
+    @Column(name = "bank_code")
+    private String bankCode;
+
     @Column(name = "public_title")
     private String publicTitle;
 
@@ -87,13 +93,15 @@ public class Verification extends AssignedIdEntity {
     }
 
     /** What was checked stays as it was checked: details change only before the check or when more was asked for. */
-    public void describe(VerificationDetails details, Instant now) {
+    public void describe(VerificationDetails details, BankAccount account, Instant now) {
         if (status != VerificationStatus.DRAFT && status != VerificationStatus.MORE_NEEDED) {
             throw new BusinessRuleViolationException("These details are being checked or have been checked already.");
         }
         this.legalName = details.legalName();
         this.taxNumber = details.taxNumber();
-        this.iban = details.iban();
+        this.iban = account.iban();
+        this.accountNumber = account.accountNumber();
+        this.bankCode = account.bankCode();
         this.publicTitle = details.publicTitle();
         this.qualification = details.qualification();
         this.issuer = details.issuer();
@@ -117,12 +125,22 @@ public class Verification extends AssignedIdEntity {
     public boolean isComplete() {
         return legalName != null
                 && taxNumber != null
-                && iban != null
+                && hasBankAccount()
                 && switch (type) {
                     case NUTRITIONIST -> publicTitle != null && qualification != null && issuer != null;
                     case KITCHEN -> true;
                     case DELIVERY -> vehicle != null;
                 };
+    }
+
+    public boolean hasBankAccount() {
+        return iban != null || accountNumber != null;
+    }
+
+    /** The last four characters, enough to recognise the account by; null without one. */
+    public String accountEnding() {
+        String number = iban != null ? iban : accountNumber;
+        return number == null ? null : number.substring(number.length() - 4);
     }
 
     private void moveTo(VerificationStatus target, Instant now) {

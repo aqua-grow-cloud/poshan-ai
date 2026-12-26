@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { CountryChoice } from './CountryChoice'
 import { CustomerShell } from './CustomerShell'
 import { text } from './text'
 
@@ -11,6 +12,7 @@ export function HomePage() {
         <section className="max-w-2xl space-y-4">
           <h1 className="text-3xl font-semibold text-balance sm:text-4xl">{text.home.title}</h1>
           <p className="text-muted">{text.home.intro}</p>
+          <CountryChoice />
           <Button asChild size="lg">
             <Link to="/discover">{text.home.discover}</Link>
           </Button>

@@ -81,7 +81,7 @@ public abstract class CommercialIntegrationTest extends IntegrationTest {
 
     /** Also after each test: the pilot's tests delete ingredients, which nothing may refer to then. */
     private void wipe() {
-        jdbcTemplate.execute("TRUNCATE partner.organisation, servicearea.area, servicearea.postcode_demand,"
+        jdbcTemplate.execute("TRUNCATE partner.organisation, servicearea.area, servicearea.postcode_interest,"
                 + " servicearea.opening_request, settings.parameter_change, customer.delivery_address,"
                 + " identity.staff_permission, identity.email_verification, notification.message,"
                 + " offering.ingredient_unit, customer.dietary_profile, payment.charge, fulfilment.recall,"
@@ -212,20 +212,31 @@ public abstract class CommercialIntegrationTest extends IntegrationTest {
     }
 
     protected UUID kitchen(String owner, UUID organisationId, String name, String postcode) throws Exception {
-        return uuid(
-                ok(
-                        "POST",
-                        "/api/v1/organisations/" + organisationId + "/kitchens",
-                        owner,
-                        Map.of(
-                                "name", name,
-                                "street", "Herdweg",
-                                "houseNumber", "1",
+        String market = jdbcTemplate.queryForObject(
+                "SELECT market FROM partner.organisation WHERE id = ?", String.class, organisationId);
+        Map<String, Object> kitchen = place(market, postcode);
+        if (market.equals("DE")) {
+            kitchen.putAll(Map.of("street", "Herdweg", "houseNumber", "1")); // Not where the customers live.
+        }
+        kitchen.putAll(Map.of("name", name, "phone", "+49 711 1234567", "allergens", List.of("MILK")));
+        return uuid(ok("POST", "/api/v1/organisations/" + organisationId + "/kitchens", owner, kitchen), "id");
+    }
+
+    /** A place as it is written in that country. */
+    protected static Map<String, Object> place(String market, String postcode) {
+        return new HashMap<>(
+                market.equals("IN")
+                        ? Map.of(
+                                "houseNumber", "Flat 4B, Lotus Residency",
+                                "street", "Road 12, Banjara Hills",
                                 "postcode", postcode,
-                                "city", "Stuttgart",
-                                "phone", "+49 711 1234567",
-                                "allergens", List.of("MILK"))),
-                "id");
+                                "city", "Hyderabad",
+                                "region", "Telangana")
+                        : Map.of(
+                                "street", "Königstraße",
+                                "houseNumber", "10a",
+                                "postcode", postcode,
+                                "city", "Stuttgart"));
     }
 
     protected UUID verificationOf(String owner, UUID organisationId, UUID kitchenId) throws Exception {
@@ -249,6 +260,14 @@ public abstract class CommercialIntegrationTest extends IntegrationTest {
                 "issuer", "Regierungspräsidium Stuttgart",
                 "vehicle", "BICYCLE",
                 "insulatedTransport", true));
+        return details;
+    }
+
+    protected static Map<String, Object> indianDetails() {
+        Map<String, Object> details = details();
+        details.remove("iban");
+        details.put("accountNumber", "001234567890");
+        details.put("bankCode", "SBIN0001234");
         return details;
     }
 
@@ -288,7 +307,16 @@ public abstract class CommercialIntegrationTest extends IntegrationTest {
     }
 
     protected void submitComplete(String owner, UUID verificationId, String type) throws Exception {
-        ok("PUT", "/api/v1/verifications/" + verificationId + "/details", owner, details());
+        String market = jdbcTemplate.queryForObject(
+                "SELECT o.market FROM partner.organisation o JOIN partner.verification v ON v.organisation_id = o.id"
+                        + " WHERE v.id = ?",
+                String.class,
+                verificationId);
+        ok(
+                "PUT",
+                "/api/v1/verifications/" + verificationId + "/details",
+                owner,
+                market.equals("IN") ? indianDetails() : details());
         for (String document : mandatoryDocuments(type)) {
             assertThat(upload(owner, verificationId, document, "application/pdf", PDF)
                             .statusCode())
@@ -353,15 +381,18 @@ public abstract class CommercialIntegrationTest extends IntegrationTest {
     }
 
     protected Map<String, Object> address(String postcode) {
-        return new HashMap<>(Map.of(
+        return addressIn(market(), postcode);
+    }
+
+    protected static Map<String, Object> addressIn(String market, String postcode) {
+        Map<String, Object> address = place(market, postcode);
+        address.putAll(Map.of(
+                "market", market,
                 "recipientName", "Test Person",
-                "street", "Königstraße",
-                "houseNumber", "10a",
-                "postcode", postcode,
-                "city", "Stuttgart",
                 "phone", "+49 171 1234567",
                 "instructions", "Second floor",
                 "unattendedAllowed", false));
+        return address;
     }
 
     /** A published ingredient with 10 g protein, 10 g carbohydrate and 2 g fat per 100 g, so 98 kcal. */

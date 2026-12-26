@@ -6,7 +6,10 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-/** @param ibanEnding the last four characters only; the full number is never shown again */
+/**
+ * @param accountEnding the last four characters only; the full number is never shown again
+ * @param bankCode which branch of which bank, in countries without an IBAN
+ */
 public record VerificationView(
         UUID id,
         UUID organisationId,
@@ -20,7 +23,8 @@ public record VerificationView(
         @Schema(nullable = true) Instant decidedAt,
         @Schema(nullable = true) String legalName,
         @Schema(nullable = true) String taxNumber,
-        @Schema(nullable = true) String ibanEnding,
+        @Schema(nullable = true) String accountEnding,
+        @Schema(nullable = true) String bankCode,
         @Schema(nullable = true) String publicTitle,
         @Schema(nullable = true) String qualification,
         @Schema(nullable = true) String issuer,

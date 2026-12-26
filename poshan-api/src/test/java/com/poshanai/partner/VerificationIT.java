@@ -158,7 +158,7 @@ class VerificationIT extends CommercialIntegrationTest {
                 .isEqualTo(400);
 
         HttpResponse<String> saved = call("PUT", VERIFICATIONS + verification + "/details", "alice", details());
-        assertThat(saved.body()).contains("\"ibanEnding\":\"3000\"").doesNotContain(IBAN);
+        assertThat(saved.body()).contains("\"accountEnding\":\"3000\"").doesNotContain(IBAN);
     }
 
     @Test

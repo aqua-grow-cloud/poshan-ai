@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
+import { AddressFields } from '@/components/market/AddressFields'
+import { useMarket } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/input'
 import { card, Checkbox, Loaded, TextLink } from '@/components/ui/parts'
@@ -12,7 +14,7 @@ import { createKitchen, verificationsKey } from './api'
 import { text } from './text'
 
 const words = text.kitchens
-const EMPTY = { name: '', street: '', houseNumber: '', postcode: '', city: '', phone: '', facilities: '' }
+const EMPTY = { name: '', street: '', houseNumber: '', postcode: '', city: '', region: '', phone: '', facilities: '' }
 
 export function KitchensPage() {
   return (
@@ -45,7 +47,7 @@ function Kitchens({ organisationId }: { organisationId: string }) {
                 <TextLink to={`/work/${organisationId}/kitchens/${item.id}`} className="font-medium">
                   {item.name}
                 </TextLink>
-                <p className="text-sm text-muted">{`${item.street} ${item.houseNumber}, ${item.postcode} ${item.city}`}</p>
+                <p className="text-sm text-muted">{item.address}</p>
               </li>
             ))}
           </ul>
@@ -56,6 +58,7 @@ function Kitchens({ organisationId }: { organisationId: string }) {
 }
 
 function NewKitchen({ organisationId }: { organisationId: string }) {
+  const market = useMarket()
   const [values, setValues] = useState(EMPTY)
   const [allergens, setAllergens] = useState<Allergen[]>([])
   const create = useAction(
@@ -66,30 +69,22 @@ function NewKitchen({ organisationId }: { organisationId: string }) {
       setAllergens([])
     },
   )
-  const field = (key: keyof typeof EMPTY, maxLength: number) => ({
-    label: words[key],
-    maxLength,
+  const bind = (key: keyof typeof EMPTY) => ({
     value: values[key],
     onChange: (event: { target: { value: string } }) => setValues({ ...values, [key]: event.target.value }),
   })
+  const field = (key: 'name' | 'phone' | 'facilities', maxLength: number) => ({ label: words[key], maxLength, ...bind(key) })
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    create.mutate({ ...values, facilities: values.facilities.trim() || null, allergens })
+    create.mutate({ ...values, region: values.region || null, facilities: values.facilities.trim() || null, allergens })
   }
 
   return (
     <form onSubmit={submit} aria-label={words.add} className={`${card} max-w-xl space-y-4`}>
       <h2 className="text-lg font-semibold">{words.add}</h2>
       <Field {...field('name', 100)} required />
-      <div className="grid grid-cols-[1fr_6rem] gap-3">
-        <Field {...field('street', 120)} required />
-        <Field {...field('houseNumber', 20)} required />
-      </div>
-      <div className="grid grid-cols-[7rem_1fr] gap-3">
-        <Field {...field('postcode', 10)} required inputMode="numeric" />
-        <Field {...field('city', 80)} required />
-      </div>
+      <AddressFields market={market} bind={(key) => ({ ...bind(key), required: true })} />
       <Field {...field('phone', 30)} required type="tel" />
       <Field {...field('facilities', 1000)} />
       <fieldset>

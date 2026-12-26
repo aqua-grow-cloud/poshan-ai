@@ -145,7 +145,7 @@ setup('sample plans and meals', async ({ browser, request }) => {
   }
 
   const postcode = POSTCODES[0]
-  const plans = (await (await request.get(`/api/v1/menu/plans?postcode=${postcode}`)).json()) as { name: string }[]
+  const plans = (await (await request.get(`/api/v1/menu/plans?market=DE&postcode=${postcode}`)).json()) as { name: string }[]
   if (plans.some((plan) => plan.name === PLAN)) {
     return
   }

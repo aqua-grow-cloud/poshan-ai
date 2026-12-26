@@ -9,7 +9,8 @@ import com.poshanai.identity.ConsentType;
 import com.poshanai.identity.StaffAccessService;
 import com.poshanai.identity.StaffPermission;
 import com.poshanai.identity.UserAccountService;
-import com.poshanai.partner.internal.Iban;
+import com.poshanai.market.MarketService;
+import com.poshanai.partner.internal.BankAccount;
 import com.poshanai.partner.internal.Kitchen;
 import com.poshanai.partner.internal.KitchenRepository;
 import com.poshanai.partner.internal.Organisation;
@@ -47,6 +48,8 @@ public class VerificationService {
     private final PartnerDocumentRepository partnerDocumentRepository;
     private final OrganisationRepository organisationRepository;
     private final KitchenRepository kitchenRepository;
+    private final OrganisationMarketService organisationMarketService;
+    private final MarketService marketService;
     private final OrganisationAccessService organisationAccessService;
     private final PartnerEligibilityService partnerEligibilityService;
     private final StaffAccessService staffAccessService;
@@ -67,17 +70,11 @@ public class VerificationService {
     @Transactional
     public VerificationView describe(AccountView caller, UUID verificationId, VerificationDetails details) {
         Verification verification = own(caller, verificationId);
-        verification.describe(
-                new VerificationDetails(
-                        details.legalName(),
-                        details.taxNumber(),
-                        details.iban() == null ? null : Iban.clean(details.iban()),
-                        details.publicTitle(),
-                        details.qualification(),
-                        details.issuer(),
-                        details.vehicle(),
-                        details.insulatedTransport()),
-                clock.instant());
+        BankAccount account = new BankAccount(details.iban(), details.accountNumber(), details.bankCode())
+                .check(marketService
+                        .require(organisationMarketService.of(verification.getOrganisationId()))
+                        .bankAccount());
+        verification.describe(details, account, clock.instant());
         record(AuditAction.PARTNER_DETAILS_CHANGED, caller, verification, Map.of());
         return toView(verification);
     }
@@ -246,7 +243,6 @@ public class VerificationService {
     }
 
     private VerificationView toView(Verification verification) {
-        String iban = verification.getIban();
         Organisation organisation = organisationRepository
                 .findById(verification.getOrganisationId())
                 .orElseThrow();
@@ -268,7 +264,8 @@ public class VerificationService {
                 verification.getDecidedAt(),
                 verification.getLegalName(),
                 verification.getTaxNumber(),
-                iban == null ? null : iban.substring(iban.length() - 4),
+                verification.accountEnding(),
+                verification.getBankCode(),
                 verification.getPublicTitle(),
                 verification.getQualification(),
                 verification.getIssuer(),

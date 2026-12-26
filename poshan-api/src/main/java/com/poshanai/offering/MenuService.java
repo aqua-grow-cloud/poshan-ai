@@ -3,6 +3,7 @@ package com.poshanai.offering;
 import com.poshanai.customer.DietaryProfile;
 import com.poshanai.customer.DietaryProfileService;
 import com.poshanai.identity.AccountView;
+import com.poshanai.market.Market;
 import com.poshanai.market.MarketService;
 import com.poshanai.offering.internal.Plan;
 import com.poshanai.offering.internal.PlanRepository;
@@ -53,7 +54,8 @@ public class MenuService {
 
     /** @param caller null for a visitor; a customer's own diet and exclusions always apply */
     @Transactional(readOnly = true)
-    public MenuMealsView meals(AccountView caller, MenuCriteria criteria) {
+    public MenuMealsView meals(AccountView caller, String marketCode, MenuCriteria criteria) {
+        Market market = marketService.require(marketCode);
         Map<String, Predicate<MealOffer>> filters = new LinkedHashMap<>();
         if (caller != null) {
             DietaryProfile profile = dietaryProfileService.mine(caller);
@@ -97,7 +99,7 @@ public class MenuService {
                     meal -> meal.nutritionist().organisationId().equals(criteria.nutritionistId()));
         }
         List<MealOffer> all = mealOfferService.sellableToday().stream()
-                .filter(meal -> marketService.isOpen(meal.market()))
+                .filter(meal -> market.open() && meal.market().equals(marketCode))
                 .toList();
         List<MealOffer> found = all.stream()
                 .filter(meal -> filters.values().stream().allMatch(filter -> filter.test(meal)))
@@ -122,10 +124,11 @@ public class MenuService {
 
     /** @param postcode null for every plan; otherwise only plans that can be cooked for this address */
     @Transactional(readOnly = true)
-    public List<MenuPlanView> plans(String postcode) {
+    public List<MenuPlanView> plans(String market, String postcode) {
+        marketService.require(market);
         UUID areaId = null;
         if (postcode != null && !postcode.isBlank()) {
-            CoverageView coverage = coverageService.check(postcode);
+            CoverageView coverage = coverageService.check(market, postcode);
             if (!coverage.covered()) {
                 return List.of();
             }
@@ -135,6 +138,7 @@ public class MenuService {
         return planVersionRepository.findWithStatus(ContentStatus.PUBLISHED).stream()
                 .map(this::toView)
                 .flatMap(Optional::stream)
+                .filter(plan -> plan.market().equals(market))
                 .filter(plan -> area == null || isCookedIn(plan, area))
                 .toList();
     }

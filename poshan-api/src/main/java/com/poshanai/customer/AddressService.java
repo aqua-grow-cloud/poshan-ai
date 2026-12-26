@@ -2,6 +2,7 @@ package com.poshanai.customer;
 
 import com.poshanai.identity.AccountView;
 import com.poshanai.identity.UserAccountService;
+import com.poshanai.market.MarketService;
 import com.poshanai.platform.ExternalServiceException;
 import com.poshanai.platform.InvalidInputException;
 import com.poshanai.servicearea.CoverageService;
@@ -24,6 +25,7 @@ public class AddressService {
     private final AddressLookup addressLookup;
     private final AddressStore addressStore;
     private final CoverageService coverageService;
+    private final MarketService marketService;
     private final UserAccountService userAccountService;
 
     /** The addresses in use now and from a later week on, earliest first. */
@@ -36,15 +38,23 @@ public class AddressService {
         if (!PHONE.matcher(input.phone().strip()).matches()) {
             throw new InvalidInputException("This is not a phone number.");
         }
-        CoverageView coverage = coverageService.check(input.postcode());
-        return addressStore.save(caller.id(), input, coverage, locate(input));
+        AddressInput checked = new AddressInput(
+                input.market(),
+                input.recipientName(),
+                marketService.require(input.market()).check(input.place()),
+                input.phone(),
+                input.instructions(),
+                input.unattendedAllowed());
+        CoverageView coverage =
+                coverageService.check(checked.market(), checked.place().postcode());
+        return addressStore.save(caller.id(), checked, coverage, locate(checked));
     }
 
     /** Null when nobody could say: the address is kept but cannot be ordered to until it is confirmed. */
     private Coordinates locate(AddressInput input) {
         try {
             return addressLookup
-                    .locate(input.street(), input.houseNumber(), input.postcode(), input.city())
+                    .locate(input.market(), input.place())
                     .orElseThrow(() ->
                             new InvalidInputException("We cannot find this address. Check it for typing errors."));
         } catch (ExternalServiceException unavailable) {

@@ -16,9 +16,9 @@ public interface AreaRepository extends Repository<Area, UUID> {
 
     List<Area> findAllByOrderByName();
 
-    @Query("select a from Area a join a.postcodes p where p = :postcode")
-    Optional<Area> findByPostcode(@Param("postcode") String postcode);
+    @Query("select a from Area a join a.postcodes p where a.market = :market and p.postcode = :postcode")
+    Optional<Area> findByPostcode(@Param("market") String market, @Param("postcode") String postcode);
 
-    @Query("select a from Area a join a.postcodes p where p in :postcodes")
-    List<Area> findByPostcodes(@Param("postcodes") Collection<String> postcodes);
+    @Query("select a from Area a join a.postcodes p where a.market = :market and p.postcode in :postcodes")
+    List<Area> findByPostcodes(@Param("market") String market, @Param("postcodes") Collection<String> postcodes);
 }

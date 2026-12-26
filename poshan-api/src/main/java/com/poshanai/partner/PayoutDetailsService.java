@@ -18,7 +18,7 @@ public class PayoutDetailsService {
     @Transactional(readOnly = true)
     public boolean known(UUID organisationId) {
         return verificationRepository.findByOrganisationId(organisationId).stream()
-                .anyMatch(verification -> verification.getIban() != null
+                .anyMatch(verification -> verification.hasBankAccount()
                         && EnumSet.of(VerificationStatus.APPROVED, VerificationStatus.SUSPENDED)
                                 .contains(verification.getStatus()));
     }

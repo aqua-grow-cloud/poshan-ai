@@ -22,7 +22,7 @@ export type Area = z.infer<typeof areaSchema>
 export const areasKey = ['staff', 'areas'] as const
 export const fetchAreas = (signal?: AbortSignal) => apiRequest(`${operator}/areas`, z.array(areaSchema), { signal })
 export const fetchDemand = (signal?: AbortSignal) =>
-  apiRequest(`${operator}/areas/demand`, z.array(z.object({ postcode: z.string(), requests: z.number() })), { signal })
+  apiRequest(`${operator}/areas/demand`, z.array(z.object({ market: z.string(), postcode: z.string(), requests: z.number() })), { signal })
 export const fetchReadiness = (areaId: string, signal?: AbortSignal) =>
   apiRequest(`${operator}/areas/${id(areaId)}/readiness`, z.object({ ready: z.boolean(), missing: z.array(z.string()) }), {
     signal,

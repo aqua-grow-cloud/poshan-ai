@@ -205,11 +205,13 @@ describe('Getting started', () => {
     expect(await screen.findByRole('link', { name: 'Continue with Vegetarian week' })).toBeInTheDocument()
     expect(sent).toEqual([
       {
+        market: 'DE',
         recipientName: 'Alice Example',
         street: 'Herdweg',
         houseNumber: '1',
         postcode: '70173',
         city: 'Stuttgart',
+        region: null,
         phone: '+49 711 1234567',
         instructions: '',
         unattendedAllowed: false,
@@ -244,7 +246,7 @@ describe('Choosing a plan', () => {
 describe('Account', () => {
   it('changes the address later and says from when it counts', async () => {
     signedInAs(alice)
-    customerHas({ addresses: [address, { ...address, street: 'Seestraße', validFromWeek: '2027-01-11' }] })
+    customerHas({ addresses: [address, { ...address, street: 'Seestraße', lines: ['Seestraße 1', '70173 Stuttgart'], validFromWeek: '2027-01-11' }] })
     records('put', '/me/addresses', () => HttpResponse.json(address))
     renderAt('/account')
 

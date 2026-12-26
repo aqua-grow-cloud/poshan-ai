@@ -21,8 +21,14 @@ public class MarketService {
                         entry.getValue().name(),
                         entry.getValue().currency(),
                         entry.getValue().timeZone(),
+                        entry.getValue().postcodeName(),
                         entry.getValue().postcodePattern(),
                         entry.getValue().postcodeExample(),
+                        entry.getValue().regions() == null
+                                ? List.of()
+                                : List.copyOf(entry.getValue().regions()),
+                        entry.getValue().addressForm(),
+                        entry.getValue().bankAccount(),
                         entry.getValue().highestPriceCents(),
                         entry.getValue().open()))
                 .sorted(Comparator.comparing(Market::code))
@@ -40,7 +46,12 @@ public class MarketService {
                         market.name(),
                         market.currency().getCurrencyCode(),
                         market.timeZone().getId(),
+                        market.postcodeName(),
+                        market.postcodePattern().pattern(),
                         market.postcodeExample(),
+                        market.regions(),
+                        market.addressForm(),
+                        market.bankAccount(),
                         market.open()))
                 .toList();
     }

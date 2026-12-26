@@ -1,5 +1,6 @@
 package com.poshanai.partner.internal;
 
+import com.poshanai.market.PostalAddress;
 import com.poshanai.partner.NewKitchen;
 import com.poshanai.platform.AssignedIdEntity;
 import com.poshanai.platform.Ids;
@@ -42,6 +43,8 @@ public class Kitchen extends AssignedIdEntity {
     @Column(nullable = false)
     private String city;
 
+    private String region;
+
     @Column(nullable = false)
     private String phone;
 
@@ -68,14 +71,19 @@ public class Kitchen extends AssignedIdEntity {
         this.organisationId = organisationId;
         this.areaId = areaId;
         this.name = kitchen.name().strip();
-        this.street = kitchen.street().strip();
-        this.houseNumber = kitchen.houseNumber().strip();
-        this.postcode = kitchen.postcode().strip();
-        this.city = kitchen.city().strip();
+        this.street = kitchen.place().street();
+        this.houseNumber = kitchen.place().houseNumber();
+        this.postcode = kitchen.place().postcode();
+        this.city = kitchen.place().city();
+        this.region = kitchen.place().region();
         this.phone = kitchen.phone().strip();
         this.facilities =
                 kitchen.facilities() == null ? "" : kitchen.facilities().strip();
         kitchen.allergens().forEach(allergen -> this.allergens.add(allergen.name()));
         this.createdAt = now;
+    }
+
+    public PostalAddress place() {
+        return new PostalAddress(street, houseNumber, postcode, city, region);
     }
 }

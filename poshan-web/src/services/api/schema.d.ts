@@ -3691,7 +3691,9 @@ export interface components {
         DetailsRequest: {
             legalName: string;
             taxNumber: string;
-            iban: string;
+            iban?: string | null;
+            accountNumber?: string | null;
+            bankCode?: string | null;
             publicTitle?: string | null;
             qualification?: string | null;
             issuer?: string | null;
@@ -3733,7 +3735,8 @@ export interface components {
             decidedAt?: string | null;
             legalName?: string | null;
             taxNumber?: string | null;
-            ibanEnding?: string | null;
+            accountEnding?: string | null;
+            bankCode?: string | null;
             publicTitle?: string | null;
             qualification?: string | null;
             issuer?: string | null;
@@ -3918,10 +3921,7 @@ export interface components {
         };
         DeliveryAddress: {
             recipientName: string;
-            street: string;
-            houseNumber: string;
-            postcode: string;
-            city: string;
+            lines: string[];
             phone: string;
             instructions: string;
             unattendedAllowed: boolean;
@@ -4293,21 +4293,26 @@ export interface components {
             saved: boolean;
         };
         AddressRequest: {
+            market: string;
             recipientName: string;
             street: string;
             houseNumber: string;
             postcode: string;
             city: string;
+            region?: string | null;
             phone: string;
             instructions?: string | null;
             unattendedAllowed?: boolean;
         };
         AddressView: {
+            market: string;
             recipientName: string;
             street: string;
             houseNumber: string;
             postcode: string;
             city: string;
+            region?: string | null;
+            lines: string[];
             phone: string;
             instructions: string;
             unattendedAllowed: boolean;
@@ -4416,6 +4421,7 @@ export interface components {
             houseNumber: string;
             postcode: string;
             city: string;
+            region?: string | null;
             phone: string;
             facilities?: string | null;
             allergens: ("CELERY" | "CEREALS_CONTAINING_GLUTEN" | "CRUSTACEANS" | "EGGS" | "FISH" | "LUPIN" | "MILK" | "MOLLUSCS" | "MUSTARD" | "NUTS" | "PEANUTS" | "SESAME" | "SOYBEANS" | "SULPHITES")[];
@@ -4426,10 +4432,7 @@ export interface components {
             /** Format: uuid */
             organisationId: string;
             name: string;
-            street: string;
-            houseNumber: string;
-            postcode: string;
-            city: string;
+            address: string;
             phone: string;
             facilities: string;
             /** Format: uuid */
@@ -5344,6 +5347,7 @@ export interface components {
             declarationVersion?: string | null;
         };
         OpeningRequest: {
+            market: string;
             postcode: string;
         };
         WithdrawRequest: {
@@ -5689,6 +5693,7 @@ export interface components {
             reason?: "CUSTOMER" | "WISHES" | "NOT_AVAILABLE" | "NO_WINDOW" | "NO_ADDRESS" | "NOT_PAID" | "ENDED" | "SAFETY" | "NO_KITCHEN" | "KITCHEN_FAILED" | "NO_COURIER" | "DELIVERY_FAILED" | "CUSTOMER_ABSENT" | null;
         };
         PostcodeDemandView: {
+            market: string;
             postcode: string;
             /** Format: int64 */
             requests: number;
@@ -5768,7 +5773,14 @@ export interface components {
             name: string;
             currency: string;
             timeZone: string;
+            postcodeName: string;
+            postcodePattern: string;
             postcodeExample: string;
+            regions: string[];
+            /** @enum {string} */
+            addressForm: "STREET_AND_NUMBER" | "BUILDING_AND_STREET";
+            /** @enum {string} */
+            bankAccount: "IBAN" | "ACCOUNT_AND_IFSC";
             open: boolean;
         };
         BoxLabel: {
@@ -5796,6 +5808,7 @@ export interface components {
             reheating?: string | null;
         };
         CoverageView: {
+            market: string;
             postcode: string;
             covered: boolean;
             /** Format: uuid */
@@ -11157,7 +11170,8 @@ export interface operations {
     };
     menuPlans: {
         parameters: {
-            query?: {
+            query: {
+                market: string;
                 postcode?: string;
             };
             header?: never;
@@ -11201,7 +11215,8 @@ export interface operations {
     };
     menuMeals: {
         parameters: {
-            query?: {
+            query: {
+                market: string;
                 text?: string;
                 category?: "BREAKFAST" | "MORNING_DRINK" | "LUNCH" | "AFTERNOON_SNACK" | "DINNER";
                 diet?: "VEGETARIAN" | "VEGAN";
@@ -11708,6 +11723,7 @@ export interface operations {
     checkCoverage: {
         parameters: {
             query: {
+                market: string;
                 postcode: string;
             };
             header?: never;

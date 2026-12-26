@@ -133,10 +133,11 @@ function AddressSection({ addresses, recipientName }: { addresses: Address[]; re
   const lines = (address: Address) => (
     <address className="text-sm not-italic">
       {address.recipientName}
-      <br />
-      {address.street} {address.houseNumber}
-      <br />
-      {address.postcode} {address.city}
+      {address.lines.map((line) => (
+        <span key={line} className="block">
+          {line}
+        </span>
+      ))}
       {address.covered ? null : <span className="block text-danger">{text.address.notCovered(address.postcode)}</span>}
       {address.verified ? null : <span className="block text-danger">{text.address.unchecked}</span>}
     </address>

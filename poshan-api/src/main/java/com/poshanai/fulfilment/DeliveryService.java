@@ -423,7 +423,7 @@ public class DeliveryService {
         return new OfferView(
                 offer.getId(),
                 kitchen.name(),
-                RunViews.address(kitchen),
+                kitchen.address(),
                 stops.stream().map(Delivery::getPostcode).distinct().sorted().toList(),
                 stops.size(),
                 run.getPickupAt(),

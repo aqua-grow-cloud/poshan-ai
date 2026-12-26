@@ -74,7 +74,7 @@ flowchart TB
     ordering --> offering & payment & customer & partner & servicearea & settings & identity
     offering --> customer & partner & catalogue & nutrition & servicearea & market & settings & identity
     payment --> partner & market & identity
-    customer --> catalogue & servicearea & identity
+    customer --> catalogue & servicearea & market & identity
     partner --> servicearea & market & settings & identity
     servicearea --> market & settings & identity
     settings --> market & identity

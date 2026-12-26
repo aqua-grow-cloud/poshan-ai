@@ -102,7 +102,7 @@ public class Checkout {
         Optional<UUID> area = addressStore
                 .forWeek(userId, request.startWeek())
                 .filter(address -> address.verified() && address.covered())
-                .flatMap(address -> coverageService.areaOf(address.postcode()));
+                .flatMap(address -> coverageService.areaOf(address.market(), address.postcode()));
         if (area.isEmpty()) {
             blockers.add("Please enter a delivery address in an area where we deliver.");
         }
@@ -179,7 +179,7 @@ public class Checkout {
         }
         UUID areaId = addressStore
                 .forWeek(userId, request.startWeek())
-                .flatMap(address -> coverageService.areaOf(address.postcode()))
+                .flatMap(address -> coverageService.areaOf(address.market(), address.postcode()))
                 .orElseThrow();
         Subscription subscription = subscriptionRepository.save(new Subscription(
                 userId,
@@ -269,8 +269,7 @@ public class Checkout {
     public String recipient(UUID userId, LocalDate week) {
         return addressStore
                 .forWeek(userId, week)
-                .map(address -> address.recipientName() + ", " + address.street() + " " + address.houseNumber() + ", "
-                        + address.postcode() + " " + address.city())
+                .map(address -> address.recipientName() + ", " + String.join(", ", address.lines()))
                 .orElse("");
     }
 
@@ -287,7 +286,9 @@ public class Checkout {
         return addresses.isEmpty()
                 ? List.of()
                 : coverageService
-                        .areaOf(addresses.getLast().postcode())
+                        .areaOf(
+                                addresses.getLast().market(),
+                                addresses.getLast().postcode())
                         .map(this::openWeeks)
                         .orElse(List.of());
     }

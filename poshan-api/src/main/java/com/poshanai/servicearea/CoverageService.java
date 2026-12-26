@@ -2,9 +2,9 @@ package com.poshanai.servicearea;
 
 import com.poshanai.identity.AccountView;
 import com.poshanai.identity.UserAccountService;
+import com.poshanai.market.Market;
 import com.poshanai.market.MarketService;
 import com.poshanai.platform.BusinessRuleViolationException;
-import com.poshanai.platform.InvalidInputException;
 import com.poshanai.servicearea.internal.Area;
 import com.poshanai.servicearea.internal.AreaRepository;
 import com.poshanai.servicearea.internal.OpeningRequests;
@@ -28,40 +28,29 @@ public class CoverageService {
 
     /** A question from a person: a postcode without service is counted, without anything about who asked. */
     @Transactional
-    public CoverageView ask(String postcode) {
-        CoverageView coverage = check(postcode);
+    public CoverageView ask(String market, String postcode) {
+        CoverageView coverage = check(market, postcode);
         if (!coverage.covered()) {
-            openingRequests.count(coverage.postcode());
+            openingRequests.count(market, coverage.postcode());
         }
         return coverage;
     }
 
     @Transactional(readOnly = true)
-    public CoverageView check(String postcode) {
-        String clean = postcode.strip();
-        if (marketService.all().stream().noneMatch(market -> market.hasPostcode(clean))) {
-            throw new InvalidInputException("This is not a postcode of a country we work in.");
-        }
+    public CoverageView check(String marketCode, String postcode) {
+        Market market = marketService.require(marketCode);
+        String clean = market.postcode(postcode);
         return areaRepository
-                .findByPostcode(clean)
-                .filter(area -> area.getStatus() == AreaStatus.OPEN && marketService.isOpen(area.getMarket()))
-                .map(area -> new CoverageView(clean, true, area.getId()))
-                .orElseGet(() -> new CoverageView(clean, false, null));
+                .findByPostcode(marketCode, clean)
+                .filter(area -> area.getStatus() == AreaStatus.OPEN && market.open())
+                .map(area -> new CoverageView(marketCode, clean, true, area.getId()))
+                .orElseGet(() -> new CoverageView(marketCode, clean, false, null));
     }
 
     /** The area a postcode belongs to, whether it is open or not. */
     @Transactional(readOnly = true)
-    public Optional<UUID> areaOf(String postcode) {
-        return areaRepository.findByPostcode(postcode).map(Area::getId);
-    }
-
-    /** The same, for somebody who works in one market only. */
-    @Transactional(readOnly = true)
-    public Optional<UUID> areaOf(String postcode, String market) {
-        return areaRepository
-                .findByPostcode(postcode)
-                .filter(area -> area.getMarket().equals(market))
-                .map(Area::getId);
+    public Optional<UUID> areaOf(String market, String postcode) {
+        return areaRepository.findByPostcode(market, postcode).map(Area::getId);
     }
 
     @Transactional(readOnly = true)
@@ -79,13 +68,13 @@ public class CoverageService {
     }
 
     @Transactional
-    public void tellMeWhenOpen(AccountView caller, String postcode) {
+    public void tellMeWhenOpen(AccountView caller, String market, String postcode) {
         userAccountService.requireVerifiedEmail(caller.id());
-        CoverageView coverage = check(postcode);
+        CoverageView coverage = check(market, postcode);
         if (coverage.covered()) {
             throw new BusinessRuleViolationException("We already deliver to this postcode.");
         }
-        openingRequests.remember(caller.id(), coverage.postcode());
+        openingRequests.remember(caller.id(), market, coverage.postcode());
     }
 
     /** Who asked to be told when this area opens. */

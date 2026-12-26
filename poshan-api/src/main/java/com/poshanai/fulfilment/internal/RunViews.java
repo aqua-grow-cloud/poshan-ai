@@ -37,7 +37,7 @@ public class RunViews {
                 run.getCode(),
                 run.getStatus(),
                 kitchen.name(),
-                address(kitchen),
+                kitchen.address(),
                 kitchen.phone(),
                 run.getTakenOverFrom() != null,
                 run.getServiceDate(),
@@ -73,10 +73,6 @@ public class RunViews {
                 .toList();
     }
 
-    public static String address(KitchenView kitchen) {
-        return kitchen.street() + " " + kitchen.houseNumber() + ", " + kitchen.postcode() + " " + kitchen.city();
-    }
-
     private StopView toView(Delivery stop, Box box, boolean withAddress) {
         return new StopView(
                 stop.getId(),
@@ -100,10 +96,7 @@ public class RunViews {
                 .forWeek(box.getUserId(), box.getWeek())
                 .map(address -> new DeliveryAddress(
                         address.recipientName(),
-                        address.street(),
-                        address.houseNumber(),
-                        address.postcode(),
-                        address.city(),
+                        address.lines(),
                         address.phone(),
                         address.instructions(),
                         address.unattendedAllowed()))

@@ -7,7 +7,12 @@ const marketSchema = z.object({
   name: z.string(),
   currency: z.string(),
   timeZone: z.string(),
+  postcodeName: z.string(),
+  postcodePattern: z.string(),
   postcodeExample: z.string(),
+  regions: z.array(z.string()),
+  addressForm: z.enum(['STREET_AND_NUMBER', 'BUILDING_AND_STREET']),
+  bankAccount: z.enum(['IBAN', 'ACCOUNT_AND_IFSC']),
   open: z.boolean(),
 }) satisfies z.ZodType<Schemas['MarketView']>
 export type Market = z.infer<typeof marketSchema>

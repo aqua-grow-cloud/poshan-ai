@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
@@ -56,9 +57,8 @@ public class AreaAdministrationService {
     public AreaView create(AccountView caller, String marketCode, String name, Set<String> postcodes) {
         staffAccessService.require(caller, StaffPermission.CONFIGURATION);
         Market market = marketService.require(marketCode);
-        requireFree(market, postcodes, null);
-        Area area = areaRepository.save(
-                new Area(market.code(), name.strip(), market.timeZone(), postcodes, clock.instant()));
+        Area area = areaRepository.save(new Area(
+                market.code(), name.strip(), market.timeZone(), free(market, postcodes, null), clock.instant()));
         record(AuditAction.AREA_CREATED, caller, area);
         return toView(area);
     }
@@ -67,8 +67,7 @@ public class AreaAdministrationService {
     public AreaView changePostcodes(AccountView caller, UUID areaId, Set<String> postcodes) {
         staffAccessService.require(caller, StaffPermission.CONFIGURATION);
         Area area = find(areaId);
-        requireFree(marketService.require(area.getMarket()), postcodes, areaId);
-        area.replacePostcodes(postcodes, clock.instant());
+        area.replacePostcodes(free(marketService.require(area.getMarket()), postcodes, areaId), clock.instant());
         record(AuditAction.AREA_CHANGED, caller, area);
         return toView(area);
     }
@@ -107,18 +106,20 @@ public class AreaAdministrationService {
         return toView(area);
     }
 
-    private void requireFree(Market market, Set<String> postcodes, UUID ownAreaId) {
-        if (postcodes.isEmpty() || !postcodes.stream().allMatch(market::hasPostcode)) {
-            throw new InvalidInputException(
-                    "Postcodes in " + market.name() + " look like " + market.postcodeExample() + ".");
+    /** The postcodes as we keep them, if no other area of the market has one of them. */
+    private Set<String> free(Market market, Set<String> input, UUID ownAreaId) {
+        if (input.isEmpty()) {
+            throw new InvalidInputException("An area needs at least one " + market.postcodeName() + ".");
         }
-        areaRepository.findByPostcodes(postcodes).stream()
+        Set<String> postcodes = input.stream().map(market::postcode).collect(Collectors.toSet());
+        areaRepository.findByPostcodes(market.code(), postcodes).stream()
                 .filter(area -> !area.getId().equals(ownAreaId))
                 .findFirst()
                 .ifPresent(area -> {
                     throw new BusinessRuleViolationException(
                             "At least one postcode already belongs to " + area.getName() + ".");
                 });
+        return postcodes;
     }
 
     private Area find(UUID areaId) {

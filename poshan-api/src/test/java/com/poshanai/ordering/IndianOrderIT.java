@@ -71,6 +71,27 @@ class IndianOrderIT extends OrderingIntegrationTest {
     }
 
     @Test
+    void aSubscriptionDoesNotFollowItsCustomerIntoAnotherCountry() throws Exception {
+        customer("carol");
+        subscribe("carol", "card");
+        openAnyway(areaIn("DE", "Esslingen", "70173"));
+
+        LocalDate moved = LocalDate.parse(ok("PUT", "/api/v1/me/addresses", "carol", addressIn("DE", "70173"))
+                .get("validFromWeek")
+                .asText());
+        goTo(DayOfWeek.THURSDAY, "12:00"); // The first week is paid already and looked at again when it locks.
+
+        assertThat(ok("GET", "/api/v1/me/subscriptions", "carol", null)
+                        .at("/0/market")
+                        .asText())
+                .isEqualTo("IN");
+        String mealsThen = "SELECT count(*) FROM ordering.customer_meal WHERE service_date >= ?";
+        assertThat(count(mealsThen, moved)).isPositive();
+        assertThat(count(mealsThen + " AND reason IS DISTINCT FROM 'NO_ADDRESS'", moved))
+                .isZero();
+    }
+
+    @Test
     void aMonthEndsAtMidnightInIndia() throws Exception {
         LocalDate day = LocalDate.of(2027, 1, 31);
         earningService.earn(

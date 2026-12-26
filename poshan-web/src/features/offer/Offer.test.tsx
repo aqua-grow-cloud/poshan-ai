@@ -29,7 +29,7 @@ describe('areas', () => {
   beforeEach(() => {
     answers('/me/permissions', ['CONFIGURATION'])
     answers('/operator/areas', [area])
-    answers('/operator/areas/demand', [{ postcode: '80331', requests: 7 }])
+    answers('/operator/areas/demand', [{ market: 'DE', postcode: '80331', requests: 7 }])
     answers('/operator/areas/a1/readiness', { ready: false, missing: ['2 more approved kitchens'] })
   })
 
@@ -39,7 +39,7 @@ describe('areas', () => {
     const card = await screen.findByRole('group', { name: 'Stuttgart' })
     expect(await within(card).findByText('2 more approved kitchens')).toBeInTheDocument()
     expect(within(card).getByRole('button', { name: 'Open for customers' })).toBeDisabled()
-    expect(screen.getByRole('row', { name: '80331 7' })).toBeInTheDocument()
+    expect(screen.getByRole('row', { name: 'Germany 80331 7' })).toBeInTheDocument()
   })
 
   it('opens an area that is ready', async () => {

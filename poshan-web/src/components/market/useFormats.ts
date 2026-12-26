@@ -11,26 +11,29 @@ export function useMarkets(): Market[] {
   return markets
 }
 
+/** A market: the one given, or the one the page around it is about. */
+export function useMarket(code?: string): Market {
+  const scope = useContext(MarketScopeContext)
+  return marketIn(useMarkets(), code ?? scope)
+}
+
+function marketIn(markets: Market[], code: string | undefined): Market {
+  if (code === undefined) {
+    throw new Error('This needs a market or a <MarketScope> around it')
+  }
+  const market = markets.find((item) => item.code === code)
+  if (!market) {
+    // Guessing a currency would show a wrong price.
+    throw new Error(`Unknown market ${code}`)
+  }
+  return market
+}
+
 /** For lists in which every item can belong to another market. */
 export function useFormatsOf(): (code: string) => Formats {
   const markets = useMarkets()
-  return (code) => {
-    const market = markets.find((item) => item.code === code)
-    if (!market) {
-      // Guessing a currency would show a wrong price.
-      throw new Error(`Unknown market ${code}`)
-    }
-    return formatsOf(market)
-  }
+  return (code) => formatsOf(marketIn(markets, code))
 }
 
 /** Amounts and times of a market: the one given, or the one the page around it is about. */
-export function useFormats(code?: string): Formats {
-  const scope = useContext(MarketScopeContext)
-  const formats = useFormatsOf()
-  const chosen = code ?? scope
-  if (chosen === undefined) {
-    throw new Error('useFormats needs a market or a <MarketScope> around it')
-  }
-  return formats(chosen)
-}
+export const useFormats = (code?: string): Formats => formatsOf(useMarket(code))

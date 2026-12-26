@@ -2,10 +2,7 @@ import type { Schemas } from '@/services/api/contract'
 
 export const home: NonNullable<Schemas['StopView']['address']> = {
   recipientName: 'Carla Customer',
-  street: 'Königstraße',
-  houseNumber: '5',
-  postcode: '70173',
-  city: 'Stuttgart',
+  lines: ['Königstraße 5', '70173 Stuttgart'],
   phone: '+49 711 5550100',
   instructions: 'Third floor',
   unattendedAllowed: false,
@@ -57,7 +54,7 @@ export function run(changes: Partial<Schemas['RunView']> = {}): Schemas['RunView
     payCents: 350,
     kitchenConfirmed: false,
     driverConfirmed: false,
-    stops: [stop(), stop({ id: 's2', stopNo: 2, boxCode: 'BOXBBB33', postcode: '70174', address: { ...home, houseNumber: '7' } })],
+    stops: [stop(), stop({ id: 's2', stopNo: 2, boxCode: 'BOXBBB33', postcode: '70174', address: { ...home, lines: ['Königstraße 7', '70174 Stuttgart'] } })],
     ...changes,
   }
 }

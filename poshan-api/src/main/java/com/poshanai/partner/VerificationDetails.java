@@ -5,6 +5,8 @@ public record VerificationDetails(
         String legalName,
         String taxNumber,
         String iban,
+        String accountNumber,
+        String bankCode,
         String publicTitle,
         String qualification,
         String issuer,

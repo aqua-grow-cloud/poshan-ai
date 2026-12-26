@@ -24,19 +24,21 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 class CoverageController {
 
-    record OpeningRequest(@NotBlank @Size(max = 10) String postcode) {}
+    record OpeningRequest(
+            @NotBlank @Size(max = 2) String market,
+            @NotBlank @Size(max = 10) String postcode) {}
 
     private final CallerAccounts callerAccounts;
     private final CoverageService coverageService;
 
     @GetMapping
-    CoverageView checkCoverage(@RequestParam String postcode) {
-        return coverageService.ask(postcode);
+    CoverageView checkCoverage(@RequestParam String market, @RequestParam String postcode) {
+        return coverageService.ask(market, postcode);
     }
 
     @PostMapping("/requests")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void tellMeWhenOpen(Authentication authentication, @Valid @RequestBody OpeningRequest request) {
-        coverageService.tellMeWhenOpen(callerAccounts.of(authentication), request.postcode());
+        coverageService.tellMeWhenOpen(callerAccounts.of(authentication), request.market(), request.postcode());
     }
 }

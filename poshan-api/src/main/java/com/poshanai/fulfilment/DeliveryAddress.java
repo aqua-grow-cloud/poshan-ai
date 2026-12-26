@@ -1,12 +1,11 @@
 package com.poshanai.fulfilment;
 
-/** Shown to the driver from acceptance until some hours after the delivery (BR-27). */
+import java.util.List;
+
+/**
+ * Shown to the driver from acceptance until some hours after the delivery (BR-27).
+ *
+ * @param lines the address as it is written in its country, without the name
+ */
 public record DeliveryAddress(
-        String recipientName,
-        String street,
-        String houseNumber,
-        String postcode,
-        String city,
-        String phone,
-        String instructions,
-        boolean unattendedAllowed) {}
+        String recipientName, List<String> lines, String phone, String instructions, boolean unattendedAllowed) {}

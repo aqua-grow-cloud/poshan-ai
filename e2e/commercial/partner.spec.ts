@@ -65,3 +65,27 @@ test('a delivery company applies, is approved and says when it drives', async ({
   await page.reload()
   await expect(monday).toBeChecked()
 })
+
+test('an Indian company enters an account number and an IFSC instead of an IBAN', async ({ page }) => {
+  test.setTimeout(60_000)
+  await page.goto('/sign-up')
+  await signUp(page, newCustomer())
+  await page.goto('/partner/apply')
+  await page.getByRole('radio', { name: /Delivery company/ }).check()
+  await page.getByLabel('Name of the organisation').fill(`Riders ${Date.now().toString(36)}`)
+  await page.getByLabel('Country').selectOption('IN') // its name says that it is not open yet
+  await page.getByRole('button', { name: 'Apply' }).click()
+
+  await page.getByLabel('Legal name').fill('Sample Riders')
+  await page.getByLabel('Tax number').fill('Sample')
+  await page.getByLabel('Account number', { exact: true }).fill('001234567890')
+  await page.getByLabel('Account number again').fill('001234567890')
+  await page.getByLabel('IFSC').fill('SBIN0001234')
+  await expect(page.getByLabel('IBAN')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Save details' }).click()
+
+  await expect(page.getByText('•••• 7890')).toBeVisible()
+  await expect(page.getByText('SBIN0001234', { exact: true })).toBeVisible()
+  await page.setViewportSize({ width: 320, height: 640 })
+  expect(await overflow(page)).toBeLessThanOrEqual(0)
+})

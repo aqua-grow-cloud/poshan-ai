@@ -28,7 +28,7 @@ const onTheWay = run({
   status: 'EN_ROUTE',
   stops: [
     stop({ status: 'EN_ROUTE', expectedAt: '2027-01-05T10:10:00Z' }),
-    stop({ id: 's2', stopNo: 2, boxCode: 'BOXBBB33', postcode: '70174', status: 'EN_ROUTE', address: { ...home, houseNumber: '7' } }),
+    stop({ id: 's2', stopNo: 2, boxCode: 'BOXBBB33', postcode: '70174', status: 'EN_ROUTE', address: { ...home, lines: ['Königstraße 7', '70174 Stuttgart'] } }),
   ],
 })
 
