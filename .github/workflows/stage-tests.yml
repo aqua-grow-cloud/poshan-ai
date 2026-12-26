@@ -12,7 +12,9 @@ permissions:
   contents: read
 
 jobs:
-  api:
+  # Not "api": the Gradle cache is keyed by this id. The build stage has a job "api", and sharing its cache entry
+  # left out the libraries only the tests need, so every run downloaded them again.
+  api-tests:
     name: API (tests, module boundaries)
     runs-on: ubuntu-latest
     defaults:

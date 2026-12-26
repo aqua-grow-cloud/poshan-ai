@@ -26,9 +26,12 @@ on:
         required: false
         default: ""
 
+# A new push to a pull request replaces its older run. On main every merge gets its own complete run: in a shared
+# group GitHub keeps only one waiting run and cancels the others, so merges in quick succession went untested.
+# The release stage makes sure that only the newest commit can release.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  group: ci-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read

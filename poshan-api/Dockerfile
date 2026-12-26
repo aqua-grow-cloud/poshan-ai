@@ -3,7 +3,7 @@
 # cannot be downloaded in the image build. The runtime stage below may be newer: Java 21 bytecode runs on it.
 FROM eclipse-temurin:21-jdk AS build
 WORKDIR /workspace
-COPY gradlew settings.gradle build.gradle ./
+COPY gradlew settings.gradle build.gradle gradle.properties ./
 COPY gradle gradle
 RUN ./gradlew --no-daemon dependencies > /dev/null
 COPY src src

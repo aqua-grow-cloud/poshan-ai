@@ -44,9 +44,21 @@ jobs:
       version: ${{ steps.result.outputs.version }}
       commit: ${{ steps.result.outputs.commit }}
     steps:
+      # Runs on main overlap. release-please always looks at the newest commit, so an older run would tag a
+      # version whose own tests have not finished. The run of the newest commit does it instead.
+      - name: Is this the newest commit on main?
+        id: newest
+        if: inputs.rebuild-version == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head=$(gh api "repos/${GITHUB_REPOSITORY}/commits/main" --jq .sha)
+          if [ "$head" = "$GITHUB_SHA" ]; then newest=true; else newest=false; fi
+          echo "newest=${newest}" >> "$GITHUB_OUTPUT"
+
       - name: release-please
         id: rp
-        if: inputs.rebuild-version == ''
+        if: inputs.rebuild-version == '' && steps.newest.outputs.newest == 'true'
         uses: googleapis/release-please-action@v5
         with:
           config-file: release-please-config.json
@@ -68,6 +80,7 @@ jobs:
       - name: Result
         id: result
         env:
+          NEWEST: ${{ steps.newest.outputs.newest }}
           RP_CREATED: ${{ steps.rp.outputs.release_created }}
           RP_TAG: ${{ steps.rp.outputs.tag_name }}
           RP_SHA: ${{ steps.rp.outputs.sha }}
@@ -83,7 +96,9 @@ jobs:
             echo "Released ${version} (${commit})" | tee -a "$GITHUB_STEP_SUMMARY"
           else
             released=false; version=""; commit=""
-            if [ "$RP_PRS" = "true" ]; then
+            if [ "$NEWEST" != "true" ]; then
+              echo "Not a release. A newer commit is on main; its run takes care of releases." | tee -a "$GITHUB_STEP_SUMMARY"
+            elif [ "$RP_PRS" = "true" ]; then
               echo "Not a release. The release pull request was opened or refreshed." | tee -a "$GITHUB_STEP_SUMMARY"
             else
               echo "Not a release, and nothing releasable has been merged since the last one." | tee -a "$GITHUB_STEP_SUMMARY"
