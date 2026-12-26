@@ -1,8 +1,9 @@
 import { z } from 'zod'
-import { ALLERGEN, CATEGORY, keysOf } from '@/components/words/words'
+import { ALLERGEN, CATEGORY, keysOf, WINDOW } from '@/components/words/words'
 import { BATCH_STATUS } from '@/components/work/words'
 import { apiCommand, apiRequest } from '@/services/api/client'
 import type { Schemas } from '@/services/api/contract'
+import { BOX_STATUS } from './text'
 
 const id = encodeURIComponent
 const kitchenPath = (kitchenId: string) => `/api/v1/kitchens/${id(kitchenId)}`
@@ -99,3 +100,101 @@ export function reportProblem(kitchenId: string, batchId: string, problem: Probl
   }
   return apiCommand(`${batchPath(kitchenId, batchId)}/problem`, { method: 'POST', body })
 }
+
+// Boxes
+const boxSchema = z.object({
+  code: z.string(),
+  firstName: z.string(),
+  serviceDate: z.string(),
+  window: z.enum(keysOf(WINDOW)),
+  pickupAt: z.string(),
+  status: z.enum(keysOf(BOX_STATUS)),
+  needsCheck: z.boolean(),
+  meals: z.array(
+    z.object({
+      code: z.string(),
+      name: z.string(),
+      category: z.enum(keysOf(CATEGORY)),
+      allergens: z.array(z.enum(keysOf(ALLERGEN))),
+      packed: z.boolean(),
+      held: z.boolean(),
+    }),
+  ),
+}) satisfies z.ZodType<Schemas['BoxView']>
+export type Box = z.infer<typeof boxSchema>
+/** The boxes that are packed on a day. */
+export const boxes = (kitchenId: string, day: string) => ({
+  queryKey: [...kitchenKey(kitchenId), 'boxes', day],
+  queryFn: ({ signal }: { signal: AbortSignal }) =>
+    apiRequest(`${kitchenPath(kitchenId)}/boxes?${new URLSearchParams({ productionDate: day })}`, z.array(boxSchema), {
+      signal,
+    }),
+})
+const boxPath = (kitchenId: string, code: string) => `${kitchenPath(kitchenId)}/boxes/${id(code)}`
+export const packPortion = (kitchenId: string, code: string, mealCode: string) =>
+  apiCommand(`${boxPath(kitchenId, code)}/meals`, { method: 'POST', body: { mealCode } })
+export const closeBox = (kitchenId: string, code: string, body: Schemas['CompleteRequest']) =>
+  apiCommand(`${boxPath(kitchenId, code)}/completion`, { method: 'POST', body })
+export const confirmRemoval = (kitchenId: string, code: string) =>
+  apiCommand(`${boxPath(kitchenId, code)}/removal-confirmed`, { method: 'POST' })
+
+const labelSchema = z.object({
+  code: z.string(),
+  firstName: z.string(),
+  kitchen: z.string(),
+  kitchenAddress: z.string(),
+  handledInKitchen: z.array(z.enum(keysOf(ALLERGEN))),
+  packedOn: z.string(),
+  serviceDate: z.string(),
+  meals: z.array(
+    z.object({
+      code: z.string(),
+      name: z.string(),
+      portionG: z.number(),
+      ingredients: z.array(z.string()),
+      allergens: z.array(z.enum(keysOf(ALLERGEN))),
+      useBy: z.string(),
+      storage: words,
+      reheating: words,
+    }),
+  ),
+}) satisfies z.ZodType<Schemas['BoxLabel']>
+export type Label = z.infer<typeof labelSchema>
+export const label = (kitchenId: string, code: string) => ({
+  queryKey: [...kitchenKey(kitchenId), 'label', code],
+  queryFn: ({ signal }: { signal: AbortSignal }) => apiRequest(`${boxPath(kitchenId, code)}/label`, labelSchema, { signal }),
+})
+
+// Handing over to a driver
+const handoverSchema = z.object({
+  runCode: z.string(),
+  courier: z.string(),
+  driver: z.string(),
+  pickupAt: z.string(),
+  expectedBoxes: z.number(),
+  boxes: z.array(
+    z.object({
+      code: z.string(),
+      status: z.enum(keysOf(BOX_STATUS)),
+      scannedByKitchen: z.boolean(),
+      scannedByDriver: z.boolean(),
+    }),
+  ),
+  confirmedByKitchen: words,
+  kitchenConfirmedAt: words,
+  confirmedByDriver: words,
+  driverConfirmedAt: words,
+  boxesHandedOver: number,
+  celsius: number,
+})
+export type Handover = z.infer<typeof handoverSchema>
+const handoverPath = (kitchenId: string, runCode: string) => `${kitchenPath(kitchenId)}/handovers/${id(runCode)}`
+export const handover = (kitchenId: string, runCode: string) => ({
+  queryKey: [...kitchenKey(kitchenId), 'handover', runCode],
+  queryFn: ({ signal }: { signal: AbortSignal }) =>
+    apiRequest(handoverPath(kitchenId, runCode), handoverSchema, { signal }),
+})
+export const giveOut = (kitchenId: string, runCode: string, boxCode: string) =>
+  apiCommand(`${handoverPath(kitchenId, runCode)}/boxes`, { method: 'POST', body: { boxCode } })
+export const confirmHandover = (kitchenId: string, runCode: string, body: { boxes: number; celsius: number }) =>
+  apiCommand(`${handoverPath(kitchenId, runCode)}/confirmation`, { method: 'POST', body })
