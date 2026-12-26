@@ -11,7 +11,6 @@ function EmptyPage({ title, empty }: { title: string; empty: string }) {
   )
 }
 
-export const DiscoverPage = () => <EmptyPage {...text.discover} />
 export const WeekPage = () => <EmptyPage {...text.week} />
 export const SubscriptionPage = () => <EmptyPage {...text.subscription} />
 

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { signIn } from '../tests/helpers'
+import { overflow } from './helpers'
 import { alice, operator } from '../tests/users'
 
 test('a visitor sees the public home page and what works without an account', async ({ page }) => {
@@ -33,18 +34,17 @@ test('a customer signs in, moves through the menu with the keyboard and sees the
 
 test('nothing is wider than a small phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
-  const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
 
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-  expect(await overflow()).toBeLessThanOrEqual(0)
+  expect(await overflow(page)).toBeLessThanOrEqual(0)
 
   await signIn(page, alice)
   await expect(page.getByRole('heading', { name: 'My week' })).toBeVisible()
-  expect(await overflow()).toBeLessThanOrEqual(0)
+  expect(await overflow(page)).toBeLessThanOrEqual(0)
   await page.getByRole('link', { name: 'Account' }).click()
   await expect(page.getByRole('heading', { name: 'Account' })).toBeVisible()
-  expect(await overflow()).toBeLessThanOrEqual(0)
+  expect(await overflow(page)).toBeLessThanOrEqual(0)
 })
 
 test('the operator still reaches the staff pages', async ({ page }) => {

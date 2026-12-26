@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HttpResponse, http } from 'msw'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { answers } from '@/test/customer'
 import { alice, commercialService, problem, renderAt, signedInAs, signedOut } from '@/test/render'
 import { server } from '@/test/server'
 import { redirectTo } from '@/utils/navigation'
@@ -14,7 +15,10 @@ const menuEntries = () =>
     .map((link) => link.textContent)
 
 describe('where the commercial service is switched on', () => {
-  beforeEach(() => commercialService(true))
+  beforeEach(() => {
+    commercialService(true)
+    answers('/menu/plans', [])
+  })
 
   it('shows a visitor the public home page with who can order, and lets them sign in', async () => {
     signedOut()
