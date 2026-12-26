@@ -51,6 +51,8 @@ function menuOf({ id, type, role }: MyOrganisation) {
           { to: `${base}/proposals`, label: menuText.proposals },
           { to: `${base}/cooking`, label: menuText.cook },
           { to: `${base}/shopping`, label: menuText.shopping },
+          { to: `${base}/packing`, label: menuText.packing },
+          { to: `${base}/handover`, label: menuText.handover },
         ]
       : []
   if (role !== 'OWNER') {
