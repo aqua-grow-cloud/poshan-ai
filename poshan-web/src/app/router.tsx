@@ -11,6 +11,8 @@ import { OperatorRecipePage } from '@/features/catalogue/OperatorRecipePage'
 import { CustomerAccountPage } from '@/features/customer/CustomerAccountPage'
 import { PleaseSignInPage } from '@/features/customer/PleaseSignInPage'
 import { DiscoverPage } from '@/features/customer/DiscoverPage'
+import { CancelPage, CancelReceiptPage } from '@/features/customer/CancelPage'
+import { InvoicePage } from '@/features/customer/Invoices'
 import { CustomerMealPage } from '@/features/customer/MealPage'
 import { CustomerMealsPage } from '@/features/customer/MealsPage'
 import { CustomerPlanPage } from '@/features/customer/PlanPage'
@@ -69,6 +71,9 @@ const routes: RouteObject[] = [
   { path: '/start', element: commercial(customer(<StartPage />)) },
   { path: '/subscribe', element: commercial(customer(<SubscribePage />)) },
   { path: '/test-bank', element: commercial(customer(<TestBankPage />)) },
+  { path: '/subscription/invoices/:invoiceId', element: commercial(customer(<InvoicePage />)) },
+  { path: '/cancel', element: commercial(<CancelPage />) },
+  { path: '/cancel/:cancellationId', element: commercial(<CancelReceiptPage />) },
   { path: '/week', element: commercial(customer(<WeekPage />)) },
   { path: '/subscription', element: commercial(customer(<SubscriptionPage />)) },
   // Public: a person with a join link has no account yet.

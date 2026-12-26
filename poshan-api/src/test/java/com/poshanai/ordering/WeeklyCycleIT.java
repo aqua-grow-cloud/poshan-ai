@@ -269,6 +269,30 @@ class WeeklyCycleIT extends OrderingIntegrationTest {
     }
 
     @Test
+    void aRefundedWeekStaysCancelledWhenThePauseEndsEarly() throws Exception {
+        ok(
+                "PUT",
+                url("pause"),
+                "carol",
+                Map.of("from", first.toString(), "until", second.plusWeeks(1).toString()));
+        assertThat(count("SELECT sum(refunded_cents) FROM payment.charge")).isEqualTo(10_000);
+
+        JsonNode resumed = ok("DELETE", url("pause"), "carol", null);
+        weeklyCycle.run();
+
+        assertThat(resumed.get("nextChargedWeek").asText()).isEqualTo(second.toString());
+        assertThat(week("carol", first).get("status").asText()).isEqualTo("CANCELLED");
+        assertThat(week("carol", second).get("meals")).hasSize(10);
+        assertThat(mailer.await(email("carol"), "goes on").text()).contains("week of " + second);
+    }
+
+    @Test
+    void anInvoiceNamesTheMealsInPlainWords() throws Exception {
+        JsonNode lines = ok("GET", "/api/v1/me/invoices", "carol", null).at("/0/lines");
+        assertThat(lines.toString()).contains(", lunch").doesNotContain("LUNCH");
+    }
+
+    @Test
     void cancellingBeforeTheLockChargesNothingMore() throws Exception {
         goTo(DayOfWeek.THURSDAY, "12:00");
         JsonNode cancelled = ok("POST", url("cancellation"), "carol", null);

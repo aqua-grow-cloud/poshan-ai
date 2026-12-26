@@ -27,6 +27,20 @@ const momentFormat = new Intl.DateTimeFormat(LOCALE, {
 })
 export const moment = (instant: string) => momentFormat.format(new Date(instant))
 
+/** For papers people keep: with the year. */
+const recordFormat = new Intl.DateTimeFormat(LOCALE, {
+  timeZone: TIME_ZONE,
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+export const momentWithYear = (instant: string) => recordFormat.format(new Date(instant))
+const instantDay = new Intl.DateTimeFormat(LOCALE, { timeZone: TIME_ZONE, day: 'numeric', month: 'long', year: 'numeric' })
+/** The day of a moment. */
+export const dayOf = (instant: string) => instantDay.format(new Date(instant))
+
 export const NOT_AVAILABLE = 'Not available'
 /** A value nobody knows is never shown as zero (BR-12). */
 export const amount = (value: number | null | undefined, unit: string, digits = 0) =>

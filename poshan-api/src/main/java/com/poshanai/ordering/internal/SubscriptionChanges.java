@@ -98,6 +98,14 @@ public class SubscriptionChanges {
         Subscription subscription = find(subscriptionId);
         LocalDate week = weekClock.firstOpenWeek(subscription.getAreaId());
         subscription.resume(week);
+        // A week that was paid and refunded for the pause stays cancelled, so the meals start after it.
+        Set<LocalDate> cancelled = weeksFrom(subscription, week).stream()
+                .filter(later -> later.getStatus() == WeekStatus.CANCELLED)
+                .map(ServiceWeek::getWeek)
+                .collect(Collectors.toSet());
+        while (cancelled.contains(week)) {
+            week = week.plusWeeks(1);
+        }
         record(
                 AuditAction.SUBSCRIPTION_RESUMED,
                 subscription.getUserId(),

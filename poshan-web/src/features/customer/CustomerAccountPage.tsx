@@ -3,6 +3,7 @@ import { type ReactNode, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { useSession } from '@/features/authentication'
 import { AddressForm } from './AddressForm'
+import { AllergySection } from './AllergySection'
 import { type Address, addressesKey, fetchAddresses, fetchWishes, type Wishes, wishesKey } from './api'
 import { CustomerShell } from './CustomerShell'
 import { date } from './format'
@@ -40,7 +41,14 @@ export function CustomerAccountPage() {
         </section>
         {emailVerified ? (
           <>
-            <Loaded query={wishes}>{(data) => <WishesSection wishes={data} />}</Loaded>
+            <Loaded query={wishes}>
+              {(data) => (
+                <>
+                  <WishesSection wishes={data} />
+                  <AllergySection wishes={data} />
+                </>
+              )}
+            </Loaded>
             <Loaded query={addresses}>
               {(data) => <AddressSection addresses={data} recipientName={displayName} />}
             </Loaded>

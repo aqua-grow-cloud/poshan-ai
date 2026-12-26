@@ -3,6 +3,7 @@ import { NavLink } from 'react-router'
 import { AppShell } from '@/components/layout/AppShell'
 import { SignInButton, SignOutButton, useSession } from '@/features/authentication'
 import { cn } from '@/utils/cn'
+import { TextLink } from './parts'
 import { text } from './text'
 
 const DISCOVER = { to: '/discover', label: text.menu.discover }
@@ -20,9 +21,14 @@ export function CustomerShell({ children }: { children: ReactNode }) {
 
   return (
     <AppShell
-      account={signedIn ? <SignOutButton /> : <SignInButton variant="outline" />}
+      account={<div className="print:hidden">{signedIn ? <SignOutButton /> : <SignInButton variant="outline" />}</div>}
+      footer={
+        <TextLink to="/cancel" className="print:hidden">
+          {text.cancel.link}
+        </TextLink>
+      }
       navigation={
-        <nav aria-label={text.menu.label} className="mx-auto flex max-w-5xl overflow-x-auto px-2 sm:px-1">
+        <nav aria-label={text.menu.label} className="mx-auto flex max-w-5xl overflow-x-auto print:hidden px-2 sm:px-1">
           {(signedIn ? CUSTOMER_MENU : VISITOR_MENU).map((entry) => (
             <NavLink
               key={entry.to}

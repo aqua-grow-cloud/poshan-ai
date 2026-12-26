@@ -114,6 +114,7 @@ export function customerHas({
     saved: wishes,
   })
   answers('/me/addresses', addresses)
+  answers('/me/invoices', [])
   answers('/cuisines', ['Sample'])
 }
 
