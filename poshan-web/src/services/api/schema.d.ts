@@ -3882,6 +3882,7 @@ export interface components {
             /** Format: uuid */
             driverId: string;
             driver: string;
+            mine: boolean;
             /** Format: int32 */
             payCents: number;
             kitchenConfirmed: boolean;

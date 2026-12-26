@@ -10,6 +10,7 @@ import { WorkShell } from './WorkShell'
 
 const ENTRIES: { to: string; label: string; needs: StaffPermission }[] = [
   { to: '/staff/cooking', label: menuText.cooking, needs: 'OPERATIONS' },
+  { to: '/staff/runs', label: menuText.runs, needs: 'OPERATIONS' },
   { to: '/staff/partners', label: menuText.partners, needs: 'OPERATIONS' },
   { to: '/staff/meals', label: menuText.meals, needs: 'OPERATIONS' },
   { to: '/staff/content', label: menuText.content, needs: 'CONTENT_REVIEW' },

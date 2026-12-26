@@ -1,8 +1,45 @@
+import { portions } from '@/components/words/format'
+import type { Schemas } from '@/services/api/contract'
+
+export const OFFER_STATUS: Record<Schemas['RunOfferView']['status'], string> = {
+  OPEN: 'asked',
+  ACCEPTED: 'accepted',
+  REJECTED: 'refused',
+  EXPIRED: 'did not answer',
+  WITHDRAWN: 'no longer needed',
+}
+
 /** Every word of the pages on which staff plan the week (ADR 0014). */
 export const text = {
   area: 'Area',
   noAreas: 'There is no area yet.',
-  portions: (count: number) => `${count} portions`,
+  portions,
+  runs: {
+    title: 'Runs',
+    none: 'No runs in this week.',
+    run: (code: string) => `Run ${code}`,
+    pickup: (moment: string, minutes: number) => `Pickup ${moment}, about ${minutes} minutes of driving`,
+    tooLong: 'This run is too long. Move some boxes to another run.',
+    confirm: 'Look for a driver',
+    stay: 'Stays here',
+    move: (code: string) => `Move ${code}`,
+    toRun: (code: string) => `To run ${code}`,
+    toNew: 'To a new run',
+    photo: 'Photo',
+    offers: 'Who was asked',
+    answerBy: (moment: string) => `answer by ${moment}`,
+    choose: 'Choose a company',
+    companies: 'Which companies?',
+    noCompany: 'No delivery company works in this area.',
+    worksThen: 'works at this time',
+    otherTimes: 'usually works at other times',
+    ask: 'Ask these companies',
+    agreed: 'Who agreed, and when?',
+    agreedHint: 'Only for one company, after a yes on the phone.',
+    assign: 'Assign without asking',
+    takeBackReason: 'Reason for taking it back',
+    takeBack: 'Take the run back',
+  },
   cooking: {
     title: 'Who cooks what',
     numbers: 'This week',
@@ -17,7 +54,7 @@ export const text = {
     move: (name: string) => `Move ${name}`,
     moveShort: 'Move',
     toKitchen: 'To which kitchen?',
-    free: (count: number) => `${count} portions free`,
+    free: (count: number) => `${portions(count)} free`,
     noOther: 'No other kitchen works in this area.',
     portions: 'Portions',
     reason: 'Reason',

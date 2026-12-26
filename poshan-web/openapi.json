@@ -8923,6 +8923,9 @@
           "driver" : {
             "type" : "string"
           },
+          "mine" : {
+            "type" : "boolean"
+          },
           "payCents" : {
             "type" : "integer",
             "format" : "int32"
@@ -8940,7 +8943,7 @@
             }
           }
         },
-        "required" : [ "code", "driver", "driverConfirmed", "driverId", "id", "kitchen", "kitchenAddress", "kitchenConfirmed", "kitchenPhone", "payCents", "pickupAt", "serviceDate", "status", "stops", "takenOver", "windowFrom", "windowTo" ]
+        "required" : [ "code", "driver", "driverConfirmed", "driverId", "id", "kitchen", "kitchenAddress", "kitchenConfirmed", "kitchenPhone", "mine", "payCents", "pickupAt", "serviceDate", "status", "stops", "takenOver", "windowFrom", "windowTo" ]
       },
       "StopView" : {
         "type" : "object",

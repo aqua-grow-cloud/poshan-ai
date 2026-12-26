@@ -1,8 +1,9 @@
 import { z } from 'zod'
-import { CATEGORY, keysOf } from '@/components/words/words'
-import { BATCH_STATUS } from '@/components/work/words'
+import { CATEGORY, keysOf, WINDOW } from '@/components/words/words'
+import { BATCH_STATUS, RUN_STATUS, STOP_STATUS } from '@/components/work/words'
 import { apiCommand, apiRequest } from '@/services/api/client'
 import type { Schemas } from '@/services/api/contract'
+import { OFFER_STATUS } from './text'
 
 const operator = '/api/v1/operator'
 const id = encodeURIComponent
@@ -59,3 +60,66 @@ export const fetchKitchenOptions = (batchId: string, signal?: AbortSignal) =>
   apiRequest(`${operator}/batches/${id(batchId)}/kitchens`, z.array(kitchenOptionSchema), { signal })
 export const moveWork = (batchId: string, body: Schemas['MoveRequest']) =>
   apiCommand(`${operator}/batches/${id(batchId)}/move`, { method: 'POST', body })
+
+// Who drives what
+const runSchema = z.object({
+  id: z.string(),
+  code: z.string(),
+  status: z.enum(keysOf(RUN_STATUS)),
+  kitchen: z.string(),
+  serviceDate: z.string(),
+  window: z.enum(keysOf(WINDOW)),
+  pickupAt: z.string(),
+  minutes: z.number(),
+  tooLong: z.boolean(),
+  courier: words,
+  driver: words,
+  assignNote: words,
+  note: words,
+  stops: z.array(
+    z.object({
+      id: z.string(),
+      boxCode: z.string(),
+      postcode: z.string(),
+      status: z.enum(keysOf(STOP_STATUS)),
+      finishedAt: words,
+      proof: z.enum(['CODE', 'PHOTO']).nullish(),
+      failure: words,
+      note: words,
+    }),
+  ),
+  offers: z.array(
+    z.object({
+      courier: z.string(),
+      status: z.enum(keysOf(OFFER_STATUS)),
+      sentAt: z.string(),
+      respondBy: z.string(),
+      answer: words,
+    }),
+  ),
+})
+export type PlannedRun = z.infer<typeof runSchema>
+export const runsKey = ['staff', 'runs'] as const
+export const fetchRuns = (areaId: string, week: string, signal?: AbortSignal) =>
+  apiRequest(`${operator}/areas/${id(areaId)}/runs/${week}`, z.array(runSchema), { signal })
+const runPath = (runId: string) => `${operator}/runs/${id(runId)}`
+export const confirmRun = (runId: string) => apiCommand(`${runPath(runId)}/confirmation`, { method: 'POST' })
+/** @param runId the run that gets the box, or null for a new one */
+export const moveBox = (code: string, runId: string | null) =>
+  apiCommand(`${operator}/boxes/${id(code)}/move`, { method: 'POST', body: { runId } })
+
+const courierSchema = z.object({
+  organisationId: z.string(),
+  name: z.string(),
+  worksThen: z.boolean(),
+  obstacles: z.array(z.string()),
+}) satisfies z.ZodType<Schemas['CourierOption']>
+export const fetchCouriers = (runId: string, signal?: AbortSignal) =>
+  apiRequest(`${runPath(runId)}/couriers`, z.array(courierSchema), { signal })
+export const offerRun = (runId: string, courierIds: string[]) =>
+  apiCommand(`${runPath(runId)}/offers`, { method: 'POST', body: { courierIds } })
+export const assignCourier = (runId: string, body: Schemas['AssignRequest']) =>
+  apiCommand(`${runPath(runId)}/assignment`, { method: 'POST', body })
+export const takeRunBack = (runId: string, reason: string) =>
+  apiCommand(`${runPath(runId)}/take-back`, { method: 'POST', body: { reason } })
+export const photoUrl = (deliveryId: string) => `${operator}/deliveries/${id(deliveryId)}/photo`

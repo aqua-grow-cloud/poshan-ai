@@ -9,6 +9,8 @@ export function useAction<T = void, R = unknown>(
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: action,
+    // Without a connection the person hears at once that nothing was sent, instead of waiting for it.
+    networkMode: 'always',
     onSuccess: async (result) => {
       await Promise.all(changes.map((queryKey) => queryClient.invalidateQueries({ queryKey })))
       onDone?.(result)

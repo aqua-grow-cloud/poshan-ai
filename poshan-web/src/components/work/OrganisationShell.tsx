@@ -42,7 +42,7 @@ export const Refused = ({ title, hint }: { title: string; hint: string }) => (
   </StatusMessage>
 )
 
-function menuOf({ id, type, role }: MyOrganisation) {
+function menuOf({ id, type, role, mayAcceptWork }: MyOrganisation) {
   const base = `/work/${id}`
   const overview = { to: base, label: menuText.overview, end: true }
   const daily =
@@ -54,7 +54,12 @@ function menuOf({ id, type, role }: MyOrganisation) {
           { to: `${base}/packing`, label: menuText.packing },
           { to: `${base}/handover`, label: menuText.handover },
         ]
-      : []
+      : type === 'DELIVERY'
+        ? [
+            ...(mayAcceptWork ? [{ to: `${base}/offers`, label: menuText.offers }] : []),
+            { to: `${base}/runs`, label: menuText.runs },
+          ]
+        : []
   if (role !== 'OWNER') {
     return [overview, ...daily]
   }

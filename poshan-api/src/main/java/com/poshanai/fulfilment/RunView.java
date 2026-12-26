@@ -10,6 +10,7 @@ import java.util.UUID;
  *
  * @param code the driver shows it in the kitchen
  * @param takenOver the boxes are with a driver who broke down, not in the kitchen
+ * @param mine the reader drives it
  * @param payCents for every delivered box
  */
 public record RunView(
@@ -26,6 +27,7 @@ public record RunView(
         Instant windowTo,
         UUID driverId,
         String driver,
+        boolean mine,
         int payCents,
         boolean kitchenConfirmed,
         boolean driverConfirmed,

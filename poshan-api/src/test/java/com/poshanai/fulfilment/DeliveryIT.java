@@ -131,6 +131,26 @@ class DeliveryIT extends DeliveryIntegrationTest {
     }
 
     @Test
+    void theClockOfAPhoneMayBeALittleWrong() throws Exception {
+        String url = runOnTheWay();
+        JsonNode stop = stopOf("carol", myRun("dave", courier, 0));
+        String delivery = stop(url, stop) + "/delivery?boxCode="
+                + stop.get("boxCode").asText() + "&handoverCode=" + codeOf("carol") + "&at=";
+        clock.set(at(first, "11:10"));
+        assertThat(uploadTo("dave", delivery + at(first, "11:20"), "image/png", PNG)
+                        .statusCode())
+                .isEqualTo(400);
+        assertThat(uploadTo("dave", delivery + at(first, "10:40"), "image/png", PNG)
+                        .statusCode())
+                .isEqualTo(400);
+        assertThat(uploadTo("dave", delivery + at(first, "11:12"), "image/png", PNG)
+                        .statusCode())
+                .isEqualTo(200);
+        assertThat(stopOf("carol", myRun("dave", courier, 0)).get("finishedAt").asText())
+                .isEqualTo(at(first, "11:10").toString());
+    }
+
+    @Test
     void theCodeCannotBeGuessed() throws Exception {
         String url = runOnTheWay();
         JsonNode stop = stopOf("carol", myRun("dave", courier, 0));
@@ -280,6 +300,8 @@ class DeliveryIT extends DeliveryIntegrationTest {
         // Dave plans, Bob drives: Dave still sees the run but no address any more.
         ok("PUT", url + "/driver", "dave", Map.of("driverId", bob));
         assertThat(myRun("dave", courier, 0).at("/stops/0/address").isNull()).isTrue();
+        assertThat(myRun("dave", courier, 0).get("mine").asBoolean()).isFalse();
+        assertThat(myRun("bob", courier, 0).get("mine").asBoolean()).isTrue();
         assertThat(myRun("bob", courier, 0).at("/stops/0/address").isNull()).isFalse();
         assertThat(status("PUT", url + "/driver", "dave", Map.of("driverId", userId("carol"))))
                 .isEqualTo(409);

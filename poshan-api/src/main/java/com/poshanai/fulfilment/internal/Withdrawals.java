@@ -86,7 +86,7 @@ public class Withdrawals {
                 .collect(Collectors.partitioningBy(
                         meal -> COOKING.contains(meal.status()),
                         Collectors.mapping(ConfirmedMeal::id, Collectors.toList())));
-        drop(customerMealIds, "Stopped (" + reason + ")");
+        drop(customerMealIds, "Stopped (" + reason.words() + ")");
         mealProgressService.failed(byProgress.get(true), reason);
         mealProgressService.cancel(byProgress.get(false), reason);
     }

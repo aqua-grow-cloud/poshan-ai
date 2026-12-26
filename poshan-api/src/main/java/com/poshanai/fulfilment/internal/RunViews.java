@@ -46,6 +46,7 @@ public class RunViews {
                 run.getWindowTo(),
                 run.getDriverId(),
                 run.getDriverName(),
+                reader.equals(run.getDriverId()),
                 run.getPayCents(),
                 run.getKitchenConfirmedAt() != null,
                 run.getDriverConfirmedAt() != null,

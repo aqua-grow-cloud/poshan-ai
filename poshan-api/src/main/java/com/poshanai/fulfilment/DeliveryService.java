@@ -58,6 +58,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class DeliveryService {
 
     private static final int MAX_WRONG_CODES = 5;
+    /** How wrong the clock of a phone may be. */
+    private static final Duration CLOCK_DIFFERENCE = Duration.ofMinutes(5);
 
     private final CourierAccessService courierAccessService;
     private final OrganisationAccessService organisationAccessService;
@@ -329,10 +331,15 @@ public class DeliveryService {
         if (at == null) {
             return clock.instant();
         }
-        if (at.isAfter(clock.instant()) || at.isBefore(run.getStartedAt())) {
+        Instant now = clock.instant();
+        Instant start = run.getStartedAt();
+        if (at.isAfter(now.plus(CLOCK_DIFFERENCE)) || at.isBefore(start.minus(CLOCK_DIFFERENCE))) {
             throw new InvalidInputException("This time is not within the run.");
         }
-        return at;
+        if (at.isAfter(now)) {
+            return now;
+        }
+        return at.isBefore(start) ? start : at;
     }
 
     private void expect(DeliveryRun run, List<Delivery> stops, boolean start) {

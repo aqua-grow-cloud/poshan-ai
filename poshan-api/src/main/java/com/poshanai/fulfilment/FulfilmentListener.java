@@ -31,7 +31,7 @@ class FulfilmentListener {
     @Async
     @TransactionalEventListener
     void on(MealsCancelled event) {
-        withdrawals.drop(event.customerMealIds(), "Stopped (" + event.reason() + ")");
+        withdrawals.drop(event.customerMealIds(), "Stopped (" + event.reason().words() + ")");
     }
 
     /** A suspension counts at once, not with the next timed run. */

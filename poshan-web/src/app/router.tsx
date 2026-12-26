@@ -48,6 +48,11 @@ import { PackingPage } from '@/features/kitchen/PackingPage'
 import { BoxPage } from '@/features/kitchen/BoxPage'
 import { LabelsPage } from '@/features/kitchen/LabelsPage'
 import { HandoverPage } from '@/features/kitchen/HandoverPage'
+import { RunsPage as PlannedRunsPage } from '@/features/planning/RunsPage'
+import { OffersPage } from '@/features/delivery/OffersPage'
+import { RunsPage } from '@/features/delivery/RunsPage'
+import { RunPage } from '@/features/delivery/RunPage'
+import { StopPage } from '@/features/delivery/StopPage'
 import { ApplyPage } from '@/features/partner/ApplyPage'
 import { ApprovalPage } from '@/features/partner/ApprovalPage'
 import { KitchenSetupPage } from '@/features/partner/KitchenSetupPage'
@@ -129,6 +134,11 @@ const routes: RouteObject[] = [
   { path: '/work/:organisationId/packing/:day/:code', element: commercial(customer(<BoxPage />)) },
   { path: '/work/:organisationId/labels/:day', element: commercial(customer(<LabelsPage />)) },
   { path: '/work/:organisationId/handover', element: commercial(customer(<HandoverPage />)) },
+  { path: '/staff/runs', element: commercial(customer(<PlannedRunsPage />)) },
+  { path: '/work/:organisationId/offers', element: commercial(customer(<OffersPage />)) },
+  { path: '/work/:organisationId/runs', element: commercial(customer(<RunsPage />)) },
+  { path: '/work/:organisationId/runs/:runId', element: commercial(customer(<RunPage />)) },
+  { path: '/work/:organisationId/runs/:runId/stops/:stopId', element: commercial(customer(<StopPage />)) },
   { path: '/organisation-invitation', element: commercial(<InvitationPage />) },
   // Public: a person with a join link has no account yet.
   { path: '/join/:token', element: <JoinPage /> },

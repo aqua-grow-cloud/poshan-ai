@@ -13,6 +13,8 @@ const apiUrl = `http://localhost:${process.env.API_PORT ?? '8080'}`
 // downloading a browser and its system packages on every run.
 const chrome = { ...devices['Desktop Chrome'], channel: 'chrome' }
 
+const LAST = 'kitchen-to-door.spec.ts'
+
 export default defineConfig({
   testDir: isCommercial ? './commercial' : './tests',
   globalSetup: './check-service.ts',
@@ -28,7 +30,9 @@ export default defineConfig({
   projects: isCommercial
     ? [
         { name: 'sample-data', testMatch: 'sample-data.setup.ts', use: chrome },
-        { name: 'chromium', use: chrome, dependencies: ['sample-data'] },
+        { name: 'chromium', testIgnore: LAST, use: chrome, dependencies: ['sample-data'] },
+        // Moves the clock over a whole week, so nothing may run at the same time or after it.
+        { name: 'kitchen-to-door', testMatch: LAST, use: { ...chrome, actionTimeout: 15_000 }, dependencies: ['chromium'] },
       ]
     : [{ name: 'chromium', use: chrome }],
   webServer: [
@@ -39,6 +43,8 @@ export default defineConfig({
         SPRING_PROFILES_ACTIVE: 'local',
         POSHAN_COMMERCIAL_ENABLED: String(isCommercial),
         SERVER_PORT: new URL(apiUrl).port,
+        // The timed jobs run every minute; a test would mostly wait for them.
+        POSHAN_COMMERCIAL_JOBDELAY: 'PT3S',
       },
       url: `${apiUrl}/actuator/health`,
       reuseExistingServer: true,

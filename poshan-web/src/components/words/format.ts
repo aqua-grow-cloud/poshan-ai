@@ -57,3 +57,5 @@ export const NUTRIENTS: { key: keyof Nutrients; id: Nutrient; label: string; uni
   { key: 'fatG', id: 'FAT', label: 'Fat', unit: 'g', digits: 1 },
   { key: 'fibreG', id: 'FIBRE', label: 'Fibre', unit: 'g', digits: 1 },
 ]
+
+export const portions = (count: number) => (count === 1 ? '1 portion' : `${count} portions`)

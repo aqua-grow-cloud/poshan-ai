@@ -56,6 +56,7 @@ export const menuText = {
   permissions: 'Staff permissions',
   catalogue: 'Catalogue',
   cooking: 'Who cooks',
+  runs: 'Runs',
   partners: 'Partners',
   meals: 'Meals',
   content: 'Content review',
@@ -68,6 +69,7 @@ export const menuText = {
   shopping: 'Shopping list',
   packing: 'Packing',
   handover: 'Handover',
+  offers: 'Offers',
   kitchens: 'Kitchens',
   times: 'Delivery times',
   team: 'Team',
@@ -92,6 +94,26 @@ export const BATCH_STATUS: Record<Schemas['KitchenBatchView']['status'], string>
   EXPIRED: 'Not answered',
   CANCELLED: 'Cancelled',
   FAILED: 'Failed',
+}
+
+/** One drive from a kitchen to the doors, as staff and drivers call it. */
+export const RUN_STATUS: Record<Schemas['RunView']['status'], string> = {
+  SUGGESTED: 'Suggested',
+  SEARCHING: 'Looking for a driver',
+  ACCEPTED: 'Accepted',
+  COLLECTED: 'Collected',
+  EN_ROUTE: 'On the way',
+  FINISHED: 'Finished',
+  CANCELLED: 'Cancelled',
+}
+
+export const STOP_STATUS: Record<Schemas['StopView']['status'], string> = {
+  WAITING: 'In the kitchen',
+  COLLECTED: 'Collected',
+  EN_ROUTE: 'On the way',
+  DELIVERED: 'Delivered',
+  FAILED: 'Not delivered',
+  CANCELLED: 'Cancelled',
 }
 
 /** Words that several work areas use. */
