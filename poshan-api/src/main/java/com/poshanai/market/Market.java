@@ -8,6 +8,7 @@ import java.time.ZoneId;
 import java.util.Currency;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
@@ -19,6 +20,10 @@ import java.util.stream.Stream;
  * @param regions the states an address names, or none
  * @param highestPriceCents the most a single meal or piece of work may cost there, against slips of the keyboard
  * @param paymentNotice how long before an automatic payment a customer has to be told; zero where no notice is due
+ * @param foodLicence the licence number of a kitchen that food has to carry; null where none is asked for
+ * @param vegetarianMark whether every meal has to be marked as vegetarian or not
+ * @param eggsVegetarian whether food with egg counts as vegetarian
+ * @param allergens the allergens that have to be named, with their names there; others are shown all the same
  * @param open whether customers are served; partners and areas can be prepared before
  */
 public record Market(
@@ -34,6 +39,10 @@ public record Market(
         BankAccountForm bankAccount,
         int highestPriceCents,
         Duration paymentNotice,
+        FoodLicence foodLicence,
+        boolean vegetarianMark,
+        boolean eggsVegetarian,
+        Map<String, String> allergens,
         boolean open) {
 
     /** The postcode as we keep it. Spaces are forgiven: many people write 500 001. */

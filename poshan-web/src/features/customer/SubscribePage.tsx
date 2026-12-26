@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { type ReactNode, useState } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router'
+import { useAllergens, useMarkedName } from '@/components/market/food'
 import { MarketScope } from '@/components/market/MarketScope'
 import { useFormats, useMarket } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
@@ -24,7 +25,7 @@ import { goToBank } from './payment'
 import { type PaymentMethod, PaymentMethods } from './PaymentMethods'
 import { card, Checkbox, Facts, input, Loaded, Notice, TextLink } from '@/components/ui/parts'
 import { text } from './text'
-import { ALLERGEN, CATEGORY, keysOf, listed, REASON, WEEKDAY, type Weekday, WINDOW } from '@/components/words/words'
+import { CATEGORY, keysOf, listed, REASON, WEEKDAY, type Weekday, WINDOW } from '@/components/words/words'
 
 const words = text.order
 type Cell = Preview['cells'][number]
@@ -300,6 +301,8 @@ function Week({ preview, onChoose }: { preview: Preview; onChoose: (cells: Cell[
 
 function CellChoice({ cell, onChoose }: { cell: Cell; onChoose: (mealId: string | null) => void }) {
   const { money } = useFormats()
+  const allergenNames = useAllergens()
+  const markedName = useMarkedName()
   const id = `meal-${cell.date}-${cell.category}`
   const { meal, problem } = cell
   return (
@@ -319,7 +322,7 @@ function CellChoice({ cell, onChoose }: { cell: Cell; onChoose: (mealId: string 
         {meal ? null : <option value="">{words.noMeal}</option>}
         {[...(meal ? [meal] : []), ...cell.swaps].map((option) => (
           <option key={option.mealId} value={option.mealId}>
-            {option.name} – {money(option.priceCents)}
+            {markedName(option)} – {money(option.priceCents)}
           </option>
         ))}
         <option value={LEAVE_OUT}>{words.leaveOut}</option>
@@ -330,7 +333,7 @@ function CellChoice({ cell, onChoose }: { cell: Cell; onChoose: (mealId: string 
         </p>
       ) : meal && !cell.leftOut ? (
         <p className="text-muted">
-          {meal.allergens.length > 0 ? text.meal.contains(listed(ALLERGEN, meal.allergens)) : text.meal.noneShort}
+          {meal.allergens.length > 0 ? text.meal.contains(listed(allergenNames, meal.allergens)) : text.meal.noneShort}
           {cell.window ? ` · ${WINDOW[cell.window]}` : ''}
         </p>
       ) : null}

@@ -268,6 +268,7 @@ public abstract class CommercialIntegrationTest extends IntegrationTest {
         details.remove("iban");
         details.put("accountNumber", "001234567890");
         details.put("bankCode", "SBIN0001234");
+        details.put("foodLicence", "10012345000123");
         return details;
     }
 

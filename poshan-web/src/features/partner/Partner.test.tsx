@@ -114,6 +114,7 @@ describe('the approval page', () => {
           iban: 'DE89370400440532013000',
           accountNumber: null,
           bankCode: null,
+          foodLicence: null,
           publicTitle: null,
           qualification: null,
           issuer: null,
@@ -146,6 +147,25 @@ describe('the approval page', () => {
         expect.objectContaining({ iban: null, accountNumber: '001234567890', bankCode: 'SBIN0001234' }),
       ]),
     )
+  })
+
+  it('asks an Indian kitchen for the number of its food licence', async () => {
+    worksFor({ ...kitchenOwner, market: 'IN' })
+    const west: Verification = { ...application, organisationId: 'o1', type: 'KITCHEN', kitchenName: 'West', market: 'IN', vehicle: null }
+    answers('/organisations/o1/verifications', [west])
+    const sent = recorded('put', '/verifications/v1/details', west)
+    renderAt('/work/o1/approval')
+
+    const number = await screen.findByLabelText('FSSAI licence number')
+    expect(screen.getByText('14 digits')).toBeInTheDocument()
+    await userEvent.type(number, '10012345000123')
+    await userEvent.type(screen.getByLabelText('Legal name'), 'West Kitchens')
+    await userEvent.type(screen.getByLabelText('Tax number'), '1')
+    await userEvent.type(screen.getByLabelText('Account number'), '001234567890')
+    await userEvent.type(screen.getByLabelText('Account number again'), '001234567890')
+    await userEvent.type(screen.getByLabelText('IFSC'), 'SBIN0001234')
+    await userEvent.click(screen.getByRole('button', { name: 'Save details' }))
+    await waitFor(() => expect(sent).toEqual([expect.objectContaining({ foodLicence: '10012345000123' })]))
   })
 
   it('shows a saved Indian account by its last digits and its IFSC', async () => {

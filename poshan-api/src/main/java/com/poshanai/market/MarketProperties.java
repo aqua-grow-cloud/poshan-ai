@@ -20,6 +20,26 @@ import org.springframework.validation.annotation.Validated;
 @ConfigurationProperties(prefix = "poshan.commercial")
 record MarketProperties(@NotEmpty Map<@Pattern(regexp = "[A-Z]{2}") String, @NotNull @Valid Profile> markets) {
 
+    record Licence(
+            @NotBlank String name,
+            @NotBlank String label,
+            @NotNull java.util.regex.Pattern pattern,
+            @NotBlank String looks,
+            String own) {
+
+        @AssertTrue(message = "needs our own licence number to look like the others")
+        boolean isOwnValid() {
+            return own == null
+                    || own.isBlank()
+                    || pattern == null
+                    || pattern.matcher(own).matches();
+        }
+
+        FoodLicence toFoodLicence() {
+            return new FoodLicence(name, label, pattern.pattern(), looks, own == null || own.isBlank() ? null : own);
+        }
+    }
+
     record Profile(
             @NotBlank String name,
             @NotNull Currency currency,
@@ -32,6 +52,10 @@ record MarketProperties(@NotEmpty Map<@Pattern(regexp = "[A-Z]{2}") String, @Not
             @NotNull BankAccountForm bankAccount,
             @Positive int highestPriceCents,
             @NotNull Duration paymentNotice,
+            @Valid Licence foodLicence,
+            @NotNull Boolean vegetarianMark,
+            @NotNull Boolean eggsVegetarian,
+            @NotEmpty Map<@NotBlank String, @NotBlank String> allergens,
             boolean open) {
 
         @AssertTrue(message = "needs a payment notice in whole hours")

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
+import { useAllergens } from '@/components/market/food'
 import { useFormats } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/input'
@@ -8,7 +9,7 @@ import { Failure } from '@/components/work/Failure'
 import { KitchenShell } from '@/components/work/KitchenShell'
 import { useAction } from '@/components/work/useAction'
 import { weekdayAndDate } from '@/components/words/format'
-import { ALLERGEN, CATEGORY, listed } from '@/components/words/words'
+import { CATEGORY, listed } from '@/components/words/words'
 import { acceptWork, type Batch, fetchProposals, kitchenKey, refuseWork } from './api'
 import { text } from './text'
 import { weight } from './weight'
@@ -49,6 +50,7 @@ function Proposals({ kitchenId, mayAnswer }: { kitchenId: string; mayAnswer: boo
 }
 
 function Proposal({ kitchenId, batch, mayAnswer }: { kitchenId: string; batch: Batch; mayAnswer: boolean }) {
+  const allergenNames = useAllergens()
   const { moment, money } = useFormats()
   const { id, name, payCents, portions } = batch
   const [wanted, setWanted] = useState(String(portions))
@@ -72,7 +74,7 @@ function Proposal({ kitchenId, batch, mayAnswer }: { kitchenId: string; batch: B
           [words.count, portions],
           [words.pay, payCents == null ? words.noPay : money(payCents)],
           ...(payCents == null ? [] : ([[words.total, money(payCents * portions)]] as const)),
-          [words.allergens, listed(ALLERGEN, batch.allergens) || words.noAllergens],
+          [words.allergens, listed(allergenNames, batch.allergens) || words.noAllergens],
         ]}
       />
       <details className="text-sm">

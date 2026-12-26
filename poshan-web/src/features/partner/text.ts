@@ -46,6 +46,7 @@ export const text = {
     accountsDiffer: 'The two account numbers are not the same.',
     bankCode: 'IFSC',
     bankCodeHint: 'The 11 characters that name your branch, for example SBIN0001234. They are on your cheque book.',
+    foodLicence: 'Food licence number',
     publicTitle: 'Professional title',
     qualification: 'Qualification',
     issuer: 'Issued by',

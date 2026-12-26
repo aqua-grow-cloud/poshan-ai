@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 import { AddressFields } from '@/components/market/AddressFields'
+import { useAllergens } from '@/components/market/food'
 import { useMarket } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/input'
@@ -8,7 +9,7 @@ import { card, Checkbox, Loaded, TextLink } from '@/components/ui/parts'
 import { Failure } from '@/components/work/Failure'
 import { OrganisationShell } from '@/components/work/OrganisationShell'
 import { useAction } from '@/components/work/useAction'
-import { ALLERGEN, type Allergen, keysOf } from '@/components/words/words'
+import { type Allergen, keysOf } from '@/components/words/words'
 import { fetchKitchens, kitchensKey } from '@/services/api/work'
 import { createKitchen, verificationsKey } from './api'
 import { text } from './text'
@@ -60,6 +61,7 @@ function Kitchens({ organisationId }: { organisationId: string }) {
 function NewKitchen({ organisationId }: { organisationId: string }) {
   const market = useMarket()
   const [values, setValues] = useState(EMPTY)
+  const allergenNames = useAllergens()
   const [allergens, setAllergens] = useState<Allergen[]>([])
   const create = useAction(
     (body: Parameters<typeof createKitchen>[1]) => createKitchen(organisationId, body),
@@ -90,10 +92,10 @@ function NewKitchen({ organisationId }: { organisationId: string }) {
       <fieldset>
         <legend className="text-sm font-medium">{words.allergens}</legend>
         <div className="grid sm:grid-cols-2">
-          {keysOf(ALLERGEN).map((key) => (
+          {keysOf(allergenNames).map((key) => (
             <Checkbox
               key={key}
-              label={ALLERGEN[key]}
+              label={allergenNames[key]}
               checked={allergens.includes(key)}
               onChange={() =>
                 setAllergens(allergens.includes(key) ? allergens.filter((item) => item !== key) : [...allergens, key])

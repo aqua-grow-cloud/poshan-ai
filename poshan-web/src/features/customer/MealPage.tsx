@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router'
+import { DietMark } from '@/components/market/DietMark'
 import { useFormatsOf } from '@/components/market/useFormats'
 import { fetchMeal } from './api'
 import { CustomerShell } from './CustomerShell'
@@ -19,7 +20,10 @@ export function CustomerMealPage() {
         {(data) => (
           <article className="space-y-6">
             <div className="space-y-3">
-              <h1 className="text-2xl font-semibold">{data.name}</h1>
+              <h1 className="flex items-start gap-3 text-2xl font-semibold">
+                <DietMark diets={data.diets} market={data.market} className="mt-1 size-6" />
+                {data.name}
+              </h1>
               <p className="max-w-2xl text-muted">{data.description}</p>
               <Facts
                 rows={[

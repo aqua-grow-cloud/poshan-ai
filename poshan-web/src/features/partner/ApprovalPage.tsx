@@ -102,7 +102,9 @@ function Application({ application }: { application: Verification }) {
 
 function DetailsForm({ application }: { application: Verification }) {
   const { id, organisationId, type } = application
-  const hasIban = useMarket(application.market).bankAccount === 'IBAN'
+  const market = useMarket(application.market)
+  const hasIban = market.bankAccount === 'IBAN'
+  const foodLicence = type === 'KITCHEN' ? market.foodLicence : null
   const [differs, setDiffers] = useState(false)
   const [vehicle, setVehicle] = useState(application.vehicle ?? 'BICYCLE')
   const [insulated, setInsulated] = useState(application.insulatedTransport)
@@ -113,6 +115,7 @@ function DetailsForm({ application }: { application: Verification }) {
     accountNumber: '',
     accountAgain: '',
     bankCode: '',
+    foodLicence: application.foodLicence ?? '',
     publicTitle: application.publicTitle ?? '',
     qualification: application.qualification ?? '',
     issuer: application.issuer ?? '',
@@ -144,6 +147,7 @@ function DetailsForm({ application }: { application: Verification }) {
       iban: hasIban ? values.iban.trim() : null,
       accountNumber: hasIban ? null : values.accountNumber.trim(),
       bankCode: hasIban ? null : values.bankCode.trim(),
+      foodLicence: foodLicence ? values.foodLicence.trim() : null,
       publicTitle: nutritionist ? values.publicTitle.trim() : null,
       qualification: nutritionist ? values.qualification.trim() : null,
       issuer: nutritionist ? values.issuer.trim() : null,
@@ -157,6 +161,9 @@ function DetailsForm({ application }: { application: Verification }) {
       <h3 className="font-medium">{words.details}</h3>
       <Field {...field('legalName', 150)} />
       <Field {...field('taxNumber', 40)} />
+      {foodLicence ? (
+        <Field {...field('foodLicence', 30)} label={foodLicence.name} hint={foodLicence.looks} inputMode="numeric" />
+      ) : null}
       {hasIban ? (
         <Field {...field('iban', 42)} hint={words.ibanHint} autoComplete="off" />
       ) : (

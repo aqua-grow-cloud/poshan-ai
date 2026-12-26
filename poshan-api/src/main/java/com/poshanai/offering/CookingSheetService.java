@@ -35,7 +35,7 @@ public class CookingSheetService {
         Meal meal = mealRepository.findById(mealId).orElseThrow();
         RecipeVersion version =
                 recipeVersionRepository.findById(recipeVersionId).orElseThrow();
-        RecipeAnalysis analysis = recipeAnalyser.analyse(version, meal.getPortionG());
+        RecipeAnalysis analysis = recipeAnalyser.analyse(version, meal.getPortionG(), meal.getMarket());
         return new CookingSheet(
                 version.getName(),
                 version.getCuisine(),

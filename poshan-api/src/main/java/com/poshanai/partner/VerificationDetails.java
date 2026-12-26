@@ -7,6 +7,7 @@ public record VerificationDetails(
         String iban,
         String accountNumber,
         String bankCode,
+        String foodLicence,
         String publicTitle,
         String qualification,
         String issuer,

@@ -14,6 +14,12 @@ const marketSchema = z.object({
   addressForm: z.enum(['STREET_AND_NUMBER', 'BUILDING_AND_STREET']),
   bankAccount: z.enum(['IBAN', 'ACCOUNT_AND_IFSC']),
   paymentNoticeHours: z.number(),
+  foodLicence: z
+    .object({ name: z.string(), label: z.string(), pattern: z.string(), looks: z.string(), own: z.string().nullish() })
+    .nullish()
+    .transform((licence) => licence ?? undefined),
+  vegetarianMark: z.boolean(),
+  allergens: z.record(z.string(), z.string()),
   open: z.boolean(),
 }) satisfies z.ZodType<Schemas['MarketView']>
 export type Market = z.infer<typeof marketSchema>

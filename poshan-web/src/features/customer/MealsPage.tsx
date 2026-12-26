@@ -1,5 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useDeferredValue, useState } from 'react'
+import { DietMark } from '@/components/market/DietMark'
+import { useAllergens } from '@/components/market/food'
 import { useFormatsOf } from '@/components/market/useFormats'
 import { fetchMeals, type MealFilters } from './api'
 import { CountryChoice } from './CountryChoice'
@@ -9,7 +11,7 @@ import { amount } from '@/components/words/format'
 import { card, input, Loaded, TextLink } from '@/components/ui/parts'
 import { text } from './text'
 import { useCountry } from './useCountry'
-import { ALLERGEN, CATEGORY, DIET, keysOf, listed } from '@/components/words/words'
+import { CATEGORY, DIET, keysOf, listed } from '@/components/words/words'
 
 const NO_FILTERS: MealFilters = { text: '', category: '', diet: '', without: [], maxKcal: '' }
 
@@ -23,6 +25,7 @@ export function CustomerMealsPage() {
     queryFn: ({ signal }) => fetchMeals(country.code, asked, signal),
     placeholderData: keepPreviousData,
   })
+  const allergenNames = useAllergens(country.code)
   const change = (part: Partial<MealFilters>) => setFilters((current) => ({ ...current, ...part }))
 
   return (
@@ -54,7 +57,7 @@ export function CustomerMealsPage() {
           <details className={card}>
             <summary className="cursor-pointer text-sm font-medium">{text.filters.without}</summary>
             <div className="mt-3 grid grid-cols-2 gap-x-4 sm:grid-cols-4">
-              {keysOf(ALLERGEN).map((allergen) => (
+              {keysOf(allergenNames).map((allergen) => (
                 <label key={allergen} className="flex min-h-10 items-center gap-2 text-sm">
                   <input
                     type="checkbox"
@@ -67,7 +70,7 @@ export function CustomerMealsPage() {
                       })
                     }
                   />
-                  {ALLERGEN[allergen]}
+                  {allergenNames[allergen]}
                 </label>
               ))}
             </div>
@@ -86,11 +89,14 @@ export function CustomerMealsPage() {
                   <li key={meal.mealId} className={`${card} space-y-1 text-sm`}>
                     <p className="text-xs text-muted">{CATEGORY[meal.category]}</p>
                     <p className="flex justify-between gap-4 text-base font-medium">
-                      <TextLink to={`/discover/meals/${meal.mealId}`}>{meal.name}</TextLink>
+                      <span className="flex items-start gap-2">
+                        <DietMark diets={meal.diets} market={meal.market} className="mt-1 size-4" />
+                        <TextLink to={`/discover/meals/${meal.mealId}`}>{meal.name}</TextLink>
+                      </span>
                       <span>{formats(meal.market).money(meal.priceCents)}</span>
                     </p>
                     <p>
-                      {meal.allergens.length > 0 ? text.meal.contains(listed(ALLERGEN, meal.allergens)) : text.meal.noneShort}
+                      {meal.allergens.length > 0 ? text.meal.contains(listed(allergenNames, meal.allergens)) : text.meal.noneShort}
                     </p>
                     <p className="text-muted">
                       {[listed(DIET, meal.diets), amount(meal.nutrition?.kcal, 'kcal')].filter(Boolean).join(' · ')}

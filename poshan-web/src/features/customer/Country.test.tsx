@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { HttpResponse, http } from 'msw'
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { Schemas } from '@/services/api/contract'
-import { address, answers, customerHas, plan } from '@/test/customer'
+import { address, answers, customerHas, meal, plan } from '@/test/customer'
 import { alice, commercialService, renderAt, signedInAs, signedOut } from '@/test/render'
 import { germany, india, server } from '@/test/server'
 import { recorded } from '@/test/work'
@@ -77,6 +77,62 @@ describe('the choice of country', () => {
     await userEvent.selectOptions(screen.getByLabelText('Country'), 'India')
     expect(screen.queryByText('We deliver to 70173.')).not.toBeInTheDocument()
     expect(await screen.findByLabelText('Your PIN code')).toHaveValue('')
+  })
+})
+
+describe('food in India', () => {
+  const curry = meal({ mealId: 'curry', market: 'IN', name: 'Egg curry', allergens: ['SESAME', 'EGGS'], diets: [] })
+  const dal = meal({ mealId: 'dal', market: 'IN', name: 'Dal' })
+
+  it('is marked as vegetarian or not, with the allergens by their names there', async () => {
+    signedOut()
+    bothOpen()
+    answers('/menu/meals', { meals: [curry, dal], removedMost: null })
+    renderAt('/discover/meals')
+    await userEvent.selectOptions(await screen.findByLabelText('Country'), 'India')
+
+    const marked = (name: RegExp) => within(screen.getAllByRole('listitem').find((item) => name.test(item.textContent))!)
+    expect(await screen.findByRole('link', { name: 'Egg curry' })).toBeInTheDocument()
+    expect(marked(/Egg curry/).getByRole('img', { name: 'Not vegetarian' })).toBeInTheDocument()
+    expect(marked(/Egg curry/).getByText('Contains: Egg, Sesame')).toBeInTheDocument()
+    expect(marked(/Dal/).getByRole('img', { name: 'Vegetarian' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Nut (peanuts)')).toBeInTheDocument()
+    expect(screen.getByLabelText('Mustard')).toBeInTheDocument()
+  })
+
+  it('names our own licence number with the meal', async () => {
+    signedOut()
+    bothOpen()
+    answers('/menu/meals/curry', curry)
+    renderAt('/discover/meals/curry')
+    expect(await screen.findByText('Poshan AI: FSSAI Lic. No. 20012345000123')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Not vegetarian' })).toBeInTheDocument()
+  })
+
+  it('says it in words where a mark cannot be drawn', async () => {
+    signedOut()
+    bothOpen()
+    const week = plan({ market: 'IN' })
+    const [slot] = week.slots
+    answers('/menu/plans/p1', {
+      ...week,
+      meals: [dal, curry],
+      slots: [
+        { ...slot, option: 0, mealId: 'dal' },
+        { ...slot, option: 1, mealId: 'curry' },
+      ],
+    })
+    renderAt('/discover/plans/p1')
+    expect(await screen.findByText('Or swap for: Egg curry (not vegetarian)')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Vegetarian' })).toBeInTheDocument()
+  })
+
+  it('carries no mark in Germany', async () => {
+    signedOut()
+    answers('/menu/meals', { meals: [meal()], removedMost: null })
+    renderAt('/discover/meals')
+    expect(await screen.findByText('No listed allergens')).toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: 'Vegetarian' })).not.toBeInTheDocument()
   })
 })
 

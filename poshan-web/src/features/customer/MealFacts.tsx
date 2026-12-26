@@ -1,16 +1,20 @@
 import type { Meal } from './api'
+import { useAllergens } from '@/components/market/food'
+import { useMarket } from '@/components/market/useFormats'
 import { amount, NUTRIENTS } from '@/components/words/format'
 import { text } from './text'
-import { ALLERGEN, listed } from '@/components/words/words'
+import { listed } from '@/components/words/words'
 
 /** What is in a meal: allergens first, then nutrition and ingredients. */
 export function MealFacts({ meal }: { meal: Meal }) {
+  const allergenNames = useAllergens(meal.market)
+  const { foodLicence } = useMarket(meal.market)
   return (
     <div className="space-y-6">
       <section aria-label={text.meal.allergens} className="space-y-1">
         <h2 className="font-semibold">{text.meal.allergens}</h2>
         <p className={meal.allergens.length > 0 ? 'font-medium' : undefined}>
-          {meal.allergens.length > 0 ? listed(ALLERGEN, meal.allergens) : text.meal.none}
+          {meal.allergens.length > 0 ? listed(allergenNames, meal.allergens) : text.meal.none}
         </p>
         <p className="text-sm text-muted">{text.meal.traces}</p>
       </section>
@@ -31,6 +35,7 @@ export function MealFacts({ meal }: { meal: Meal }) {
         <h2 className="font-semibold">{text.meal.ingredients}</h2>
         <p className="text-sm">{meal.ingredients.join(', ')}</p>
       </section>
+      {foodLicence?.own ? <p className="text-sm text-muted">{`Poshan AI: ${foodLicence.label} ${foodLicence.own}`}</p> : null}
     </div>
   )
 }

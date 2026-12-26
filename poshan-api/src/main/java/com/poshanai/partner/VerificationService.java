@@ -9,6 +9,7 @@ import com.poshanai.identity.ConsentType;
 import com.poshanai.identity.StaffAccessService;
 import com.poshanai.identity.StaffPermission;
 import com.poshanai.identity.UserAccountService;
+import com.poshanai.market.Market;
 import com.poshanai.market.MarketService;
 import com.poshanai.partner.internal.BankAccount;
 import com.poshanai.partner.internal.Kitchen;
@@ -70,11 +71,13 @@ public class VerificationService {
     @Transactional
     public VerificationView describe(AccountView caller, UUID verificationId, VerificationDetails details) {
         Verification verification = own(caller, verificationId);
+        Market market = marketService.require(organisationMarketService.of(verification.getOrganisationId()));
         BankAccount account = new BankAccount(details.iban(), details.accountNumber(), details.bankCode())
-                .check(marketService
-                        .require(organisationMarketService.of(verification.getOrganisationId()))
-                        .bankAccount());
-        verification.describe(details, account, clock.instant());
+                .check(market.bankAccount());
+        String foodLicence = verification.getType() == OrganisationType.KITCHEN && market.foodLicence() != null
+                ? market.foodLicence().check(details.foodLicence())
+                : null;
+        verification.describe(details, account, foodLicence, clock.instant());
         record(AuditAction.PARTNER_DETAILS_CHANGED, caller, verification, Map.of());
         return toView(verification);
     }
@@ -266,6 +269,7 @@ public class VerificationService {
                 verification.getTaxNumber(),
                 verification.accountEnding(),
                 verification.getBankCode(),
+                verification.getFoodLicence(),
                 verification.getPublicTitle(),
                 verification.getQualification(),
                 verification.getIssuer(),

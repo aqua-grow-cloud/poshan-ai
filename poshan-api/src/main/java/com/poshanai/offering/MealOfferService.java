@@ -66,7 +66,9 @@ public class MealOfferService {
     Collection<String> against(MealOffer meal, DietTag diet) {
         return recipeVersionRepository
                 .findPublished(meal.recipeId())
-                .map(version -> recipeAnalyser.analyse(version).against(diet))
+                .map(version -> recipeAnalyser
+                        .analyse(version, meal.portionG(), meal.market())
+                        .against(diet))
                 .orElse(List.of());
     }
 
@@ -141,7 +143,7 @@ public class MealOfferService {
                     problems);
         }
         RecipeVersion version = published.get();
-        RecipeAnalysis analysis = recipeAnalyser.analyse(version, meal.getPortionG());
+        RecipeAnalysis analysis = recipeAnalyser.analyse(version, meal.getPortionG(), meal.getMarket());
         if (!version.isForSale()) {
             problems.add("The recipe is not meant for sale");
         }

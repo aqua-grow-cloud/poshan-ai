@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { ALLERGEN, CATEGORY, keysOf, WINDOW } from '@/components/words/words'
+import { ALLERGEN, CATEGORY, DIET, keysOf, WINDOW } from '@/components/words/words'
 import { BATCH_STATUS } from '@/components/work/words'
 import { apiCommand, apiRequest } from '@/services/api/client'
 import type { Schemas } from '@/services/api/contract'
@@ -143,6 +143,7 @@ const labelSchema = z.object({
   firstName: z.string(),
   kitchen: z.string(),
   kitchenAddress: z.string(),
+  kitchenLicence: words,
   handledInKitchen: z.array(z.enum(keysOf(ALLERGEN))),
   packedOn: z.string(),
   serviceDate: z.string(),
@@ -153,6 +154,7 @@ const labelSchema = z.object({
       portionG: z.number(),
       ingredients: z.array(z.string()),
       allergens: z.array(z.enum(keysOf(ALLERGEN))),
+      diets: z.array(z.enum(keysOf(DIET))),
       useBy: z.string(),
       storage: words,
       reheating: words,

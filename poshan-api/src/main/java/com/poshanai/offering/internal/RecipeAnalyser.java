@@ -1,19 +1,21 @@
 package com.poshanai.offering.internal;
 
 import com.poshanai.catalogue.Allergen;
-import com.poshanai.catalogue.DietClass;
 import com.poshanai.catalogue.DietTag;
 import com.poshanai.catalogue.IngredientFacts;
 import com.poshanai.catalogue.IngredientFactsService;
 import com.poshanai.nutrition.IngredientAmount;
 import com.poshanai.nutrition.NutritionService;
 import com.poshanai.nutrition.Per100g;
+import com.poshanai.offering.DietRules;
+import com.poshanai.partner.OrganisationMarketService;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -34,13 +36,19 @@ public class RecipeAnalyser {
     private final IngredientFactsService ingredientFactsService;
     private final IngredientUnits ingredientUnits;
     private final NutritionService nutritionService;
+    private final DietRules dietRules;
+    private final OrganisationMarketService organisationMarketService;
 
+    /** For its author, by the rules of the author's country. */
     public RecipeAnalysis analyse(RecipeVersion recipe) {
-        return analyse(recipe, recipe.getServingSizeG());
+        return analyse(recipe, recipe.getServingSizeG(), organisationMarketService.of(recipe.getOrganisationId()));
     }
 
-    /** For a portion of another size than the recipe's own serving. */
-    public RecipeAnalysis analyse(RecipeVersion recipe, int portionG) {
+    /**
+     * @param portionG can differ from the recipe's own serving
+     * @param market where it is sold, because diets do not mean the same everywhere
+     */
+    public RecipeAnalysis analyse(RecipeVersion recipe, int portionG, String market) {
         Map<UUID, IngredientFacts> facts = ingredientFactsService.of(
                 recipe.getLines().stream().map(VersionLine::getIngredientId).toList());
         List<IngredientAmount> amounts = new ArrayList<>();
@@ -65,8 +73,12 @@ public class RecipeAnalyser {
         Set<Allergen> allergens = EnumSet.noneOf(Allergen.class);
         facts.values().forEach(ingredient -> allergens.addAll(ingredient.allergens()));
         allergens.addAll(recipe.getExtraAllergens());
-        Map<UUID, String> notVegan = names(facts, ingredient -> ingredient.dietClass() != DietClass.VEGAN);
-        Map<UUID, String> notVegetarian = names(facts, ingredient -> ingredient.dietClass() == DietClass.ANIMAL);
+        Map<UUID, String> notVegan = names(facts, ingredient -> !dietRules.allows(DietTag.VEGAN, ingredient, market));
+        Map<UUID, String> notVegetarian =
+                new HashMap<>(names(facts, ingredient -> !dietRules.allows(DietTag.VEGETARIAN, ingredient, market)));
+        if (recipe.getExtraAllergens().contains(Allergen.EGGS) && dietRules.eggWarningRulesOutVegetarian(market)) {
+            notVegetarian.put(recipe.getId(), "the added warning about egg");
+        }
         Set<DietTag> diets = EnumSet.noneOf(DietTag.class);
         if (!facts.isEmpty() && notVegetarian.isEmpty()) {
             diets.add(DietTag.VEGETARIAN);

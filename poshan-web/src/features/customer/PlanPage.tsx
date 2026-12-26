@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate, useParams } from 'react-router'
+import { DietMark } from '@/components/market/DietMark'
+import { useAllergens, useMarkedName } from '@/components/market/food'
 import { useFormats } from '@/components/market/useFormats'
 import { Button } from '@/components/ui/button'
 import { useSession } from '@/features/authentication'
@@ -9,7 +11,7 @@ import { CustomerShell } from './CustomerShell'
 import { amount, date, NUTRIENTS } from '@/components/words/format'
 import { card, Facts, Loaded, TextLink } from '@/components/ui/parts'
 import { text } from './text'
-import { ALLERGEN, CATEGORY, DIET, keysOf, listed, WEEKDAY } from '@/components/words/words'
+import { CATEGORY, DIET, keysOf, listed, WEEKDAY } from '@/components/words/words'
 
 export function CustomerPlanPage() {
   const { planId = '' } = useParams()
@@ -66,6 +68,8 @@ function PlanDetail({ plan }: { plan: Plan }) {
 
 function PlanDay({ plan, week, weekday }: { plan: Plan; week: number; weekday: Plan['slots'][number]['weekday'] }) {
   const { money } = useFormats(plan.market)
+  const allergenNames = useAllergens(plan.market)
+  const markedName = useMarkedName(plan.market)
   const slots = plan.slots.filter((slot) => slot.week === week && slot.weekday === weekday)
   if (slots.length === 0) {
     return null
@@ -87,14 +91,17 @@ function PlanDay({ plan, week, weekday }: { plan: Plan; week: number; weekday: P
             <li key={category} className="text-sm">
               <p className="text-xs text-muted">{CATEGORY[category]}</p>
               <p className="flex justify-between gap-4">
-                <TextLink to={`/discover/meals/${meal.mealId}`}>{meal.name}</TextLink>
+                <span className="flex items-start gap-2">
+                  <DietMark diets={meal.diets} market={plan.market} className="mt-0.5 size-4" />
+                  <TextLink to={`/discover/meals/${meal.mealId}`}>{meal.name}</TextLink>
+                </span>
                 <span>{money(meal.priceCents)}</span>
               </p>
               <p className="text-muted">
-                {meal.allergens.length > 0 ? text.meal.contains(listed(ALLERGEN, meal.allergens)) : text.meal.noneShort}
+                {meal.allergens.length > 0 ? text.meal.contains(listed(allergenNames, meal.allergens)) : text.meal.noneShort}
               </p>
               {swaps.length > 0 ? (
-                <p className="text-muted">{text.plan.swaps(swaps.map((swap) => swap.name).join(', '))}</p>
+                <p className="text-muted">{text.plan.swaps(swaps.map(markedName).join(', '))}</p>
               ) : null}
             </li>
           ) : null

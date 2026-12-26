@@ -26,6 +26,9 @@ import tools.jackson.databind.JsonNode;
             "poshan.commercial.markets.FR.bank-account=IBAN",
             "poshan.commercial.markets.FR.highest-price-cents=100000",
             "poshan.commercial.markets.FR.payment-notice=0h",
+            "poshan.commercial.markets.FR.allergens.MILK=Milk",
+            "poshan.commercial.markets.FR.vegetarian-mark=false",
+            "poshan.commercial.markets.FR.eggs-vegetarian=true",
             "poshan.commercial.markets.FR.open=true"
         })
 class CountryRulesIT extends CommercialIntegrationTest {
@@ -144,6 +147,61 @@ class CountryRulesIT extends CommercialIntegrationTest {
                         .at("/0/address")
                         .asText())
                 .isEqualTo("Flat 4B, Lotus Residency, Road 12, Banjara Hills, Hyderabad, Telangana 500001");
+    }
+
+    @Test
+    void anIndianKitchenHasToStateItsFoodLicence() throws Exception {
+        UUID indian = organisationIn("IN", "carol", "KITCHEN", "Indian");
+        String path = "/api/v1/verifications/"
+                + verificationOf("carol", indian, kitchen("carol", indian, "Old", "500001")) + "/details";
+        Map<String, Object> details = indianDetails();
+        details.put("foodLicence", "1001 2345 0001 23");
+        assertThat(ok("PUT", path, "carol", details).get("foodLicence").asText())
+                .isEqualTo("10012345000123");
+        for (String wrong : new String[] {null, " ", "1001234500012", "1001234500012X"}) {
+            details.put("foodLicence", wrong);
+            HttpResponse<String> refused = call("PUT", path, "carol", details);
+            assertThat(refused.statusCode()).as(wrong).isEqualTo(400);
+            assertThat(refused.body()).contains("FSSAI licence number", "14 digits");
+        }
+
+        UUID stuttgart = areaIn("DE", "Stuttgart", "70173");
+        openAnyway(stuttgart);
+        UUID german = organisationIn("DE", "bob", "KITCHEN", "German");
+        UUID verification = verificationOf("bob", german, kitchen("bob", german, "Neu", "70173"));
+        assertThat(ok("PUT", "/api/v1/verifications/" + verification + "/details", "bob", details())
+                        .get("foodLicence")
+                        .isNull())
+                .isTrue();
+    }
+
+    @Test
+    void eggIsVegetarianInGermanyButNotInIndia() throws Exception {
+        areaIn("DE", "Stuttgart", "70173");
+        UUID egg = ingredient("Test egg", "VEGETARIAN", "EGGS");
+        UUID curd = ingredient("Test curd", "VEGETARIAN", "MILK");
+        for (String market : List.of("DE", "IN")) {
+            boolean india = market.equals("IN");
+            String author = india ? "alice" : "bob";
+            UUID kitchen = approvedKitchen(
+                    "carol", organisationIn(market, "carol", "KITCHEN", market), market, india ? "500001" : "70173");
+            UUID nutritionist = organisationIn(market, author, "NUTRITIONIST", market);
+            approve(author, nutritionist, null, "NUTRITIONIST");
+            UUID curry = meal(author, nutritionist, "Egg curry", "LUNCH", 9_00, kitchen, egg);
+            meal(author, nutritionist, "Curd", "LUNCH", 9_00, kitchen, curd);
+
+            JsonNode found = json(get("/api/v1/menu/meals?diet=VEGETARIAN&market=" + market));
+            assertThat(found.get("meals")).as(market).hasSize(india ? 1 : 2);
+            assertThat(json(get("/api/v1/menu/meals/" + curry)).get("diets")).hasSize(india ? 0 : 1);
+
+            Map<String, Object> plan = planBody("Vegetarian week", Map.of("LUNCH", curry));
+            plan.put("diet", "VEGETARIAN");
+            HttpResponse<String> saved = call("POST", "/api/v1/organisations/" + nutritionist + "/plans", author, plan);
+            assertThat(saved.statusCode()).as(saved.body()).isEqualTo(india ? 409 : 201);
+            if (india) {
+                assertThat(saved.body()).contains("Test egg");
+            }
+        }
     }
 
     private JsonNode coverage(String market, String postcode) throws Exception {

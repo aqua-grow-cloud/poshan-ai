@@ -3694,6 +3694,7 @@ export interface components {
             iban?: string | null;
             accountNumber?: string | null;
             bankCode?: string | null;
+            foodLicence?: string | null;
             publicTitle?: string | null;
             qualification?: string | null;
             issuer?: string | null;
@@ -3737,6 +3738,7 @@ export interface components {
             taxNumber?: string | null;
             accountEnding?: string | null;
             bankCode?: string | null;
+            foodLicence?: string | null;
             publicTitle?: string | null;
             qualification?: string | null;
             issuer?: string | null;
@@ -5770,6 +5772,13 @@ export interface components {
             recipe: components["schemas"]["RecipeCardView"];
             conflictingIngredients: string[];
         };
+        FoodLicence: {
+            name: string;
+            label: string;
+            pattern: string;
+            looks: string;
+            own?: string | null;
+        };
         MarketView: {
             code: string;
             name: string;
@@ -5785,6 +5794,11 @@ export interface components {
             bankAccount: "IBAN" | "ACCOUNT_AND_IFSC";
             /** Format: int64 */
             paymentNoticeHours: number;
+            foodLicence?: components["schemas"]["FoodLicence"];
+            vegetarianMark: boolean;
+            allergens: {
+                [key: string]: string;
+            };
             open: boolean;
         };
         BoxLabel: {
@@ -5792,6 +5806,7 @@ export interface components {
             firstName: string;
             kitchen: string;
             kitchenAddress: string;
+            kitchenLicence?: string | null;
             handledInKitchen: string[];
             /** Format: date */
             packedOn: string;
@@ -5806,6 +5821,7 @@ export interface components {
             portionG: number;
             ingredients: string[];
             allergens: ("CELERY" | "CEREALS_CONTAINING_GLUTEN" | "CRUSTACEANS" | "EGGS" | "FISH" | "LUPIN" | "MILK" | "MOLLUSCS" | "MUSTARD" | "NUTS" | "PEANUTS" | "SESAME" | "SOYBEANS" | "SULPHITES")[];
+            diets: ("VEGETARIAN" | "VEGAN")[];
             /** Format: date */
             useBy: string;
             storage?: string | null;
