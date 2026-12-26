@@ -45,11 +45,20 @@ export const Refused = ({ title, hint }: { title: string; hint: string }) => (
 function menuOf({ id, type, role }: MyOrganisation) {
   const base = `/work/${id}`
   const overview = { to: base, label: menuText.overview, end: true }
+  const daily =
+    type === 'KITCHEN'
+      ? [
+          { to: `${base}/proposals`, label: menuText.proposals },
+          { to: `${base}/cooking`, label: menuText.cook },
+          { to: `${base}/shopping`, label: menuText.shopping },
+        ]
+      : []
   if (role !== 'OWNER') {
-    return [overview]
+    return [overview, ...daily]
   }
   return [
     overview,
+    ...daily,
     ...(type === 'KITCHEN' ? [{ to: `${base}/kitchens`, label: menuText.kitchens }] : []),
     ...(type === 'DELIVERY' ? [{ to: `${base}/times`, label: menuText.times }] : []),
     { to: `${base}/team`, label: menuText.team },

@@ -55,6 +55,7 @@ export const menuText = {
   overview: 'Overview',
   permissions: 'Staff permissions',
   catalogue: 'Catalogue',
+  cooking: 'Who cooks',
   partners: 'Partners',
   meals: 'Meals',
   content: 'Content review',
@@ -62,6 +63,9 @@ export const menuText = {
   areas: 'Areas',
   settings: 'Settings',
   approval: 'Approval',
+  proposals: 'Proposals',
+  cook: 'Cooking',
+  shopping: 'Shopping list',
   kitchens: 'Kitchens',
   times: 'Delivery times',
   team: 'Team',
@@ -71,4 +75,34 @@ export const menuText = {
   ownerOnlyHint: 'Ask an owner of your organisation.',
   noPermission: 'You do not have the permission for this',
   noPermissionHint: 'Ask the platform operator for it.',
+} as const
+
+/** Work of a kitchen, as staff and the kitchen itself call it. */
+export const BATCH_STATUS: Record<Schemas['KitchenBatchView']['status'], string> = {
+  PLANNED: 'Planned',
+  PROPOSED: 'Asked',
+  ACCEPTED: 'Accepted',
+  IN_PREPARATION: 'Being cooked',
+  PREPARED: 'Cooked',
+  PACKED: 'Packed',
+  HANDED_OVER: 'Handed over',
+  REJECTED: 'Refused',
+  EXPIRED: 'Not answered',
+  CANCELLED: 'Cancelled',
+  FAILED: 'Failed',
+}
+
+/** Words that several work areas use. */
+export const workText = {
+  lastWeek: 'Week before',
+  nextWeek: 'Next week',
+  dayBefore: 'Day before',
+  dayAfter: 'Next day',
+  weekOf: (day: string) => `Week of ${day}`,
+  kitchen: 'Kitchen',
+  noKitchen: 'You are not assigned to a kitchen yet. Ask an owner.',
+  hygiene: 'Please confirm your hygiene instruction first.',
+  hygieneLink: 'Go to the confirmation',
+  stopped: 'Stopped',
+  print: 'Print',
 } as const
