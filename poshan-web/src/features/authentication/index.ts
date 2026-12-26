@@ -1,6 +1,7 @@
 export type { Session } from './api'
 export { SessionGate } from './SessionGate'
 export { SessionProvider } from './SessionProvider'
+export { SignInButton } from './SignInButton'
 export { SignOutButton } from './SignOutButton'
 export { useSession } from './useSession'
 export { renameAccount, sessionQueryKey } from './api'

@@ -1,47 +1,26 @@
 import type { ReactNode } from 'react'
-import { AppShell } from '@/components/layout/AppShell'
-import { Button } from '@/components/ui/button'
-import { StatusMessage } from '@/components/ui/status-message'
+import { LoadingScreen, UnreachableScreen } from '@/components/layout/ConnectionStates'
 import { SignInPage } from './SignInPage'
 import { useSession } from './useSession'
+
+type SessionGateProps = {
+  children: ReactNode
+  /** What a visitor without a session sees; the family pilot's sign-in page unless told otherwise. */
+  signedOut?: ReactNode
+}
 
 /**
  * Shows its children only to a signed-in user. This is a convenience for the user, not a security
  * control: the API rejects every unauthenticated request on its own.
  */
-export function SessionGate({ children }: { children: ReactNode }) {
+export function SessionGate({ children, signedOut = <SignInPage /> }: SessionGateProps) {
   const state = useSession()
 
   if (state.status === 'loading') {
-    return (
-      <AppShell>
-        <StatusMessage title="Loading…">Checking whether you are signed in.</StatusMessage>
-      </AppShell>
-    )
+    return <LoadingScreen>Checking whether you are signed in.</LoadingScreen>
   }
-
   if (state.status === 'error') {
-    return (
-      <AppShell>
-        <StatusMessage
-          title="We could not reach Poshan AI"
-          tone="danger"
-          role="alert"
-          action={
-            <Button variant="outline" onClick={state.retry}>
-              Try again
-            </Button>
-          }
-        >
-          Check your connection and try again.
-        </StatusMessage>
-      </AppShell>
-    )
+    return <UnreachableScreen onRetry={state.retry} />
   }
-
-  if (state.status === 'signed-out') {
-    return <SignInPage />
-  }
-
-  return <>{children}</>
+  return <>{state.status === 'signed-out' ? signedOut : children}</>
 }

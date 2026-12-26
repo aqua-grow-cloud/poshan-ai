@@ -13083,9 +13083,12 @@
           "noAllergyDeclaredAt" : {
             "type" : [ "string", "null" ],
             "format" : "date-time"
+          },
+          "emailVerified" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "consentRequired", "declarationVersion", "loginId", "operator", "roles", "userId" ]
+        "required" : [ "consentRequired", "declarationVersion", "emailVerified", "loginId", "operator", "roles", "userId" ]
       },
       "RenameRequest" : {
         "type" : "object",
@@ -13123,9 +13126,12 @@
           },
           "commit" : {
             "type" : "string"
+          },
+          "commercial" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "commit", "version" ]
+        "required" : [ "commercial", "commit", "version" ]
       },
       "TermsResponse" : {
         "type" : "object",
