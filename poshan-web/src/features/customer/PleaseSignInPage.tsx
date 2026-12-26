@@ -3,17 +3,6 @@ import { CustomerShell } from './CustomerShell'
 import { TextLink } from './parts'
 import { text } from './text'
 
-function EmptyPage({ title, empty }: { title: string; empty: string }) {
-  return (
-    <CustomerShell>
-      <h1 className="text-2xl font-semibold">{title}</h1>
-      <p className="mt-6 rounded-xl border border-dashed border-border bg-surface p-6 text-sm text-muted">{empty}</p>
-    </CustomerShell>
-  )
-}
-
-export const WeekPage = () => <EmptyPage {...text.week} />
-
 export function PleaseSignInPage() {
   return (
     <CustomerShell>

@@ -6,6 +6,7 @@ export type Allergen = Schemas['MealOffer']['allergens'][number]
 export type Diet = Schemas['MealOffer']['diets'][number]
 export type Window = Schemas['SubscriptionView']['windows'][number]
 export type Reason = NonNullable<Schemas['WeekMealView']['reason']>
+export type MealStatus = Schemas['WeekMealView']['status']
 export type Goal = Schemas['DietaryProfile']['goals'][number]
 export type Weekday = Schemas['PlanSlotInput']['weekday']
 
@@ -31,6 +32,19 @@ export const WINDOW: Record<Window, string> = {
   EVENING_BEFORE: 'The evening before',
   MORNING: 'In the morning',
   MIDDAY: 'At midday',
+}
+
+export const MEAL_STATUS: Record<MealStatus, string> = {
+  SCHEDULED: 'Planned',
+  SKIPPED: 'Skipped',
+  ASSIGNED: 'Planned',
+  ACCEPTED: 'A kitchen will cook it',
+  IN_PREPARATION: 'Being cooked',
+  PACKED: 'Packed',
+  OUT_FOR_DELIVERY: 'On the way',
+  DELIVERED: 'Delivered',
+  FAILED: 'Does not come',
+  CANCELLED: 'Cancelled',
 }
 
 /** Why a meal does not come, in the customer's words. */

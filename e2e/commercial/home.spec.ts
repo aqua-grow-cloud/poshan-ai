@@ -19,10 +19,11 @@ test('a customer signs in, moves through the menu with the keyboard and sees the
   await signIn(page, alice)
   await expect(page.getByRole('heading', { name: 'My week' })).toBeVisible()
 
-  await page.getByRole('link', { name: 'My week' }).focus()
+  const menu = page.getByRole('navigation', { name: 'Main' })
+  await menu.getByRole('link', { name: 'My week' }).focus()
   for (const name of ['Discover', 'Subscription', 'Account']) {
     await page.keyboard.press('Tab')
-    await expect(page.getByRole('link', { name })).toBeFocused()
+    await expect(menu.getByRole('link', { name })).toBeFocused()
   }
   await page.keyboard.press('Enter')
 

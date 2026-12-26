@@ -7,6 +7,7 @@ import java.net.http.HttpResponse;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -69,6 +70,30 @@ class WeeklyCycleIT extends OrderingIntegrationTest {
         HttpResponse<String> late = call("DELETE", skip, "carol", null);
         assertThat(late.statusCode()).isEqualTo(409);
         assertThat(late.body()).contains("12:00");
+    }
+
+    @Test
+    void aMealLeftOutForWantOfADeliveryTimeCannotBeTakenBack() throws Exception {
+        UUID breakfast = meal("alice", nutritionist, "Porridge", "BREAKFAST", 500, kitchen, lentils);
+        JsonNode plan =
+                plan("alice", nutritionist, planBody("Early week", Map.of("BREAKFAST", breakfast, "LUNCH", lunch)));
+        release("alice", "PLAN", uuid(plan, "id"), first);
+        Map<String, Object> order = order();
+        order.put("planId", uuid(plan, "planId"));
+        order.put("categories", List.of("BREAKFAST", "LUNCH"));
+        order.put("days", List.of("MONDAY"));
+        Map<String, Object> leftOut = new HashMap<>(Map.of("weekday", "MONDAY", "category", "BREAKFAST"));
+        leftOut.put("mealId", null);
+        order.put("choices", List.of(leftOut));
+        customer("dave");
+        assertThat(trySubscribe("dave", order, 900, "card").statusCode()).isEqualTo(201);
+        // Without lunch the paid amount would be enough for the breakfast.
+        ok("POST", "/api/v1/me/meals/" + firstMeal("dave", first, "LUNCH") + "/skip", "dave", null);
+
+        HttpResponse<String> answer =
+                call("DELETE", "/api/v1/me/meals/" + firstMeal("dave", first, "BREAKFAST") + "/skip", "dave", null);
+
+        assertThat(answer.statusCode()).as(answer.body()).isEqualTo(409);
     }
 
     @Test

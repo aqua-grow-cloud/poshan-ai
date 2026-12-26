@@ -161,3 +161,36 @@ export function preview(changes: Partial<Schemas['CheckoutPreview']> = {}): Sche
     ...changes,
   }
 }
+
+type WeekMeal = Schemas['WeekMealView']
+export function weekMeal(changes: Partial<WeekMeal> = {}): WeekMeal {
+  return {
+    id: 'm1',
+    date: '2027-01-04',
+    category: 'LUNCH',
+    portionNo: 1,
+    status: 'SCHEDULED',
+    name: 'Lentils with rice',
+    priceCents: 890,
+    window: 'EVENING_BEFORE',
+    expectedFrom: '2027-01-03T16:00:00Z',
+    expectedUntil: '2027-01-03T19:00:00Z',
+    changed: false,
+    details: meal(),
+    ...changes,
+  }
+}
+
+export function week(changes: Partial<Schemas['WeekView']> = {}): Schemas['WeekView'] {
+  return {
+    week: '2027-01-04',
+    status: 'OPEN',
+    paid: false,
+    changeable: true,
+    lockAt: '2026-12-31T11:00:00Z',
+    deliveryFeeCents: 250,
+    totalCents: 1690,
+    meals: [weekMeal({ id: 'm0', category: 'BREAKFAST', name: 'Oats with yoghurt', priceCents: 550, details: oats }), weekMeal()],
+    ...changes,
+  }
+}

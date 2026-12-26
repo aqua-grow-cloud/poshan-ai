@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { apiCommand, apiRequest } from '@/services/api/client'
 import type { Schemas } from '@/services/api/contract'
 import { ingredientOptionSchema } from '@/services/api/profile'
-import { ALLERGEN, type Allergen, CATEGORY, type Category, DIET, type Diet, GOAL, keysOf, REASON, WEEKDAY, WINDOW } from './words'
+import { ALLERGEN, type Allergen, CATEGORY, type Category, DIET, type Diet, GOAL, keysOf, MEAL_STATUS, REASON, WEEKDAY, WINDOW } from './words'
 
 const category = z.enum(keysOf(CATEGORY))
 const weekday = z.enum(keysOf(WEEKDAY))
@@ -228,3 +228,78 @@ export const payOpenWeek = (subscriptionId: string, paymentMethod: string | null
     method: 'POST',
     body: { paymentMethod },
   })
+
+/* ---------- The week ---------- */
+
+const mealStatus = z.enum(keysOf(MEAL_STATUS))
+const weekMealSchema = z.object({
+  id: z.string(),
+  date: z.string(),
+  category,
+  portionNo: z.number(),
+  status: mealStatus,
+  reason: reason.nullish(),
+  name: z.string(),
+  priceCents: z.number(),
+  window: window.nullish(),
+  expectedFrom: z.string().nullish(),
+  expectedUntil: z.string().nullish(),
+  deliveredAt: z.string().nullish(),
+  kitchen: z.string().nullish(),
+  courier: z.string().nullish(),
+  driver: z.string().nullish(),
+  expectedAt: z.string().nullish(),
+  handoverCode: z.string().nullish(),
+  changed: z.boolean(),
+  details: mealSchema.nullish(),
+})
+export type WeekMeal = z.infer<typeof weekMealSchema>
+
+const weekSchema = z.object({
+  week: z.string(),
+  status: z.enum(['OPEN', 'LOCKED', 'PAID', 'UNPAID', 'CANCELLED']),
+  paid: z.boolean(),
+  changeable: z.boolean(),
+  lockAt: z.string(),
+  deliveryFeeCents: z.number(),
+  totalCents: z.number(),
+  meals: z.array(weekMealSchema),
+})
+export type Week = z.infer<typeof weekSchema>
+
+const problemReportSchema = z.object({
+  customerMealId: z.string(),
+  status: z.enum(['OPEN', 'DECIDED']),
+  refundPercent: z.number().nullish(),
+  answer: z.string().nullish(),
+})
+export type ProblemReport = z.infer<typeof problemReportSchema>
+
+export const weekKey = ['week'] as const
+export const problemsKey = ['meal-problems'] as const
+const mealPath = (mealId: string) => `/api/v1/me/meals/${mealId}`
+
+export const fetchWeek = (monday: string, signal?: AbortSignal) =>
+  apiRequest(`/api/v1/me/weeks/${encodeURIComponent(monday)}`, z.array(weekSchema), { signal })
+
+export const skipMeal = (mealId: string) => apiCommand(`${mealPath(mealId)}/skip`, { method: 'POST' })
+export const takeBackSkip = (mealId: string) => apiCommand(`${mealPath(mealId)}/skip`, { method: 'DELETE' })
+export const skipDay = (mealId: string) => apiCommand(`${mealPath(mealId)}/skip-day`, { method: 'POST' })
+export const swapMeal = (mealId: string, wanted: string) =>
+  apiCommand(`${mealPath(mealId)}/swap`, { method: 'POST', body: { mealId: wanted } })
+
+export const fetchSwaps = (mealId: string, signal?: AbortSignal) =>
+  apiRequest(`${mealPath(mealId)}/swaps`, z.array(mealSchema), { signal })
+
+export const fetchProblems = (signal?: AbortSignal) =>
+  apiRequest('/api/v1/me/meal-problems', z.array(problemReportSchema), { signal })
+
+/** In the body, not in the address: what somebody writes here can be private. */
+export function reportProblem(mealId: string, description: string, photo: File | null) {
+  const body = new FormData()
+  body.set('description', description)
+  if (photo) {
+    body.set('file', photo)
+  }
+  return apiCommand(`${mealPath(mealId)}/problem`, { method: 'POST', body })
+}
