@@ -3,12 +3,12 @@ import { signIn } from '../tests/helpers'
 import { alice, bob, operator } from '../tests/users'
 import { Caller, type Id, overflow, signedIn } from './helpers'
 
-type Organisation = Id & { type: string; name: string }
+type Organisation = Id & { name: string }
 
 test('a recipe is reviewed, becomes a meal and gets its price', async ({ page, browser }) => {
   test.setTimeout(120_000)
   const author = await signedIn(browser, alice)
-  const practice = (await author.get<Organisation[]>('/organisations')).find((item) => item.type === 'NUTRITIONIST')
+  const practice = (await author.get<Organisation[]>('/organisations')).find((item) => item.name === 'Sample Nutrition')
   const recipes = `/organisations/${practice?.id}/recipes`
   const [known] = await author.get<{ content: object }[]>(recipes)
   const name = `Dal ${Date.now().toString(36)}`
@@ -66,7 +66,7 @@ test('staff look after areas, rates and settings', async ({ page, browser }) => 
   expect(await overflow(page)).toBeLessThanOrEqual(0)
 
   const cook = await signedIn(browser, bob)
-  const courier = (await cook.get<Organisation[]>('/organisations')).find((item) => item.type === 'DELIVERY')
+  const courier = (await cook.get<Organisation[]>('/organisations')).find((item) => item.name === 'Sample Couriers West')
   await menu.getByRole('link', { name: 'Partner rates' }).click()
   await page.getByLabel('Partner', { exact: true }).selectOption(courier?.name ?? '')
   await page.getByLabel('EUR per delivered box').fill('3.50')
